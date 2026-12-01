@@ -64,9 +64,10 @@ def load_pools():
                 continue
             for c, b in m.items():
                 hb.setdefault(d, {})[c] = b
-    # v36：2026 起连板数纯同花顺递推（模拟交易口径），OCR 锚点只用于 2025 及以前
-    anchors36 = {d: v for d, v in hb.items() if d < CUT}
-    st = fd.compute_streaks(pools, anchors36)
+    # v36 基础上 v122：2026 起连板数以同花顺涨停池递推为主，池偶发漏抓个股
+    # （如 20261127 证通电子一字板未返回）致递推链断裂时，用「N天N板」仅上调锚点修正。
+    # 口径与 build_merged 共用 fd.compute_streaks_v122，杜绝两处逻辑漂移。
+    st, _n_fix = fd.compute_streaks_v122(pools, hb, CUT)
     for d in pools:
         for s in pools[d]:
             s["boards"] = st[d].get(s["code"], 1)

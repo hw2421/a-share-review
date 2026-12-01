@@ -88,9 +88,15 @@ def http_json(url, referer, timeout=25):
 # ------------------------------------------------------------------ 同花顺涨停池
 
 def ths_pool(date_str):
-    """返回当日涨停池 list；非交易日/失败返回 None"""
+    """返回当日涨停池 list；非交易日/失败返回 None。
+    v122 修复：原实现固定只抓 3 页（≤300 家），涨停家数 >300 时尾部个股被截断
+    （如 20261127 共 413 家，证通电子一字板排 300 名之后被漏抓，连板递推断裂）；
+    且中间页抓取失败时返回已抓部分，被上层当成功数据缓存。改为按 total 动态翻页，
+    任意页失败即整体返回 None（上层会重试 / 保留旧缓存，不会写入不完整数据）。"""
     out = []
-    for page in range(1, 4):
+    page = 1
+    total_pages = None
+    while True:
         url = ("https://data.10jqka.com.cn/dataapi/limit_up/limit_up_pool"
                "?page=%d&limit=100&field=%s&filter=HS,GEM2STAR"
                "&order_field=330324&order_type=0&date=%s"
@@ -103,12 +109,17 @@ def ths_pool(date_str):
             d = None
             time.sleep(THS_INTERVAL * (attempt + 1))
         if d is None:
-            return None if page == 1 else out
+            return None   # 任意页失败 → 整体失败，绝不返回不完整数据
         info = d["data"].get("info") or []
+        _pg = d["data"].get("page") or {}
+        if total_pages is None:
+            _total = int(_pg.get("total") or 0)
+            # 上限 30 页（3000 家）兜底，防接口异常 total 导致无限翻页
+            total_pages = min(30, max(1, (_total + 99) // 100))
         out.extend(info)
-        total = (d["data"].get("page") or {}).get("total") or 0
-        if len(out) >= total or not info:
+        if not info or page >= total_pages:
             break
+        page += 1
         time.sleep(0.6)
     return out
 
@@ -231,6 +242,42 @@ def compute_streaks(pools, anchors=None):
         res[d] = cur
         prev = cur
     return res
+
+
+def consec_boards(days):
+    """从同花顺 high_days 文字解析「连续板数」：仅当形如「N天N板」时返回 N
+    （N 个交易日 N 次涨停，数学上必然是连续 N 板）；「首板」返回 1；
+    「N天M板」(N≠M) 是波段口径含断板，不可当连板数，返回 None。"""
+    s = str(days or "")
+    m = re.match(r"(\d+)\s*天\s*(\d+)\s*板", s)
+    if m and int(m.group(1)) == int(m.group(2)):
+        return int(m.group(1))
+    if "首板" in s:
+        return 1
+    return None
+
+
+def compute_streaks_v122(pools, hunan_boards=None, cut="20260101"):
+    """v122 连板数统一口径（build_merged / verify_space 共用，杜绝口径漂移）。
+
+    2026 起以同花顺涨停池逐日递推为主，但池会偶发漏抓个股（如 20261127 证通电子
+    一字板未返回）导致递推链断裂、板数被低估。用同花顺 high_days「N天N板」构造
+    「仅上调」锚点修正断裂：只有当 N > 递推值时才作锚点，绝不误伤正常递推值。
+    2025 及以前沿用湖南人 OCR 锚点（同花顺无历史）。返回 {date:{code:连板数}}。"""
+    dates = sorted(pools)
+    anchors = {d: dict(v) for d, v in (hunan_boards or {}).items() if d < cut}
+    st0 = compute_streaks(pools, anchors)
+    n_fix = 0
+    for d in dates:
+        if d < cut:
+            continue
+        for s in pools[d]:
+            n = consec_boards(s.get("days"))
+            rec = st0[d].get(s["code"], 1)
+            if n and n > rec:
+                anchors.setdefault(d, {})[s["code"]] = n
+                n_fix += 1
+    return compute_streaks(pools, anchors), n_fix
 
 
 def ths_zb_pool(date_str):

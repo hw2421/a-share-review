@@ -69,12 +69,15 @@ if os.path.exists(ovp):
     except Exception as e:
         print("修正表读取失败：%s" % e)
 
-# 连板数口径（v36）：模拟交易数据全部以同花顺复盘为准。
+# 连板数口径（v36 基础上 v122 增强）：模拟交易数据全部以同花顺复盘为准。
 # 同花顺涨停池接口最早只支持 20260101（更早 date 参数不合法，官方无历史数据），
-# 因此 2026 起连板数完全由同花顺涨停池逐日递推，湖南人 OCR 标注不再覆盖；
+# 因此 2026 起连板数由同花顺涨停池逐日递推，湖南人 OCR 标注不再覆盖；
 # 2025 及以前维持复盘 OCR 锚点（同花顺无历史可替换）。
-streaks = fd.compute_streaks(pools,
-                             {d: v for d, v in hunan_boards.items() if d < CUT})
+# v122 防复发：池偶发漏抓个股致递推链断裂（证通电子 12-01 实为 5 板却算成 2 板），
+# 用同花顺 high_days「N天N板」作仅上调锚点修正。口径与 verify_space 共用同一函数，
+# 杜绝两处逻辑漂移。
+streaks, _n_fix = fd.compute_streaks_v122(pools, hunan_boards, CUT)
+print("v122 同花顺「N天N板」锚点修正漏抓断裂 %d 处（连板数上调）" % _n_fix)
 for d in dates:
     for s in pools[d]:
         s["boards"] = streaks[d].get(s["code"], 1)
