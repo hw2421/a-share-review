@@ -3514,3 +3514,17 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   v67/v70/v76 历史涨幅/日K严格校验项，v116c 起已知无关）。
 - 改动：fetch_data.py + build_merged.py + verify_space.py + .pool_cache.json（补抓 11-27）
   + data.js/data.json/version.js（重建）。
+
+
+### 128. v123 今日(12-02)数据更新死锁修复：题材抓取被旧主数据卡住
+- 用户：今天数据又不更新了（12-02 涨停池已抓到83只，但主数据仍停在12-01）。
+- 根因（死锁）：`hunan_poll.pool_map_for()` 用 `data.json` 的 `dates` 过滤涨停池，
+  而 data.json 还停在12-01（未重建）→ 新抓的12-02池被过滤掉 → 判「涨停池缺今日数据，
+  淘股吧表格无法对码」→ 题材抓不到 → 不触发重建 → dates 永远不含今日 → 死锁。
+  日志连续报「主贴已发布但本轮未解析出复盘表」，正是此死锁表现。
+- 修复（hunan_poll.py）：`pool_map_for()` 中当日(today)只要抓到池数据就强制纳入，
+  不受 data.json 的 dates 过滤；连板计算统一用 `fd.compute_streaks_v122()`（与
+  build_merged/verify_space 同口径）。
+- 实测：修复后 pool_map_for 拿到12-02的83只池、证通电子6天6板；hunan_poll 重抓
+  淘股吧主贴成功（4题材：华为+算力23只6板/机器人12只4板/商业航天8只2板/大消费6只3板）；
+  重建后 today=20261202、证通电子6板、4题材梯队齐全、前端显示「更新12-02·空间龙头证通电子6板」。

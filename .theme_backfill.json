@@ -4067,5 +4067,6573 @@
   "via": "tgb",
   "postTime": "11.20湖南人消息汇总+晚间消息汇总",
   "boards": 30
+ },
+ "20261123": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 71,
+    "amount": 509.0,
+    "stocks": [
+     {
+      "code": "603960",
+      "name": "克来机电",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "605018",
+      "name": "长华集团",
+      "boards": 2,
+      "reason": "人形机器人 (滚珠丝杠)",
+      "time": "9:57",
+      "hunan": true
+     },
+     {
+      "code": "301313",
+      "name": "凡拓数创",
+      "boards": 2,
+      "reason": "物理AI (数据采集)",
+      "time": "11:03",
+      "hunan": true
+     },
+     {
+      "code": "002036",
+      "name": "联创电子",
+      "boards": 1,
+      "reason": "特斯拉车载镜头+机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "002122",
+      "name": "汇洲智能",
+      "boards": 1,
+      "reason": "摘帽复牌+人形机器人",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "002931",
+      "name": "锋龙股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "boards": 1,
+      "reason": "机器人零部件",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "001278",
+      "name": "一彬科技",
+      "boards": 1,
+      "reason": "农机+间接投资机器人",
+      "time": "9:44",
+      "hunan": true
+     },
+     {
+      "code": "603528",
+      "name": "多伦科技",
+      "boards": 1,
+      "reason": "物理AI (数据采集)",
+      "time": "9:54",
+      "hunan": true
+     },
+     {
+      "code": "301575",
+      "name": "艾芬达",
+      "boards": 1,
+      "reason": "机器人结构件",
+      "time": "10:49",
+      "hunan": true
+     },
+     {
+      "code": "603626",
+      "name": "科森科技",
+      "boards": 1,
+      "reason": "TSL机器人",
+      "time": "10:52",
+      "hunan": true
+     },
+     {
+      "code": "301000",
+      "name": "肇民科技",
+      "boards": 1,
+      "reason": "TGB湖南",
+      "time": "10:56",
+      "hunan": false
+     },
+     {
+      "code": "605488",
+      "name": "福莱新材",
+      "boards": 1,
+      "reason": "物理AI (数据采集手套)",
+      "time": "10:57",
+      "hunan": true
+     },
+     {
+      "code": "001283",
+      "name": "豪鹏科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:57",
+      "hunan": true
+     },
+     {
+      "code": "301413",
+      "name": "安培龙",
+      "boards": 1,
+      "reason": "人形机器人（力矩传感器）",
+      "time": "11:03",
+      "hunan": true
+     },
+     {
+      "code": "301413",
+      "name": "安培龙",
+      "boards": 1,
+      "reason": "人形机器人 (力矩传感器)",
+      "time": "11:03",
+      "hunan": true
+     },
+     {
+      "code": "000026",
+      "name": "飞亚达",
+      "boards": 1,
+      "reason": "灵巧手精密结构件",
+      "time": "11:03",
+      "hunan": true
+     },
+     {
+      "code": "300508",
+      "name": "维宏股份",
+      "boards": 1,
+      "reason": "灵巧手",
+      "time": "11:03",
+      "hunan": true
+     },
+     {
+      "code": "603119",
+      "name": "浙江荣泰",
+      "boards": 1,
+      "reason": "1",
+      "time": "11:03",
+      "hunan": false
+     },
+     {
+      "code": "603666",
+      "name": "亿嘉和",
+      "boards": 1,
+      "reason": "人形机器人(华为)",
+      "time": "11:04",
+      "hunan": true
+     },
+     {
+      "code": "002414",
+      "name": "高德红外",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "11:06",
+      "hunan": true
+     },
+     {
+      "code": "301261",
+      "name": "恒工精密",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "11:06",
+      "hunan": true
+     },
+     {
+      "code": "603893",
+      "name": "瑞芯微",
+      "boards": 1,
+      "reason": "端侧AI芯片 (SoC)",
+      "time": "11:07",
+      "hunan": true
+     },
+     {
+      "code": "603179",
+      "name": "新泉股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "11:09",
+      "hunan": true
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 1,
+      "reason": "",
+      "time": "11:09",
+      "hunan": false
+     },
+     {
+      "code": "002724",
+      "name": "海洋王",
+      "boards": 1,
+      "reason": "军工+水下机器人",
+      "time": "11:09",
+      "hunan": true
+     },
+     {
+      "code": "600980",
+      "name": "北矿科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:04",
+      "hunan": true
+     },
+     {
+      "code": "000700",
+      "name": "模塑科技",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:04",
+      "hunan": true
+     },
+     {
+      "code": "002148",
+      "name": "北纬科技",
+      "boards": 1,
+      "reason": "",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "603236",
+      "name": "移远通信",
+      "boards": 1,
+      "reason": "端侧AI",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "603278",
+      "name": "大业股份",
+      "boards": 1,
+      "reason": "人形机器人 (金属腱绳）",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "603662",
+      "name": "柯力传感",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "603037",
+      "name": "凯众股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "605288",
+      "name": "凯迪股份",
+      "boards": 1,
+      "reason": "机器人零部件",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "002009",
+      "name": "天奇股份",
+      "boards": 1,
+      "reason": "物理AI (数据采集)",
+      "time": "13:19",
+      "hunan": true
+     },
+     {
+      "code": "003032",
+      "name": "传智教育",
+      "boards": 1,
+      "reason": "Al教育+机器人GB湖南",
+      "time": "13:19",
+      "hunan": true
+     },
+     {
+      "code": "003032",
+      "name": "传智教育",
+      "boards": 1,
+      "reason": "1",
+      "time": "13:19",
+      "hunan": false
+     },
+     {
+      "code": "603667",
+      "name": "五洲新春",
+      "boards": 1,
+      "reason": "机器人零部件",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "601689",
+      "name": "拓普集团",
+      "boards": 1,
+      "reason": "",
+      "time": "13:21",
+      "hunan": false
+     },
+     {
+      "code": "688585",
+      "name": "上纬新材",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:23",
+      "hunan": true
+     },
+     {
+      "code": "003021",
+      "name": "兆威机电",
+      "boards": 1,
+      "reason": "机器人灵巧手",
+      "time": "13:25",
+      "hunan": true
+     },
+     {
+      "code": "002896",
+      "name": "中大力德",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "13:25",
+      "hunan": false
+     },
+     {
+      "code": "001266",
+      "name": "宏英智能",
+      "boards": 1,
+      "reason": "物理AI",
+      "time": "13:28",
+      "hunan": true
+     },
+     {
+      "code": "603286",
+      "name": "日盈电子",
+      "boards": 1,
+      "reason": "物理AI",
+      "time": "13:30",
+      "hunan": true
+     },
+     {
+      "code": "603728",
+      "name": "鸣志电器",
+      "boards": 1,
+      "reason": "",
+      "time": "13:36",
+      "hunan": false
+     },
+     {
+      "code": "603901",
+      "name": "永创智能",
+      "boards": 1,
+      "reason": "物理AI (数据采集)",
+      "time": "13:37",
+      "hunan": true
+     },
+     {
+      "code": "301502",
+      "name": "华阳智能",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:38",
+      "hunan": true
+     },
+     {
+      "code": "000559",
+      "name": "万向钱潮",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:40",
+      "hunan": true
+     },
+     {
+      "code": "603009",
+      "name": "北特科技",
+      "boards": 1,
+      "reason": "人形机器人 (丝杠)",
+      "time": "13:42",
+      "hunan": true
+     },
+     {
+      "code": "603131",
+      "name": "上海沪工",
+      "boards": 1,
+      "reason": "",
+      "time": "13:43",
+      "hunan": false
+     },
+     {
+      "code": "003028",
+      "name": "振邦智能",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "603337",
+      "name": "杰克科技",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "688836",
+      "name": "宇树科技",
+      "boards": 1,
+      "reason": "1",
+      "time": "13:44",
+      "hunan": false
+     },
+     {
+      "code": "001331",
+      "name": "胜通能源",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:47",
+      "hunan": true
+     },
+     {
+      "code": "001326",
+      "name": "联域股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:48",
+      "hunan": true
+     },
+     {
+      "code": "002046",
+      "name": "国机精工",
+      "boards": 1,
+      "reason": "",
+      "time": "13:52",
+      "hunan": false
+     },
+     {
+      "code": "001326",
+      "name": "联域股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:48",
+      "hunan": true
+     },
+     {
+      "code": "002046",
+      "name": "国机精工",
+      "boards": 1,
+      "reason": "机器人轴承",
+      "time": "13:52",
+      "hunan": true
+     },
+     {
+      "code": "601177",
+      "name": "杭齿前进",
+      "boards": 1,
+      "reason": "人形机器人 (关节)",
+      "time": "13:54",
+      "hunan": true
+     },
+     {
+      "code": "603051",
+      "name": "鹿山新材",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "603166",
+      "name": "福达股份",
+      "boards": 1,
+      "reason": "人形机器人零部件",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "002249",
+      "name": "大洋电机",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:57",
+      "hunan": true
+     },
+     {
+      "code": "003033",
+      "name": "征和工业",
+      "boards": 1,
+      "reason": "灵巧手",
+      "time": "13:58",
+      "hunan": true
+     },
+     {
+      "code": "603048",
+      "name": "浙江黎明",
+      "boards": 1,
+      "reason": "冷锻工艺（潜在机器人机会",
+      "time": "13:59",
+      "hunan": true
+     },
+     {
+      "code": "603305",
+      "name": "旭升集团",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:07",
+      "hunan": true
+     },
+     {
+      "code": "002527",
+      "name": "新时达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:08",
+      "hunan": true
+     },
+     {
+      "code": "300007",
+      "name": "汉威科技",
+      "boards": 1,
+      "reason": "人形机器人 (柔性传感器）",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "688611",
+      "name": "杭州柯林",
+      "boards": 1,
+      "reason": "NV工具箱",
+      "time": "14:21",
+      "hunan": true
+     },
+     {
+      "code": "301529",
+      "name": "福赛科技",
+      "boards": 1,
+      "reason": "",
+      "time": "14:22",
+      "hunan": false
+     },
+     {
+      "code": "000678",
+      "name": "襄阳轴承",
+      "boards": 1,
+      "reason": "",
+      "time": "14:30",
+      "hunan": true
+     },
+     {
+      "code": "002248",
+      "name": "华东数控",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:39",
+      "hunan": true
+     },
+     {
+      "code": "301252",
+      "name": "同星科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:50",
+      "hunan": true
+     },
+     {
+      "code": "603926",
+      "name": "铁流股份",
+      "boards": 1,
+      "reason": "机器人 (特斯拉)",
+      "time": "14:53",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "大消费",
+    "count": 12,
+    "amount": 129.0,
+    "stocks": [
+     {
+      "code": "002086",
+      "name": "东方海洋",
+      "boards": 2,
+      "reason": "",
+      "time": "10:13",
+      "hunan": true
+     },
+     {
+      "code": "600467",
+      "name": "好当家",
+      "boards": 2,
+      "reason": "TGB湖南",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "600467",
+      "name": "好当家",
+      "boards": 2,
+      "reason": "@TGB湖南",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "000530",
+      "name": "冰山冷热",
+      "boards": 2,
+      "reason": "冰雪经济",
+      "time": "14:51",
+      "hunan": true
+     },
+     {
+      "code": "600327",
+      "name": "大东方",
+      "boards": 2,
+      "reason": "",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "002242",
+      "name": "九阳股份",
+      "boards": 1,
+      "reason": "",
+      "time": "9:44",
+      "hunan": true
+     },
+     {
+      "code": "601188",
+      "name": "龙江交通",
+      "boards": 1,
+      "reason": "",
+      "time": "11:14",
+      "hunan": true
+     },
+     {
+      "code": "600838",
+      "name": "上海九百",
+      "boards": 1,
+      "reason": "商业百货",
+      "time": "13:11",
+      "hunan": true
+     },
+     {
+      "code": "002696",
+      "name": "百洋股份",
+      "boards": 1,
+      "reason": "鱼粉涨价",
+      "time": "13:16",
+      "hunan": true
+     },
+     {
+      "code": "002687",
+      "name": "乔治白",
+      "boards": 1,
+      "reason": "职业服装",
+      "time": "13:19",
+      "hunan": true
+     },
+     {
+      "code": "600814",
+      "name": "杭州解百",
+      "boards": 1,
+      "reason": "杭州零售",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "300703",
+      "name": "创源股份",
+      "boards": 1,
+      "reason": "Al玩具",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "301010",
+      "name": "晶雪节能",
+      "boards": 1,
+      "reason": "冰雪经济",
+      "time": "14:18",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "漫剧",
+    "count": 12,
+    "amount": 94.0,
+    "stocks": [
+     {
+      "code": "605577",
+      "name": "龙版传媒",
+      "boards": 2,
+      "reason": "AI漫剧",
+      "time": "13:23",
+      "hunan": true
+     },
+     {
+      "code": "605398",
+      "name": "新炬网络",
+      "boards": 1,
+      "reason": "短剧投流",
+      "time": "9:55",
+      "hunan": true
+     },
+     {
+      "code": "601599",
+      "name": "浙文影业",
+      "boards": 1,
+      "reason": "AI影视",
+      "time": "10:19",
+      "hunan": true
+     },
+     {
+      "code": "603103",
+      "name": "横店影视",
+      "boards": 1,
+      "reason": "AI浸剧",
+      "time": "10:40",
+      "hunan": true
+     },
+     {
+      "code": "601595",
+      "name": "上海电影",
+      "boards": 1,
+      "reason": "AI影视",
+      "time": "10:52",
+      "hunan": true
+     },
+     {
+      "code": "605287",
+      "name": "德才股份",
+      "boards": 1,
+      "reason": "AI浸剧",
+      "time": "11:11",
+      "hunan": true
+     },
+     {
+      "code": "002343",
+      "name": "慈文传媒",
+      "boards": 1,
+      "reason": "短剧",
+      "time": "13:12",
+      "hunan": true
+     },
+     {
+      "code": "001330",
+      "name": "博纳影业",
+      "boards": 1,
+      "reason": "AI电影",
+      "time": "13:28",
+      "hunan": true
+     },
+     {
+      "code": "001330",
+      "name": "博纳影业",
+      "boards": 1,
+      "reason": "AI电影",
+      "time": "13:28",
+      "hunan": true
+     },
+     {
+      "code": "603533",
+      "name": "掌阅科技",
+      "boards": 1,
+      "reason": "AI短剧",
+      "time": "13:29",
+      "hunan": true
+     },
+     {
+      "code": "603598",
+      "name": "引力传媒",
+      "boards": 1,
+      "reason": "AI短剧",
+      "time": "13:30",
+      "hunan": true
+     },
+     {
+      "code": "301052",
+      "name": "果麦文化",
+      "boards": 1,
+      "reason": "短剧",
+      "time": "14:24",
+      "hunan": true
+     },
+     {
+      "code": "301218",
+      "name": "华是科技",
+      "boards": 1,
+      "reason": "AI漫剧",
+      "time": "14:47",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "PCB",
+    "count": 6,
+    "amount": 66.0,
+    "stocks": [
+     {
+      "code": "002579",
+      "name": "中京电子",
+      "boards": 3,
+      "reason": "PCB",
+      "time": "11:07",
+      "hunan": true
+     },
+     {
+      "code": "603920",
+      "name": "世运电路",
+      "boards": 1,
+      "reason": "机器人+内嵌式PCB",
+      "time": "11:14",
+      "hunan": true
+     },
+     {
+      "code": "002815",
+      "name": "崇达技术",
+      "boards": 1,
+      "reason": "PCB",
+      "time": "11:14",
+      "hunan": true
+     },
+     {
+      "code": "002913",
+      "name": "奥士康",
+      "boards": 1,
+      "reason": "PCB",
+      "time": "11:19",
+      "hunan": true
+     },
+     {
+      "code": "603175",
+      "name": "超颖电子",
+      "boards": 1,
+      "reason": "AI服务器PCB",
+      "time": "13:55",
+      "hunan": true
+     },
+     {
+      "code": "300243",
+      "name": "瑞丰高材",
+      "boards": 1,
+      "reason": "PCB材料",
+      "time": "14:25",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "光刻机",
+    "count": 5,
+    "amount": 31.0,
+    "stocks": [
+     {
+      "code": "603004",
+      "name": "鼎龙科技",
+      "boards": 2,
+      "reason": "光刻胶",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "001358",
+      "name": "兴欣新材",
+      "boards": 1,
+      "reason": "",
+      "time": "11:27",
+      "hunan": true
+     },
+     {
+      "code": "300721",
+      "name": "怡达股份",
+      "boards": 1,
+      "reason": "光刻胶",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "002584",
+      "name": "西陇科学",
+      "boards": 1,
+      "reason": "光刻胶配套试剂",
+      "time": "13:35",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "国产算力",
+    "count": 5,
+    "amount": 31.0,
+    "stocks": [
+     {
+      "code": "002771",
+      "name": "真视通",
+      "boards": 5,
+      "reason": "华为算力",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 2,
+      "reason": "存储设备集采",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "001229",
+      "name": "魅视科技",
+      "boards": 1,
+      "reason": "签署算力服务备忘录",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002289",
+      "name": "宇顺电子",
+      "boards": 1,
+      "reason": "算力租赁",
+      "time": "11:17",
+      "hunan": true
+     },
+     {
+      "code": "600156",
+      "name": "华升股份",
+      "boards": 1,
+      "reason": "",
+      "time": "14:46",
+      "hunan": true
+     }
+    ],
+    "maxB": 5
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2wXyVb30ojn",
+  "via": "tgb",
+  "postTime": "11.23湖南人消息汇总+晚间消息汇总",
+  "boards": 154
+ },
+ "20261124": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 26,
+    "amount": 101.0,
+    "stocks": [
+     {
+      "code": "603960",
+      "name": "克来机电",
+      "boards": 3,
+      "reason": "机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "605018",
+      "name": "长华集团",
+      "boards": 3,
+      "reason": "人形机器人 (滚珠丝杠）",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "boards": 2,
+      "reason": "机器人零部件",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "boards": 2,
+      "reason": "机器人零部件",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "603626",
+      "name": "科森科技",
+      "boards": 2,
+      "reason": "TSL机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002931",
+      "name": "锋龙股份",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603926",
+      "name": "铁流股份",
+      "boards": 2,
+      "reason": "机器人 (特斯拉)",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603666",
+      "name": "亿嘉和",
+      "boards": 2,
+      "reason": "人形机器人(华为)",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:42",
+      "hunan": true
+     },
+     {
+      "code": "605488",
+      "name": "福莱新材",
+      "boards": 2,
+      "reason": "物理AI (数据采集手套)",
+      "time": "14:09",
+      "hunan": true
+     },
+     {
+      "code": "301252",
+      "name": "同星科技",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:15",
+      "hunan": true
+     },
+     {
+      "code": "002724",
+      "name": "海洋王",
+      "boards": 2,
+      "reason": "军工+水下机器人",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "603662",
+      "name": "柯力传感",
+      "boards": 2,
+      "reason": "人形机器人",
+      "time": "14:41",
+      "hunan": true
+     },
+     {
+      "code": "301413",
+      "name": "安培龙",
+      "boards": 2,
+      "reason": "人形机器人 (力矩传感器)",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "603956",
+      "name": "威派格",
+      "boards": 1,
+      "reason": "PCB钻针+机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "300652",
+      "name": "雷迪克",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:48",
+      "hunan": true
+     },
+     {
+      "code": "600400",
+      "name": "红豆股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:40",
+      "hunan": true
+     },
+     {
+      "code": "603608",
+      "name": "天创股份",
+      "boards": 1,
+      "reason": "机器人滚珠丝杠",
+      "time": "10:41",
+      "hunan": true
+     },
+     {
+      "code": "605222",
+      "name": "起帆电缆",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "11:25",
+      "hunan": true
+     },
+     {
+      "code": "688078",
+      "name": "龙软科技",
+      "boards": 1,
+      "reason": "大模型+具身机器人",
+      "time": "13:09",
+      "hunan": true
+     },
+     {
+      "code": "603266",
+      "name": "天龙股份",
+      "boards": 1,
+      "reason": "机器人传感器",
+      "time": "13:47",
+      "hunan": true
+     },
+     {
+      "code": "603266",
+      "name": "天龙股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:47",
+      "hunan": false
+     },
+     {
+      "code": "002611",
+      "name": "东方精工",
+      "boards": 1,
+      "reason": "",
+      "time": "14:27",
+      "hunan": false
+     },
+     {
+      "code": "002651",
+      "name": "利君股份",
+      "boards": 1,
+      "reason": "军机（成飞）+工业机器人",
+      "time": "14:31",
+      "hunan": true
+     },
+     {
+      "code": "300539",
+      "name": "横河精密",
+      "boards": 1,
+      "reason": "谐波减速器",
+      "time": "14:45",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "大消费",
+    "count": 7,
+    "amount": 48.0,
+    "stocks": [
+     {
+      "code": "002548",
+      "name": "金新农",
+      "boards": 3,
+      "reason": "",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002086",
+      "name": "东方海洋",
+      "boards": 3,
+      "reason": "",
+      "time": "",
+      "hunan": false
+     },
+     {
+      "code": "300703",
+      "name": "创源股份",
+      "boards": 2,
+      "reason": "Al玩具",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "600814",
+      "name": "杭州解百",
+      "boards": 2,
+      "reason": "杭州零售",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002242",
+      "name": "九阳股份",
+      "boards": 2,
+      "reason": "GB湖南",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603001",
+      "name": "奥康国际",
+      "boards": 1,
+      "reason": "鞋类及皮具",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "600189",
+      "name": "泉阳泉",
+      "boards": 1,
+      "reason": "拟收购饮品公司+矿泉水",
+      "time": "11:26",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "国产芯片",
+    "count": 6,
+    "amount": 54.0,
+    "stocks": [
+     {
+      "code": "603516",
+      "name": "淳中科技",
+      "boards": 2,
+      "reason": "ASIC芯片",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002685",
+      "name": "华东重机",
+      "boards": 2,
+      "reason": "",
+      "time": "14:43",
+      "hunan": true
+     },
+     {
+      "code": "001358",
+      "name": "兴欣新材",
+      "boards": 2,
+      "reason": "全筑股份",
+      "time": "14:46",
+      "hunan": true
+     },
+     {
+      "code": "603360",
+      "name": "百傲化学",
+      "boards": 1,
+      "reason": "拟回购+半导体设备",
+      "time": "10:03",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2wZe0ASHMcA",
+  "via": "tgb",
+  "postTime": "11.24湖南人消息汇总+晚间消息汇总",
+  "boards": 80
+ },
+ "20261125": {
+  "themes": [
+   {
+    "name": "医药",
+    "count": 13,
+    "amount": 34.0,
+    "stocks": [
+     {
+      "code": "002872",
+      "name": "天圣制药",
+      "boards": 2,
+      "reason": "公告摘帽+医药",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002728",
+      "name": "特一药业",
+      "boards": 1,
+      "reason": "流感",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "000908",
+      "name": "石药景峰",
+      "boards": 1,
+      "reason": "创新药",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "301211",
+      "name": "亨迪药业",
+      "boards": 1,
+      "reason": "流感",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "600223",
+      "name": "福瑞达",
+      "boards": 1,
+      "reason": "麦角硫因",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "002864",
+      "name": "盘龙药业",
+      "boards": 1,
+      "reason": "流感",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "301089",
+      "name": "拓新药业",
+      "boards": 1,
+      "reason": "新冠特效药",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "002275",
+      "name": "桂林三金",
+      "boards": 1,
+      "reason": "流感药",
+      "time": "14:08",
+      "hunan": true
+     },
+     {
+      "code": "002038",
+      "name": "双鹭药业",
+      "boards": 1,
+      "reason": "创新药",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "300086",
+      "name": "康芝药业",
+      "boards": 1,
+      "reason": "流感",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "000756",
+      "name": "新华制药",
+      "boards": 1,
+      "reason": "流感治疗",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "603122",
+      "name": "合富中国",
+      "boards": 1,
+      "reason": "医药商业",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "600829",
+      "name": "人民同泰",
+      "boards": 1,
+      "reason": "流感",
+      "time": "14:55",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "大消费",
+    "count": 8,
+    "amount": 61.0,
+    "stocks": [
+     {
+      "code": "600814",
+      "name": "杭州解百",
+      "boards": 3,
+      "reason": "杭州零售",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "300703",
+      "name": "创源股份",
+      "boards": 3,
+      "reason": "文创产品 (财神庙IP)",
+      "time": "10:17",
+      "hunan": true
+     },
+     {
+      "code": "002242",
+      "name": "九阳股份",
+      "boards": 3,
+      "reason": "",
+      "time": "14:45",
+      "hunan": true
+     },
+     {
+      "code": "605136",
+      "name": "丽人丽妆",
+      "boards": 1,
+      "reason": "麦角硫因+化妆品",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "600280",
+      "name": "中央商场",
+      "boards": 1,
+      "reason": "百货零售 (南京)",
+      "time": "9:44",
+      "hunan": true
+     },
+     {
+      "code": "600280",
+      "name": "中央商场",
+      "boards": 1,
+      "reason": "百货零售 (南京)",
+      "time": "9:44",
+      "hunan": true
+     },
+     {
+      "code": "603708",
+      "name": "家家悦",
+      "boards": 1,
+      "reason": "零售",
+      "time": "10:04",
+      "hunan": true
+     },
+     {
+      "code": "601086",
+      "name": "国芳集团",
+      "boards": 1,
+      "reason": "连锁百货",
+      "time": "10:06",
+      "hunan": true
+     },
+     {
+      "code": "002820",
+      "name": "桂发祥",
+      "boards": 1,
+      "reason": "休闲食品",
+      "time": "10:41",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "机器人",
+    "count": 6,
+    "amount": 26.0,
+    "stocks": [
+     {
+      "code": "603960",
+      "name": "克来机电",
+      "boards": 4,
+      "reason": "机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002122",
+      "name": "汇洲智能",
+      "boards": 3,
+      "reason": "公告摘帽复牌+机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 3,
+      "reason": "机器人",
+      "time": "13:36",
+      "hunan": true
+     },
+     {
+      "code": "603926",
+      "name": "铁流股份",
+      "boards": 3,
+      "reason": "机器人 (特斯拉)",
+      "time": "14:56",
+      "hunan": true
+     },
+     {
+      "code": "002651",
+      "name": "利君股份",
+      "boards": 2,
+      "reason": "军机 (成飞)",
+      "time": "14:02",
+      "hunan": true
+     },
+     {
+      "code": "002144",
+      "name": "宏达高科",
+      "boards": 1,
+      "reason": "智能按摩机器人",
+      "time": "11:02",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "大农业",
+    "count": 5,
+    "amount": 29.0,
+    "stocks": [
+     {
+      "code": "002548",
+      "name": "金新农",
+      "boards": 4,
+      "reason": "",
+      "time": "9:57",
+      "hunan": true
+     },
+     {
+      "code": "000702",
+      "name": "正虹科技",
+      "boards": 1,
+      "reason": "生猪养殖",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "600467",
+      "name": "好当家",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "9:43",
+      "hunan": true
+     },
+     {
+      "code": "002069",
+      "name": "獐子岛",
+      "boards": 1,
+      "reason": "水产",
+      "time": "10:14",
+      "hunan": true
+     },
+     {
+      "code": "600227",
+      "name": "赤天化",
+      "boards": 1,
+      "reason": "尿素+甲醇",
+      "time": "14:53",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2x0Qs12gLxj",
+  "via": "tgb",
+  "postTime": "11.25湖南人消息汇总+晚间消息汇总",
+  "boards": 64
+ },
+ "20261126": {
+  "themes": [
+   {
+    "name": "化工",
+    "count": 8,
+    "amount": 47.0,
+    "stocks": [
+     {
+      "code": "600722",
+      "name": "金牛化工",
+      "boards": 3,
+      "reason": "甲醇",
+      "time": "9:58",
+      "hunan": true
+     },
+     {
+      "code": "600227",
+      "name": "赤天化",
+      "boards": 2,
+      "reason": "甲醇",
+      "time": "14:24",
+      "hunan": true
+     },
+     {
+      "code": "000912",
+      "name": "泸天化",
+      "boards": 1,
+      "reason": "尿素",
+      "time": "9:36",
+      "hunan": true
+     },
+     {
+      "code": "301190",
+      "name": "善水科技",
+      "boards": 1,
+      "reason": "6硝体涨价",
+      "time": "9:43",
+      "hunan": true
+     },
+     {
+      "code": "301059",
+      "name": "金三江",
+      "boards": 1,
+      "reason": "二氧化硅",
+      "time": "14:10",
+      "hunan": true
+     },
+     {
+      "code": "600691",
+      "name": "潞化科技",
+      "boards": 1,
+      "reason": "尿素",
+      "time": "14:50",
+      "hunan": true
+     },
+     {
+      "code": "002246",
+      "name": "北化股份",
+      "boards": 1,
+      "reason": "硝化棉",
+      "time": "14:52",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "机器入",
+    "count": 8,
+    "amount": 53.0,
+    "stocks": [
+     {
+      "code": "603960",
+      "name": "克来机电",
+      "boards": 5,
+      "reason": "机器人",
+      "time": "11:04",
+      "hunan": true
+     },
+     {
+      "code": "002144",
+      "name": "宏达高科",
+      "boards": 2,
+      "reason": "智能按摩机器人",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "603278",
+      "name": "大业股份",
+      "boards": 1,
+      "reason": "",
+      "time": "10:56",
+      "hunan": true
+     },
+     {
+      "code": "603051",
+      "name": "鹿山新材",
+      "boards": 1,
+      "reason": "TGB湖南",
+      "time": "11:15",
+      "hunan": true
+     },
+     {
+      "code": "000678",
+      "name": "襄阳轴承",
+      "boards": 1,
+      "reason": "",
+      "time": "11:18",
+      "hunan": true
+     },
+     {
+      "code": "603166",
+      "name": "福达股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "603109",
+      "name": "神驰机电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "603373",
+      "name": "安邦护卫",
+      "boards": 1,
+      "reason": "AI应用+安防机器人",
+      "time": "14:41",
+      "hunan": true
+     }
+    ],
+    "maxB": 5
+   },
+   {
+    "name": "国产算力",
+    "count": 7,
+    "amount": 64.0,
+    "stocks": [
+     {
+      "code": "002197",
+      "name": "证通电子",
+      "boards": 2,
+      "reason": "算力租赁(华为)",
+      "time": "9:42",
+      "hunan": true
+     },
+     {
+      "code": "000158",
+      "name": "常山北明",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:04",
+      "hunan": true
+     },
+     {
+      "code": "002713",
+      "name": "东易日盛",
+      "boards": 1,
+      "reason": "股权转让+算力",
+      "time": "10:10",
+      "hunan": true
+     },
+     {
+      "code": "002298",
+      "name": "中电鑫龙",
+      "boards": 1,
+      "reason": "华为磁电存储",
+      "time": "14:12",
+      "hunan": true
+     },
+     {
+      "code": "002843",
+      "name": "泰嘉股份",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "14:19",
+      "hunan": true
+     },
+     {
+      "code": "000889",
+      "name": "中嘉博创",
+      "boards": 1,
+      "reason": "算力",
+      "time": "14:31",
+      "hunan": true
+     },
+     {
+      "code": "002261",
+      "name": "拓维信息",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "14:56",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2x2CkZ4ei6U",
+  "via": "tgb",
+  "postTime": "11.26湖南人消息汇总+晚间消息汇总",
+  "boards": 75
+ },
+ "20261127": {
+  "themes": [
+   {
+    "name": "国产芯片",
+    "count": 101,
+    "amount": 1437.0,
+    "stocks": [
+     {
+      "code": "600520",
+      "name": "三佳科技",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "603687",
+      "name": "大胜达",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "10:13",
+      "hunan": true
+     },
+     {
+      "code": "300324",
+      "name": "旋极信息",
+      "boards": 1,
+      "reason": "",
+      "time": "13:04",
+      "hunan": false
+     },
+     {
+      "code": "603687",
+      "name": "大胜达",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "10:13",
+      "hunan": true
+     },
+     {
+      "code": "300324",
+      "name": "旋极信息",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:04",
+      "hunan": true
+     },
+     {
+      "code": "002081",
+      "name": "金螳螂",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "002077",
+      "name": "大港股份",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:02",
+      "hunan": true
+     },
+     {
+      "code": "002930",
+      "name": "宏川智慧",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "605178",
+      "name": "时空科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "10:09",
+      "hunan": true
+     },
+     {
+      "code": "002119",
+      "name": "康强电子",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "11:00",
+      "hunan": true
+     },
+     {
+      "code": "688535",
+      "name": "华海诚科",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "11:01",
+      "hunan": true
+     },
+     {
+      "code": "002436",
+      "name": "兴森科技",
+      "boards": 1,
+      "reason": "1",
+      "time": "11:06",
+      "hunan": false
+     },
+     {
+      "code": "300567",
+      "name": "精测电子",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "11:09",
+      "hunan": true
+     },
+     {
+      "code": "688652",
+      "name": "京仪装备",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "11:10",
+      "hunan": true
+     },
+     {
+      "code": "688691",
+      "name": "灿芯股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "11:13",
+      "hunan": true
+     },
+     {
+      "code": "000628",
+      "name": "高新发展",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "11:16",
+      "hunan": true
+     },
+     {
+      "code": "603283",
+      "name": "赛腾股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "002371",
+      "name": "北方华创",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:01",
+      "hunan": true
+     },
+     {
+      "code": "603800",
+      "name": "洪田股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:02",
+      "hunan": true
+     },
+     {
+      "code": "002409",
+      "name": "雅克科技",
+      "boards": 1,
+      "reason": "",
+      "time": "13:05",
+      "hunan": false
+     },
+     {
+      "code": "002065",
+      "name": "东华软件",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:05",
+      "hunan": true
+     },
+     {
+      "code": "003026",
+      "name": "中晶科技",
+      "boards": 1,
+      "reason": "TGB湖南",
+      "time": "13:06",
+      "hunan": false
+     },
+     {
+      "code": "688627",
+      "name": "精智达",
+      "boards": 1,
+      "reason": "",
+      "time": "13:05",
+      "hunan": false
+     },
+     {
+      "code": "003026",
+      "name": "中晶科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:06",
+      "hunan": true
+     },
+     {
+      "code": "688141",
+      "name": "杰华特",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:09",
+      "hunan": true
+     },
+     {
+      "code": "688361",
+      "name": "中科飞测",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:13",
+      "hunan": true
+     },
+     {
+      "code": "301392",
+      "name": "汇成真空",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:14",
+      "hunan": true
+     },
+     {
+      "code": "605588",
+      "name": "冠石科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "600641",
+      "name": "先导基电",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "688409",
+      "name": "富创精密",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "688809",
+      "name": "强一股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "688147",
+      "name": "微导纳米",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:19",
+      "hunan": true
+     },
+     {
+      "code": "600246",
+      "name": "万通发展",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "600584",
+      "name": "长电科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "300604",
+      "name": "长川科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "688172",
+      "name": "燕东微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "301717",
+      "name": "超纯应材",
+      "boards": 1,
+      "reason": "",
+      "time": "13:22",
+      "hunan": false
+     },
+     {
+      "code": "605358",
+      "name": "立昂微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:22",
+      "hunan": true
+     },
+     {
+      "code": "603163",
+      "name": "圣晖集成",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:26",
+      "hunan": true
+     },
+     {
+      "code": "300666",
+      "name": "江丰电子",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:27",
+      "hunan": true
+     },
+     {
+      "code": "603650",
+      "name": "彤程新材",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:27",
+      "hunan": true
+     },
+     {
+      "code": "605111",
+      "name": "新洁能",
+      "boards": 1,
+      "reason": "",
+      "time": "13:28",
+      "hunan": false
+     },
+     {
+      "code": "605111",
+      "name": "新洁能",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:28",
+      "hunan": true
+     },
+     {
+      "code": "688347",
+      "name": "华虹宏力",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "002156",
+      "name": "通富微电",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:36",
+      "hunan": true
+     },
+     {
+      "code": "002787",
+      "name": "华源控股",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "13:36",
+      "hunan": false
+     },
+     {
+      "code": "601133",
+      "name": "柏诚股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "688120",
+      "name": "华海清科",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "688596",
+      "name": "正帆科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "688702",
+      "name": "盛科通信",
+      "boards": 1,
+      "reason": "臻宝科技",
+      "time": "13:40",
+      "hunan": false
+     },
+     {
+      "code": "688785",
+      "name": "恒运昌",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:40",
+      "hunan": true
+     },
+     {
+      "code": "603929",
+      "name": "亚翔集成",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "300820",
+      "name": "英杰电气",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:53",
+      "hunan": true
+     },
+     {
+      "code": "603690",
+      "name": "至纯科技",
+      "boards": 1,
+      "reason": "芯源微",
+      "time": "13:53",
+      "hunan": false
+     },
+     {
+      "code": "688372",
+      "name": "伟测科技",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "13:57",
+      "hunan": false
+     },
+     {
+      "code": "000818",
+      "name": "航锦科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:57",
+      "hunan": true
+     },
+     {
+      "code": "000510",
+      "name": "新金路",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:58",
+      "hunan": true
+     },
+     {
+      "code": "002290",
+      "name": "禾盛新材",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:59",
+      "hunan": true
+     },
+     {
+      "code": "600206",
+      "name": "有研新材",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:59",
+      "hunan": true
+     },
+     {
+      "code": "688072",
+      "name": "拓荆科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "688072",
+      "name": "拓荆科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "688200",
+      "name": "华峰测控",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:01",
+      "hunan": true
+     },
+     {
+      "code": "300192",
+      "name": "科德教育",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:04",
+      "hunan": true
+     },
+     {
+      "code": "688530",
+      "name": "欧莱新材",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:05",
+      "hunan": true
+     },
+     {
+      "code": "000021",
+      "name": "深科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:06",
+      "hunan": true
+     },
+     {
+      "code": "603005",
+      "name": "晶方科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:10",
+      "hunan": true
+     },
+     {
+      "code": "688432",
+      "name": "有研硅",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:17",
+      "hunan": true
+     },
+     {
+      "code": "688362",
+      "name": "甬矽电子",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:17",
+      "hunan": true
+     },
+     {
+      "code": "002825",
+      "name": "纳尔股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:19",
+      "hunan": true
+     },
+     {
+      "code": "603407",
+      "name": "长裕集团",
+      "boards": 1,
+      "reason": "",
+      "time": "14:21",
+      "hunan": false
+     },
+     {
+      "code": "603375",
+      "name": "盛景微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:22",
+      "hunan": true
+     },
+     {
+      "code": "600667",
+      "name": "太极实业",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:24",
+      "hunan": true
+     },
+     {
+      "code": "300672",
+      "name": "国科微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:25",
+      "hunan": true
+     },
+     {
+      "code": "300480",
+      "name": "光力科技",
+      "boards": 1,
+      "reason": "",
+      "time": "14:25",
+      "hunan": false
+     },
+     {
+      "code": "603986",
+      "name": "兆易创新",
+      "boards": 1,
+      "reason": "",
+      "time": "14:26",
+      "hunan": false
+     },
+     {
+      "code": "688820",
+      "name": "盛合晶微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:26",
+      "hunan": true
+     },
+     {
+      "code": "603015",
+      "name": "弘讯科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:26",
+      "hunan": true
+     },
+     {
+      "code": "688515",
+      "name": "裕太微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:27",
+      "hunan": true
+     },
+     {
+      "code": "688515",
+      "name": "裕太微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:27",
+      "hunan": true
+     },
+     {
+      "code": "600460",
+      "name": "士兰微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:27",
+      "hunan": true
+     },
+     {
+      "code": "002213",
+      "name": "大为股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:31",
+      "hunan": true
+     },
+     {
+      "code": "688757",
+      "name": "胜科纳米",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:31",
+      "hunan": true
+     },
+     {
+      "code": "605255",
+      "name": "天普股份",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "14:36",
+      "hunan": false
+     },
+     {
+      "code": "688605",
+      "name": "先锋精科",
+      "boards": 1,
+      "reason": "",
+      "time": "14:38",
+      "hunan": false
+     },
+     {
+      "code": "688082",
+      "name": "盛美上海",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:38",
+      "hunan": true
+     },
+     {
+      "code": "688729",
+      "name": "屹唐股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:39",
+      "hunan": true
+     },
+     {
+      "code": "688545",
+      "name": "兴福电子",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:40",
+      "hunan": true
+     },
+     {
+      "code": "301611",
+      "name": "珂玛科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:43",
+      "hunan": true
+     },
+     {
+      "code": "002185",
+      "name": "华天科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:44",
+      "hunan": true
+     },
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:45",
+      "hunan": true
+     },
+     {
+      "code": "688019",
+      "name": "安集科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:46",
+      "hunan": true
+     },
+     {
+      "code": "688012",
+      "name": "中微公司",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "688610",
+      "name": "埃科光电",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:49",
+      "hunan": true
+     },
+     {
+      "code": "600651",
+      "name": "飞乐音响",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "14:50",
+      "hunan": false
+     },
+     {
+      "code": "688419",
+      "name": "耐科装备",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:51",
+      "hunan": true
+     },
+     {
+      "code": "688593",
+      "name": "新相微",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:52",
+      "hunan": true
+     },
+     {
+      "code": "301660",
+      "name": "粤芯半导体",
+      "boards": 1,
+      "reason": "",
+      "time": "14:52",
+      "hunan": false
+     },
+     {
+      "code": "002631",
+      "name": "德尔未来",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "002631",
+      "name": "德尔未来",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "002971",
+      "name": "和远气体",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:55",
+      "hunan": true
+     },
+     {
+      "code": "001212",
+      "name": "中旗新材",
+      "boards": 1,
+      "reason": "",
+      "time": "14:56",
+      "hunan": false
+     },
+     {
+      "code": "002647",
+      "name": "仁东控股",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "14:56",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "机器人",
+    "count": 66,
+    "amount": 364.0,
+    "stocks": [
+     {
+      "code": "603960",
+      "name": "克来机电",
+      "boards": 6,
+      "reason": "机器人",
+      "time": "13:10",
+      "hunan": true
+     },
+     {
+      "code": "002144",
+      "name": "宏达高科",
+      "boards": 3,
+      "reason": "机器人",
+      "time": "10:28",
+      "hunan": true
+     },
+     {
+      "code": "603051",
+      "name": "鹿山新材",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "603373",
+      "name": "安邦护卫",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "603608",
+      "name": "天创股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "002403",
+      "name": "爱仕达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:54",
+      "hunan": true
+     },
+     {
+      "code": "603009",
+      "name": "北特科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:27",
+      "hunan": true
+     },
+     {
+      "code": "301107",
+      "name": "瑜欣电子",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:36",
+      "hunan": true
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:38",
+      "hunan": true
+     },
+     {
+      "code": "001388",
+      "name": "信通电子",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "11:14",
+      "hunan": true
+     },
+     {
+      "code": "603305",
+      "name": "旭升集团",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "11:21",
+      "hunan": true
+     },
+     {
+      "code": "002406",
+      "name": "远东传动",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "603236",
+      "name": "移远通信",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "603236",
+      "name": "移远通信",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "000026",
+      "name": "飞亚达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "603119",
+      "name": "浙江荣泰",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:03",
+      "hunan": true
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "603990",
+      "name": "麦迪科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "603956",
+      "name": "威派格",
+      "boards": 1,
+      "reason": "1",
+      "time": "13:22",
+      "hunan": false
+     },
+     {
+      "code": "603400",
+      "name": "华之杰",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:23",
+      "hunan": true
+     },
+     {
+      "code": "001306",
+      "name": "夏厦精密",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:27",
+      "hunan": true
+     },
+     {
+      "code": "001326",
+      "name": "联域股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:29",
+      "hunan": false
+     },
+     {
+      "code": "001225",
+      "name": "和泰机电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:31",
+      "hunan": true
+     },
+     {
+      "code": "003021",
+      "name": "兆威机电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "002768",
+      "name": "国恩股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:38",
+      "hunan": true
+     },
+     {
+      "code": "300473",
+      "name": "德尔股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:40",
+      "hunan": true
+     },
+     {
+      "code": "002046",
+      "name": "国机精工",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:45",
+      "hunan": true
+     },
+     {
+      "code": "002988",
+      "name": "豪美新材",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:49",
+      "hunan": true
+     },
+     {
+      "code": "605118",
+      "name": "力鼎光电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:53",
+      "hunan": true
+     },
+     {
+      "code": "688827",
+      "name": "钶锐锶",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:55",
+      "hunan": true
+     },
+     {
+      "code": "603626",
+      "name": "科森科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "300508",
+      "name": "维宏股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "300508",
+      "name": "维宏股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:56",
+      "hunan": false
+     },
+     {
+      "code": "603893",
+      "name": "瑞芯微",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:58",
+      "hunan": true
+     },
+     {
+      "code": "603068",
+      "name": "博通集成",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:17",
+      "hunan": true
+     },
+     {
+      "code": "003033",
+      "name": "征和工业",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "002527",
+      "name": "新时达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "603683",
+      "name": "晶华新材",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:19",
+      "hunan": true
+     },
+     {
+      "code": "688585",
+      "name": "上纬新材",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "14:20",
+      "hunan": false
+     },
+     {
+      "code": "002779",
+      "name": "中坚科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "002979",
+      "name": "雷赛智能",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "603037",
+      "name": "凯众股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:23",
+      "hunan": true
+     },
+     {
+      "code": "002903",
+      "name": "宇环数控",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:24",
+      "hunan": true
+     },
+     {
+      "code": "002943",
+      "name": "宇晶股份",
+      "boards": 1,
+      "reason": "",
+      "time": "14:24",
+      "hunan": false
+     },
+     {
+      "code": "002921",
+      "name": "联诚精密",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:27",
+      "hunan": true
+     },
+     {
+      "code": "600071",
+      "name": "凤凰光学",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:28",
+      "hunan": true
+     },
+     {
+      "code": "603337",
+      "name": "杰克科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:28",
+      "hunan": true
+     },
+     {
+      "code": "600114",
+      "name": "东睦股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:31",
+      "hunan": true
+     },
+     {
+      "code": "603667",
+      "name": "五洲新春",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:32",
+      "hunan": true
+     },
+     {
+      "code": "603901",
+      "name": "永创智能",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:35",
+      "hunan": true
+     },
+     {
+      "code": "603997",
+      "name": "继峰股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:40",
+      "hunan": true
+     },
+     {
+      "code": "603033",
+      "name": "三维股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:42",
+      "hunan": true
+     },
+     {
+      "code": "803997",
+      "name": "还峰股伤份",
+      "boards": 1,
+      "reason": "",
+      "time": "",
+      "hunan": false
+     },
+     {
+      "code": "603033",
+      "name": "三维股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:42",
+      "hunan": true
+     },
+     {
+      "code": "603738",
+      "name": "泰晶科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:42",
+      "hunan": true
+     },
+     {
+      "code": "301086",
+      "name": "鸿富瀚",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:43",
+      "hunan": true
+     },
+     {
+      "code": "603319",
+      "name": "美湖股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:43",
+      "hunan": true
+     },
+     {
+      "code": "300461",
+      "name": "田中精机",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:45",
+      "hunan": true
+     },
+     {
+      "code": "603358",
+      "name": "华达科技",
+      "boards": 1,
+      "reason": "",
+      "time": "14:47",
+      "hunan": false
+     },
+     {
+      "code": "603859",
+      "name": "能科科技",
+      "boards": 1,
+      "reason": "1",
+      "time": "14:47",
+      "hunan": false
+     },
+     {
+      "code": "002850",
+      "name": "科达利",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "603895",
+      "name": "天永智能",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "003019",
+      "name": "宸展光电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:48",
+      "hunan": true
+     },
+     {
+      "code": "605389",
+      "name": "长龄液压",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:51",
+      "hunan": true
+     },
+     {
+      "code": "605208",
+      "name": "永茂泰",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:53",
+      "hunan": true
+     },
+     {
+      "code": "002048",
+      "name": "宁波华翔",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:53",
+      "hunan": true
+     },
+     {
+      "code": "002870",
+      "name": "香山股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:54",
+      "hunan": true
+     }
+    ],
+    "maxB": 6
+   },
+   {
+    "name": "光通信",
+    "count": 43,
+    "amount": 965.0,
+    "stocks": [
+     {
+      "code": "603203",
+      "name": "快克智能",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:29",
+      "hunan": true
+     },
+     {
+      "code": "300939",
+      "name": "秋田微",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "10:07",
+      "hunan": true
+     },
+     {
+      "code": "002897",
+      "name": "意华股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "10:30",
+      "hunan": true
+     },
+     {
+      "code": "002897",
+      "name": "意华股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "10:30",
+      "hunan": true
+     },
+     {
+      "code": "688195",
+      "name": "腾景科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "10:33",
+      "hunan": true
+     },
+     {
+      "code": "300862",
+      "name": "蓝盾光电",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "11:13",
+      "hunan": true
+     },
+     {
+      "code": "002025",
+      "name": "航天电器",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "002222",
+      "name": "福晶科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "688371",
+      "name": "菲沃泰",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:13",
+      "hunan": true
+     },
+     {
+      "code": "002281",
+      "name": "光迅科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:15",
+      "hunan": true
+     },
+     {
+      "code": "688205",
+      "name": "德科立",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "002384",
+      "name": "东山精密",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "688629",
+      "name": "华丰科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "002396",
+      "name": "星网锐捷",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:23",
+      "hunan": true
+     },
+     {
+      "code": "000988",
+      "name": "华工科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:24",
+      "hunan": true
+     },
+     {
+      "code": "688143",
+      "name": "长盈通",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:26",
+      "hunan": true
+     },
+     {
+      "code": "600330",
+      "name": "天通股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:34",
+      "hunan": true
+     },
+     {
+      "code": "003031",
+      "name": "中瓷电子",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "002957",
+      "name": "科瑞技术",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "600353",
+      "name": "旭光电子",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "001267",
+      "name": "汇绿生态",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:41",
+      "hunan": true
+     },
+     {
+      "code": "001267",
+      "name": "汇绿生态",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:41",
+      "hunan": true
+     },
+     {
+      "code": "688498",
+      "name": "源杰科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:42",
+      "hunan": true
+     },
+     {
+      "code": "603052",
+      "name": "可川科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:43",
+      "hunan": true
+     },
+     {
+      "code": "002655",
+      "name": "共达电声",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "688048",
+      "name": "长光华芯",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "13:58",
+      "hunan": true
+     },
+     {
+      "code": "601869",
+      "name": "长飞光纤",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "13:59",
+      "hunan": false
+     },
+     {
+      "code": "301172",
+      "name": "君逸数码",
+      "boards": 1,
+      "reason": "",
+      "time": "14:18",
+      "hunan": false
+     },
+     {
+      "code": "600683",
+      "name": "京投发展",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:19",
+      "hunan": true
+     },
+     {
+      "code": "600487",
+      "name": "亨通光电",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:22",
+      "hunan": true
+     },
+     {
+      "code": "688807",
+      "name": "优迅股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:24",
+      "hunan": true
+     },
+     {
+      "code": "603031",
+      "name": "安孚科技",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:30",
+      "hunan": true
+     },
+     {
+      "code": "600498",
+      "name": "烽火通信",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:33",
+      "hunan": true
+     },
+     {
+      "code": "603688",
+      "name": "石英股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "600105",
+      "name": "永鼎股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:43",
+      "hunan": true
+     },
+     {
+      "code": "603938",
+      "name": "三孚股份",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:46",
+      "hunan": true
+     },
+     {
+      "code": "300502",
+      "name": "新易盛",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "600345",
+      "name": "长江通信",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:48",
+      "hunan": true
+     },
+     {
+      "code": "688313",
+      "name": "仕佳光子",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "002491",
+      "name": "通鼎互联",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:55",
+      "hunan": true
+     },
+     {
+      "code": "002491",
+      "name": "通鼎互联",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:55",
+      "hunan": true
+     },
+     {
+      "code": "000070",
+      "name": "特发信息",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:56",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "华为昇腾",
+    "count": 34,
+    "amount": 264.0,
+    "stocks": [
+     {
+      "code": "002197",
+      "name": "证通电子",
+      "boards": 3,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000158",
+      "name": "常山北明",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000889",
+      "name": "中嘉博创",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002298",
+      "name": "中电鑫龙",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "003040",
+      "name": "楚天龙",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:43",
+      "hunan": true
+     },
+     {
+      "code": "002261",
+      "name": "拓维信息",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:56",
+      "hunan": true
+     },
+     {
+      "code": "002843",
+      "name": "泰嘉股份",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "11:17",
+      "hunan": true
+     },
+     {
+      "code": "600797",
+      "name": "浙大网新",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "000409",
+      "name": "云鼎科技",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "603220",
+      "name": "中贝通信",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 1,
+      "reason": "",
+      "time": "9:46",
+      "hunan": false
+     },
+     {
+      "code": "301178",
+      "name": "天亿马",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:53",
+      "hunan": true
+     },
+     {
+      "code": "300047",
+      "name": "天源迪科",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:56",
+      "hunan": true
+     },
+     {
+      "code": "000062",
+      "name": "深圳华强",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:58",
+      "hunan": true
+     },
+     {
+      "code": "002855",
+      "name": "捷荣技术",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:59",
+      "hunan": true
+     },
+     {
+      "code": "603421",
+      "name": "鼎信通讯",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:59",
+      "hunan": true
+     },
+     {
+      "code": "603421",
+      "name": "鼎信通讯",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:59",
+      "hunan": true
+     },
+     {
+      "code": "300339",
+      "name": "润和软件",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:00",
+      "hunan": true
+     },
+     {
+      "code": "603496",
+      "name": "恒为科技",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:03",
+      "hunan": true
+     },
+     {
+      "code": "000034",
+      "name": "神州数码",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:06",
+      "hunan": true
+     },
+     {
+      "code": "002368",
+      "name": "太极股份",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:09",
+      "hunan": true
+     },
+     {
+      "code": "600410",
+      "name": "华胜天成",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:11",
+      "hunan": true
+     },
+     {
+      "code": "300925",
+      "name": "法本信息",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:18",
+      "hunan": true
+     },
+     {
+      "code": "003007",
+      "name": "直真科技",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:35",
+      "hunan": true
+     },
+     {
+      "code": "603912",
+      "name": "佳力图",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "10:36",
+      "hunan": true
+     },
+     {
+      "code": "301316",
+      "name": "慧博云通",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "11:02",
+      "hunan": true
+     },
+     {
+      "code": "603138",
+      "name": "海量数据",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "11:09",
+      "hunan": true
+     },
+     {
+      "code": "301391",
+      "name": "卡莱特",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "11:17",
+      "hunan": true
+     },
+     {
+      "code": "301236",
+      "name": "软通动力",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "300663",
+      "name": "科蓝软件",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "688343",
+      "name": "云天励飞",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "13:27",
+      "hunan": true
+     },
+     {
+      "code": "300598",
+      "name": "诚迈科技",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "13:34",
+      "hunan": true
+     },
+     {
+      "code": "000066",
+      "name": "中国长城",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "14:44",
+      "hunan": true
+     },
+     {
+      "code": "603296",
+      "name": "华勤技术",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "14:46",
+      "hunan": true
+     },
+     {
+      "code": "002819",
+      "name": "东方中科",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "14:50",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "云计算数据中心",
+    "count": 33,
+    "amount": 224.0,
+    "stocks": [
+     {
+      "code": "002713",
+      "name": "东易日盛",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "13:03",
+      "hunan": true
+     },
+     {
+      "code": "600589",
+      "name": "大位科技",
+      "boards": 1,
+      "reason": "云计算数据中心B湖南",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "605168",
+      "name": "三人行",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "9:37",
+      "hunan": true
+     },
+     {
+      "code": "002272",
+      "name": "川润股份",
+      "boards": 1,
+      "reason": "",
+      "time": "10:30",
+      "hunan": false
+     },
+     {
+      "code": "600162",
+      "name": "香江控股",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "10:40",
+      "hunan": true
+     },
+     {
+      "code": "600186",
+      "name": "莲花控股",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "11:23",
+      "hunan": true
+     },
+     {
+      "code": "002929",
+      "name": "润建股份",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "11:27",
+      "hunan": true
+     },
+     {
+      "code": "002123",
+      "name": "梦网科技",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "605318",
+      "name": "法狮龙",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "13:01",
+      "hunan": true
+     },
+     {
+      "code": "000948",
+      "name": "南天信息",
+      "boards": 1,
+      "reason": "竞业达",
+      "time": "13:17",
+      "hunan": false
+     },
+     {
+      "code": "601789",
+      "name": "宁波建工",
+      "boards": 1,
+      "reason": "1",
+      "time": "13:24",
+      "hunan": false
+     },
+     {
+      "code": "600666",
+      "name": "奥瑞德",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "13:32",
+      "hunan": true
+     },
+     {
+      "code": "603629",
+      "name": "利通电子",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "605289",
+      "name": "罗曼股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:59",
+      "hunan": false
+     },
+     {
+      "code": "001393",
+      "name": "维通利",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "001339",
+      "name": "智微智能",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:11",
+      "hunan": true
+     },
+     {
+      "code": "301396",
+      "name": "宏景科技",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "001339",
+      "name": "智微智能",
+      "boards": 1,
+      "reason": "TGB湖南",
+      "time": "14:11",
+      "hunan": false
+     },
+     {
+      "code": "301396",
+      "name": "宏景科技",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "002730",
+      "name": "电光科技",
+      "boards": 1,
+      "reason": "",
+      "time": "14:23",
+      "hunan": false
+     },
+     {
+      "code": "002851",
+      "name": "麦格米特",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:30",
+      "hunan": true
+     },
+     {
+      "code": "603322",
+      "name": "超讯科技",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:31",
+      "hunan": true
+     },
+     {
+      "code": "002885",
+      "name": "京泉华",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "002152",
+      "name": "广电运通",
+      "boards": 1,
+      "reason": "B湖南",
+      "time": "14:37",
+      "hunan": false
+     },
+     {
+      "code": "000032",
+      "name": "深桑达A",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:39",
+      "hunan": true
+     },
+     {
+      "code": "002335",
+      "name": "科华数据",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "603045",
+      "name": "福达合金",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "300870",
+      "name": "欧陆通",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:48",
+      "hunan": true
+     },
+     {
+      "code": "603380",
+      "name": "易德龙",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:48",
+      "hunan": true
+     },
+     {
+      "code": "600602",
+      "name": "云赛智联",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:51",
+      "hunan": true
+     },
+     {
+      "code": "002575",
+      "name": "群兴玩具",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:55",
+      "hunan": true
+     },
+     {
+      "code": "603285",
+      "name": "键邦股份",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "14:56",
+      "hunan": true
+     },
+     {
+      "code": "603019",
+      "name": "中科曙光",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "15:00",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "PCB板",
+    "count": 23,
+    "amount": 534.0,
+    "stocks": [
+     {
+      "code": "603386",
+      "name": "骏亚科技",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "9:44",
+      "hunan": true
+     },
+     {
+      "code": "002815",
+      "name": "崇达技术",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "14:10",
+      "hunan": true
+     },
+     {
+      "code": "002916",
+      "name": "深南电路",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "11:17",
+      "hunan": true
+     },
+     {
+      "code": "002916",
+      "name": "深南电路",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "11:17",
+      "hunan": true
+     },
+     {
+      "code": "603186",
+      "name": "华正新材",
+      "boards": 1,
+      "reason": "1",
+      "time": "13:00",
+      "hunan": false
+     },
+     {
+      "code": "603936",
+      "name": "博敏电子",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "002008",
+      "name": "大族激光",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "601208",
+      "name": "东材科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "001389",
+      "name": "广合科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:35",
+      "hunan": true
+     },
+     {
+      "code": "603256",
+      "name": "宏和科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "603459",
+      "name": "红板科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:49",
+      "hunan": true
+     },
+     {
+      "code": "603228",
+      "name": "景旺电子",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:05",
+      "hunan": true
+     },
+     {
+      "code": "003036",
+      "name": "泰坦股份",
+      "boards": 1,
+      "reason": "1",
+      "time": "14:20",
+      "hunan": false
+     },
+     {
+      "code": "600183",
+      "name": "生益科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:23",
+      "hunan": true
+     },
+     {
+      "code": "002636",
+      "name": "金安国纪",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:26",
+      "hunan": true
+     },
+     {
+      "code": "000657",
+      "name": "中钨高新",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "002913",
+      "name": "奥士康",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "14:34",
+      "hunan": false
+     },
+     {
+      "code": "603002",
+      "name": "宏昌电子",
+      "boards": 1,
+      "reason": "",
+      "time": "14:40",
+      "hunan": false
+     },
+     {
+      "code": "002938",
+      "name": "鹏鼎控股",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:41",
+      "hunan": true
+     },
+     {
+      "code": "002463",
+      "name": "沪电股份",
+      "boards": 1,
+      "reason": "1",
+      "time": "14:44",
+      "hunan": false
+     },
+     {
+      "code": "600176",
+      "name": "中国巨石",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:44",
+      "hunan": true
+     },
+     {
+      "code": "002552",
+      "name": "宝鼎科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:50",
+      "hunan": true
+     },
+     {
+      "code": "002552",
+      "name": "宝鼎科技",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:50",
+      "hunan": true
+     },
+     {
+      "code": "603175",
+      "name": "超颖电子",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "14:56",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "光刻机",
+    "count": 14,
+    "amount": 109.0,
+    "stocks": [
+     {
+      "code": "603030",
+      "name": "全筑股份",
+      "boards": 4,
+      "reason": "光刻机",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002453",
+      "name": "华软科技",
+      "boards": 2,
+      "reason": "光刻机",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "600619",
+      "name": "海立股份",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "10:16",
+      "hunan": true
+     },
+     {
+      "code": "000859",
+      "name": "国风新材",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "10:17",
+      "hunan": true
+     },
+     {
+      "code": "603297",
+      "name": "永新光学",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "002338",
+      "name": "奥普光电",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "600895",
+      "name": "张江高科",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "13:57",
+      "hunan": true
+     },
+     {
+      "code": "600850",
+      "name": "电科数字",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "14:15",
+      "hunan": true
+     },
+     {
+      "code": "301421",
+      "name": "波长光电",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "688502",
+      "name": "茂莱光学",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "14:41",
+      "hunan": true
+     },
+     {
+      "code": "002889",
+      "name": "东方嘉盛",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "603931",
+      "name": "格林达",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "14:49",
+      "hunan": true
+     },
+     {
+      "code": "603078",
+      "name": "江化微",
+      "boards": 1,
+      "reason": "光刻机",
+      "time": "14:49",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "航天",
+    "count": 5,
+    "amount": 29.0,
+    "stocks": [
+     {
+      "code": "002565",
+      "name": "顺灏股份",
+      "boards": 2,
+      "reason": "航天",
+      "time": "14:32",
+      "hunan": true
+     },
+     {
+      "code": "603680",
+      "name": "今创集团",
+      "boards": 1,
+      "reason": "航天",
+      "time": "11:02",
+      "hunan": true
+     },
+     {
+      "code": "688636",
+      "name": "智明达",
+      "boards": 1,
+      "reason": "航天",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "603679",
+      "name": "华体科技",
+      "boards": 1,
+      "reason": "航天",
+      "time": "14:22",
+      "hunan": true
+     },
+     {
+      "code": "300943",
+      "name": "春晖智控",
+      "boards": 1,
+      "reason": "航天",
+      "time": "14:42",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2x4h5wSnfzR",
+  "via": "tgb",
+  "postTime": "11.27湖南人消息汇总+晚间消息汇总",
+  "boards": 398
+ },
+ "20261130": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 55,
+    "amount": 492.0,
+    "stocks": [
+     {
+      "code": "603373",
+      "name": "安邦护卫",
+      "boards": 3,
+      "reason": "机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "603051",
+      "name": "鹿山新材",
+      "boards": 3,
+      "reason": "",
+      "time": "9:46",
+      "hunan": true
+     },
+     {
+      "code": "603608",
+      "name": "天创股份",
+      "boards": 2,
+      "reason": "@TGB湖南",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000026",
+      "name": "飞亚达",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "boards": 2,
+      "reason": "",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "003033",
+      "name": "征和工业",
+      "boards": 2,
+      "reason": "",
+      "time": "9:35",
+      "hunan": true
+     },
+     {
+      "code": "603009",
+      "name": "北特科技",
+      "boards": 1,
+      "reason": "",
+      "time": "9:48",
+      "hunan": false
+     },
+     {
+      "code": "003033",
+      "name": "征和工业",
+      "boards": 2,
+      "reason": "北特科技",
+      "time": "9:35",
+      "hunan": true
+     },
+     {
+      "code": "603956",
+      "name": "威派格",
+      "boards": 2,
+      "reason": "",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "603626",
+      "name": "科森科技",
+      "boards": 2,
+      "reason": "@TGB湖南",
+      "time": "10:12",
+      "hunan": true
+     },
+     {
+      "code": "001306",
+      "name": "夏厦精密",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "10:14",
+      "hunan": true
+     },
+     {
+      "code": "002403",
+      "name": "爱仕达",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "10:14",
+      "hunan": true
+     },
+     {
+      "code": "603119",
+      "name": "浙江荣泰",
+      "boards": 2,
+      "reason": "",
+      "time": "10:37",
+      "hunan": true
+     },
+     {
+      "code": "003021",
+      "name": "兆威机电",
+      "boards": 2,
+      "reason": "",
+      "time": "10:42",
+      "hunan": true
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 2,
+      "reason": "",
+      "time": "10:47",
+      "hunan": true
+     },
+     {
+      "code": "603236",
+      "name": "移远通信",
+      "boards": 2,
+      "reason": "@TGB湖南",
+      "time": "10:50",
+      "hunan": true
+     },
+     {
+      "code": "603990",
+      "name": "麦迪科技",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "11:07",
+      "hunan": true
+     },
+     {
+      "code": "002046",
+      "name": "国机精工",
+      "boards": 2,
+      "reason": "",
+      "time": "11:13",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 2,
+      "reason": "模塑科技",
+      "time": "13:21",
+      "hunan": true
+     },
+     {
+      "code": "300843",
+      "name": "胜蓝股份",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:38",
+      "hunan": true
+     },
+     {
+      "code": "002048",
+      "name": "宁波华翔",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:40",
+      "hunan": true
+     },
+     {
+      "code": "603667",
+      "name": "五洲新春",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:43",
+      "hunan": true
+     },
+     {
+      "code": "600114",
+      "name": "东睦股份",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:49",
+      "hunan": true
+     },
+     {
+      "code": "300461",
+      "name": "田中精机",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "603683",
+      "name": "晶华新材",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:13",
+      "hunan": true
+     },
+     {
+      "code": "603893",
+      "name": "瑞芯微",
+      "boards": 2,
+      "reason": "@TGB湖南",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "603893",
+      "name": "瑞芯微",
+      "boards": 2,
+      "reason": "@TGB湖南",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "605118",
+      "name": "力鼎光电",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "002979",
+      "name": "雷赛智能",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:22",
+      "hunan": true
+     },
+     {
+      "code": "002779",
+      "name": "中坚科技",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:30",
+      "hunan": true
+     },
+     {
+      "code": "603337",
+      "name": "杰克科技",
+      "boards": 2,
+      "reason": "",
+      "time": "14:45",
+      "hunan": true
+     },
+     {
+      "code": "300695",
+      "name": "兆丰股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:40",
+      "hunan": true
+     },
+     {
+      "code": "605018",
+      "name": "长华集团",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "10:05",
+      "hunan": true
+     },
+     {
+      "code": "603686",
+      "name": "福龙马",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:29",
+      "hunan": true
+     },
+     {
+      "code": "600560",
+      "name": "金自天正",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:33",
+      "hunan": true
+     },
+     {
+      "code": "002931",
+      "name": "锋龙股份",
+      "boards": 1,
+      "reason": "",
+      "time": "10:47",
+      "hunan": true
+     },
+     {
+      "code": "605133",
+      "name": "嵘泰股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:55",
+      "hunan": true
+     },
+     {
+      "code": "300652",
+      "name": "雷迪克",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:57",
+      "hunan": true
+     },
+     {
+      "code": "000559",
+      "name": "万向钱潮",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:58",
+      "hunan": true
+     },
+     {
+      "code": "603007",
+      "name": "顺景科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:59",
+      "hunan": true
+     },
+     {
+      "code": "605288",
+      "name": "凯迪股份",
+      "boards": 1,
+      "reason": "1",
+      "time": "11:09",
+      "hunan": false
+     },
+     {
+      "code": "002535",
+      "name": "林州重机",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "001239",
+      "name": "永达股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:01",
+      "hunan": true
+     },
+     {
+      "code": "300984",
+      "name": "金沃股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:38",
+      "hunan": true
+     },
+     {
+      "code": "300115",
+      "name": "长盈精密",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:48",
+      "hunan": true
+     },
+     {
+      "code": "002026",
+      "name": "山东威达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:50",
+      "hunan": true
+     },
+     {
+      "code": "002747",
+      "name": "埃斯顿",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:53",
+      "hunan": true
+     },
+     {
+      "code": "002747",
+      "name": "埃斯顿",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:53",
+      "hunan": true
+     },
+     {
+      "code": "688071",
+      "name": "华依科技",
+      "boards": 1,
+      "reason": "",
+      "time": "14:16",
+      "hunan": false
+     },
+     {
+      "code": "603179",
+      "name": "新泉股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:17",
+      "hunan": true
+     },
+     {
+      "code": "301313",
+      "name": "凡拓数创",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "300720",
+      "name": "海川智能",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:21",
+      "hunan": true
+     },
+     {
+      "code": "600699",
+      "name": "均胜电子",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:25",
+      "hunan": true
+     },
+     {
+      "code": "603728",
+      "name": "鸣志电器",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:32",
+      "hunan": true
+     },
+     {
+      "code": "603286",
+      "name": "日盈电子",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:33",
+      "hunan": true
+     },
+     {
+      "code": "301550",
+      "name": "斯菱智驱",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:52",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "国产芯片",
+    "count": 32,
+    "amount": 758.0,
+    "stocks": [
+     {
+      "code": "600520",
+      "name": "三佳科技",
+      "boards": 3,
+      "reason": "",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002081",
+      "name": "金螳螂",
+      "boards": 3,
+      "reason": "国产芯片",
+      "time": "10:03",
+      "hunan": true
+     },
+     {
+      "code": "605178",
+      "name": "时空科技",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603061",
+      "name": "金海通",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "688535",
+      "name": "华海诚科",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "9:41",
+      "hunan": true
+     },
+     {
+      "code": "002436",
+      "name": "兴森科技",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "10:50",
+      "hunan": true
+     },
+     {
+      "code": "002119",
+      "name": "康强电子",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "10:50",
+      "hunan": true
+     },
+     {
+      "code": "600246",
+      "name": "万通发展",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "11:06",
+      "hunan": true
+     },
+     {
+      "code": "002409",
+      "name": "雅克科技",
+      "boards": 1,
+      "reason": "",
+      "time": "",
+      "hunan": false
+     },
+     {
+      "code": "600246",
+      "name": "万通发展",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "11:06",
+      "hunan": true
+     },
+     {
+      "code": "002409",
+      "name": "雅克科技",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:34",
+      "hunan": true
+     },
+     {
+      "code": "600584",
+      "name": "长电科技",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:37",
+      "hunan": true
+     },
+     {
+      "code": "300567",
+      "name": "精测电子",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:43",
+      "hunan": true
+     },
+     {
+      "code": "605358",
+      "name": "立昂微",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "001309",
+      "name": "德明利",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "000510",
+      "name": "新金路",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:45",
+      "hunan": true
+     },
+     {
+      "code": "600641",
+      "name": "先导基电",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "13:54",
+      "hunan": true
+     },
+     {
+      "code": "603283",
+      "name": "赛腾股份",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "603163",
+      "name": "圣晖集成",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:03",
+      "hunan": true
+     },
+     {
+      "code": "688627",
+      "name": "精智达",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:03",
+      "hunan": true
+     },
+     {
+      "code": "603663",
+      "name": "三祥新材",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:05",
+      "hunan": true
+     },
+     {
+      "code": "002971",
+      "name": "和远气体",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:12",
+      "hunan": true
+     },
+     {
+      "code": "002371",
+      "name": "北方华创",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "002156",
+      "name": "通富微电",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:17",
+      "hunan": true
+     },
+     {
+      "code": "002290",
+      "name": "禾盛新材",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "603929",
+      "name": "亚翔集成",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "688820",
+      "name": "盛合晶微",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:47",
+      "hunan": true
+     },
+     {
+      "code": "002631",
+      "name": "德尔未来",
+      "boards": 2,
+      "reason": "国产芯片",
+      "time": "14:51",
+      "hunan": true
+     },
+     {
+      "code": "688179",
+      "name": "阿拉丁",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:10",
+      "hunan": true
+     },
+     {
+      "code": "688179",
+      "name": "阿拉丁",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:10",
+      "hunan": true
+     },
+     {
+      "code": "300873",
+      "name": "海晨股份",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "300901",
+      "name": "中胤科技",
+      "boards": 1,
+      "reason": "国产芯片",
+      "time": "13:56",
+      "hunan": true
+     },
+     {
+      "code": "603516",
+      "name": "淳中科技",
+      "boards": 1,
+      "reason": "@TGI",
+      "time": "14:27",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "华为昇腾",
+    "count": 24,
+    "amount": 149.0,
+    "stocks": [
+     {
+      "code": "002197",
+      "name": "证通电子",
+      "boards": 4,
+      "reason": "",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000158",
+      "name": "常山北明",
+      "boards": 3,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000889",
+      "name": "中嘉博创",
+      "boards": 3,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002261",
+      "name": "拓维信息",
+      "boards": 3,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002298",
+      "name": "中电鑫龙",
+      "boards": 3,
+      "reason": "华为昇腾",
+      "time": "9:45",
+      "hunan": true
+     },
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "600410",
+      "name": "华胜天成",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "300047",
+      "name": "天源迪科",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "603220",
+      "name": "中贝通信",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000409",
+      "name": "云鼎科技",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "000062",
+      "name": "深圳华强",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "301316",
+      "name": "慧博云通",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002368",
+      "name": "太极股份",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603421",
+      "name": "鼎信通讯",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "600797",
+      "name": "浙大网新",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "300925",
+      "name": "法本信息",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "300925",
+      "name": "法本信息",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "603496",
+      "name": "恒为科技",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "300663",
+      "name": "科蓝软件",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "10:13",
+      "hunan": true
+     },
+     {
+      "code": "688636",
+      "name": "智明达",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "10:35",
+      "hunan": true
+     },
+     {
+      "code": "002947",
+      "name": "恒铭达",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "10:37",
+      "hunan": true
+     },
+     {
+      "code": "301391",
+      "name": "卡莱特",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "11:08",
+      "hunan": true
+     },
+     {
+      "code": "300339",
+      "name": "润和软件",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "11:13",
+      "hunan": true
+     },
+     {
+      "code": "002990",
+      "name": "盛视科技",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "13:43",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "光通信",
+    "count": 21,
+    "amount": 578.0,
+    "stocks": [
+     {
+      "code": "002897",
+      "name": "意华股份",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002281",
+      "name": "光迅科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "9:48",
+      "hunan": true
+     },
+     {
+      "code": "603306",
+      "name": "华懋科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "10:20",
+      "hunan": true
+     },
+     {
+      "code": "002222",
+      "name": "福晶科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "10:48",
+      "hunan": true
+     },
+     {
+      "code": "002957",
+      "name": "科瑞技术",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "11:06",
+      "hunan": true
+     },
+     {
+      "code": "601869",
+      "name": "长飞光纤",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "11:12",
+      "hunan": true
+     },
+     {
+      "code": "688629",
+      "name": "华丰科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:40",
+      "hunan": true
+     },
+     {
+      "code": "000988",
+      "name": "华工科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:49",
+      "hunan": true
+     },
+     {
+      "code": "600330",
+      "name": "天通股份",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:49",
+      "hunan": true
+     },
+     {
+      "code": "603773",
+      "name": "沃格光电",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:50",
+      "hunan": true
+     },
+     {
+      "code": "688195",
+      "name": "腾景科技",
+      "boards": 1,
+      "reason": "",
+      "time": "13:51",
+      "hunan": false
+     },
+     {
+      "code": "603773",
+      "name": "沃格光电",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:50",
+      "hunan": true
+     },
+     {
+      "code": "688195",
+      "name": "腾景科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:51",
+      "hunan": true
+     },
+     {
+      "code": "600353",
+      "name": "旭光电子",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "13:55",
+      "hunan": true
+     },
+     {
+      "code": "688485",
+      "name": "九州一轨",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:02",
+      "hunan": true
+     },
+     {
+      "code": "002384",
+      "name": "东山精密",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:05",
+      "hunan": true
+     },
+     {
+      "code": "003031",
+      "name": "中瓷电子",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:06",
+      "hunan": true
+     },
+     {
+      "code": "603052",
+      "name": "可川科技",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "600105",
+      "name": "永鼎股份",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:33",
+      "hunan": true
+     },
+     {
+      "code": "600487",
+      "name": "亨通光电",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:41",
+      "hunan": true
+     },
+     {
+      "code": "002025",
+      "name": "航天电器",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:42",
+      "hunan": true
+     },
+     {
+      "code": "600498",
+      "name": "烽火通信",
+      "boards": 2,
+      "reason": "光通信",
+      "time": "14:44",
+      "hunan": true
+     },
+     {
+      "code": "002902",
+      "name": "铭普光磁",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "14:11",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "PCB板",
+    "count": 10,
+    "amount": 245.0,
+    "stocks": [
+     {
+      "code": "603386",
+      "name": "骏亚科技",
+      "boards": 3,
+      "reason": "",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603186",
+      "name": "华正新材",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "9:45",
+      "hunan": true
+     },
+     {
+      "code": "002008",
+      "name": "大族激光",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "601208",
+      "name": "东材科技",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "603256",
+      "name": "宏和科技",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "13:22",
+      "hunan": true
+     },
+     {
+      "code": "603124",
+      "name": "江南新材",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "13:58",
+      "hunan": true
+     },
+     {
+      "code": "002916",
+      "name": "深南电路",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "14:02",
+      "hunan": true
+     },
+     {
+      "code": "600183",
+      "name": "生益科技",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "14:22",
+      "hunan": true
+     },
+     {
+      "code": "600183",
+      "name": "生益科技",
+      "boards": 2,
+      "reason": "PCB板",
+      "time": "14:22",
+      "hunan": true
+     },
+     {
+      "code": "603226",
+      "name": "菲林格尔",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "600545",
+      "name": "卓郎智能",
+      "boards": 1,
+      "reason": "PCB板",
+      "time": "13:22",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "云计算数据中心",
+    "count": 10,
+    "amount": 115.0,
+    "stocks": [
+     {
+      "code": "600589",
+      "name": "大位科技",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "002272",
+      "name": "川润股份",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "10:48",
+      "hunan": true
+     },
+     {
+      "code": "001339",
+      "name": "智微智能",
+      "boards": 2,
+      "reason": "云计算数据中心B湖南",
+      "time": "10:48",
+      "hunan": true
+     },
+     {
+      "code": "603629",
+      "name": "利通电子",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "10:53",
+      "hunan": true
+     },
+     {
+      "code": "002929",
+      "name": "润建股份",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "14:02",
+      "hunan": true
+     },
+     {
+      "code": "001393",
+      "name": "维通利",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "14:14",
+      "hunan": true
+     },
+     {
+      "code": "600186",
+      "name": "莲花控股",
+      "boards": 2,
+      "reason": "云计算数据中心",
+      "time": "14:38",
+      "hunan": true
+     },
+     {
+      "code": "002792",
+      "name": "通宇通讯",
+      "boards": 1,
+      "reason": "云计算数据中心",
+      "time": "11:26",
+      "hunan": true
+     },
+     {
+      "code": "002849",
+      "name": "威星智能",
+      "boards": 1,
+      "reason": "",
+      "time": "14:41",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "工业母机",
+    "count": 7,
+    "amount": 38.0,
+    "stocks": [
+     {
+      "code": "688827",
+      "name": "钶锐锶",
+      "boards": 2,
+      "reason": "工业母机",
+      "time": "9:54",
+      "hunan": true
+     },
+     {
+      "code": "002248",
+      "name": "华东数控",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "10:05",
+      "hunan": true
+     },
+     {
+      "code": "300946",
+      "name": "恒而达",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "10:07",
+      "hunan": true
+     },
+     {
+      "code": "000410",
+      "name": "沈阳机床",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "10:07",
+      "hunan": true
+     },
+     {
+      "code": "300607",
+      "name": "拓斯达",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "10:18",
+      "hunan": true
+     },
+     {
+      "code": "002892",
+      "name": "科力尔",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "10:46",
+      "hunan": true
+     },
+     {
+      "code": "002892",
+      "name": "科力尔",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "10:46",
+      "hunan": true
+     },
+     {
+      "code": "000837",
+      "name": "秦川机床",
+      "boards": 1,
+      "reason": "工业母机",
+      "time": "14:48",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "被动元件",
+    "count": 5,
+    "amount": 41.0,
+    "stocks": [
+     {
+      "code": "000962",
+      "name": "东方钽业",
+      "boards": 2,
+      "reason": "被动元件",
+      "time": "13:54",
+      "hunan": true
+     },
+     {
+      "code": "002484",
+      "name": "江海股份",
+      "boards": 2,
+      "reason": "被动元件",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "605376",
+      "name": "博迁新材",
+      "boards": 2,
+      "reason": "被动元件",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "603500",
+      "name": "祥和实业",
+      "boards": 1,
+      "reason": "被动元件",
+      "time": "9:41",
+      "hunan": true
+     },
+     {
+      "code": "603435",
+      "name": "嘉德利",
+      "boards": 1,
+      "reason": "被动元件",
+      "time": "14:44",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "短剧",
+    "count": 5,
+    "amount": 39.0,
+    "stocks": [
+     {
+      "code": "603636",
+      "name": "南威软件",
+      "boards": 2,
+      "reason": "短剧",
+      "time": "13:40",
+      "hunan": true
+     },
+     {
+      "code": "601595",
+      "name": "上海电影",
+      "boards": 1,
+      "reason": "短剧",
+      "time": "11:06",
+      "hunan": true
+     },
+     {
+      "code": "002905",
+      "name": "金逸影视",
+      "boards": 1,
+      "reason": "短剧",
+      "time": "11:16",
+      "hunan": true
+     },
+     {
+      "code": "605287",
+      "name": "德才股份",
+      "boards": 1,
+      "reason": "短剧",
+      "time": "14:00",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2x9dXDExEj4",
+  "via": "tgb",
+  "postTime": "11.30湖南人消息汇总+晚间消息汇总",
+  "boards": 360
+ },
+ "20261201": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 10,
+    "amount": 41.0,
+    "stocks": [
+     {
+      "code": "603373",
+      "name": "安邦护卫",
+      "boards": 4,
+      "reason": "安防机器人",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "603608",
+      "name": "天创股份",
+      "boards": 3,
+      "reason": "",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000026",
+      "name": "飞亚达",
+      "boards": 3,
+      "reason": "灵巧手精密结构件",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603009",
+      "name": "北特科技",
+      "boards": 3,
+      "reason": "",
+      "time": "14:48",
+      "hunan": true
+     },
+     {
+      "code": "300984",
+      "name": "金沃股份",
+      "boards": 2,
+      "reason": "人形机器人 (丝杠)",
+      "time": "13:47",
+      "hunan": true
+     },
+     {
+      "code": "002265",
+      "name": "建设工业",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "002076",
+      "name": "星光股份",
+      "boards": 1,
+      "reason": "物理AI(数据采集)",
+      "time": "10:15",
+      "hunan": true
+     },
+     {
+      "code": "002105",
+      "name": "信隆健康",
+      "boards": 1,
+      "reason": "",
+      "time": "10:15",
+      "hunan": false
+     },
+     {
+      "code": "002943",
+      "name": "宇晶股份",
+      "boards": 1,
+      "reason": "",
+      "time": "10:18",
+      "hunan": true
+     },
+     {
+      "code": "000544",
+      "name": "中原环保",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "11:12",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "合成生物",
+    "count": 6,
+    "amount": 7.0,
+    "stocks": [
+     {
+      "code": "603739",
+      "name": "蔚蓝生物",
+      "boards": 3,
+      "reason": "酶制剂",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "600165",
+      "name": "宁科生物",
+      "boards": 2,
+      "reason": "合成生物",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "000504",
+      "name": "南华生物",
+      "boards": 1,
+      "reason": "细胞医疗",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "002868",
+      "name": "绿康生化",
+      "boards": 1,
+      "reason": "合成生物",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "000518",
+      "name": "四环生物",
+      "boards": 1,
+      "reason": "生物医药",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "002166",
+      "name": "莱茵生物",
+      "boards": 1,
+      "reason": "合成生物",
+      "time": "14:38",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "入月费",
+    "count": 5,
+    "amount": 22.0,
+    "stocks": [
+     {
+      "code": "000716",
+      "name": "黑芝麻",
+      "boards": 2,
+      "reason": "黑芝麻糊",
+      "time": "10:15",
+      "hunan": true
+     },
+     {
+      "code": "603711",
+      "name": "香飘飘",
+      "boards": 1,
+      "reason": "奶茶饮料",
+      "time": "10:21",
+      "hunan": true
+     },
+     {
+      "code": "001318",
+      "name": "阳光乳业",
+      "boards": 1,
+      "reason": "乳制品",
+      "time": "10:36",
+      "hunan": true
+     },
+     {
+      "code": "000995",
+      "name": "皇台酒业",
+      "boards": 1,
+      "reason": "白酒酿造",
+      "time": "13:11",
+      "hunan": true
+     },
+     {
+      "code": "605003",
+      "name": "众望布艺",
+      "boards": 1,
+      "reason": "中高档装饰面料",
+      "time": "14:22",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xaSKVUeCKw",
+  "via": "tgb",
+  "postTime": "12.1湖南人消息汇总+晚间消息汇总",
+  "boards": 83
+ },
+ "20261202": {
+  "themes": [
+   {
+    "name": "华为+算力",
+    "count": 23,
+    "amount": 397.0,
+    "stocks": [
+     {
+      "code": "002197",
+      "name": "证通电子",
+      "boards": 6,
+      "reason": "",
+      "time": "14:53",
+      "hunan": true
+     },
+     {
+      "code": "000158",
+      "name": "常山北明",
+      "boards": 5,
+      "reason": "",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002261",
+      "name": "拓维信息",
+      "boards": 5,
+      "reason": "华为昇腾",
+      "time": "11:27",
+      "hunan": true
+     },
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 1,
+      "reason": "GB湖南",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "003007",
+      "name": "直真科技",
+      "boards": 1,
+      "reason": "",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000034",
+      "name": "神州数码",
+      "boards": 1,
+      "reason": "",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603887",
+      "name": "城地香江",
+      "boards": 1,
+      "reason": "算力(华为)",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603206",
+      "name": "嘉环科技",
+      "boards": 1,
+      "reason": "算力+华为",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "000409",
+      "name": "云鼎科技",
+      "boards": 1,
+      "reason": "",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "600839",
+      "name": "四川长虹",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "10:04",
+      "hunan": true
+     },
+     {
+      "code": "603496",
+      "name": "恒为科技",
+      "boards": 1,
+      "reason": "",
+      "time": "10:35",
+      "hunan": true
+     },
+     {
+      "code": "000062",
+      "name": "深圳华强",
+      "boards": 1,
+      "reason": "",
+      "time": "11:01",
+      "hunan": true
+     },
+     {
+      "code": "300541",
+      "name": "先进数通",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "11:12",
+      "hunan": true
+     },
+     {
+      "code": "300270",
+      "name": "中威电子",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "11:13",
+      "hunan": true
+     },
+     {
+      "code": "002331",
+      "name": "皖通科技",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "11:25",
+      "hunan": true
+     },
+     {
+      "code": "002065",
+      "name": "东华软件",
+      "boards": 1,
+      "reason": "",
+      "time": "11:25",
+      "hunan": true
+     },
+     {
+      "code": "002436",
+      "name": "兴森科技",
+      "boards": 1,
+      "reason": "",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "688636",
+      "name": "智明达",
+      "boards": 1,
+      "reason": "",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "688636",
+      "name": "智明达",
+      "boards": 1,
+      "reason": "",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "603881",
+      "name": "数据港",
+      "boards": 1,
+      "reason": "算力租赁",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "002947",
+      "name": "恒铭达",
+      "boards": 1,
+      "reason": "",
+      "time": "13:09",
+      "hunan": true
+     },
+     {
+      "code": "600410",
+      "name": "华胜天成",
+      "boards": 1,
+      "reason": "",
+      "time": "13:12",
+      "hunan": true
+     },
+     {
+      "code": "002388",
+      "name": "新亚制程",
+      "boards": 1,
+      "reason": "算力(华为)",
+      "time": "14:08",
+      "hunan": true
+     },
+     {
+      "code": "300287",
+      "name": "飞利信",
+      "boards": 1,
+      "reason": "算力+华为代理",
+      "time": "14:10",
+      "hunan": true
+     }
+    ],
+    "maxB": 6
+   },
+   {
+    "name": "机器人",
+    "count": 12,
+    "amount": 48.0,
+    "stocks": [
+     {
+      "code": "603608",
+      "name": "天创股份",
+      "boards": 4,
+      "reason": "",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000544",
+      "name": "中原环保",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:42",
+      "hunan": true
+     },
+     {
+      "code": "603051",
+      "name": "鹿山新材",
+      "boards": 1,
+      "reason": "",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "603583",
+      "name": "捷昌驱动",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:01",
+      "hunan": true
+     },
+     {
+      "code": "002724",
+      "name": "海洋王",
+      "boards": 1,
+      "reason": "军工+机器人",
+      "time": "10:15",
+      "hunan": true
+     },
+     {
+      "code": "688386",
+      "name": "泛亚微透",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:41",
+      "hunan": true
+     },
+     {
+      "code": "605128",
+      "name": "上海沿浦",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "13:43",
+      "hunan": true
+     },
+     {
+      "code": "603109",
+      "name": "神驰机电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:13",
+      "hunan": true
+     },
+     {
+      "code": "603270",
+      "name": "金帝股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "603270",
+      "name": "金帝股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "002026",
+      "name": "山东威达",
+      "boards": 1,
+      "reason": "",
+      "time": "14:29",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "商业航天",
+    "count": 8,
+    "amount": 25.0,
+    "stocks": [
+     {
+      "code": "600130",
+      "name": "波导股份",
+      "boards": 2,
+      "reason": "商业航天",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "600728",
+      "name": "佳都科技",
+      "boards": 1,
+      "reason": "太空算力",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002565",
+      "name": "顺灏股份",
+      "boards": 1,
+      "reason": "",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "600198",
+      "name": "大唐电信",
+      "boards": 1,
+      "reason": "商业航天",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "603958",
+      "name": "哈森股份",
+      "boards": 1,
+      "reason": "商业航天",
+      "time": "9:47",
+      "hunan": true
+     },
+     {
+      "code": "002792",
+      "name": "通宇通讯",
+      "boards": 1,
+      "reason": "",
+      "time": "10:31",
+      "hunan": true
+     },
+     {
+      "code": "001268",
+      "name": "联合精密",
+      "boards": 1,
+      "reason": "航空航天",
+      "time": "13:17",
+      "hunan": true
+     },
+     {
+      "code": "000925",
+      "name": "众合科技",
+      "boards": 1,
+      "reason": "商业航天",
+      "time": "14:09",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "大消费",
+    "count": 6,
+    "amount": 52.0,
+    "stocks": [
+     {
+      "code": "000716",
+      "name": "黑芝麻",
+      "boards": 3,
+      "reason": "黑芝麻糊",
+      "time": "11:26",
+      "hunan": true
+     },
+     {
+      "code": "603711",
+      "name": "香飘飘",
+      "boards": 2,
+      "reason": "奶茶饮料",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "boards": 1,
+      "reason": "中餐申遗",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002086",
+      "name": "东方海洋",
+      "boards": 1,
+      "reason": "",
+      "time": "10:15",
+      "hunan": true
+     },
+     {
+      "code": "000860",
+      "name": "顺鑫农业",
+      "boards": 1,
+      "reason": "白酒",
+      "time": "10:53",
+      "hunan": true
+     },
+     {
+      "code": "603708",
+      "name": "家家悦",
+      "boards": 1,
+      "reason": "零售",
+      "time": "11:25",
+      "hunan": true
+     },
+     {
+      "code": "603708",
+      "name": "家家悦",
+      "boards": 1,
+      "reason": "零售",
+      "time": "11:25",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xcxfPeGgvj",
+  "via": "tgb",
+  "postTime": "12.2湖南人消息汇总+晚间消息汇总",
+  "boards": 93
  }
 }

@@ -97,10 +97,16 @@ def pool_map_for(today):
             log("涨停池抓取失败：%s" % e)
     dates = set(read_json(os.path.join(BASE, "data.json"), {}).get("dates") or [])
     _pl = {d: v for d, v in pc.items() if (not dates or d in dates) and v}
+    # v122 防死锁：当日(today)只要抓到池数据就必须纳入，不能因 data.json 的 dates
+    # 还停在昨天（主数据未重建）而被过滤掉。否则「抓到池→题材无法对码→不触发重建→
+    # dates 永远不含今日→池永远被过滤」形成死锁，今日数据永远更新不了。
+    if pc.get(today):
+        _pl[today] = pc[today]
     if today not in _pl:
         return None
     hb = read_json(HB, {})
-    stk = fd.compute_streaks(_pl, {d: v for d, v in hb.items() if d in _pl})
+    # v122：连板口径与 build_merged / verify_space 统一，避免漏抓断裂致锚点错位
+    stk, _ = fd.compute_streaks_v122(_pl, hb, "20260101")
     for d in _pl:
         for s in _pl[d]:
             s["boards"] = stk[d].get(s["code"], 1)
