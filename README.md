@@ -3572,3 +3572,27 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
      时不再报"仍是旧数据"。
 - 待决根治方案（需用户选）：GitHub Actions 云端定时抓取（不休眠）或外部保活
   定时 POST /api/refresh；当前架构下沙箱休眠无法靠纯脚本 100% 根治。
+
+
+### 131. v126 根治数据不更新：GitHub Actions 云端定时抓取（不休眠）
+- 用户：连续三天数据不更新，选择方案 A（云端定时抓取）。
+- v125 已定位根因：抓取依赖沙箱 app.py 前台进程，沙箱休眠即停、无守护。
+  纯脚本无法根治，改用 GitHub Actions 云端 cron——GitHub 云端不休眠。
+- 可行性实测（关键）：
+  1) WebFetch 从境外服务器实测同花顺涨停池接口 / 淘股吧复盘文章全文均可达，
+     境外网络无障碍（此前担心的国内接口封锁不存在）。
+  2) 临时移走 315M+76M 大缓存模拟 Actions 干净环境，`SKIP_KLINES=1 build_merged`
+     52 秒重建成功（today=20261203、题材完整）——Actions 只需已跟踪的
+     pool_cache/theme_backfill/hunan_boards/klines 分片，无需大缓存。
+- 实现：
+  1) `ci_daily.py`：云端专用入口，复用现有抓取函数——抓涨停池(collect_range
+     v122分页修复)→抓湖南人题材(tgb OCR/weibo兜底)→补当日K线(fill_today_kline)
+     →重建(SKIP_KLINES=1)→校验 today==今日 且题材非空，写 .ci_daily_status.json。
+     本地完整模拟跑通（2m24s，退出码0，87只涨停/2题材）。
+  2) `.github/workflows/daily.yml`：cron 工作日北京 18:00/20:00/22:00（UTC
+     10/12/14）+ 手动触发；permissions contents:write；并发互斥；
+     checkout→Python3.11→pip安装rapidocr_onnxruntime/pillow/flask/requests
+     →跑ci_daily→有变化则 commit+push（5次重试）。
+  3) .gitignore 加 .ci_daily_status.json（运行态，不入库）。
+- 效果：数据更新彻底脱离沙箱休眠——GitHub 云端每天三班自动抓+推，Pages
+  随 main 分支自动发布；前端 v119 自愈 + v124 线上指纹核验双兜底。

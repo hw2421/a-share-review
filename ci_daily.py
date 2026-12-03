@@ -1,0 +1,174 @@
+# -*- coding: utf-8 -*-
+"""GitHub Actions 云端每日抓取入口（v126）。
+
+背景：沙箱会休眠，app.py 定时线程停摆导致连续多日数据不更新。GitHub Actions
+在云端运行、不休眠，用 cron 定时调本脚本，实现真正无人值守的每日更新。
+
+流程（全部复用现有抓取函数，保证口径与本地一致）：
+  1) 抓当日涨停池：fetch_data.collect_range（v122 动态分页修复版）
+  2) 抓湖南人题材：hunan_poll 的 tgb(OCR) / weibo 兜底，写 .theme_backfill.json
+  3) 补当日K线：fill_today_kline.py <today>（腾讯实时接口，收盘即有 OHLC）
+  4) 重建：build_merged.py（SKIP_KLINES=1，沿用已跟踪的 klines 分片）
+  5) 校验：data.json 的 today == 今天 且题材非空
+  6) 写 .ci_daily_status.json，供 workflow 判断是否 commit/push
+
+本脚本不负责 push（由 workflow 用 GITHUB_TOKEN 统一 commit/push，避免与
+pages_sync.py 的 .gh_token 依赖冲突）。
+退出码：0=数据已成功更新到今日；1=抓取/重建未完成（可重试）。
+"""
+import datetime
+import json
+import os
+import subprocess
+import sys
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, BASE)
+STATUS_F = os.path.join(BASE, ".ci_daily_status.json")
+
+
+def log(msg):
+    print("[ci %s] %s" % (datetime.datetime.now().strftime("%H:%M:%S"), msg), flush=True)
+
+
+def write_status(**kw):
+    st = {}
+    if os.path.exists(STATUS_F):
+        try:
+            st = json.load(open(STATUS_F, encoding="utf-8"))
+        except Exception:
+            pass
+    st.update(kw)
+    st["ts"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    with open(STATUS_F, "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+
+
+def write_state_err(step, msg):
+    write_status(state="error", ok=False, step=step, reason=str(msg)[:200])
+
+
+def main():
+    now = datetime.datetime.now()
+    today = now.strftime("%Y%m%d")
+    # 只在工作日跑；周末直接成功退出（无数据可抓）
+    if now.weekday() >= 5:
+        log("周末，跳过（today=%s）" % today)
+        write_status(ok=True, skipped="weekend", today=today)
+        return 0
+    # 收盘前不跑（盘中数据会被尾盘炸板污染），CI 定时设在 18:00 后，这里是双保险
+    if now.hour * 60 + now.minute < 15 * 60 + 10:
+        log("收盘前（%s），跳过" % now.strftime("%H:%M"))
+        write_status(ok=True, skipped="preclose", today=today)
+        return 0
+
+    write_status(state="running", today=today, ok=None)
+    log("开始云端每日更新 today=%s" % today)
+
+    # ---- 1) 抓当日涨停池 ----
+    try:
+        import fetch_data as fd
+        start = (now - datetime.timedelta(days=6)).strftime("%Y%m%d")
+        new = fd.collect_range(start)
+        pc = fd.load_pool_cache()
+        pc.update({d: v for d, v in (new or {}).items() if v})
+        fd.save_pool_cache(pc)
+        log("涨停池：%d 天，最新 %s，今日 %d 只"
+            % (len(pc), max(pc) if pc else "-", len(pc.get(today) or [])))
+    except Exception as e:
+        log("涨停池抓取失败：%s" % e)
+        write_state_err("pool", str(e))
+        return 1
+
+    # ---- 2) 抓湖南人题材（tgb OCR / weibo 兜底）----
+    try:
+        import hunan_poll as hp
+        ok, src, n = hp.done_today(today)
+        if ok:
+            log("今日题材已是湖南人来源（%s，%d 个），跳过抓取" % (src, n))
+        else:
+            tp = hp.tgb_post_today(today)
+            wp = hp.weibo_post_today(today)
+            if not tp and not wp:
+                log("湖南人复盘主贴尚未发布，等下一班 CI")
+                write_status(state="waiting", ok=False, today=today, reason="post_not_published")
+                return 1
+            pm = hp.pool_map_for(today)
+            cands = []
+            if tp and pm:
+                g = hp.fetch_tgb(tp, today, pm)
+                if g:
+                    cands.append(g)
+                else:
+                    log("淘股吧 OCR 未解析出题材表，尝试微博兜底")
+            if wp:
+                g = hp.fetch_weibo(wp, today)
+                if g:
+                    cands.append(g)
+            got = max(cands, key=lambda g: (len(g["themes"]), g["via"] == "tgb")) if cands else None
+            if not got:
+                log("两个源都未解析出题材，等下一班 CI")
+                write_status(state="waiting", ok=False, today=today, reason="no_theme_table")
+                return 1
+            bf = hp.read_json(hp.BF, {})
+            bf[today] = got
+            hp.write_json(hp.BF, bf)
+            log("题材抓取成功（via=%s）：%d 个题材 %s"
+                % (got["via"], len(got["themes"]),
+                   [(t["name"], t.get("maxB")) for t in got["themes"]][:8]))
+    except Exception as e:
+        log("题材抓取失败：%s" % e)
+        write_state_err("theme", str(e))
+        return 1
+
+    # ---- 3) 补当日K线（腾讯实时接口；Actions 无大缓存，fill 会建分片+缓存）----
+    try:
+        r = subprocess.run([sys.executable, os.path.join(BASE, "fill_today_kline.py"), today],
+                           capture_output=True, text=True, timeout=600, cwd=BASE)
+        out = (r.stdout or r.stderr or "").strip().splitlines()
+        log("当日K线：%s" % (out[-1] if out else "无输出"))
+    except Exception as e:
+        log("当日K线补抓异常（不致命，继续重建）：%s" % e)
+
+    # ---- 4) 重建（SKIP_KLINES=1，沿用已跟踪的 klines 分片）----
+    try:
+        env = dict(os.environ, SKIP_KLINES="1", SKIP_PUBLISH="1")
+        r = subprocess.run([sys.executable, os.path.join(BASE, "build_merged.py")],
+                           capture_output=True, text=True, timeout=1500, cwd=BASE, env=env)
+        if r.returncode != 0:
+            log("重建失败：%s" % (r.stderr or r.stdout or "")[-400:])
+            write_state_err("build", (r.stderr or r.stdout or "")[-300:])
+            return 1
+        log("重建完成")
+    except Exception as e:
+        log("重建异常：%s" % e)
+        write_state_err("build", str(e))
+        return 1
+
+    # ---- 5) 校验 ----
+    try:
+        d = json.load(open(os.path.join(BASE, "data.json"), encoding="utf-8"))
+        got_today = str(d.get("today") or "")
+        themes = len((d.get("themeDetail") or {}).get(today) or [])
+        ver = ""
+        if os.path.exists(os.path.join(BASE, "version.js")):
+            ver = open(os.path.join(BASE, "version.js"), encoding="utf-8").read().strip()
+        log("校验：today=%s 题材=%d %s" % (got_today, themes, ver))
+        if got_today != today or themes == 0:
+            log("校验未通过（today 非今日或题材为空）")
+            write_status(state="verify_failed", ok=False, today=today,
+                         got_today=got_today, themes=themes)
+            return 1
+    except Exception as e:
+        log("校验异常：%s" % e)
+        write_state_err("verify", str(e))
+        return 1
+
+    write_status(state="done", ok=True, today=today, themes=themes, ver=ver,
+                 needs_push=True)
+    log("云端更新成功：%s，%d 题材，%s —— 待 workflow 提交推送" % (today, themes, ver))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

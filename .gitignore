@@ -33,3 +33,4 @@ __pycache__/
 
 # ---- build 中断残留的临时缓存 ----
 .tmp_cache_*
+.ci_daily_status.json
