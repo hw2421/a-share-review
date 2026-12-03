@@ -3528,3 +3528,29 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
 - 实测：修复后 pool_map_for 拿到12-02的83只池、证通电子6天6板；hunan_poll 重抓
   淘股吧主贴成功（4题材：华为+算力23只6板/机器人12只4板/商业航天8只2板/大消费6只3板）；
   重建后 today=20261202、证通电子6板、4题材梯队齐全、前端显示「更新12-02·空间龙头证通电子6板」。
+
+
+### 129. v124 后端脚本与定时任务全面体检：修复「数据抓到但线上不更新」三大隐患
+- 用户：检验后端脚本和定时任务是否有问题，有问题就改。
+- 体检范围：app.py 调度器 → hunan_poll → update_daily → build_merged →
+  refresh_klines → pages_sync → GitHub Pages 全链路，逐段读源码 + 实测。
+- 发现并修复 3 个真实问题：
+  1) **pages_sync.push() 无重试（推送层致命）**：git push 对 GitHub 常因 TLS 抖动
+     （GnuTLS -110 / 低速断连）失败——`.pages_sync_status.json` 里 12-01 的
+     `retrigger-push-failed` 就是明证；实测手动推送要重试 3-5 次才成功，而脚本
+     原来只推 1 次就放弃 → 数据已重建但线上永远旧。修复：`push()` 内置 4 次重试
+     + 3/5/7/9 秒退避 + HTTP/1.1。mock 实测失败2次后第3次成功、退避[3,5]正确。
+  2) **幂等判断只看本地不看线上（死锁）**：`hunan_poll` 只要本地 `data.json`
+     的 themeSource 已就绪，后续每轮都直接 return，即使上一轮推送失败、线上
+     仍停在旧版本也永不补推 → 「数据抓到了但线上不更新」的死锁。修复：新增
+     `sync_if_stale()`——本地 done 时回源线上 `version.js` 指纹比对，落后则
+     强制 `pages_sync --force` 补推（自带重试）；线上不可达时跳过，交前端自愈兜底。
+  3) **盘中日K刷新污染数据版本指纹（脏工作区+指纹漂移）**：`refresh_klines.py`
+     盘中每 30 分钟重写 data.js，而 `datajs._write_version` 把 klines 计入
+     DATA_VER → 指纹每次刷新都漂移（ef58604da4ec→e323ff3b09f0），本地/线上指纹
+     长期不一致、工作区长期脏。修复：日K属展示缓存、非复盘数据版本，刷新前后
+     保存并恢复 version.js/.site_meta.json，指纹只在盘后 build_merged 推进。
+     实测：`--force` 刷新 2m31s（补 29 只日K、新增 2 只），指纹保持 ef58 未漂移。
+- 说明：app.py 仅调度器，实际工作全走 subprocess 独立子进程（每次加载最新代码），
+  故改完即生效、无需重启进程；沙箱休眠停线程属架构限制，靠进程启动 boot 补抓兜底。
+- 改动：pages_sync.py + hunan_poll.py + refresh_klines.py + README.md（纯脚本，数据版本不变）。

@@ -81,6 +81,48 @@ def done_today(today):
     return (src in ("tgb", "weibo") and bool(tds)), src, len(tds)
 
 
+def _local_ver():
+    try:
+        s = open(os.path.join(BASE, "version.js"), encoding="utf-8").read()
+        return s.split('"')[1] if '"' in s else ""
+    except Exception:
+        return ""
+
+
+def _online_ver():
+    """回源线上 Pages 的 version.js 指纹；网络不可用返回 None。"""
+    import re
+    import time
+    import urllib.request
+    url = "https://hw2421.github.io/a-share-review/version.js?ts=%d" % int(time.time() * 1000)
+    try:
+        req = urllib.request.Request(url, headers={"Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            s = r.read().decode("utf-8", "ignore")
+        m = re.search(r'DATA_VER\s*=\s*["\']([^"\']+)["\']', s)
+        return m.group(1) if m else None
+    except Exception:
+        return None
+
+
+def sync_if_stale(reason=""):
+    """v124 防复发：本地数据已就绪但线上指纹落后时，补推一次。
+    返回 (是否执行了同步, 说明)。网络不可达时不动（交给前端自愈兜底）。"""
+    lv, ov = _local_ver(), _online_ver()
+    if ov is None:
+        return False, "线上 version.js 不可达，跳过核验"
+    if lv and ov == lv:
+        return False, "线上指纹已是最新 %s" % ov
+    log("线上指纹落后（线上 %s / 本地 %s），补推 Pages：%s" % (ov, lv, reason))
+    try:
+        r = subprocess.run([sys.executable, os.path.join(BASE, "pages_sync.py"), "--force"],
+                           capture_output=True, text=True, timeout=1200, cwd=BASE)
+        msg = (r.stdout or r.stderr or "").strip().splitlines()
+        return True, (msg[-1][:160] if msg else "无输出")
+    except Exception as e:
+        return True, "补推异常：%s" % e
+
+
 # ---------------------------------------------------------------- 涨停池/连板
 def pool_map_for(today):
     """{date: {code: stock}}，stock 带 boards（湖南人锚点优先）。"""
@@ -260,7 +302,13 @@ def main():
     if ok and not args.force:
         log("今日（%s）题材已就绪：来源 %s，%d 个题材 —— 本轮及后续无需再抓"
             % (today, src, n))
-        state("done", src=src, themes=n, skipped=True)
+        # v124 防复发：本地 done 不代表线上已更新。上一轮若推送失败，线上会
+        # 一直停在旧版本，而旧逻辑此后每轮都在这里直接 return，永不补推。
+        # 这里补一道线上指纹核验，落后就强制同步一次（pages_sync 自带重试）。
+        did, why = sync_if_stale("本地已就绪但线上可能落后")
+        if did:
+            log("补推结果：%s" % why)
+        state("done", src=src, themes=n, skipped=True, synced=did)
         return 0
 
     tp = tgb_post_today(today)

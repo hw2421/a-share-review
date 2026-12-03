@@ -166,6 +166,14 @@ def main():
     patch_shards(need, stock_c)
 
     # ---- 3) 同步 data.json / data.js ----
+    # v124：日K是盘中实时展示缓存，不是「复盘数据版本」。此前 write_obj 会把
+    # klines 计入 DATA_VER 指纹，导致盘中每刷一次指纹就漂移，工作区 data.js /
+    # version.js 长期脏、本地与线上指纹长期不一致（线上只在盘后重建时更新）。
+    # 这里在写入前保存原指纹，写完后恢复，使指纹只在盘后 build_merged 时推进。
+    vf = os.path.join(OUT, "version.js")
+    mf = os.path.join(OUT, ".site_meta.json")
+    old_ver = open(vf, encoding="utf-8").read() if os.path.exists(vf) else None
+    old_meta = open(mf, encoding="utf-8").read() if os.path.exists(mf) else None
     kl = data.get("klines") or {}
     for code in need:
         bars = stock_c.get(code) or []
@@ -178,7 +186,15 @@ def main():
         json.dump(data, f, ensure_ascii=False)
     import datajs
     datajs.write_obj(data, OUT)
-    log("data.json / data.js 已更新（klinesAt=%s）" % data["klinesAt"])
+    # 恢复指纹与元信息：日K刷新不改变 DATA_VER / latest / updated
+    if old_ver is not None:
+        with open(vf, "w", encoding="utf-8") as f:
+            f.write(old_ver)
+    if old_meta is not None:
+        with open(mf, "w", encoding="utf-8") as f:
+            f.write(old_meta)
+    log("data.json / data.js 已更新（klinesAt=%s，指纹保持 %s）"
+        % (data["klinesAt"], (old_ver or "").strip()))
 
     # ---- 4) 发布 ----
     if a.publish:

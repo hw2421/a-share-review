@@ -105,12 +105,25 @@ def wait_deployed(tok, target_ver, tries=6, interval=15):
     return False
 
 
-def push(tok):
+def push(tok, retries=4):
+    """v124：git push 对 GitHub 常因 TLS 抖动（GnuTLS -110 / 低速断连）失败，
+    实测手动推要重试 3-5 次才成功。这里内置退避重试，杜绝「数据已重建但
+    推送一次失败就放弃 → 线上永远旧数据」。HTTP/1.1 + 退避 3/5/7/9 秒。"""
     auth = "Authorization: Basic " + base64.b64encode(
         ("hw2421:%s" % tok).encode()).decode()
-    p = run(["git", "-c", "http.extraHeader=" + auth, "push", "origin", "main"],
-            timeout=900)
-    return p.returncode == 0, ((p.stdout or "") + (p.stderr or "")).strip()
+    last = ""
+    for i in range(retries):
+        p = run(["git", "-c", "http.version=HTTP/1.1",
+                 "-c", "http.extraHeader=" + auth, "push", "origin", "main"],
+                timeout=300)
+        last = ((p.stdout or "") + (p.stderr or "")).strip()
+        if p.returncode == 0:
+            if i:
+                print("push 第 %d 次重试成功" % (i + 1))
+            return True, last
+        if i < retries - 1:
+            time.sleep(3 + i * 2)
+    return False, last
 
 
 def main():
