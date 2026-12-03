@@ -10635,5 +10635,277 @@
   "via": "tgb",
   "postTime": "12.2湖南人消息汇总+晚间消息汇总",
   "boards": 93
+ },
+ "20261203": {
+  "themes": [
+   {
+    "name": "量子科技+网络安全",
+    "count": 18,
+    "amount": 116.0,
+    "stocks": [
+     {
+      "code": "603232",
+      "name": "格尔软件",
+      "boards": 2,
+      "reason": "",
+      "time": "9:30",
+      "hunan": false
+     },
+     {
+      "code": "688030",
+      "name": "山石网科",
+      "boards": 2,
+      "reason": "量子密码",
+      "time": "14:11",
+      "hunan": true
+     },
+     {
+      "code": "600198",
+      "name": "大唐电信",
+      "boards": 2,
+      "reason": "抗量子芯片",
+      "time": "14:19",
+      "hunan": true
+     },
+     {
+      "code": "002232",
+      "name": "启明信息",
+      "boards": 1,
+      "reason": "无人驾驶+AI安全",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 1,
+      "reason": "量子通信",
+      "time": "11:23",
+      "hunan": true
+     },
+     {
+      "code": "002268",
+      "name": "电科网安",
+      "boards": 1,
+      "reason": "AI安全",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "003029",
+      "name": "吉大正元",
+      "boards": 1,
+      "reason": "抗量子密码",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "002054",
+      "name": "德美化工",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "301153",
+      "name": "中科江南",
+      "boards": 1,
+      "reason": "抗量子密码",
+      "time": "13:59",
+      "hunan": true
+     },
+     {
+      "code": "002104",
+      "name": "恒宝股份",
+      "boards": 1,
+      "reason": "抗量子密码",
+      "time": "14:00",
+      "hunan": true
+     },
+     {
+      "code": "003040",
+      "name": "楚天龙",
+      "boards": 1,
+      "reason": "量子加密技术",
+      "time": "14:03",
+      "hunan": true
+     },
+     {
+      "code": "688651",
+      "name": "盛邦安全",
+      "boards": 1,
+      "reason": "",
+      "time": "14:06",
+      "hunan": false
+     },
+     {
+      "code": "300520",
+      "name": "科大国创",
+      "boards": 1,
+      "reason": "",
+      "time": "14:08",
+      "hunan": false
+     },
+     {
+      "code": "688489",
+      "name": "三未信安",
+      "boards": 1,
+      "reason": "",
+      "time": "14:10",
+      "hunan": false
+     },
+     {
+      "code": "002017",
+      "name": "东信和平",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "14:15",
+      "hunan": false
+     },
+     {
+      "code": "688027",
+      "name": "国盾量子",
+      "boards": 1,
+      "reason": "量子通信",
+      "time": "14:17",
+      "hunan": true
+     },
+     {
+      "code": "002076",
+      "name": "星光股份",
+      "boards": 1,
+      "reason": "量子密码",
+      "time": "14:18",
+      "hunan": true
+     },
+     {
+      "code": "688171",
+      "name": "纬德信息",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "14:40",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "华为+算力",
+    "count": 11,
+    "amount": 149.0,
+    "stocks": [
+     {
+      "code": "000158",
+      "name": "常山北明",
+      "boards": 6,
+      "reason": "华为昇腾",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "603206",
+      "name": "嘉环科技",
+      "boards": 2,
+      "reason": "算力",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000158",
+      "name": "常山北明",
+      "boards": 6,
+      "reason": "华为异腾",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "603206",
+      "name": "嘉环科技",
+      "boards": 2,
+      "reason": "算力",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002065",
+      "name": "东华软件",
+      "boards": 2,
+      "reason": "算力+华为昇腾",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 2,
+      "reason": "算力服务",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "003007",
+      "name": "直真科技",
+      "boards": 2,
+      "reason": "算力调度",
+      "time": "11:15",
+      "hunan": true
+     },
+     {
+      "code": "000062",
+      "name": "深圳华强",
+      "boards": 2,
+      "reason": "华为昇腾",
+      "time": "14:05",
+      "hunan": true
+     },
+     {
+      "code": "002388",
+      "name": "新亚制程",
+      "boards": 2,
+      "reason": "算力(华为)",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "605289",
+      "name": "罗曼股份",
+      "boards": 1,
+      "reason": "AI算力 (上海)",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002316",
+      "name": "亚联发展",
+      "boards": 1,
+      "reason": "智能电网+华为合作",
+      "time": "11:15",
+      "hunan": true
+     },
+     {
+      "code": "301208",
+      "name": "中亦科技",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "11:18",
+      "hunan": true
+     },
+     {
+      "code": "002152",
+      "name": "广电运通",
+      "boards": 1,
+      "reason": "",
+      "time": "14:03",
+      "hunan": false
+     }
+    ],
+    "maxB": 6
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xeff9CYwxI",
+  "via": "tgb",
+  "postTime": "12.3湖南人消息汇总+晚间消息汇总",
+  "boards": 88
  }
 }

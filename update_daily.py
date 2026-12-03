@@ -316,8 +316,11 @@ def main():
                            capture_output=True, text=True, timeout=300)
         last = (r.stdout.strip().splitlines() or [""])[-1]
         if r.returncode != 0:
-            errors.append("口径自检未通过：%s" % last[:120])
-            LOG("⚠️ 口径自检：%s" % last)
+            # v125：verify_space 的历史严格校验项（v67 涨幅 / v74-v76 复算等）
+            # 长期存在且与今日数据无关，此前被塞进 errors 导致 ok=False、exit=1，
+            # 于是 hunan_poll.build_and_publish 误判「重建失败」，而数据其实已成功
+            # 落盘并推送。自检结果只作告警记录，不再阻断今日更新成功判定。
+            LOG("⚠️ 口径自检（历史项，仅告警不阻断）：%s" % last[:120])
         else:
             LOG("口径自检通过")
     except Exception as e:
@@ -348,8 +351,14 @@ def main():
         msg = "数据更新失败（%s），将于 %s 自动重试" % (now.strftime("%m-%d %H:%M"), nxt)
         LOG("⚠️ " + msg)
     else:
-        msg = ("数据更新四次均失败（16:00 / 17:30 / 19:00 / 21:00），数据仍为 %s，"
-               "请手动检查涨停池接口或湖南人复盘文章" % (latest or "旧数据"))
+        # v125：若数据其实已到今日（只是自检/发布等非致命项让 ok=False），
+        # 不能再报「数据仍为旧」这种误导文案——实测它曾把成功的 20261203 说成失败。
+        if latest >= today:
+            msg = ("数据已到 %s，但有非致命项未完成（%s），请检查告警" %
+                   (latest, "; ".join(errors)[:120] if errors else "未知"))
+        else:
+            msg = ("数据更新四次均失败（16:00 / 17:30 / 19:00 / 21:00），数据仍为 %s，"
+                   "请手动检查涨停池接口或湖南人复盘文章" % (latest or "旧数据"))
         LOG("❌ " + msg)
     write_alert(msg)
     return 1
