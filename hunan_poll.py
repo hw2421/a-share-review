@@ -172,14 +172,26 @@ def save_boards(blocks, today):
 
 
 def filter_themes(blocks, fd):
+    # v130：湖南人 2026-12 起复盘表格式升级（1080 宽高清图），题材块本身
+    # 就是人工精选的当日题材，但很多题材连板高度为 1（如「华为+算力」「大消费」
+    # 「半导体」）。旧门槛 count>=5 且 maxB>=2 会把这些真实题材全砍掉，
+    # 导致当天只剩「量子科技」1 个题材，数据看起来严重缺失。
+    # 新口径：信任湖南人表自身的题材归类——排除汇总/日期头等非题材块后，
+    # 只要题材有 >=3 只实质个股即保留；不再强卡连板高度。
+    import re as _re
     ts = []
     for b in blocks:
-        if b["name"] in fd.NON_THEME:
+        name = b["name"]
+        if name in fd.NON_THEME:
             continue
-        maxb = max([s["boards"] for s in b.get("stocks") or []] or [0])
-        if b["count"] >= MIN_COUNT and maxb >= MIN_MAXB:
-            b["maxB"] = maxb
-            ts.append(b)
+        if name.endswith("热的") or _re.match(r"^\d{1,2}\.\d{1,2}", name):
+            continue  # 「其他热的」「12.4星期五」等表头/汇总块
+        stocks = b.get("stocks") or []
+        if len(stocks) < 3:
+            continue
+        maxb = max([s["boards"] for s in stocks] or [0])
+        b["maxB"] = maxb
+        ts.append(b)
     return ts
 
 

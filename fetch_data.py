@@ -706,12 +706,17 @@ def ocr_image(url):
         from PIL import Image
         im = Image.open(path).convert("RGB")
         w, h = im.size
-        if w >= 700 or h < 600:      # 只要竖长的表格图
+        # 湖南人 2026-12 起把复盘表改成 1080 宽的高清竖长图（如 1080x6566）。
+        # 旧口径 `w>=700 -> 跳过` 会把这些表全部漏掉，导致当天只解析出零星题材。
+        # 新口径：只要图足够高（h>=600）且不是超宽横幅（w<1400）就 OCR；
+        # 仅跳过 h<600 的横幅/头条小图和异常超宽图。
+        if h < 600 or w >= 1400:
             return []
         global _ocr
         if _ocr is None:
             from rapidocr_onnxruntime import RapidOCR
             _ocr = RapidOCR()
+        # 窄图放大补小字细节；1080 宽图本身够清晰，放大反而拖慢且易误检。
         scale = 1.8 if w < 620 else 1.0
         if scale != 1.0:
             im = im.resize((int(w * scale), int(h * scale)), Image.LANCZOS)

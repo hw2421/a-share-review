@@ -455,6 +455,13 @@ for d in dates:
 # theme_at / ladders / ladderFull / money 均在本段之前生成，strategies.build
 # 也不读 theme_detail，因此战法、机会池、交易复盘、boardEarn 口径完全不受影响。
 MIN_BOARD, MIN_STOCKS = 2, 4
+# v130：识别 backfill 最新抓取日（当日）。3.4 段对该日的湖南人文章题材放宽
+# 池门槛（不强卡连板），使其严格按当日复盘归类；历史日期走原门槛不受影响。
+_v130_today_key = None
+if bf_dates:
+    _cand = [d for d in bf_dates if d in pool_map and theme_detail.get(d)]
+    if _cand:
+        _v130_today_key = max(_cand)
 n_syn = 0
 for d in dates:
     lad = ladders.get(d, {})
@@ -470,8 +477,17 @@ for d in dates:
             continue
         if nm in fd.NON_THEME:
             continue
-        if e["maxB"] < MIN_BOARD or e["count"] < MIN_STOCKS:
-            continue
+        # v130：当日（湖南人最新抓取日）若题材来自复盘文章且文章明确列出，
+        # 信任人工归类——只要池内真实涨停 >=3 只即保留，不强卡 maxB>=2。
+        # 仅对当日生效，历史日期一律走原门槛，完全不受影响。
+        _is_today_review = (d == _v130_today_key and nm in by_name
+                            and theme_source.get(d) in ("tgb", "weibo"))
+        if _is_today_review:
+            if e["count"] < 3:
+                continue
+        else:
+            if e["maxB"] < MIN_BOARD or e["count"] < MIN_STOCKS:
+                continue
         is_new = nm not in by_name
         if is_new:
             n_syn += 1
