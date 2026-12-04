@@ -5235,11 +5235,14 @@ function handoverTag(d, code, s0){
     ? '<i class="ho yz" title="一字板：当日最高价＝最低价（全天封死未换手，通常买不进）">一字</i>'
     : '<i class="ho hs" title="换手板：当日最高价≠最低价（盘中有换手，可参与）">换手</i>';
 }
-/* v91 题材炒作口径的个股当日题材反查：以题材炒作数据为准，三级回退。
-   ① themeDetail[d].stocks 当日题材卡内个股（slim 版，最权威）→
-   ② ladderFull[d] 当日梯队板块 → ③ 全局 stockTheme[code] 归类。返回 {th, src} 或 null。 */
+/* v128 个股当日题材反查：严格按「对应日期的湖南人复盘」取，不再用全局最近题材串味。
+   ① themeAt[d][code] 当日湖南人复盘权威映射（最全，含非入链个股）→
+   ② themeDetail[d].stocks 当日题材卡 → ③ ladderFull[d] 当日梯队 → ④ 全局 stockTheme[code]
+   （第 4 级仅作最后兜底：当日复盘确实无归类时，才用最近一次题材）。返回 {th, src} 或 null。 */
 function themeOf(d, code){
   const R = window.REVIEW || {};
+  const TA = (R.themeAt||{})[d];
+  if(TA && TA[String(code)]) return {th:TA[String(code)], src:'themeAt'};
   const TD = (R.themeDetail||{})[d] || [];
   for(const t of TD){
     if((t.stocks||[]).some(s=>String(s.code)===String(code))) return {th:t.name, src:'themeDetail'};
@@ -6745,8 +6748,10 @@ if(!window.REVIEW){
 function applyDayPool(ds, stocks){
   const R = window.REVIEW;
   const grp = {};
+  const TA = (R.themeAt||{})[ds] || {};
   stocks.forEach(s=>{
-    const nm = s.theme || (R.stockTheme||{})[s.code] || '';
+    // v128：当日题材严格按对应日期湖南人复盘（themeAt[ds]）取，避免全局最近题材串味
+    const nm = TA[String(s.code)] || s.theme || (R.stockTheme||{})[s.code] || '';
     if(!nm) return;
     s.theme = nm;
     (grp[nm] = grp[nm]||[]).push(s);
@@ -6984,13 +6989,14 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
           return;
         }
       }
-      // 题材映射（最近一次出现的题材优先）
-      const thm = Object.assign({}, R.stockTheme||{});
+      // v128：题材映射以「当日湖南人复盘」为准（themeAt[当日]），
+      // 历史题材只用于构造合法题材名 allNames，不再用它覆盖当日归类（避免跨日期串味）。
+      const thm = Object.assign({}, R.stockTheme||{}, (R.themeAt||{})[ds]||{});
       const allNames = new Set();
       Object.keys(R.themeDetail||{}).sort().forEach(d=>
         (R.themeDetail[d]||[]).forEach(t=>{
           allNames.add(tName(t.name));
-          (t.stocks||[]).forEach(s=>{ if(s.code) thm[s.code]=t.name; });
+          (t.stocks||[]).forEach(s=>{ if(s.code && !thm[s.code]) thm[s.code]=t.name; });
         }));
       // 当日新股无历史题材归属时，用同花顺真实涨停原因兜底（与后端同一套关键词），
       // 题材名只允许落到已有题材，避免刷新后凭空造题材 / 梯队错配

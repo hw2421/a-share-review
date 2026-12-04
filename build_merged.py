@@ -964,9 +964,13 @@ print("v82 明日赚钱效应候选：%d 天 / %d 条候选（今日样本 %d �
 # ---- 5.6.27c v73 历史复盘（赚钱效应股按日期/题材/高度排列 + 断板3日跟踪 +
 #      空间龙头与上一个断板空间龙头叠加，3日不涨停移除） ----
 import hist_review as HR
+# v128：历史复盘逐日题材与输出 themeAt 同口径——只认「有湖南人复盘」的日期，
+# 无复盘日不留 carry 串味（与前端 themeOf 第一优先级严格对齐）。
+_theme_at_review = {d: theme_at[d] for d in theme_dates if theme_at.get(d)}
 HIST_REVIEW, _n_hr = HR.compute(dates, pools, KBARS,
                                 (EARN_STREAK or {}).get("eventsAll") or [],
-                                days, NAME=_NAME_ALL, days_num=140, zb_days=DAY_ZB)
+                                days, NAME=_NAME_ALL, days_num=140, zb_days=DAY_ZB,
+                                theme_at=_theme_at_review)
 print("v73 历史复盘：%d 个事件日 / %d 只存活赚钱效应股"
       % (len(HIST_REVIEW["days"]), _n_hr))
 # ---- 5.6.28 v55 新旧龙头交接事件序列（空间 + 题材） ----
@@ -1505,7 +1509,13 @@ data = {
     "themeDetail": theme_detail,
     "ladders": ladders_out,          # 日期 -> 题材 -> {count,boards,ladder,maxB}（明细表/赚钱效应统一口径）
     "ladderFull": ladder_full,       # 日期 -> 题材 -> 当日梯队完整涨停个股（题材卡点梯队浮层）
-    "stockTheme": carry,            # 个股 -> 最近一次归属题材（刷新时补当天题材用）
+    "stockTheme": carry,            # 个股 -> 最近一次归属题材（兼容旧字段；展示层已改用 themeAt）
+    # v128：每日个股题材归类权威映射（date -> code -> 当日湖南人复盘题材）。
+    # 与 themeDetail/ladderFull 同源，逐日严格以对应日期的湖南人复盘为准，
+    # 彻底消除全局 stockTheme「最近一次题材」跨日期串味（2270 只个股历史题材会被覆盖）。
+    # 只输出有湖南人复盘的日期（theme_dates）：无复盘日的 theme_at 是整份 carry 兜底，
+    # 逐日重复存会凭空膨胀 +3MB；那些日子前端回退 stockTheme 即可（本就无当日复盘）。
+    "themeAt": _theme_at_review,
     "earnStreak": EARN_STREAK,      # v67 赚钱效应统计：连续两日换手赚钱机会个股（3板+）
     "nextEarn": NEXT_EARN,          # v82 明日赚钱效应候选：今日换手涨停≥2板→明日高开晋级≥3板即兑现
     "brkTrack": BRK_TRACK,          # v67 高位断板跟踪：昨日≥3板断板 → 跟踪3日涨跌幅

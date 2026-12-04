@@ -1,1 +1,1 @@
-window.DATA_VER="a4b894c06f7c";
+window.DATA_VER="58b2acbd91d3";

@@ -49,7 +49,11 @@ def write_state_err(step, msg):
 
 
 def main():
-    now = datetime.datetime.now()
+    # v127 修复：GitHub Actions runner 是 UTC 时区，datetime.now().hour 在
+    # cron 10/12/14 点（= 北京 18/20/22 点）拿到的是 10/12/14，会被下面的
+    # 「收盘前 <15:10」闸门全部误判跳过 —— 定时任务形同虚设。
+    # 一律以 UTC 为基准 +8 换算北京时间，与运行环境时区无关（本地 GMT+8 也一致）。
+    now = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
     today = now.strftime("%Y%m%d")
     # 只在工作日跑；周末直接成功退出（无数据可抓）
     if now.weekday() >= 5:

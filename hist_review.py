@@ -48,11 +48,15 @@ ALL_N = 140          # 与 earnStreak 事件池覆盖一致
 
 
 def compute(dates, pools, KBARS, events, days_meta, NAME=None, days_num=ALL_N,
-            zb_days=None):
+            zb_days=None, theme_at=None):
     NAME = NAME or {}
     idx = {d: i for i, d in enumerate(dates)}
     n = len(dates)
     pmap = {d: {str(s["code"]): s for s in pools.get(d, [])} for d in dates}
+    # v128：每日个股题材严格按「对应日期的湖南人复盘」取。events 里的 theme 是
+    # 赚钱效应股事件生成那一刻的题材，逐日展开（涨停日 + 断板窗口日）时会被跨日复用，
+    # 造成历史某天显示的是另一天的题材。这里用 theme_at[d][code] 逐日覆盖（权威来源）。
+    theme_at = theme_at or {}
 
     def is_zt(c, d):
         return str(c) in pmap.get(d, {})
@@ -240,10 +244,14 @@ def compute(dates, pools, KBARS, events, days_meta, NAME=None, days_num=ALL_N,
         if alive:
             n_alive += 1
         for (d, kind, b, seq) in visible_span(code, d0):
+            # v128：当日题材以对应日期的湖南人复盘为准（theme_at[d]），
+            # 不再复用事件里那一刻的旧题材；断板窗口日若当日无复盘归类则留空。
+            # 注意 theme_at 只含「有湖南人复盘」的日期，无复盘日不留 carry 串味。
+            _th = (theme_at.get(d) or {}).get(code) or ""
             row = {"code": code,
                    "name": e.get("name") or NAME.get(code) or code,
                    "boards": b,
-                   "theme": e.get("theme") or "",
+                   "theme": _th,
                    "gap": gap_of(code, d) if kind == "zt" else None,
                    "alive": 1 if alive else 0,
                    "state": ("涨停%d板" % b) if kind == "zt" else ("断板第%d天" % seq),
