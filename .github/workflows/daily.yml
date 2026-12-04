@@ -62,13 +62,23 @@ jobs:
           VER=$(grep -oE '[a-f0-9]{12}' version.js | head -1)
           TODAY=$(python -c "import json;print(json.load(open('data.json'))['today'])")
           git commit -m "data: 云端定时更新 $TODAY（ver=$VER）"
-          # 带重试的推送（GitHub 云端网络稳定，一般一次成功）
+          # v129：本地 app.py 也会推数据，双方并发会 non-fast-forward 冲突。
+          # push 失败先 fetch + rebase（只 replay 我们这一个 commit），再重试；
+          # 若远端已有更新的今日数据（本地抢先推了），rebase 后 diff 为空则放弃本地这份。
           for i in 1 2 3 4 5; do
             if git push origin HEAD:main; then
               echo "推送成功（第 $i 次）"
               exit 0
             fi
-            echo "推送第 $i 次失败，5 秒后重试"
+            echo "推送第 $i 次失败，尝试 fetch+rebase 后重试"
+            git fetch origin main || true
+            # rebase 到远端：若远端已含相同今日数据会为空提交，自动 drop
+            GIT_EDITOR=true git rebase origin/main || git rebase --abort
+            # rebase 后若已无本地改动（远端更新），直接成功退出，避免覆盖
+            if git diff --quiet HEAD origin/main -- data.js data.json version.js; then
+              echo "远端已是最新，放弃本次重复推送"
+              exit 0
+            fi
             sleep 5
           done
           echo "推送全部失败"
