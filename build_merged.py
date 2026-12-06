@@ -1549,7 +1549,9 @@ data = {
     "review": review,               # 三战法逐笔（前端按自定义时间段筛选）
     "reviewStat": reviewStat,       # v45：买入逻辑共性（市场阶段 / 题材 / 形态 / 涨停时机）
     "handover": HANDOVER,          # v55：新旧龙头交接事件序列（空间 + 题材，含同身位备选）
-    "nextRecs": NEXT_RECS,         # v51：明日交易机会推荐（复盘前一日前置条件画像 + 决策日匹配）
+    # v132 瘦身：byDate 仅构建期用于生成 nextRecsBacktest，前端从不读取（占 9.41MB 明文）。
+    # 输出时剔除，只留 base/rule/featureProfile 元信息；构建期 NEXT_RECS 本身不变。
+    "nextRecs": {k: v for k, v in NEXT_RECS.items() if k != "byDate"},  # v51：明日交易机会推荐
     "cycle": CYCLE_OUT,            # v60：赚钱效应循环仪表盘（健康度/生命周期/负反馈/交叉统计）
     "nextRecsBacktest": NR_BT,     # v58：明日交易机会复盘（推荐个股次日涨停买入模拟逐笔）
     "transmit": TRANSMIT,          # v62：B1 传导路径图（昨日梯队分层→今日传导效果）

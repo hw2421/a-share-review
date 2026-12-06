@@ -1701,20 +1701,29 @@
 </div>
 <button id="backtop" title="返回顶部" aria-label="返回顶部">↑ 返回顶部</button>
 
-<script src="echarts.min.js"></script>
 <script>
-/* 版本号 + 数据包：主源失败（GitHub Pages 发布窗口期 CDN 可能短暂 404）时，
-   同步回落 raw.githubusercontent（仓库同源文件，CORS 允许跨域） */
+/* v132：资源统一 GitHub 优先。
+   背景：workbuddy 等第三方静态托管把 .js 请求 403 成 HTML 首页——echarts 过去写死相对路径、
+   加载成 HTML 后 echarts 未定义，后续图表脚本整体报错导致白屏（"页面打不开"根因）。
+   主源改为 GitHub Pages 绝对 URL（普通 script 标签跨域不受 CORS 限制），失败回落 raw.githubusercontent。
+   本地 127.0.0.1/localhost 调试仍走相对路径，便于离线快速验证。 */
 (function(){
+  var GH  = 'https://hw2421.github.io/a-share-review/';
   var RAW = 'https://raw.githubusercontent.com/hw2421/a-share-review/main/';
-  document.write('<script src="version.js" onerror="window.__VFAIL=1"><\/script>');
+  var MAIN = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : GH;
+  /* echarts 同步强依赖：必须最先就绪，否则后续脚本 echarts is not defined 白屏 */
+  document.write('<script src="' + MAIN + 'echarts.min.js" onerror="window.__EFAIL=1"><\/script>');
+  if(window.__EFAIL){
+    document.write('<script src="' + RAW + 'echarts.min.js"><\/script>');
+  }
+  document.write('<script src="' + MAIN + 'version.js" onerror="window.__VFAIL=1"><\/script>');
   if(window.__VFAIL){
     document.write('<script src="' + RAW + 'version.js"><\/script>');
   }
   var v = (window.DATA_VER || '');
-  document.write('<script src="data.js?v=' + encodeURIComponent(v) + '" onerror="window.__DFAIL=1"><\/script>');
+  document.write('<script src="' + MAIN + 'data.js?v=' + encodeURIComponent(v) + '" onerror="window.__DFAIL=1"><\/script>');
   if(window.__DFAIL){
-    document.write('<script src="' + RAW + 'data.js"><\/script>');
+    document.write('<script src="' + RAW + 'data.js?v=' + encodeURIComponent(v) + '"><\/script>');
   }
 })();
 </script>
@@ -4070,15 +4079,16 @@ function stockKBars(code, atDate){
     return local;
   };
   if(SK_BUCKET[b]) return Promise.resolve(take(SK_BUCKET[b]));
-  /* GitHub Pages 对 121MB 的日K分片发布不稳定（时 404 / 时超时）：
-     github.io 上直接走 raw.githubusercontent（CORS 允许跨域），其他托管先试本地路径 */
+  /* v132 GitHub 优先：第三方托管（workbuddy 等）本地 .json 会 403 成 HTML，
+     故统一先走 raw.githubusercontent（CORS 允许跨域），失败再回落本地分片；
+     仅本地调试（127.0.0.1/localhost）保持先走本地。 */
   var RAW_KL = 'https://raw.githubusercontent.com/hw2421/a-share-review/main/klines/klines_'+b+'.json?v='+KVER;
-  var onGHPages = /github\.io$/.test(location.hostname);
-  var first = onGHPages
-    ? fetch(RAW_KL).then(r=> r.ok ? r.json() : Promise.reject(0))
-    : fetch('klines/klines_'+b+'.json?v='+KVER).then(r=> r.ok ? r.json() : Promise.reject(0));
+  var localFirst = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  var first = localFirst
+    ? fetch('klines/klines_'+b+'.json?v='+KVER).then(r=> r.ok ? r.json() : Promise.reject(0))
+    : fetch(RAW_KL).then(r=> r.ok ? r.json() : Promise.reject(0));
   return first
-    .catch(()=> fetch(onGHPages ? 'klines/klines_'+b+'.json?v='+KVER : RAW_KL)
+    .catch(()=> fetch(localFirst ? RAW_KL : 'klines/klines_'+b+'.json?v='+KVER)
                      .then(r=> r.ok ? r.json() : {}))
     .then(o=>{ SK_BUCKET[b] = o; return take(o); })
     .catch(()=>{ SK_BARS[code] = local; return local; });
