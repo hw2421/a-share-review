@@ -10907,5 +10907,437 @@
   "via": "tgb",
   "postTime": "12.3湖南人消息汇总+晚间消息汇总",
   "boards": 88
+ },
+ "20261207": {
+  "themes": [
+   {
+    "name": "大消费",
+    "count": 11,
+    "amount": 41.0,
+    "stocks": [
+     {
+      "code": "603919",
+      "name": "金徽酒",
+      "boards": 2,
+      "reason": "白酒",
+      "time": "13:15",
+      "hunan": true
+     },
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "boards": 1,
+      "reason": "中餐申遗",
+      "time": "9:37",
+      "hunan": true
+     },
+     {
+      "code": "603983",
+      "name": "丸美生物",
+      "boards": 1,
+      "reason": "美妆",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "603983",
+      "name": "丸美生物",
+      "boards": 1,
+      "reason": "美妆",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "601579",
+      "name": "会稽山",
+      "boards": 1,
+      "reason": "黄酒",
+      "time": "9:55",
+      "hunan": true
+     },
+     {
+      "code": "600280",
+      "name": "中央商场",
+      "boards": 1,
+      "reason": "百货零售 (南京)",
+      "time": "10:15",
+      "hunan": true
+     },
+     {
+      "code": "003010",
+      "name": "若羽臣",
+      "boards": 1,
+      "reason": "快消品",
+      "time": "10:33",
+      "hunan": true
+     },
+     {
+      "code": "002568",
+      "name": "百润股份",
+      "boards": 1,
+      "reason": "预调鸡尾酒 (RIO)",
+      "time": "11:14",
+      "hunan": true
+     },
+     {
+      "code": "600983",
+      "name": "惠而浦",
+      "boards": 1,
+      "reason": "@TGB湖南",
+      "time": "13:06",
+      "hunan": false
+     },
+     {
+      "code": "600059",
+      "name": "古越龙山",
+      "boards": 1,
+      "reason": "黄酒",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "605338",
+      "name": "巴比食品",
+      "boards": 1,
+      "reason": "中式面点",
+      "time": "14:54",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "机器人",
+    "count": 7,
+    "amount": 18.0,
+    "stocks": [
+     {
+      "code": "003005",
+      "name": "竞业达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:41",
+      "hunan": true
+     },
+     {
+      "code": "603080",
+      "name": "新疆火炬",
+      "boards": 1,
+      "reason": "滚珠丝杠+天然气",
+      "time": "9:46",
+      "hunan": true
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:58",
+      "hunan": true
+     },
+     {
+      "code": "002990",
+      "name": "盛视科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:09",
+      "hunan": true
+     },
+     {
+      "code": "300946",
+      "name": "恒而达",
+      "boards": 1,
+      "reason": "滚珠丝杠磨床",
+      "time": "10:48",
+      "hunan": false
+     },
+     {
+      "code": "001306",
+      "name": "夏厦精密",
+      "boards": 1,
+      "reason": "机器人零部件",
+      "time": "11:00",
+      "hunan": true
+     },
+     {
+      "code": "603112",
+      "name": "华翔股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:29",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "量子科技",
+    "count": 6,
+    "amount": 49.0,
+    "stocks": [
+     {
+      "code": "603232",
+      "name": "格尔软件",
+      "boards": 4,
+      "reason": "AI安全+抗量子密码",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 3,
+      "reason": "量子通信",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002268",
+      "name": "电科网安",
+      "boards": 3,
+      "reason": "AI安全",
+      "time": "10:33",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 3,
+      "reason": "量子通信",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002268",
+      "name": "电科网安",
+      "boards": 3,
+      "reason": "AI安全",
+      "time": "10:33",
+      "hunan": true
+     },
+     {
+      "code": "603038",
+      "name": "华立股份",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000521",
+      "name": "长虹美菱",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "9:41",
+      "hunan": true
+     },
+     {
+      "code": "002076",
+      "name": "星光股份",
+      "boards": 1,
+      "reason": "量子密码",
+      "time": "9:38",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "烟草",
+    "count": 4,
+    "amount": 11.0,
+    "stocks": [
+     {
+      "code": "300741",
+      "name": "华宝股份",
+      "boards": 1,
+      "reason": "烟用香精",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "600356",
+      "name": "恒丰纸业",
+      "boards": 1,
+      "reason": "新型烟草用纸",
+      "time": "9:36",
+      "hunan": true
+     },
+     {
+      "code": "301311",
+      "name": "昆船智能",
+      "boards": 1,
+      "reason": "HNB薄片",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "600235",
+      "name": "民丰特纸",
+      "boards": 1,
+      "reason": "卷烟纸",
+      "time": "14:52",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "华为",
+    "count": 4,
+    "amount": 62.0,
+    "stocks": [
+     {
+      "code": "000536",
+      "name": "华映科技",
+      "boards": 4,
+      "reason": "华为+消费电子",
+      "time": "13:24",
+      "hunan": true
+     },
+     {
+      "code": "002855",
+      "name": "捷荣技术",
+      "boards": 2,
+      "reason": "消费电子(华为)",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "300050",
+      "name": "世纪鼎利",
+      "boards": 1,
+      "reason": "华为海思",
+      "time": "10:31",
+      "hunan": true
+     },
+     {
+      "code": "000062",
+      "name": "深圳华强",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "14:51",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "脑机接口",
+    "count": 4,
+    "amount": 27.0,
+    "stocks": [
+     {
+      "code": "002195",
+      "name": "岩山科技",
+      "boards": 1,
+      "reason": "脑机接口",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603610",
+      "name": "麒盛科技",
+      "boards": 1,
+      "reason": "脑机接口",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "002172",
+      "name": "澳洋健康",
+      "boards": 1,
+      "reason": "脑机接口",
+      "time": "10:00",
+      "hunan": true
+     },
+     {
+      "code": "002173",
+      "name": "创新医疗",
+      "boards": 1,
+      "reason": "脑机接口",
+      "time": "14:45",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "房地产",
+    "count": 3,
+    "amount": 14.0,
+    "stocks": [
+     {
+      "code": "002173",
+      "name": "创新医疗",
+      "boards": 1,
+      "reason": "",
+      "time": "",
+      "hunan": false
+     },
+     {
+      "code": "002372",
+      "name": "伟星新材",
+      "boards": 1,
+      "reason": "建筑材料",
+      "time": "13:57",
+      "hunan": true
+     },
+     {
+      "code": "603737",
+      "name": "三棵树",
+      "boards": 1,
+      "reason": "建筑涂料",
+      "time": "14:10",
+      "hunan": true
+     },
+     {
+      "code": "000786",
+      "name": "北新建材",
+      "boards": 1,
+      "reason": "建筑材料",
+      "time": "14:39",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "光通信",
+    "count": 3,
+    "amount": 8.0,
+    "stocks": [
+     {
+      "code": "603118",
+      "name": "共进股份",
+      "boards": 1,
+      "reason": "800G交换机",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002161",
+      "name": "远望谷",
+      "boards": 1,
+      "reason": "拟收购光泰通信",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "000890",
+      "name": "法尔胜",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "9:52",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xkO3OgLTpt",
+  "via": "tgb",
+  "postTime": "12.7湖南人消息汇总+晚间消息汇总",
+  "boards": 60
  }
 }
