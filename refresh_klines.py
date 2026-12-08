@@ -178,7 +178,8 @@ def main():
     for code in need:
         bars = stock_c.get(code) or []
         if bars:
-            kl[code] = bars[-60:]
+            # v134：主包只留尾部5根（轻量兜底），完整日K走 klines_N.json 分片
+            kl[code] = bars[-5:]
     data["klines"] = kl
     data["supKlines"] = sup
     data["klinesAt"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
