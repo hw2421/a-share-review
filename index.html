@@ -34,10 +34,11 @@
   header .alert{background:#c62828;color:#fff;border-radius:10px;padding:1px 9px;
                 font-size:11px;white-space:nowrap;max-width:52vw;overflow:hidden;
                 text-overflow:ellipsis;display:none}
-  #refresh-btn,#reset-zoom{background:var(--card2);border:1px solid var(--line);color:var(--text);
+  #refresh-btn,#cloud-btn,#reset-zoom{background:var(--card2);border:1px solid var(--line);color:var(--text);
           border-radius:12px;padding:2px 9px;font-size:11px;cursor:pointer;white-space:nowrap;line-height:1.5}
-  #refresh-btn:hover,#reset-zoom:hover{border-color:var(--blue)}
-  #refresh-btn:disabled{opacity:.5;cursor:wait}
+  #refresh-btn:hover,#cloud-btn:hover,#reset-zoom:hover{border-color:var(--blue)}
+  #refresh-btn:disabled,#cloud-btn:disabled{opacity:.5;cursor:wait}
+  #cloud-btn{border-color:var(--blue)}
   /* 历史定位：年 / 月 / 日 下拉 + 今日按钮（标题栏第二行，固定不占页面宽度） */
   .hsel{display:flex;gap:5px;align-items:center;flex-wrap:nowrap}
   .hsel .lb{color:var(--dim);font-size:11px;white-space:nowrap}
@@ -1310,6 +1311,7 @@
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
     <span class="alert" id="alert" title="点击查看详情"></span>
     <button id="refresh-btn" title="盘中刷新：抓取同花顺公开数据（实时涨停池）；盘后刷新：再以湖南人收盘复盘题材补充更新。每次更新后顶栏显示数据来源">⟳ 刷新</button>
+    <button id="cloud-btn" title="手动云端更新：真正触发 GitHub 抓取当天数据、重建并发布到站点（首次需粘贴 GitHub token，仅保存在你本机浏览器，不会上传服务器或写进网页源码）">☁ 云端更新</button>
     <button id="reset-zoom" title="恢复默认比例（一屏铺满）">复原比例</button>
     <button id="find-open" title="查找页面内容（Ctrl+F）">🔍 查找</button>
   </div>
@@ -6907,6 +6909,87 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
       location.replace(u.toString());
     }catch(e){ location.reload(); }
   }
+  /* ---- v133：手动云端更新（真·更新站点数据；静态站无后端，浏览器直连 GitHub dispatch API）----
+     与「⟳ 刷新」（仅前端临时重算、不写回站点）不同，本按钮真正触发云端抓取+重建+发布。
+     token 只存本机 localStorage，不写进网页源码、不上传任何服务器。 */
+  const CK_TOKEN='sd_gh_token', CK_VER='sd_cloud_ver';
+  const DISPATCH_URL='https://api.github.com/repos/hw2421/a-share-review/actions/workflows/daily.yml/dispatches';
+  function cloudToken(){
+    try{ return localStorage.getItem(CK_TOKEN)||''; }catch(e){ return ''; }
+  }
+  function askToken(){
+    const t=prompt(
+      '首次手动云端更新需要 GitHub token（只保存在你本机浏览器，不会上传服务器或写进网页源码）。\n\n'+
+      '请用你配置 cron-job.org 时那个有效的 token（ghp_ 开头）。粘贴到下方：', cloudToken());
+    if(t && t.trim()){ try{ localStorage.setItem(CK_TOKEN,t.trim()); }catch(e){} return t.trim(); }
+    return '';
+  }
+  async function waitCloudUpdate(btn, oldVer){
+    // 轮询线上 version.js 指纹变化：云端完成重建+发布后指纹会变，自动重载载入新数据
+    const t0=Date.now(), LIMIT=6*60*1000;   // 最多等 6 分钟（云端抓数据+重建较慢）
+    try{ localStorage.setItem(CK_VER, oldVer||''); }catch(e){}
+    let lastTip=0;
+    for(let i=0;i<120;i++){
+      await sleep(3000);
+      const sec=Math.round((Date.now()-t0)/1000);
+      btn.textContent='☁ 云端 '+sec+'s';
+      try{
+        const r=await fetch('https://hw2421.github.io/a-share-review/version.js?t='+Date.now(),{cache:'no-store'});
+        const txt=await r.text();
+        const m=txt.match(/DATA_VER\s*=\s*["']([^"']+)["']/);
+        const nv=m&&m[1];
+        if(nv && nv!==oldVer){
+          btn.disabled=false; btn.textContent='☁ 云端更新';
+          try{ localStorage.removeItem(CK_VER); }catch(e){}
+          toast('云端数据已更新（'+nv.slice(0,12)+'…），正在载入最新数据…');
+          setTimeout(()=>reloadWithVersion(nv),500);
+          return true;
+        }
+      }catch(e){}
+      if(Date.now()-t0>LIMIT){
+        btn.disabled=false; btn.textContent='☁ 云端更新';
+        toast('云端已触发但数据未变化（可能非交易日/数据已最新），请稍后点「⟳ 刷新」查看');
+        return false;
+      }
+    }
+    btn.disabled=false; btn.textContent='☁ 云端更新';
+    return false;
+  }
+  document.getElementById('cloud-btn').onclick = async function(){
+    const btn=this;
+    let tok=cloudToken();
+    if(!tok){ tok=askToken(); if(!tok){ toast('已取消：未提供 token'); return; } }
+    btn.disabled=true; btn.textContent='☁ 触发中…';
+    const oldVer=window.DATA_VER||'';
+    try{
+      const r=await fetch(DISPATCH_URL,{
+        method:'POST',
+        headers:{
+          'Authorization':'Bearer '+tok,
+          'Accept':'application/vnd.github+json',
+          'X-GitHub-Api-Version':'2022-11-28',
+          'Content-Type':'application/json'
+        },
+        body:'{"ref":"main"}'
+      });
+      if(r.status===204){
+        toast('已触发云端更新，正在等待数据发布（约 1-3 分钟，请勿关闭页面）…');
+        await waitCloudUpdate(btn, oldVer);
+      }else if(r.status===401){
+        btn.disabled=false; btn.textContent='☁ 云端更新';
+        try{ localStorage.removeItem(CK_TOKEN); }catch(e){}
+        toast('token 无效或已失效，已清除，请重新点击并粘贴有效 token');
+        askToken();
+      }else{
+        btn.disabled=false; btn.textContent='☁ 云端更新';
+        toast('云端触发失败（HTTP '+r.status+'），请稍后重试或检查 token 权限');
+      }
+    }catch(e){
+      btn.disabled=false; btn.textContent='☁ 云端更新';
+      toast('网络错误，无法触发云端更新：'+(e&&e.message||'未知'));
+    }
+  };
+
   document.getElementById('refresh-btn').onclick = async function(){
     const btn = this;
     btn.disabled = true;
