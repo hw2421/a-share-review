@@ -1294,9 +1294,27 @@
   .ep-ch.nx-sm .th{font-size:9.5px}
   .ew-note{margin-top:7px;color:var(--dim2);font-size:9.5px;line-height:1.6}
   .ew-empty{padding:10px 2px;color:var(--dim2);font-size:11px}
+  /* v135 骨架屏：数据加载期间先显示，避免慢网下纯白屏 / 一直转圈看不到内容 */
+  #boot-splash{position:fixed;inset:0;z-index:99999;background:var(--bg);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    text-align:center;padding:24px}
+  #boot-splash .bt{font-size:22px;font-weight:900;letter-spacing:3px;
+    background:linear-gradient(90deg,#ffe08a,#ff9d5c 50%,#ffe08a);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  #boot-splash .bs{font-size:13px;color:var(--dim)}
+  #boot-splash .spin{width:34px;height:34px;border:3px solid var(--line);
+    border-top-color:var(--gold);border-radius:50%;animation:bs-spin .9s linear infinite}
+  #boot-splash .bhint{font-size:11px;color:var(--dim2);max-width:340px;line-height:1.7}
+  @keyframes bs-spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="boot-splash">
+  <div class="bt">山顶洞人复盘</div>
+  <div class="spin"></div>
+  <div class="bs">正在加载复盘数据…</div>
+  <div class="bhint" id="boot-hint">首次打开需下载数据包，请稍候几秒。若长时间停留，请检查网络或点浏览器刷新。</div>
+</div>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
@@ -6739,9 +6757,13 @@ function switchTab(t){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
 if(!window.REVIEW){
-  document.body.innerHTML = '<div style="padding:60px;text-align:center;color:#78849a">'+
-    '<h2>未找到 data.js</h2><p>请先运行 <code>python3 fetch_data.py</code> 生成数据。</p></div>';
+  var _bs = document.getElementById('boot-splash');
+  if(_bs) _bs.innerHTML = '<div class="bt">山顶洞人复盘</div>'+
+    '<div class="bs" style="color:#f5455c">数据加载失败</div>'+
+    '<div class="bhint">数据包未能读取。请检查网络后刷新页面，或点击右上角「刷新」按钮重试。</div>';
 } else {
+  var _bs = document.getElementById('boot-splash');
+  if(_bs) _bs.parentNode.removeChild(_bs);   // v135：数据就绪，移除骨架屏
   renderHeader();
   try{ renderMarket(); }catch(e){ document.title='MKTERR:'+e.message; }
   try{ renderTheme(); }catch(e){ document.title='THMERR:'+e.message; }
