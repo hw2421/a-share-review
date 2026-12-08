@@ -1734,49 +1734,70 @@
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var RAW = 'https://raw.githubusercontent.com/hw2421/a-share-review/main/';
   var MAIN = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : GH;
-  function loadOne(url, onok, onfail){
+  var started = false;
+  function loadScript(url, onok, onfail, timeoutMs){
     var s = document.createElement('script');
-    s.src = url; s.async = false;
-    s.onload = function(){ onok && onok(); };
-    s.onerror = function(){ onfail && onfail(); };
+    s.src = url; s.async = true;
+    var done = false;
+    var timer = setTimeout(function(){ if(!done){ done=true; onfail && onfail('timeout'); } }, timeoutMs||25000);
+    s.onload = function(){ if(done) return; done=true; clearTimeout(timer); onok && onok(); };
+    s.onerror = function(){ if(done) return; done=true; clearTimeout(timer); onfail && onfail('error'); };
     document.head.appendChild(s);
   }
   function splashErr(msg){
     var bs = document.getElementById('boot-splash');
     if(bs) bs.innerHTML = '<div class="bt">山顶洞人复盘</div>'+
       '<div class="bs" style="color:#f5455c">'+msg+'</div>'+
-      '<div class="bhint">请检查网络后刷新重试，或稍后再来。</div>';
+      '<div class="bhint">请检查网络后刷新重试。</div>';
+  }
+  /* v137：数据是第一优先级——echarts 图表库可与数据并行下载，且失败不阻断数据渲染。
+     国内 raw.githubusercontent 常不可达， echarts 只在 Pages 源加载，失败就降级为「表格照常、图表暂缺」。 */
+  function goData(){
+    loadScript(MAIN+'version.js', function(){
+      var v = (window.DATA_VER||''), q = '?v='+encodeURIComponent(v);
+      loadDataUrl(MAIN+'data.js'+q, q, 60000);
+    }, function(){ /* version 失败：直接取 data（带时间戳破缓存） */
+      loadDataUrl(MAIN+'data.js?t='+Date.now(), '?t='+Date.now(), 60000);
+    }, 15000);
+  }
+  function loadDataUrl(url, q, timeoutMs){
+    loadScript(url, function(){
+      if(window.REVIEW) done();
+      else loadScript(RAW+'data.js'+q, function(){ done(); }, function(){ splashErr('数据加载失败'); }, 40000);
+    }, function(){
+      loadScript(RAW+'data.js'+q, function(){ done(); }, function(){ splashErr('数据加载失败'); }, 40000);
+    }, timeoutMs);
   }
   function loadEcharts(){
-    loadOne(MAIN+'echarts.min.js', function(){
-      if(!window.echarts) loadOne(RAW+'echarts.min.js', function(){ goVersion(); }, function(){ splashErr('图表库加载失败'); });
-      else goVersion();
-    }, function(){
-      loadOne(RAW+'echarts.min.js', function(){ goVersion(); }, function(){ splashErr('图表库加载失败'); });
-    });
-  }
-  function goVersion(){
-    loadOne(MAIN+'version.js', function(){
-      if(!window.DATA_VER) loadOne(RAW+'version.js', goData, goData); else goData();
-    }, function(){ loadOne(RAW+'version.js', goData, goData); });
-  }
-  function goData(){
-    var v = (window.DATA_VER || '');
-    var q = '?v=' + encodeURIComponent(v);
-    loadOne(MAIN+'data.js'+q, function(){
-      if(!window.REVIEW) loadOne(RAW+'data.js'+q, done, function(){ splashErr('数据加载失败'); });
-      else done();
-    }, function(){
-      loadOne(RAW+'data.js'+q, done, function(){ splashErr('数据加载失败'); });
-    });
+    /* 主源即可，失败不再走 raw（国内常不可达，只会白等） */
+    loadScript(MAIN+'echarts.min.js', function(){
+      window.echarts = window.echarts || (window.echarts);
+      /* v137：若数据已先就绪并渲染过，图表库迟到后补绘一次，避免首次图表空白 */
+      if(window.__RENDERED && typeof window.__redrawCharts === 'function'){
+        try{ window.__redrawCharts(); }catch(e){}
+      }
+    }, function(){ window.__ECHART_FAIL=1; }, 30000);
   }
   function done(){
+    if(started) return; started = true;
+    var bs = document.getElementById('boot-splash');
+    if(bs) bs.parentNode.removeChild(bs);
+    /* 图表库若迟到，补画一次：渲染函数已带 echarts.init，迟到会导致首次图表空白 */
     if(typeof window.__renderAll === 'function') window.__renderAll();
-    else splashErr('页面初始化失败');
+    if(window.__ECHART_FAIL || !window.echarts){
+      /* 图表降级提示：数据表格已显示，仅图表区提示 */
+      setTimeout(function(){
+        if(!window.echarts){
+          document.querySelectorAll('#chart-market,#chart-theme,#chart-mpp').forEach(function(el){
+            if(el && !el.innerHTML) el.innerHTML='<div style="padding:24px;color:#78849a;font-size:12px">图表库未能加载，表格数据不受影响。请刷新重试。</div>';
+          });
+        }
+      }, 500);
+    }
   }
-  /* DOM 解析完成后再启动加载，确保骨架屏已绘制 */
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadEcharts);
-  else loadEcharts();
+  function start(){ loadEcharts(); goData(); }  /* 并行发起，数据不被 echarts 拖累 */
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 <script>
@@ -6805,6 +6826,16 @@ window.__renderAll = function(){
   let p = new URLSearchParams(location.search).get('tab');
   if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
   if(p) switchTab(p);
+  /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
+  window.__RENDERED = true;
+  window.__redrawCharts = function(){
+    try{ renderMarket(); }catch(e){}
+    try{ renderTheme(); }catch(e){}
+    try{ renderLadder(); }catch(e){}
+    try{ renderHist(); }catch(e){}
+    try{ renderHistStat && renderHistStat(); }catch(e){}
+    if(p) switchTab(p);
+  };
 };  /* v136：__renderAll 结束（渲染调用部分）；applyDayPool 保持全局定义 */
   /* 刷新后同步派生数据：当日题材梯队 / 连板梯队 / 题材块（与 build_merged.py 完全同口径：
    当日涨停池 × 个股题材映射；不再用「历史题材块回看」，避免梯队错配） */
