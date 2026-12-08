@@ -1727,77 +1727,41 @@
    加载成 HTML 后 echarts 未定义，后续图表脚本整体报错导致白屏（"页面打不开"根因）。
    主源改为 GitHub Pages 绝对 URL（普通 script 标签跨域不受 CORS 限制），失败回落 raw.githubusercontent。
    本地 127.0.0.1/localhost 调试仍走相对路径，便于离线快速验证。 */
-/* v136：改为异步动态加载——document.write 的同步 script 会阻塞 DOM 解析，
-   慢网下 4MB 数据下载期间连骨架屏都绘制不出来（实测 180s 白屏/超时）。
-   动态 script 不阻塞解析：骨架屏先显示，三件套后台下载，就绪后回调 __renderAll()。 */
+/* v138：回到浏览器原生加载——去掉所有 JS 超时判死（v136/v137 的 60s 超时在慢网下
+   把"还在下载"误判成"加载失败"，这是用户看到"数据加载失败"的直接原因）。
+   静态 <script defer> 由浏览器原生加载：无超时、慢网慢慢等、骨架屏先绘制、加载完再渲染。
+   defer 保证按序执行且在 DOMContentLoaded 前完成，__renderAll 由末尾 boot 调用。 */
 (function(){
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var RAW = 'https://raw.githubusercontent.com/hw2421/a-share-review/main/';
-  var MAIN = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : GH;
-  var started = false;
-  function loadScript(url, onok, onfail, timeoutMs){
+  var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  var MAIN = LOCAL ? '' : GH;
+  window.__ASSET_MAIN = MAIN;
+  window.__ASSET_RAW  = RAW;
+  function tag(src, isModule){
     var s = document.createElement('script');
-    s.src = url; s.async = true;
-    var done = false;
-    var timer = setTimeout(function(){ if(!done){ done=true; onfail && onfail('timeout'); } }, timeoutMs||25000);
-    s.onload = function(){ if(done) return; done=true; clearTimeout(timer); onok && onok(); };
-    s.onerror = function(){ if(done) return; done=true; clearTimeout(timer); onfail && onfail('error'); };
+    s.src = src; s.defer = true;
+    s.onerror = function(){
+      /* 主源失败才回退 raw（本地调试不回退）；不做超时判断 */
+      if(!LOCAL && src.indexOf(MAIN)===0){
+        var alt = RAW + src.slice(MAIN.length);
+        var s2 = document.createElement('script');
+        s2.src = alt; s2.defer = true;
+        document.head.appendChild(s2);
+      }
+    };
     document.head.appendChild(s);
   }
-  function splashErr(msg){
-    var bs = document.getElementById('boot-splash');
-    if(bs) bs.innerHTML = '<div class="bt">山顶洞人复盘</div>'+
-      '<div class="bs" style="color:#f5455c">'+msg+'</div>'+
-      '<div class="bhint">请检查网络后刷新重试。</div>';
-  }
-  /* v137：数据是第一优先级——echarts 图表库可与数据并行下载，且失败不阻断数据渲染。
-     国内 raw.githubusercontent 常不可达， echarts 只在 Pages 源加载，失败就降级为「表格照常、图表暂缺」。 */
-  function goData(){
-    loadScript(MAIN+'version.js', function(){
-      var v = (window.DATA_VER||''), q = '?v='+encodeURIComponent(v);
-      loadDataUrl(MAIN+'data.js'+q, q, 60000);
-    }, function(){ /* version 失败：直接取 data（带时间戳破缓存） */
-      loadDataUrl(MAIN+'data.js?t='+Date.now(), '?t='+Date.now(), 60000);
-    }, 15000);
-  }
-  function loadDataUrl(url, q, timeoutMs){
-    loadScript(url, function(){
-      if(window.REVIEW) done();
-      else loadScript(RAW+'data.js'+q, function(){ done(); }, function(){ splashErr('数据加载失败'); }, 40000);
-    }, function(){
-      loadScript(RAW+'data.js'+q, function(){ done(); }, function(){ splashErr('数据加载失败'); }, 40000);
-    }, timeoutMs);
-  }
-  function loadEcharts(){
-    /* 主源即可，失败不再走 raw（国内常不可达，只会白等） */
-    loadScript(MAIN+'echarts.min.js', function(){
-      window.echarts = window.echarts || (window.echarts);
-      /* v137：若数据已先就绪并渲染过，图表库迟到后补绘一次，避免首次图表空白 */
-      if(window.__RENDERED && typeof window.__redrawCharts === 'function'){
-        try{ window.__redrawCharts(); }catch(e){}
-      }
-    }, function(){ window.__ECHART_FAIL=1; }, 30000);
-  }
-  function done(){
-    if(started) return; started = true;
-    var bs = document.getElementById('boot-splash');
-    if(bs) bs.parentNode.removeChild(bs);
-    /* 图表库若迟到，补画一次：渲染函数已带 echarts.init，迟到会导致首次图表空白 */
-    if(typeof window.__renderAll === 'function') window.__renderAll();
-    if(window.__ECHART_FAIL || !window.echarts){
-      /* 图表降级提示：数据表格已显示，仅图表区提示 */
-      setTimeout(function(){
-        if(!window.echarts){
-          document.querySelectorAll('#chart-market,#chart-theme,#chart-mpp').forEach(function(el){
-            if(el && !el.innerHTML) el.innerHTML='<div style="padding:24px;color:#78849a;font-size:12px">图表库未能加载，表格数据不受影响。请刷新重试。</div>';
-          });
-        }
-      }, 500);
+  /* 骨架屏继续显示；三件套原生加载，全部就绪后由 DOMContentLoaded 触发 boot */
+  tag(MAIN+'echarts.min.js');
+  tag(MAIN+'version.js');
+  tag(MAIN+'data.js');
+  window.__bootWhenReady = function(){
+    /* 不设超时：只要 REVIEW 到了就渲染；未到则保持骨架屏"正在加载" */
+    if(window.REVIEW && typeof window.__renderAll==='function'){
+      try{ window.__renderAll(); }catch(e){ document.title='BOOTERR:'+e.message; }
     }
-  }
-  function start(){ loadEcharts(); goData(); }  /* 并行发起，数据不被 echarts 拖累 */
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  };
 })();
 </script>
 <script>
@@ -6837,6 +6801,26 @@ window.__renderAll = function(){
     if(p) switchTab(p);
   };
 };  /* v136：__renderAll 结束（渲染调用部分）；applyDayPool 保持全局定义 */
+
+/* v138：等 defer 三件套加载完成（DOMContentLoaded）后启动渲染。
+   不设超时——慢网就保持骨架屏"正在加载"，数据到了自然显示，绝不误判失败。 */
+(function(){
+  var booted = false;
+  function boot(){
+    if(booted) return;
+    if(window.REVIEW && typeof window.__renderAll==='function'){
+      booted = true;
+      try{ window.__renderAll(); }catch(e){ document.title='BOOTERR:'+e.message; }
+      return true;
+    }
+    return false;   /* 数据未到：保持骨架屏，继续等 */
+  }
+  /* 不设时限轮询：慢网就一直显示"正在加载"，数据到了立即渲染，绝不误判失败 */
+  var t = setInterval(function(){ if(boot()) clearInterval(t); }, 150);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ boot(); });
+  boot();  /* 首次立即尝试（缓存场景） */
+})();
+
   /* 刷新后同步派生数据：当日题材梯队 / 连板梯队 / 题材块（与 build_merged.py 完全同口径：
    当日涨停池 × 个股题材映射；不再用「历史题材块回看」，避免梯队错配） */
 function applyDayPool(ds, stocks){
