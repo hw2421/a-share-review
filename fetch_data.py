@@ -138,11 +138,18 @@ def parse_boards(item):
 
 
 def ts2str(ts):
+    """同花顺 first_limit_up_time 时间戳 → 北京时间 HH:MM:SS。
+
+    v139：原用 datetime.fromtimestamp(ts) 依赖运行环境的本地时区——本地 GMT+8
+    得到北京时间，但 GitHub Actions runner 是 UTC，同一时间戳会算出早 8 小时
+    的 UTC 时间，导致涨停时间与湖南人复盘的北京时间对不上。这里固定按 UTC+8
+    换算（数据源口径就是北京时间），与运行环境时区无关，本地/CI 结果一致。
+    """
     try:
         ts = int(ts)
         if ts > 1e12:
             ts = ts / 1000
-        return datetime.fromtimestamp(ts).strftime("%H:%M:%S")
+        return (datetime.utcfromtimestamp(ts) + timedelta(hours=8)).strftime("%H:%M:%S")
     except Exception:
         return "--:--"
 
