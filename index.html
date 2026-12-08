@@ -7177,8 +7177,11 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
         return '';
       };
       // 一字板判定：集合竞价封死（≤09:26）且全天未开板；当前连板段全程一字=无换手，不计空间
-      const tsHMS = ts => { ts = +ts; if(ts > 1e12) ts /= 1000; const t = new Date(ts*1000);
-        return [t.getHours(),t.getMinutes(),t.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':'); };
+      /* v139：固定按北京时间(UTC+8)解析时间戳，与浏览器/运行环境时区无关，
+         与后端 ts2str 同口径——避免 CI(UTC) 与本地(GMT+8) 算出差 8 小时的时间 */
+      const tsHMS = ts => { ts = +ts; if(ts > 1e12) ts /= 1000;
+        const t = new Date(ts*1000 + 8*3600*1000);
+        return [t.getUTCHours(),t.getUTCMinutes(),t.getUTCSeconds()].map(v=>String(v).padStart(2,'0')).join(':'); };
       const codes = {};
       let stocks;
       if(local){                       // 本地收盘池：板数/一字/题材均由后端同口径算好
