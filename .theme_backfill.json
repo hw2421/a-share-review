@@ -11339,5 +11339,869 @@
   "via": "tgb",
   "postTime": "12.7湖南人消息汇总+晚间消息汇总",
   "boards": 60
+ },
+ "20261208": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 25,
+    "amount": 172.0,
+    "stocks": [
+     {
+      "code": "603080",
+      "name": "新疆火炬",
+      "boards": 2,
+      "reason": "滚珠丝杠 @TGB湖南",
+      "time": "10:53",
+      "hunan": true
+     },
+     {
+      "code": "603112",
+      "name": "华翔股份",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "11:05",
+      "hunan": true
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:20",
+      "hunan": true
+     },
+     {
+      "code": "001306",
+      "name": "夏厦精密",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:44",
+      "hunan": true
+     },
+     {
+      "code": "603051",
+      "name": "鹿山新材",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "10:10",
+      "hunan": true
+     },
+     {
+      "code": "603178",
+      "name": "圣龙股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:36",
+      "hunan": true
+     },
+     {
+      "code": "300695",
+      "name": "兆丰股份",
+      "boards": 1,
+      "reason": "人形机器人",
+      "time": "10:49",
+      "hunan": true
+     },
+     {
+      "code": "603009",
+      "name": "北特科技",
+      "boards": 1,
+      "reason": "人形机器人 (丝杠)",
+      "time": "10:58",
+      "hunan": true
+     },
+     {
+      "code": "603068",
+      "name": "博通集成",
+      "boards": 1,
+      "reason": "",
+      "time": "11:01",
+      "hunan": false
+     },
+     {
+      "code": "603893",
+      "name": "瑞芯微",
+      "boards": 1,
+      "reason": "",
+      "time": "11:01",
+      "hunan": false
+     },
+     {
+      "code": "600592",
+      "name": "龙溪股份",
+      "boards": 1,
+      "reason": "人形机器人 (关节轴承)",
+      "time": "11:02",
+      "hunan": true
+     },
+     {
+      "code": "688787",
+      "name": "海天瑞声",
+      "boards": 1,
+      "reason": "数采平台",
+      "time": "11:11",
+      "hunan": true
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "boards": 1,
+      "reason": "机器人零部件",
+      "time": "11:18",
+      "hunan": true
+     },
+     {
+      "code": "603990",
+      "name": "麦迪科技",
+      "boards": 1,
+      "reason": "",
+      "time": "13:00",
+      "hunan": false
+     },
+     {
+      "code": "300809",
+      "name": "华辰装备",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:06",
+      "hunan": true
+     },
+     {
+      "code": "002997",
+      "name": "瑞鹄模具",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:28",
+      "hunan": true
+     },
+     {
+      "code": "603466",
+      "name": "风语筑",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:34",
+      "hunan": true
+     },
+     {
+      "code": "301226",
+      "name": "祥明智能",
+      "boards": 1,
+      "reason": "机器人电机",
+      "time": "13:36",
+      "hunan": true
+     },
+     {
+      "code": "301226",
+      "name": "祥明智能",
+      "boards": 1,
+      "reason": "机器人电机",
+      "time": "13:36",
+      "hunan": true
+     },
+     {
+      "code": "600173",
+      "name": "卧龙新能",
+      "boards": 1,
+      "reason": "光伏清扫机器人",
+      "time": "13:36",
+      "hunan": true
+     },
+     {
+      "code": "603897",
+      "name": "长城科技",
+      "boards": 1,
+      "reason": "机器人电磁线",
+      "time": "13:45",
+      "hunan": true
+     },
+     {
+      "code": "600835",
+      "name": "上海机电",
+      "boards": 1,
+      "reason": "机器人减速器",
+      "time": "13:53",
+      "hunan": true
+     },
+     {
+      "code": "002819",
+      "name": "东方中科",
+      "boards": 1,
+      "reason": "具身智能测试",
+      "time": "14:49",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 1,
+      "reason": "减速器",
+      "time": "15:00",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "大消费",
+    "count": 12,
+    "amount": 66.0,
+    "stocks": [
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "boards": 2,
+      "reason": "中餐申遗",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "600280",
+      "name": "中央商场",
+      "boards": 2,
+      "reason": "百货零售 (南京)",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "601579",
+      "name": "会稽山",
+      "boards": 2,
+      "reason": "黄酒",
+      "time": "9:58",
+      "hunan": true
+     },
+     {
+      "code": "000716",
+      "name": "黑芝麻",
+      "boards": 1,
+      "reason": "黑芝麻糊",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "605388",
+      "name": "均瑶健康",
+      "boards": 1,
+      "reason": "减重益生菌",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "600510",
+      "name": "黑牡丹",
+      "boards": 1,
+      "reason": "地产",
+      "time": "10:24",
+      "hunan": true
+     },
+     {
+      "code": "605179",
+      "name": "一鸣食品",
+      "boards": 1,
+      "reason": "乳品连锁",
+      "time": "10:36",
+      "hunan": true
+     },
+     {
+      "code": "603001",
+      "name": "奥康国际",
+      "boards": 1,
+      "reason": "鞋类及皮具 TGB湖南",
+      "time": "10:39",
+      "hunan": true
+     },
+     {
+      "code": "002086",
+      "name": "东方海洋",
+      "boards": 1,
+      "reason": "海洋生态养殖",
+      "time": "10:49",
+      "hunan": true
+     },
+     {
+      "code": "600838",
+      "name": "上海九百",
+      "boards": 1,
+      "reason": "",
+      "time": "10:56",
+      "hunan": false
+     },
+     {
+      "code": "002696",
+      "name": "百洋股份",
+      "boards": 1,
+      "reason": "食品",
+      "time": "13:38",
+      "hunan": true
+     },
+     {
+      "code": "600712",
+      "name": "南宁百货",
+      "boards": 1,
+      "reason": "商业百货",
+      "time": "13:56",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "华为+算力",
+    "count": 11,
+    "amount": 63.0,
+    "stocks": [
+     {
+      "code": "600712",
+      "name": "南宁百货",
+      "boards": 1,
+      "reason": "",
+      "time": "13:56",
+      "hunan": false
+     },
+     {
+      "code": "002855",
+      "name": "捷荣技术",
+      "boards": 3,
+      "reason": "消费电子(华为)",
+      "time": "9:58",
+      "hunan": true
+     },
+     {
+      "code": "002843",
+      "name": "泰嘉股份",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "002786",
+      "name": "银宝山新",
+      "boards": 1,
+      "reason": "华为+半导体",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "000889",
+      "name": "中嘉博创",
+      "boards": 1,
+      "reason": "算力",
+      "time": "9:48",
+      "hunan": true
+     },
+     {
+      "code": "002331",
+      "name": "皖通科技",
+      "boards": 1,
+      "reason": "1",
+      "time": "9:51",
+      "hunan": false
+     },
+     {
+      "code": "002272",
+      "name": "川润股份",
+      "boards": 1,
+      "reason": "1",
+      "time": "9:52",
+      "hunan": false
+     },
+     {
+      "code": "002456",
+      "name": "欧菲光",
+      "boards": 1,
+      "reason": "华为",
+      "time": "9:54",
+      "hunan": true
+     },
+     {
+      "code": "600418",
+      "name": "江淮汽车",
+      "boards": 1,
+      "reason": "尊界+合作华为汽车",
+      "time": "10:33",
+      "hunan": true
+     },
+     {
+      "code": "002955",
+      "name": "鸿合科技",
+      "boards": 1,
+      "reason": "鸿华算力引擎(昇腾)",
+      "time": "11:23",
+      "hunan": true
+     },
+     {
+      "code": "600162",
+      "name": "香江控股",
+      "boards": 1,
+      "reason": "房地产+算力",
+      "time": "13:25",
+      "hunan": true
+     },
+     {
+      "code": "002123",
+      "name": "梦网科技",
+      "boards": 1,
+      "reason": "AI算力",
+      "time": "13:41",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "国产芯片",
+    "count": 7,
+    "amount": 38.0,
+    "stocks": [
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "boards": 1,
+      "reason": "企业级SSD+存储芯片",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603663",
+      "name": "三祥新材",
+      "boards": 1,
+      "reason": "锆铪分离+核电",
+      "time": "10:38",
+      "hunan": true
+     },
+     {
+      "code": "600460",
+      "name": "士兰微",
+      "boards": 1,
+      "reason": "功率半导体",
+      "time": "11:28",
+      "hunan": true
+     },
+     {
+      "code": "002811",
+      "name": "郑中设计",
+      "boards": 1,
+      "reason": "入股深迪半导体",
+      "time": "13:30",
+      "hunan": true
+     },
+     {
+      "code": "600360",
+      "name": "华微电子",
+      "boards": 1,
+      "reason": "功率半导体",
+      "time": "13:41",
+      "hunan": true
+     },
+     {
+      "code": "002208",
+      "name": "合肥城建",
+      "boards": 1,
+      "reason": "投资长鑫",
+      "time": "13:42",
+      "hunan": true
+     },
+     {
+      "code": "688449",
+      "name": "联芸科技",
+      "boards": 1,
+      "reason": "存储芯片",
+      "time": "14:26",
+      "hunan": true
+     },
+     {
+      "code": "688449",
+      "name": "联芸科技",
+      "boards": 1,
+      "reason": "存储芯片",
+      "time": "14:26",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "航天+军工",
+    "count": 9,
+    "amount": 58.0,
+    "stocks": [
+     {
+      "code": "600391",
+      "name": "航发科技",
+      "boards": 1,
+      "reason": "航空发动机",
+      "time": "9:47",
+      "hunan": true
+     },
+     {
+      "code": "002297",
+      "name": "博云新材",
+      "boards": 1,
+      "reason": "国产大飞机",
+      "time": "9:57",
+      "hunan": true
+     },
+     {
+      "code": "300696",
+      "name": "爱乐达",
+      "boards": 1,
+      "reason": "",
+      "time": "10:23",
+      "hunan": false
+     },
+     {
+      "code": "603978",
+      "name": "深圳新星",
+      "boards": 1,
+      "reason": "钛合金 (航天)",
+      "time": "11:10",
+      "hunan": true
+     },
+     {
+      "code": "002149",
+      "name": "西部材料",
+      "boards": 1,
+      "reason": "商业航天",
+      "time": "11:21",
+      "hunan": true
+     },
+     {
+      "code": "600990",
+      "name": "四创电子",
+      "boards": 1,
+      "reason": "军工",
+      "time": "13:33",
+      "hunan": true
+     },
+     {
+      "code": "000547",
+      "name": "航天发展",
+      "boards": 1,
+      "reason": "航天",
+      "time": "13:50",
+      "hunan": true
+     },
+     {
+      "code": "600879",
+      "name": "航天电子",
+      "boards": 1,
+      "reason": "",
+      "time": "14:35",
+      "hunan": false
+     },
+     {
+      "code": "600343",
+      "name": "航天动力",
+      "boards": 1,
+      "reason": "航天+军I@TGB湖南",
+      "time": "14:41",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "AI硬件",
+    "count": 5,
+    "amount": 17.0,
+    "stocks": [
+     {
+      "code": "600255",
+      "name": "鑫科材料",
+      "boards": 1,
+      "reason": "高速铜连接",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "300991",
+      "name": "创益通",
+      "boards": 1,
+      "reason": "高速背板连接器",
+      "time": "9:44",
+      "hunan": true
+     },
+     {
+      "code": "002897",
+      "name": "意华股份",
+      "boards": 1,
+      "reason": "高速线模组",
+      "time": "10:05",
+      "hunan": true
+     },
+     {
+      "code": "002849",
+      "name": "威星智能",
+      "boards": 1,
+      "reason": "光模块TEC (实控人旗下)",
+      "time": "11:20",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "核电",
+    "count": 4,
+    "amount": 22.0,
+    "stocks": [
+     {
+      "code": "603169",
+      "name": "兰石重装",
+      "boards": 1,
+      "reason": "可控核聚变",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "603011",
+      "name": "合锻智能",
+      "boards": 1,
+      "reason": "核聚变仿真",
+      "time": "10:12",
+      "hunan": true
+     },
+     {
+      "code": "001280",
+      "name": "中国铀业",
+      "boards": 1,
+      "reason": "天然铀",
+      "time": "10:32",
+      "hunan": true
+     },
+     {
+      "code": "001280",
+      "name": "中国铀业",
+      "boards": 1,
+      "reason": "天然铀",
+      "time": "10:32",
+      "hunan": true
+     },
+     {
+      "code": "002735",
+      "name": "王子新材",
+      "boards": 1,
+      "reason": "可控核聚变 (电容)",
+      "time": "10:55",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "公告",
+    "count": 4,
+    "amount": 28.0,
+    "stocks": [
+     {
+      "code": "603273",
+      "name": "天元智能",
+      "boards": 2,
+      "reason": "收购电子级阀门",
+      "time": "9:36",
+      "hunan": true
+     },
+     {
+      "code": "002692",
+      "name": "远程股份",
+      "boards": 1,
+      "reason": "拟收购中复碳芯",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002131",
+      "name": "利欧股份",
+      "boards": 1,
+      "reason": "回购注销",
+      "time": "9:42",
+      "hunan": true
+     },
+     {
+      "code": "002531",
+      "name": "天顺风能",
+      "boards": 1,
+      "reason": "实控人解除留置",
+      "time": "11:17",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "量子科技",
+    "count": 4,
+    "amount": 44.0,
+    "stocks": [
+     {
+      "code": "002268",
+      "name": "电科网安",
+      "boards": 4,
+      "reason": "量子科技",
+      "time": "14:20",
+      "hunan": true
+     },
+     {
+      "code": "000521",
+      "name": "长虹美菱",
+      "boards": 3,
+      "reason": "量子科技",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "603038",
+      "name": "华立股份",
+      "boards": 3,
+      "reason": "量子科技",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "603803",
+      "name": "瑞斯康达",
+      "boards": 1,
+      "reason": "量子加密",
+      "time": "9:41",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "地产",
+    "count": 3,
+    "amount": 2.0,
+    "stocks": [
+     {
+      "code": "000668",
+      "name": "荣丰控股",
+      "boards": 1,
+      "reason": "房地产",
+      "time": "9:54",
+      "hunan": true
+     },
+     {
+      "code": "600708",
+      "name": "光明地产",
+      "boards": 1,
+      "reason": "房地产",
+      "time": "10:46",
+      "hunan": true
+     },
+     {
+      "code": "605122",
+      "name": "四方新材",
+      "boards": 1,
+      "reason": "重庆混凝土",
+      "time": "13:44",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "黄金",
+    "count": 3,
+    "amount": 19.0,
+    "stocks": [
+     {
+      "code": "000017",
+      "name": "深中华A",
+      "boards": 1,
+      "reason": "黄金",
+      "time": "9:50",
+      "hunan": true
+     },
+     {
+      "code": "001337",
+      "name": "四川黄金",
+      "boards": 1,
+      "reason": "黄金",
+      "time": "10:06",
+      "hunan": true
+     },
+     {
+      "code": "000506",
+      "name": "招金黄金",
+      "boards": 1,
+      "reason": "黄金",
+      "time": "13:24",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "医药",
+    "count": 3,
+    "amount": 22.0,
+    "stocks": [
+     {
+      "code": "688613",
+      "name": "奥精医疗",
+      "boards": 1,
+      "reason": "人工骨修复材料",
+      "time": "10:46",
+      "hunan": true
+     },
+     {
+      "code": "600664",
+      "name": "哈药股份",
+      "boards": 1,
+      "reason": "中药",
+      "time": "11:27",
+      "hunan": true
+     },
+     {
+      "code": "000788",
+      "name": "北大医药",
+      "boards": 1,
+      "reason": "医药",
+      "time": "14:18",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "光伏",
+    "count": 3,
+    "amount": 0,
+    "stocks": [
+     {
+      "code": "603098",
+      "name": "森特股份",
+      "boards": 1,
+      "reason": "光伏",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603396",
+      "name": "金辰股份",
+      "boards": 1,
+      "reason": "光伏",
+      "time": "13:49",
+      "hunan": true
+     },
+     {
+      "code": "688669",
+      "name": "聚石化学",
+      "boards": 1,
+      "reason": "光伏",
+      "time": "14:43",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xmn8DyviGr",
+  "via": "tgb",
+  "postTime": "12.8湖南人消息汇总+晚间消息汇总",
+  "boards": 112
  }
 }
