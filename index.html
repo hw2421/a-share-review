@@ -1727,24 +1727,56 @@
    加载成 HTML 后 echarts 未定义，后续图表脚本整体报错导致白屏（"页面打不开"根因）。
    主源改为 GitHub Pages 绝对 URL（普通 script 标签跨域不受 CORS 限制），失败回落 raw.githubusercontent。
    本地 127.0.0.1/localhost 调试仍走相对路径，便于离线快速验证。 */
+/* v136：改为异步动态加载——document.write 的同步 script 会阻塞 DOM 解析，
+   慢网下 4MB 数据下载期间连骨架屏都绘制不出来（实测 180s 白屏/超时）。
+   动态 script 不阻塞解析：骨架屏先显示，三件套后台下载，就绪后回调 __renderAll()。 */
 (function(){
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var RAW = 'https://raw.githubusercontent.com/hw2421/a-share-review/main/';
   var MAIN = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : GH;
-  /* echarts 同步强依赖：必须最先就绪，否则后续脚本 echarts is not defined 白屏 */
-  document.write('<script src="' + MAIN + 'echarts.min.js" onerror="window.__EFAIL=1"><\/script>');
-  if(window.__EFAIL){
-    document.write('<script src="' + RAW + 'echarts.min.js"><\/script>');
+  function loadOne(url, onok, onfail){
+    var s = document.createElement('script');
+    s.src = url; s.async = false;
+    s.onload = function(){ onok && onok(); };
+    s.onerror = function(){ onfail && onfail(); };
+    document.head.appendChild(s);
   }
-  document.write('<script src="' + MAIN + 'version.js" onerror="window.__VFAIL=1"><\/script>');
-  if(window.__VFAIL){
-    document.write('<script src="' + RAW + 'version.js"><\/script>');
+  function splashErr(msg){
+    var bs = document.getElementById('boot-splash');
+    if(bs) bs.innerHTML = '<div class="bt">山顶洞人复盘</div>'+
+      '<div class="bs" style="color:#f5455c">'+msg+'</div>'+
+      '<div class="bhint">请检查网络后刷新重试，或稍后再来。</div>';
   }
-  var v = (window.DATA_VER || '');
-  document.write('<script src="' + MAIN + 'data.js?v=' + encodeURIComponent(v) + '" onerror="window.__DFAIL=1"><\/script>');
-  if(window.__DFAIL){
-    document.write('<script src="' + RAW + 'data.js?v=' + encodeURIComponent(v) + '"><\/script>');
+  function loadEcharts(){
+    loadOne(MAIN+'echarts.min.js', function(){
+      if(!window.echarts) loadOne(RAW+'echarts.min.js', function(){ goVersion(); }, function(){ splashErr('图表库加载失败'); });
+      else goVersion();
+    }, function(){
+      loadOne(RAW+'echarts.min.js', function(){ goVersion(); }, function(){ splashErr('图表库加载失败'); });
+    });
   }
+  function goVersion(){
+    loadOne(MAIN+'version.js', function(){
+      if(!window.DATA_VER) loadOne(RAW+'version.js', goData, goData); else goData();
+    }, function(){ loadOne(RAW+'version.js', goData, goData); });
+  }
+  function goData(){
+    var v = (window.DATA_VER || '');
+    var q = '?v=' + encodeURIComponent(v);
+    loadOne(MAIN+'data.js'+q, function(){
+      if(!window.REVIEW) loadOne(RAW+'data.js'+q, done, function(){ splashErr('数据加载失败'); });
+      else done();
+    }, function(){
+      loadOne(RAW+'data.js'+q, done, function(){ splashErr('数据加载失败'); });
+    });
+  }
+  function done(){
+    if(typeof window.__renderAll === 'function') window.__renderAll();
+    else splashErr('页面初始化失败');
+  }
+  /* DOM 解析完成后再启动加载，确保骨架屏已绘制 */
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadEcharts);
+  else loadEcharts();
 })();
 </script>
 <script>
@@ -6756,14 +6788,10 @@ function switchTab(t){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
-if(!window.REVIEW){
+/* v136：渲染入口由异步加载器回调。applyDayPool 保持全局（刷新逻辑在 7207 行调用）。 */
+window.__renderAll = function(){
   var _bs = document.getElementById('boot-splash');
-  if(_bs) _bs.innerHTML = '<div class="bt">山顶洞人复盘</div>'+
-    '<div class="bs" style="color:#f5455c">数据加载失败</div>'+
-    '<div class="bhint">数据包未能读取。请检查网络后刷新页面，或点击右上角「刷新」按钮重试。</div>';
-} else {
-  var _bs = document.getElementById('boot-splash');
-  if(_bs) _bs.parentNode.removeChild(_bs);   // v135：数据就绪，移除骨架屏
+  if(_bs) _bs.parentNode.removeChild(_bs);   // v135/v136：数据就绪，移除骨架屏
   renderHeader();
   try{ renderMarket(); }catch(e){ document.title='MKTERR:'+e.message; }
   try{ renderTheme(); }catch(e){ document.title='THMERR:'+e.message; }
@@ -6777,6 +6805,7 @@ if(!window.REVIEW){
   let p = new URLSearchParams(location.search).get('tab');
   if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
   if(p) switchTab(p);
+};  /* v136：__renderAll 结束（渲染调用部分）；applyDayPool 保持全局定义 */
   /* 刷新后同步派生数据：当日题材梯队 / 连板梯队 / 题材块（与 build_merged.py 完全同口径：
    当日涨停池 × 个股题材映射；不再用「历史题材块回看」，避免梯队错配） */
 function applyDayPool(ds, stocks){
@@ -7263,7 +7292,6 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
     if(lastK && document.getElementById('kpop').style.display==='block')
       showK(lastK.code, lastK.name, null, lastK.atDate);
   }, 30*60*1000);
-}
 
 /* ---- v119 防复发：微信/Pages 链接打开后自动检测数据版本并自愈 ----
    背景：站点改「应用直服本地文件 + pages_sync 推 main」双入口后，偶发
