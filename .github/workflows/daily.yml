@@ -23,6 +23,12 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # v139：GitHub Actions runner 默认是 UTC，会把同花顺涨停时间戳按 UTC 解析，
+    # 导致涨停时间比湖南人复盘的北京时间早 8 小时。显式设为北京时间，使整个
+    # 任务的本地时间口径与数据源（北京时间）一致，脚本内所有 datetime.now()
+    # / fromtimestamp() 都自然得到北京时间，不再依赖运行环境时区。
+    env:
+      TZ: Asia/Shanghai
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4
