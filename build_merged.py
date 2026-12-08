@@ -1013,8 +1013,10 @@ for _c in _codes60:
     if not _rec:
         continue
     _bars = [_rec[x] for x in sorted(_rec.keys()) if _rec[x]]
-    kl_main[_c] = _bars[-130:]
-print("内嵌日K（v65）：近60日活跃股 %d 只，命中 %d 只 × 尾部130根" %
+    # v134：主包只留尾部5根（供分时昨收等轻量兜底），完整日K一律走 klines_N.json 分片。
+    # 原先留130根导致主包膨胀8.94MB、首屏加载极慢（"一直转圈"根因）。
+    kl_main[_c] = _bars[-5:]
+print("内嵌日K（v134）：近60日活跃股 %d 只，命中 %d 只 × 尾部5根（完整历史走分片）" %
       (len(_codes60), len(kl_main)))
 
 # ---- 5.7 当日连板梯队（2 板及以上，含题材；供「连板梯队」页） ----
