@@ -769,7 +769,7 @@
             cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
   #kpop .kt small{color:var(--dim)}
   #kpop .kt .ovnote{color:#b07cf0;font-size:10px;margin-left:7px;white-space:nowrap}
-  /* v141：缺口图例（黄色带=跳空缺口区间） */
+  /* v142：缺口图例（黄色带=连板跳空缺口区间） */
   #kpop .kt .gaplegend{color:#c9a227;font-size:10px;margin-left:7px;white-space:nowrap}
   #kpop .kt .gaplegend i{display:inline-block;width:9px;height:9px;background:rgba(255,214,64,.28);
                           border:1px solid rgba(255,214,64,.7);border-radius:2px;vertical-align:-1px;margin-right:3px}
@@ -4595,7 +4595,7 @@ async function showK(code, name, e, atDate, trade){
   const ovBtn = document.getElementById('kov-btn');
   document.getElementById('kpop-t').innerHTML =
     '<b>'+name+'</b>'+shapeTag(atDate||'', code)+' <small>日K（不复权）· 共'+K.length+'根</small>'+
-    '<span class="gaplegend" title="跳空缺口：当日最低价＞昨日收盘价（昨涨停价），黄色带为缺口区间"><i></i>缺口</span>'+
+    '<span class="gaplegend" title="连板缺口：连续两日涨停（昨、今均封板）且当日最低价＞昨日收盘价（昨涨停价），黄色带为缺口区间"><i></i>缺口</span>'+
     (K_OVERLAY && K_OVERLAY.owner===code ?
       '<span class="ovnote">叠加：'+K_OVERLAY.name+'（紫色 · 右轴）</span>' : '');
   if(prev){
@@ -4734,14 +4734,30 @@ async function showK(code, name, e, atDate, trade){
              fill:'rgba(255,255,255,.42)', font:'11px sans-serif'}}))
   }] : [];
   /* v70：日K上的赚钱效应标记（👛 买入日 / ✔ 赚钱日 / ✘ 亏钱日）已取消显示 */
-  /* v141：跳空缺口标记——今日最低价 > 昨日收盘价(=昨涨停价) 的路径，在缺口区间
-     (昨收→今低) 画半透明黄色带。口径与后端 has_gap(b[3] > pv-0.004) 完全一致：
-     K[i]=[date,open,close,low,high,vol]，今低=K[i][3]，昨收=K[i-1][2]。
-     只标可视窗口 [z0,z1] 内的缺口，避免全图色带过密。 */
+  /* v142：跳空缺口标记——只在「连续涨停（连板）」时标：缺口当天与前一日均封涨停板。
+     涨停口径对齐后端 _up_shape / _lim_of：收盘价 ≥ round(昨收*(1+lim),2) - 0.011，
+     lim：ST 5% / 创业板科创板 20% / 北交所 30% / 其它 10%（按代码与名称判定）。
+     缺口口径不变：今低 K[i][3] > 昨收 K[i-1][2] (=昨涨停价)，容差 1-0.0004。
+     只标可视窗口 [z0,z1] 内、且连板的缺口，避免把普通高开/首板也标成缺口。 */
+  const GAP_LIM = (()=>{
+    const c = String(code), nm = String(name||'').toUpperCase();
+    if(nm.indexOf('ST')>=0) return .05;
+    if(c.indexOf('30')===0 || c.indexOf('688')===0) return .20;
+    if(/^(8|4|92)/.test(c)) return .30;
+    return .10;
+  })();
+  const isLimitUp = (bar, prevClose) => {
+    if(!bar || !prevClose || !bar[2]) return false;
+    const limPrice = Math.round(prevClose*(1+GAP_LIM)*100)/100;
+    return bar[2] >= limPrice - 0.011;   // 收盘在涨停价（容差同后端 .011）
+  };
   const gapAreas = [];
-  for(let i=Math.max(1,z0); i<=z1 && i<K.length; i++){
+  for(let i=Math.max(2,z0); i<=z1 && i<K.length; i++){
     const prevClose = K[i-1][2], todayLow = K[i][3];
-    if(prevClose>0 && todayLow > prevClose*(1-0.0004)){
+    // 连板：第 i-1、i 两日都封涨停（i-1 的涨停以其前收 K[i-2][2] 为基准）
+    const upPrev = isLimitUp(K[i-1], K[i-2] && K[i-2][2]);
+    const upToday = isLimitUp(K[i], prevClose);
+    if(upPrev && upToday && prevClose>0 && todayLow > prevClose*(1-0.0004)){
       gapAreas.push([
         {xAxis:dates[i-1], yAxis:prevClose,
          itemStyle:{color:'rgba(255,214,64,.16)', borderColor:'rgba(255,214,64,.55)', borderWidth:1}},
@@ -4821,7 +4837,7 @@ async function showK(code, name, e, atDate, trade){
        markLine:{silent:true, symbol:'none', label:{show:false},
          data:[{xAxis:dates[idx]}],
          lineStyle:{color:'rgba(184,134,11,.55)', type:'dashed', width:1}},
-       // v141：跳空缺口色带（昨收→今低），与后端缺口口径一致
+       // v142：连板跳空缺口色带（昨收→今低），仅连续涨停日标注
        markArea:{silent:true, animation:false,
          label:{show:false},
          data:gapAreas}},
