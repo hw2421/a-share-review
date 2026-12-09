@@ -12203,5 +12203,365 @@
   "via": "tgb",
   "postTime": "12.8湖南人消息汇总+晚间消息汇总",
   "boards": 112
+ },
+ "20261209": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 13,
+    "amount": 97.0,
+    "stocks": [
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "boards": 3,
+      "reason": "机器人",
+      "time": "10:49",
+      "hunan": true
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "13:28",
+      "hunan": true
+     },
+     {
+      "code": "600173",
+      "name": "卧龙新能",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "14:21",
+      "hunan": true
+     },
+     {
+      "code": "003005",
+      "name": "竞业达",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "603370",
+      "name": "华新精科",
+      "boards": 1,
+      "reason": "机器人关节电机",
+      "time": "10:12",
+      "hunan": true
+     },
+     {
+      "code": "003033",
+      "name": "征和工业",
+      "boards": 1,
+      "reason": "灵巧手",
+      "time": "10:19",
+      "hunan": true
+     },
+     {
+      "code": "301252",
+      "name": "同星科技",
+      "boards": 1,
+      "reason": "机器人散热",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "002724",
+      "name": "海洋王",
+      "boards": 1,
+      "reason": "军工+机器人",
+      "time": "13:02",
+      "hunan": true
+     },
+     {
+      "code": "603418",
+      "name": "友升股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:44",
+      "hunan": false
+     },
+     {
+      "code": "600933",
+      "name": "爱柯迪",
+      "boards": 1,
+      "reason": "机器人结构件",
+      "time": "14:21",
+      "hunan": true
+     },
+     {
+      "code": "688698",
+      "name": "伟创电气",
+      "boards": 1,
+      "reason": "灵巧手",
+      "time": "14:23",
+      "hunan": true
+     },
+     {
+      "code": "603179",
+      "name": "新泉股份",
+      "boards": 1,
+      "reason": "智能机器人部件",
+      "time": "14:38",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "量子科技",
+    "count": 11,
+    "amount": 198.0,
+    "stocks": [
+     {
+      "code": "002268",
+      "name": "电科网安",
+      "boards": 5,
+      "reason": "量子科技",
+      "time": "13:43",
+      "hunan": true
+     },
+     {
+      "code": "000521",
+      "name": "长虹美菱",
+      "boards": 4,
+      "reason": "量子科技",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "000521",
+      "name": "长虹美菱",
+      "boards": 4,
+      "reason": "量子科技",
+      "time": "14:29",
+      "hunan": true
+     },
+     {
+      "code": "600198",
+      "name": "大唐电信",
+      "boards": 1,
+      "reason": "抗量子芯片",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "603025",
+      "name": "大豪科技",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "10:50",
+      "hunan": true
+     },
+     {
+      "code": "002076",
+      "name": "星光股份",
+      "boards": 1,
+      "reason": "量子密码",
+      "time": "10:53",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 1,
+      "reason": "量子通信",
+      "time": "11:14",
+      "hunan": true
+     },
+     {
+      "code": "002017",
+      "name": "东信和平",
+      "boards": 1,
+      "reason": "量子密码",
+      "time": "13:23",
+      "hunan": true
+     },
+     {
+      "code": "003029",
+      "name": "吉大正元",
+      "boards": 1,
+      "reason": "AI安全+抗量子产品",
+      "time": "13:35",
+      "hunan": true
+     },
+     {
+      "code": "000066",
+      "name": "中国长城",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "13:37",
+      "hunan": true
+     },
+     {
+      "code": "600120",
+      "name": "浙江东方",
+      "boards": 1,
+      "reason": "量子通信",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "300386",
+      "name": "飞天诚信",
+      "boards": 1,
+      "reason": "TGB湖南",
+      "time": "13:59",
+      "hunan": false
+     }
+    ],
+    "maxB": 5
+   },
+   {
+    "name": "半导体",
+    "count": 8,
+    "amount": 35.0,
+    "stocks": [
+     {
+      "code": "002786",
+      "name": "银宝山新",
+      "boards": 2,
+      "reason": "华为+半导体",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "boards": 2,
+      "reason": "企业级SSD+存储芯片",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002338",
+      "name": "奥普光电",
+      "boards": 2,
+      "reason": "光刻机",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603360",
+      "name": "百傲化学",
+      "boards": 2,
+      "reason": "光刻机",
+      "time": "10:18",
+      "hunan": true
+     },
+     {
+      "code": "001212",
+      "name": "中旗新材",
+      "boards": 1,
+      "reason": "光刻资产注入预期",
+      "time": "10:12",
+      "hunan": true
+     },
+     {
+      "code": "603203",
+      "name": "快克智能",
+      "boards": 1,
+      "reason": "半导体封装",
+      "time": "10:19",
+      "hunan": true
+     },
+     {
+      "code": "603929",
+      "name": "亚翔集成",
+      "boards": 1,
+      "reason": "签海外大单+半导体洁净室",
+      "time": "11:17",
+      "hunan": true
+     },
+     {
+      "code": "002889",
+      "name": "东方嘉盛",
+      "boards": 1,
+      "reason": "光刻机寄售维修",
+      "time": "14:56",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "旅游",
+    "count": 4,
+    "amount": 14.0,
+    "stocks": [
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "boards": 3,
+      "reason": "旅游餐饮",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000888",
+      "name": "峨眉山A",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "10:24",
+      "hunan": true
+     },
+     {
+      "code": "000428",
+      "name": "华天酒店",
+      "boards": 1,
+      "reason": "旅游酒店",
+      "time": "13:03",
+      "hunan": true
+     },
+     {
+      "code": "600749",
+      "name": "西藏旅游",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "13:03",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "大消费",
+    "count": 3,
+    "amount": 45.0,
+    "stocks": [
+     {
+      "code": "601579",
+      "name": "会稽山",
+      "boards": 3,
+      "reason": "黄酒",
+      "time": "14:56",
+      "hunan": true
+     },
+     {
+      "code": "600467",
+      "name": "好当家",
+      "boards": 2,
+      "reason": "水产品",
+      "time": "14:54",
+      "hunan": true
+     },
+     {
+      "code": "603955",
+      "name": "灵动股份",
+      "boards": 1,
+      "reason": "宠物经济",
+      "time": "13:31",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xo4trk8Whw",
+  "via": "tgb",
+  "postTime": "12.9湖南人消息汇总+晚间消息汇总",
+  "boards": 67
  }
 }
