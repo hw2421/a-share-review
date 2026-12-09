@@ -3796,3 +3796,25 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   最近 2026-09-24（昨收24.24/今低25.86/昨·今均涨停）；Playwright 渲染该日日K，
   markArea 仅 1 处（20260923→20260924）、「缺」字标 1 个，与复算一致；截图确认
   普通高开/首板跳空不再被标、黄色色带+「缺」字标正常、0 JS 报错。
+
+## v143（2026-12-09）首屏提速：主源改 jsDelivr CDN（解决「打开好慢」）
+
+- **现象**：用户反馈网页打开很慢。实测线上：GitHub Pages 直连仅 ~12KB/s，
+  ECharts 1MB 下 23.9s、data.js 6.2MB 请求 28s 仍未完成（PENDING），首屏被拖死。
+- **根因**：不是代码 bug，是下载源慢——GitHub Pages 在国内 ~12KB/s，且对 data.js
+  无 gzip/Brotli 传输（content-length 6.2MB 裸传）。data.js 虽内部 zlib 压缩，但
+  base64 文本 6.2MB 经 CDN 的 Brotli 可再压到 4.6MB。
+- **实测对比**：jsDelivr 同文件缓存命中 6.2MB 仅 10 秒（607KB/s），ECharts Brotli 后 376KB；
+  GitHub Pages 8 分钟。50 倍差距。
+- **修复**（index.html 加载器）：
+  1. 资源主源改 `cdn.jsdelivr.net/gh/hw2421/a-share-review@main/`（Brotli + 国内 CDN），
+     失败回退 GitHub Pages。本地调试仍走相对路径。
+  2. 缓存时效：jsDelivr 缓存 7 天，会给每日更新带来陈旧风险。改为 data.js 用
+     `?v=<DATA_VER>` 版本指纹做 URL——数据一更新指纹变化→URL 变化→自动绕过旧缓存。
+  3. 加载顺序改为串行：version.js 先走 GitHub Pages 实时源（31 字节、带 ts 防缓存），
+     拿到 DATA_VER 后再拼 data.js 的带版本 CDN URL；echarts 独立走 CDN。
+  4. 保留 v138 原则：全程不设 JS 超时判死，骨架屏常驻，boot 轮询到 REVIEW 就绪即渲染。
+- **兼容**：reloadWithVersion（自愈/云端更新/刷新）给页面 URL 加 ?v= 重载后走新加载器，完全兼容。
+- **验证**：加载器 JS 语法通过；端到端 Playwright——version.js(Pages) 4.4s 拿到指纹，
+  data.js?v=指纹 经 jsdelivr 以 script 加载 6s 完成下载+解压，REVIEW 就绪
+  （today=20261209、43 字段）；jsdelivr 响应头确认 content-encoding: br。
