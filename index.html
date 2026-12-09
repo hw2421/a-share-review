@@ -769,6 +769,10 @@
             cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
   #kpop .kt small{color:var(--dim)}
   #kpop .kt .ovnote{color:#b07cf0;font-size:10px;margin-left:7px;white-space:nowrap}
+  /* v141：缺口图例（黄色带=跳空缺口区间） */
+  #kpop .kt .gaplegend{color:#c9a227;font-size:10px;margin-left:7px;white-space:nowrap}
+  #kpop .kt .gaplegend i{display:inline-block;width:9px;height:9px;background:rgba(255,214,64,.28);
+                          border:1px solid rgba(255,214,64,.7);border-radius:2px;vertical-align:-1px;margin-right:3px}
   /* 「叠加前龙」按钮：放左下角（图表区左下、梯队条上方），避免遮挡右上角K线 */
   #kpop .kov{position:absolute;left:10px;bottom:70px;top:auto;right:auto;z-index:4;display:none;
              border:1px solid #b07cf0;background:rgba(24,18,38,.92);color:#dcc0ff;
@@ -4591,6 +4595,7 @@ async function showK(code, name, e, atDate, trade){
   const ovBtn = document.getElementById('kov-btn');
   document.getElementById('kpop-t').innerHTML =
     '<b>'+name+'</b>'+shapeTag(atDate||'', code)+' <small>日K（不复权）· 共'+K.length+'根</small>'+
+    '<span class="gaplegend" title="跳空缺口：当日最低价＞昨日收盘价（昨涨停价），黄色带为缺口区间"><i></i>缺口</span>'+
     (K_OVERLAY && K_OVERLAY.owner===code ?
       '<span class="ovnote">叠加：'+K_OVERLAY.name+'（紫色 · 右轴）</span>' : '');
   if(prev){
@@ -4729,6 +4734,27 @@ async function showK(code, name, e, atDate, trade){
              fill:'rgba(255,255,255,.42)', font:'11px sans-serif'}}))
   }] : [];
   /* v70：日K上的赚钱效应标记（👛 买入日 / ✔ 赚钱日 / ✘ 亏钱日）已取消显示 */
+  /* v141：跳空缺口标记——今日最低价 > 昨日收盘价(=昨涨停价) 的路径，在缺口区间
+     (昨收→今低) 画半透明黄色带。口径与后端 has_gap(b[3] > pv-0.004) 完全一致：
+     K[i]=[date,open,close,low,high,vol]，今低=K[i][3]，昨收=K[i-1][2]。
+     只标可视窗口 [z0,z1] 内的缺口，避免全图色带过密。 */
+  const gapAreas = [];
+  for(let i=Math.max(1,z0); i<=z1 && i<K.length; i++){
+    const prevClose = K[i-1][2], todayLow = K[i][3];
+    if(prevClose>0 && todayLow > prevClose*(1-0.0004)){
+      gapAreas.push([
+        {xAxis:dates[i-1], yAxis:prevClose,
+         itemStyle:{color:'rgba(255,214,64,.16)', borderColor:'rgba(255,214,64,.55)', borderWidth:1}},
+        {xAxis:dates[i],   yAxis:todayLow}
+      ]);
+      // 缺口K线最低点加「缺」字标，窄区间下也能一眼看到
+      kMarks.push({coord:[dates[i], todayLow], symbol:'triangle', symbolRotate:180,
+        symbolSize:7, symbolOffset:[0,9],
+        itemStyle:{color:'#f0c23c'},
+        label:{show:true, formatter:'缺', position:'bottom', distance:2,
+               color:'#ffd640', fontSize:9, fontWeight:'bold'}});
+    }
+  }
   const TIPOFF = kChart.__tipOff || (kChart.__tipOff = {x:0, y:0});
   kChart.setOption({
     backgroundColor:'transparent',
@@ -4794,7 +4820,11 @@ async function showK(code, name, e, atDate, trade){
        markPoint:{silent:true, data:kMarks},
        markLine:{silent:true, symbol:'none', label:{show:false},
          data:[{xAxis:dates[idx]}],
-         lineStyle:{color:'rgba(184,134,11,.55)', type:'dashed', width:1}}},
+         lineStyle:{color:'rgba(184,134,11,.55)', type:'dashed', width:1}},
+       // v141：跳空缺口色带（昨收→今低），与后端缺口口径一致
+       markArea:{silent:true, animation:false,
+         label:{show:false},
+         data:gapAreas}},
       {type:'bar',xAxisIndex:1,yAxisIndex:1,data:hasVol?vols:[],
        barWidth:'62%',silent:true,
        itemStyle:{color:p=>{
