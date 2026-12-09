@@ -1726,40 +1726,60 @@
 <button id="backtop" title="返回顶部" aria-label="返回顶部">↑ 返回顶部</button>
 
 <script>
-/* v132：资源统一 GitHub 优先。
-   背景：workbuddy 等第三方静态托管把 .js 请求 403 成 HTML 首页——echarts 过去写死相对路径、
-   加载成 HTML 后 echarts 未定义，后续图表脚本整体报错导致白屏（"页面打不开"根因）。
-   主源改为 GitHub Pages 绝对 URL（普通 script 标签跨域不受 CORS 限制），失败回落 raw.githubusercontent。
-   本地 127.0.0.1/localhost 调试仍走相对路径，便于离线快速验证。 */
-/* v138：回到浏览器原生加载——去掉所有 JS 超时判死（v136/v137 的 60s 超时在慢网下
-   把"还在下载"误判成"加载失败"，这是用户看到"数据加载失败"的直接原因）。
-   静态 <script defer> 由浏览器原生加载：无超时、慢网慢慢等、骨架屏先绘制、加载完再渲染。
-   defer 保证按序执行且在 DOMContentLoaded 前完成，__renderAll 由末尾 boot 调用。 */
+/* v143：首屏提速——主源改用 jsDelivr CDN（Brotli 压缩 + 国内 CDN 加速）。
+   背景：GitHub Pages 直连在国内实测仅 ~12KB/s，6.2MB 的 data.js 要 8 分钟，
+   首屏被拖死（"打开好慢"）。jsDelivr 同文件 Brotli 传输仅 4.6MB、缓存命中 10 秒下完，
+   echarts 1MB→376KB。50 倍差距。
+   缓存时效：jsDelivr 缓存 7 天，会给每日更新的数据带来陈旧风险。解决办法——
+   data.js 用 ?v=<DATA_VER> 版本指纹做 URL，数据一更新指纹变化→URL 变化→自动绕过旧缓存。
+   因此加载顺序：version.js 先（GitHub Pages 实时、31 字节秒回）→ 读 DATA_VER → 再拼
+   data.js 的带版本 CDN URL。echarts 独立走 CDN。
+   回退：jsDelivr 任一资源失败→回退 GitHub Pages（原主源）。本地调试仍走相对路径。
+   v138 原则保留：全程不设 JS 超时判死，慢网耐心等，骨架屏常驻，数据到了 boot 自动渲染。 */
 (function(){
   var GH  = 'https://hw2421.github.io/a-share-review/';
-  var RAW = 'https://raw.githubusercontent.com/hw2421/a-share-review/main/';
+  var JSD = 'https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/';
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-  var MAIN = LOCAL ? '' : GH;
-  window.__ASSET_MAIN = MAIN;
-  window.__ASSET_RAW  = RAW;
-  function tag(src, isModule){
+  window.__ASSET_MAIN = GH;
+  window.__ASSET_RAW  = JSD;
+  /* 加一个 script；fail 时回退 alt（无 alt 则不回退）。不设超时。 */
+  function tag(src, alt){
     var s = document.createElement('script');
     s.src = src; s.defer = true;
-    s.onerror = function(){
-      /* 主源失败才回退 raw（本地调试不回退）；不做超时判断 */
-      if(!LOCAL && src.indexOf(MAIN)===0){
-        var alt = RAW + src.slice(MAIN.length);
-        var s2 = document.createElement('script');
-        s2.src = alt; s2.defer = true;
-        document.head.appendChild(s2);
-      }
+    if(alt) s.onerror = function(){
+      var s2 = document.createElement('script');
+      s2.src = alt; s2.defer = true;
+      document.head.appendChild(s2);
     };
     document.head.appendChild(s);
   }
-  /* 骨架屏继续显示；三件套原生加载，全部就绪后由 DOMContentLoaded 触发 boot */
-  tag(MAIN+'echarts.min.js');
-  tag(MAIN+'version.js');
-  tag(MAIN+'data.js');
+  function loadData(ver){
+    /* query 同时规避 CDN 与 Pages 的旧缓存；ver 为空退化为普通 ts */
+    var q = '?v=' + encodeURIComponent(ver || ('ts'+Date.now()));
+    if(LOCAL) tag('data.js');
+    else tag(JSD+'data.js'+q, GH+'data.js'+q);
+  }
+  if(LOCAL){
+    tag('echarts.min.js');
+    tag('version.js');
+    loadData('');
+  } else {
+    /* echarts：CDN 主源（Brotli 376KB），失败回退 Pages */
+    tag(JSD+'echarts.min.js', GH+'echarts.min.js');
+    /* version.js：Pages 实时源（带 ts 防缓存），拿到指纹后再加载 data.js */
+    var vs = document.createElement('script');
+    vs.src = GH+'version.js?ts='+Date.now(); vs.defer = true;
+    vs.onload = function(){ loadData(window.DATA_VER||''); };
+    vs.onerror = function(){
+      /* version 也失败：CDN 取版本号兜底；再不行无版本直接加载 */
+      var vf = document.createElement('script');
+      vf.src = JSD+'version.js?ts='+Date.now(); vf.defer = true;
+      vf.onload  = function(){ loadData(window.DATA_VER||''); };
+      vf.onerror = function(){ loadData(''); };
+      document.head.appendChild(vf);
+    };
+    document.head.appendChild(vs);
+  }
   window.__bootWhenReady = function(){
     /* 不设超时：只要 REVIEW 到了就渲染；未到则保持骨架屏"正在加载" */
     if(window.REVIEW && typeof window.__renderAll==='function'){
