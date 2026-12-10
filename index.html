@@ -1726,59 +1726,58 @@
 <button id="backtop" title="返回顶部" aria-label="返回顶部">↑ 返回顶部</button>
 
 <script>
-/* v143：首屏提速——主源改用 jsDelivr CDN（Brotli 压缩 + 国内 CDN 加速）。
-   背景：GitHub Pages 直连在国内实测仅 ~12KB/s，6.2MB 的 data.js 要 8 分钟，
-   首屏被拖死（"打开好慢"）。jsDelivr 同文件 Brotli 传输仅 4.6MB、缓存命中 10 秒下完，
-   echarts 1MB→376KB。50 倍差距。
-   缓存时效：jsDelivr 缓存 7 天，会给每日更新的数据带来陈旧风险。解决办法——
-   data.js 用 ?v=<DATA_VER> 版本指纹做 URL，数据一更新指纹变化→URL 变化→自动绕过旧缓存。
-   因此加载顺序：version.js 先（GitHub Pages 实时、31 字节秒回）→ 读 DATA_VER → 再拼
-   data.js 的带版本 CDN URL。echarts 独立走 CDN。
-   回退：jsDelivr 任一资源失败→回退 GitHub Pages（原主源）。本地调试仍走相对路径。
-   v138 原则保留：全程不设 JS 超时判死，慢网耐心等，骨架屏常驻，数据到了 boot 自动渲染。 */
+/* v144：双源并行竞速——根治「天天卡在正在加载」。
+   背景/v143 教训：v143 用「jsDelivr 主源 + onerror 才回退 GitHub Pages」的串行策略。
+   但国内（微信/手机）访问 jsdelivr 常见的是「挂起」——既不返回也不报错，onerror 永远
+   不触发，于是 GitHub Pages 永远不被请求，页面永久卡在骨架屏（用户截图即此）。我沙盒
+   能访问 jsdelivr，所以本地测 6.5s 通过，完全没暴露这个真实场景。
+   v144 修复：不再串行回退，改为【两个源同时发起，谁先返回用谁】：
+     - data.js / echarts：GitHub Pages 与 jsDelivr 并行 append，任一源可达即可渲染。
+     - version.js 同样双源并行；并设 8s 兜底定时器，即使两个 version 都挂起也照常启动
+       data.js（此定时器是「兜底启动」，不是 v138 禁止的「超时判死」，不会误报失败）。
+     - data.js 两源都带同一版本指纹 ?v=<DATA_VER>：Pages 忽略 query 取实时数据，
+       jsdelivr 按指纹失效缓存，保证两源数据版本一致、且每日更新不被 CDN 缓存挡住。
+   本地调试仍走相对路径。全程不判死、骨架屏常驻，REVIEW 一到 boot 立即渲染。 */
 (function(){
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var JSD = 'https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/';
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = JSD;
-  /* 加一个 script；fail 时回退 alt（无 alt 则不回退）。不设超时。 */
-  function tag(src, alt){
+  /* 并行加一个 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
+  function addScript(src, onload){
     var s = document.createElement('script');
-    s.src = src; s.defer = true;
-    if(alt) s.onerror = function(){
-      var s2 = document.createElement('script');
-      s2.src = alt; s2.defer = true;
-      document.head.appendChild(s2);
-    };
+    s.src = src; s.async = true;
+    if(onload) s.onload = onload;
     document.head.appendChild(s);
+    return s;
   }
-  function loadData(ver){
-    /* query 同时规避 CDN 与 Pages 的旧缓存；ver 为空退化为普通 ts */
-    var q = '?v=' + encodeURIComponent(ver || ('ts'+Date.now()));
-    if(LOCAL) tag('data.js');
-    else tag(JSD+'data.js'+q, GH+'data.js'+q);
+  var verGot = false, DATA_VER = '', dataStarted = false;
+  function startData(){
+    if(dataStarted) return; dataStarted = true;
+    var q = '?v=' + encodeURIComponent(DATA_VER || ('ts'+Date.now()));
+    if(LOCAL){ addScript('data.js'); return; }
+    /* 关键：两源同时发起，不依赖 onerror 回退——任一源挂起都不影响另一源。 */
+    addScript(GH+'data.js'+q);
+    addScript(JSD+'data.js'+q);
+  }
+  function onVer(){
+    DATA_VER = window.DATA_VER || '';
+    if(verGot) return; verGot = true;
+    startData();
   }
   if(LOCAL){
-    tag('echarts.min.js');
-    tag('version.js');
-    loadData('');
+    addScript('echarts.min.js');
+    addScript('version.js');
+    startData();
   } else {
-    /* echarts：CDN 主源（Brotli 376KB），失败回退 Pages */
-    tag(JSD+'echarts.min.js', GH+'echarts.min.js');
-    /* version.js：Pages 实时源（带 ts 防缓存），拿到指纹后再加载 data.js */
-    var vs = document.createElement('script');
-    vs.src = GH+'version.js?ts='+Date.now(); vs.defer = true;
-    vs.onload = function(){ loadData(window.DATA_VER||''); };
-    vs.onerror = function(){
-      /* version 也失败：CDN 取版本号兜底；再不行无版本直接加载 */
-      var vf = document.createElement('script');
-      vf.src = JSD+'version.js?ts='+Date.now(); vf.defer = true;
-      vf.onload  = function(){ loadData(window.DATA_VER||''); };
-      vf.onerror = function(){ loadData(''); };
-      document.head.appendChild(vf);
-    };
-    document.head.appendChild(vs);
+    /* echarts 双源并行，谁先到谁生效（第二个覆盖 window.echarts，无害） */
+    addScript(GH+'echarts.min.js');
+    addScript(JSD+'echarts.min.js');
+    /* version.js 双源并行拿指纹；8s 兜底：两源都挂起也照常启动 data.js */
+    addScript(GH+'version.js?ts='+Date.now(), onVer);
+    addScript(JSD+'version.js?ts='+Date.now(), onVer);
+    setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 8000);
   }
   window.__bootWhenReady = function(){
     /* 不设超时：只要 REVIEW 到了就渲染；未到则保持骨架屏"正在加载" */
