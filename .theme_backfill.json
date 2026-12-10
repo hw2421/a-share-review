@@ -12563,5 +12563,325 @@
   "via": "tgb",
   "postTime": "12.9湖南人消息汇总+晚间消息汇总",
   "boards": 67
+ },
+ "20261210": {
+  "themes": [
+   {
+    "name": "芯片",
+    "count": 8,
+    "amount": 56.0,
+    "stocks": [
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "boards": 3,
+      "reason": "芯片",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "boards": 3,
+      "reason": "",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603360",
+      "name": "百傲化学",
+      "boards": 3,
+      "reason": "芯片",
+      "time": "10:51",
+      "hunan": true
+     },
+     {
+      "code": "603203",
+      "name": "快克智能",
+      "boards": 2,
+      "reason": "芯片",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002685",
+      "name": "华东重机",
+      "boards": 1,
+      "reason": "芯片",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002248",
+      "name": "华东数控",
+      "boards": 1,
+      "reason": "1",
+      "time": "9:25",
+      "hunan": false
+     },
+     {
+      "code": "002631",
+      "name": "德尔未来",
+      "boards": 1,
+      "reason": "1",
+      "time": "9:37",
+      "hunan": false
+     },
+     {
+      "code": "688797",
+      "name": "臻宝科技",
+      "boards": 1,
+      "reason": "1",
+      "time": "10:29",
+      "hunan": false
+     },
+     {
+      "code": "002811",
+      "name": "郑中设计",
+      "boards": 1,
+      "reason": "芯片",
+      "time": "10:30",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "旅游",
+    "count": 7,
+    "amount": 31.0,
+    "stocks": [
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "boards": 4,
+      "reason": "旅游",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "000888",
+      "name": "峨眉山A",
+      "boards": 2,
+      "reason": "旅游",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "600749",
+      "name": "西藏旅游",
+      "boards": 2,
+      "reason": "旅游",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "000978",
+      "name": "桂林旅游",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "002059",
+      "name": "云南旅游",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "10:05",
+      "hunan": true
+     },
+     {
+      "code": "000430",
+      "name": "张家界",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "10:08",
+      "hunan": true
+     },
+     {
+      "code": "300859",
+      "name": "西域旅游",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "10:18",
+      "hunan": true
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "食品饮料",
+    "count": 5,
+    "amount": 43.0,
+    "stocks": [
+     {
+      "code": "600702",
+      "name": "舍得酒业",
+      "boards": 1,
+      "reason": "食品饮料",
+      "time": "9:41",
+      "hunan": true
+     },
+     {
+      "code": "600381",
+      "name": "青海春天",
+      "boards": 1,
+      "reason": "食品饮料",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "600381",
+      "name": "青海春天",
+      "boards": 1,
+      "reason": "食品饮料",
+      "time": "9:52",
+      "hunan": true
+     },
+     {
+      "code": "605179",
+      "name": "一鸣食品",
+      "boards": 1,
+      "reason": "食品饮料",
+      "time": "10:17",
+      "hunan": true
+     },
+     {
+      "code": "000799",
+      "name": "酒鬼酒",
+      "boards": 1,
+      "reason": "食品饮料",
+      "time": "10:18",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "机器人",
+    "count": 5,
+    "amount": 19.0,
+    "stocks": [
+     {
+      "code": "603370",
+      "name": "华新精科",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002148",
+      "name": "北纬科技",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603166",
+      "name": "福达股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603890",
+      "name": "春秋电子",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "000910",
+      "name": "大亚圣象",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "9:36",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "量子科技",
+    "count": 4,
+    "amount": 13.0,
+    "stocks": [
+     {
+      "code": "002017",
+      "name": "东信和平",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "603357",
+      "name": "设计总院",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "11:24",
+      "hunan": true
+     },
+     {
+      "code": "688651",
+      "name": "盛邦安全",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "003004",
+      "name": "声迅股份",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "9:35",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "华为昇腾",
+    "count": 0,
+    "amount": 0,
+    "stocks": [
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002406",
+      "name": "远东传动",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:39",
+      "hunan": true
+     },
+     {
+      "code": "002406",
+      "name": "远东传动",
+      "boards": 1,
+      "reason": "华为昇腾",
+      "time": "9:39",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xpOGsvHlWZ",
+  "via": "tgb",
+  "postTime": "12.10湖南人消息汇总+晚间消息汇总",
+  "boards": 57
  }
 }
