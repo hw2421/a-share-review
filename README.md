@@ -3835,3 +3835,16 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
      两源数据版本一致且每日更新不被 CDN 旧缓存挡住。
 - **验证**：加载器 JS 语法通过；Playwright 模拟 jsdelivr 全部挂起，页面靠 GitHub Pages
   单源在合理时间内渲染完成、REVIEW 就绪、骨架屏消失；两源均通时更快源胜出。
+
+## v145（2026-12-10）四源并行竞速——根治「jsdelivr 挂起 + Pages 太慢」双死结
+
+- **背景**：v144 双源并行虽避免「永久卡死」，但实测掐断 jsdelivr 后只剩 GitHub Pages
+  单源 12KB/s、6.2MB 要 8 分钟，用户仍觉得打不开。且用户网络下 jsdelivr 常「挂起不返回」。
+- **v145 方案**：同时发起 4 个源（不同 CDN 网络，同时挂起概率极低），谁先返回用谁：
+  1. GitHub Pages（实时权威）
+  2. cdn.jsdelivr.net / gcore.jsdelivr.net / jsdelivr.b-cdn.net（三条独立 CDN，实测均 >1MB/s）
+  3. data.js / echarts / version.js 全部四源并行；用 `raceLoad()` 统一发起。
+  4. version.js 2.5s 兜底启动 data.js（「兜底启动」非「超时判死」）；四源 data.js 统一带
+     ?v=<DATA_VER>，版本一致、每日更新不被 CDN 旧缓存挡住。
+- **验证**：四源 version.js 指纹完全一致（45a9851ba5f8）、data.js content-length 一致，
+  确认 CDN 缓存为最新数据；加载器 JS 语法通过。
