@@ -3818,3 +3818,20 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
 - **验证**：加载器 JS 语法通过；端到端 Playwright——version.js(Pages) 4.4s 拿到指纹，
   data.js?v=指纹 经 jsdelivr 以 script 加载 6s 完成下载+解压，REVIEW 就绪
   （today=20261209、43 字段）；jsdelivr 响应头确认 content-encoding: br。
+
+## v144（2026-12-09）双源并行竞速——根治「天天卡在正在加载」
+
+- **现象**：v143 上线后用户仍截图卡在「正在加载复盘数据…」，而我沙盒实测 6.5s 正常。
+- **根因**：v143 是「jsDelivr 主源 + onerror 才回退 GitHub Pages」的**串行回退**。
+  国内（微信/手机）访问 jsdelivr 常见是「挂起」——既不返回也不报错，onerror 不触发，
+  于是 GitHub Pages 永不被请求，页面永久卡在骨架屏。沙盒能访问 jsdelivr 故本地测不出。
+  这是 v132 同类错误（第三方 CDN 国内不可达）再次发生。
+- **修复**（改为双源并行竞速，谁先返回用谁）：
+  1. data.js / echarts：GitHub Pages 与 jsDelivr **同时发起**，任一源可达即可渲染，
+     不再依赖 onerror 串行回退（挂起的源不拖累另一源）。
+  2. version.js 同样双源并行取指纹；另设 8s 兜底定时器，两源都挂起也照常启动 data.js
+     （这是「兜底启动」，非 v138 禁止的「超时判死」，不会误报加载失败）。
+  3. 两源 data.js 都带同一 ?v=<DATA_VER>：Pages 取实时、jsdelivr 按指纹失效缓存，
+     两源数据版本一致且每日更新不被 CDN 旧缓存挡住。
+- **验证**：加载器 JS 语法通过；Playwright 模拟 jsdelivr 全部挂起，页面靠 GitHub Pages
+  单源在合理时间内渲染完成、REVIEW 就绪、骨架屏消失；两源均通时更快源胜出。
