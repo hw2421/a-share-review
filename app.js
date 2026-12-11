@@ -850,6 +850,8 @@ function renderTheme(){
         (lad? '<span class="r4"><span class="lad" data-lad="1" data-th="'+nm+'" data-d="'+d+'" '+
               'title="点击查看 '+fmtDate(d)+'「'+nm+'」当日板块梯队">'+
               (full?'★':'')+lad+'</span></span>':'')+
+        // v153：每个题材模块内都放一个「题材实况」纯文字入口（今天6个题材=6个入口）
+        '<span class="bw-inline" data-bw="1" title="题材实况：看「'+nm+'」'+fmtDate(d)+' 当日涨停股分时图（连板高度降序·同高度涨停时间升序）">题材实况</span>'+
         '</div>';
     });
     // v72：断板后无梯队的题材卡不再单独展示（用户口径「无梯队的不用显示了」）；
@@ -867,8 +869,24 @@ function renderTheme(){
     el.onclick = ev=>{
       ev.stopPropagation();
       if(dragBlocked(ev)) return;
+      // v153：点在卡片内的「题材实况」入口 → 直接开该题材当日分时墙，不开线路图
+      if(ev.target.closest('.bw-inline')) return;
       if(el.dataset.brk){ openLadPop(el.dataset.th, el.dataset.d, ev); return; }  // v68 断板卡
       openThPop(el.dataset.th, ev, el.dataset.date);
+    };
+  });
+  // v153：每个题材卡片内的「题材实况」文字入口 → 打开该题材当日涨停股分时墙
+  list.querySelectorAll('.tcard .bw-inline').forEach(el=>{
+    el.onclick = ev=>{
+      ev.stopPropagation(); ev.preventDefault();
+      if(dragBlocked(ev)) return;
+      const card = el.closest('.tcard');
+      const nm = card.dataset.th, d = card.dataset.d;
+      // 当日该题材涨停股：优先 ladders 全量、其次梯队 full、最后题材块 stocks
+      const LF = (R.ladderFull&&R.ladderFull[d])||{};
+      const blk = get(nm, d);
+      const stocks = (LF[nm]&&LF[nm].length) ? LF[nm] : ((blk&&blk.stocks)||[]);
+      openBoardLive(nm, d, stocks, ev);
     };
   });
   // 点击卡片里的「梯队」→ 浮层显示当日板块梯队（阻止冒泡，不触发线路图）
@@ -1002,7 +1020,7 @@ function openLadPop(nm, d, ev){
     '<br>横条＝该板级个股数 · <b style="color:'+C.gold+'">HH:MM</b>＝首次封板时间 · 点个股名看日K'+
     (brk.length? ' · <b style="color:'+C.down+'">断板</b>行：昨日≥3板当日断板，跟踪3日（「当」＝当日涨跌幅，「累」＝断板以来累计）':'')+
     ' <button class="lad-exp-btn" id="lad-exp-btn" title="导出该题材当日梯队图片（含个股名称+代码，文件名以题材命名）">⬇ 导出梯队</button>'+
-    ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">📈 题材实况</button>'+
+    ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">题材实况</button>'+
     (((window.REVIEW.transmit||{})[d]||{})[nm] ?
       ' <button class="hd-open" id="lad-tr-btn" title="传导路径图：昨日梯队分层→今日传导效果，看钱到第几层断了">⚡ 传导</button>' : '')+'</div>';
   pop.style.display = 'block';
