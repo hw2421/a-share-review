@@ -264,15 +264,26 @@ def consec_boards(days):
     return None
 
 
-def compute_streaks_v122(pools, hunan_boards=None, cut="20260101"):
+def compute_streaks_v122(pools, hunan_boards=None, cut="20260101", manual_anchors=None):
     """v122 连板数统一口径（build_merged / verify_space 共用，杜绝口径漂移）。
 
     2026 起以同花顺涨停池逐日递推为主，但池会偶发漏抓个股（如 20261127 证通电子
     一字板未返回）导致递推链断裂、板数被低估。用同花顺 high_days「N天N板」构造
     「仅上调」锚点修正断裂：只有当 N > 递推值时才作锚点，绝不误伤正常递推值。
-    2025 及以前沿用湖南人 OCR 锚点（同花顺无历史）。返回 {date:{code:连板数}}。"""
+    2025 及以前沿用湖南人 OCR 锚点（同花顺无历史）。返回 {date:{code:连板数}}。
+
+    v154：manual_anchors={date:{code:板数}} 人工核对锚点，对所有日期生效（含 2026）。
+    用于同花顺 high_days 是波段口径（如「8天6板」含断板）无法触发 N天N板 修正的漏抓
+    场景（如 20261211 西安饮食实为 5 连板却因 12-10 池漏抓被算作 1 板）。人工锚点
+    直接作为该日锚点值，其后交易日从该值继续递推。"""
     dates = sorted(pools)
     anchors = {d: dict(v) for d, v in (hunan_boards or {}).items() if d < cut}
+    # v154：人工锚点优先，对所有日期生效
+    for d, m in (manual_anchors or {}).items():
+        if d.startswith("_"):
+            continue
+        for code, b in m.items():
+            anchors.setdefault(d, {})[code] = int(b)
     st0 = compute_streaks(pools, anchors)
     n_fix = 0
     for d in dates:
