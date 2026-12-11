@@ -11340,6 +11340,100 @@
   "postTime": "12.7湖南人消息汇总+晚间消息汇总",
   "boards": 60
  },
+ "20261204": {
+  "themes": [
+   {
+    "name": "量子科技",
+    "count": 10,
+    "amount": 50.0,
+    "stocks": [
+     {
+      "code": "603232",
+      "name": "格尔软件",
+      "boards": 3,
+      "reason": "AI安全+抗量子密码",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "600198",
+      "name": "大唐电信",
+      "boards": 3,
+      "reason": "抗量子芯片",
+      "time": "10:42",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 2,
+      "reason": "量子通信",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 2,
+      "reason": "量子通信",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "002268",
+      "name": "电科网安",
+      "boards": 2,
+      "reason": "AI安全",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "688489",
+      "name": "三未信安",
+      "boards": 2,
+      "reason": "抗量子密码",
+      "time": "14:51",
+      "hunan": true
+     },
+     {
+      "code": "000521",
+      "name": "长虹美菱",
+      "boards": 1,
+      "reason": "量子科技+小家电",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "688081",
+      "name": "兴图新科",
+      "boards": 1,
+      "reason": "量子安全",
+      "time": "10:05",
+      "hunan": true
+     },
+     {
+      "code": "600571",
+      "name": "信雅达",
+      "boards": 1,
+      "reason": "量子密码",
+      "time": "11:29",
+      "hunan": true
+     },
+     {
+      "code": "600120",
+      "name": "浙江东方",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "14:54",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xfTCK3QW6K",
+  "via": "tgb"
+ },
  "20261208": {
   "themes": [
    {
@@ -12574,74 +12668,58 @@
      {
       "code": "603316",
       "name": "诚邦股份",
-      "boards": 3,
-      "reason": "芯片",
       "time": "9:30",
-      "hunan": true
-     },
-     {
-      "code": "603316",
-      "name": "诚邦股份",
       "boards": 3,
-      "reason": "",
-      "time": "9:30",
-      "hunan": true
+      "reason": "芯片"
      },
      {
       "code": "603360",
       "name": "百傲化学",
-      "boards": 3,
-      "reason": "芯片",
       "time": "10:51",
-      "hunan": true
+      "boards": 3,
+      "reason": "芯片"
      },
      {
       "code": "603203",
       "name": "快克智能",
-      "boards": 2,
-      "reason": "芯片",
       "time": "9:30",
-      "hunan": true
+      "boards": 2,
+      "reason": "芯片"
      },
      {
       "code": "002685",
       "name": "华东重机",
-      "boards": 1,
-      "reason": "芯片",
       "time": "9:25",
-      "hunan": true
+      "boards": 1,
+      "reason": "芯片"
      },
      {
       "code": "002248",
       "name": "华东数控",
-      "boards": 1,
-      "reason": "1",
       "time": "9:25",
-      "hunan": false
+      "boards": 1,
+      "reason": "芯片"
      },
      {
       "code": "002631",
       "name": "德尔未来",
-      "boards": 1,
-      "reason": "1",
       "time": "9:37",
-      "hunan": false
+      "boards": 1,
+      "reason": "芯片"
      },
      {
       "code": "688797",
       "name": "臻宝科技",
-      "boards": 1,
-      "reason": "1",
       "time": "10:29",
-      "hunan": false
+      "boards": 1,
+      "reason": "芯片"
      },
      {
       "code": "002811",
       "name": "郑中设计",
-      "boards": 1,
-      "reason": "芯片",
       "time": "10:30",
-      "hunan": true
+      "boards": 1,
+      "reason": "芯片"
      }
     ],
     "maxB": 3
@@ -12654,58 +12732,51 @@
      {
       "code": "000721",
       "name": "西安饮食",
-      "boards": 4,
-      "reason": "旅游",
       "time": "9:31",
-      "hunan": true
+      "boards": 4,
+      "reason": "旅游"
      },
      {
       "code": "000888",
-      "name": "峨眉山A",
-      "boards": 2,
-      "reason": "旅游",
+      "name": "峨眉山Ａ",
       "time": "9:32",
-      "hunan": true
+      "boards": 2,
+      "reason": "旅游"
      },
      {
       "code": "600749",
       "name": "西藏旅游",
-      "boards": 2,
-      "reason": "旅游",
       "time": "9:52",
-      "hunan": true
+      "boards": 2,
+      "reason": "旅游"
      },
      {
       "code": "000978",
       "name": "桂林旅游",
-      "boards": 1,
-      "reason": "旅游",
       "time": "9:49",
-      "hunan": true
+      "boards": 1,
+      "reason": "旅游"
      },
      {
       "code": "002059",
       "name": "云南旅游",
-      "boards": 1,
-      "reason": "旅游",
       "time": "10:05",
-      "hunan": true
+      "boards": 1,
+      "reason": "旅游"
      },
      {
       "code": "000430",
       "name": "张家界",
-      "boards": 1,
-      "reason": "旅游",
       "time": "10:08",
-      "hunan": true
+      "boards": 1,
+      "reason": "旅游"
      },
      {
       "code": "300859",
       "name": "西域旅游",
-      "boards": 1,
-      "reason": "旅游",
       "time": "10:18",
-      "hunan": true
+      "boards": 1,
+      "reason": "旅游"
      }
     ],
     "maxB": 4
@@ -12716,47 +12787,42 @@
     "amount": 43.0,
     "stocks": [
      {
+      "code": "601579",
+      "name": "会稽山",
+      "time": "14:47",
+      "boards": 4,
+      "reason": "食品饮料"
+     },
+     {
       "code": "600702",
       "name": "舍得酒业",
-      "boards": 1,
-      "reason": "食品饮料",
       "time": "9:41",
-      "hunan": true
+      "boards": 1,
+      "reason": "食品饮料"
      },
      {
       "code": "600381",
       "name": "青海春天",
-      "boards": 1,
-      "reason": "食品饮料",
       "time": "9:52",
-      "hunan": true
-     },
-     {
-      "code": "600381",
-      "name": "青海春天",
       "boards": 1,
-      "reason": "食品饮料",
-      "time": "9:52",
-      "hunan": true
+      "reason": "食品饮料"
      },
      {
       "code": "605179",
       "name": "一鸣食品",
-      "boards": 1,
-      "reason": "食品饮料",
       "time": "10:17",
-      "hunan": true
+      "boards": 1,
+      "reason": "食品饮料"
      },
      {
       "code": "000799",
       "name": "酒鬼酒",
-      "boards": 1,
-      "reason": "食品饮料",
       "time": "10:18",
-      "hunan": true
+      "boards": 1,
+      "reason": "食品饮料"
      }
     ],
-    "maxB": 1
+    "maxB": 4
    },
    {
     "name": "机器人",
@@ -12766,123 +12832,45 @@
      {
       "code": "603370",
       "name": "华新精科",
-      "boards": 2,
-      "reason": "机器人",
       "time": "9:30",
-      "hunan": true
+      "boards": 2,
+      "reason": "机器人"
      },
      {
       "code": "002148",
       "name": "北纬科技",
-      "boards": 1,
-      "reason": "机器人",
       "time": "9:30",
-      "hunan": true
+      "boards": 1,
+      "reason": "机器人"
      },
      {
       "code": "603166",
       "name": "福达股份",
-      "boards": 1,
-      "reason": "机器人",
       "time": "9:30",
-      "hunan": true
+      "boards": 1,
+      "reason": "机器人"
      },
      {
       "code": "603890",
       "name": "春秋电子",
-      "boards": 1,
-      "reason": "机器人",
       "time": "9:34",
-      "hunan": true
+      "boards": 1,
+      "reason": "机器人"
      },
      {
       "code": "000910",
       "name": "大亚圣象",
-      "boards": 1,
-      "reason": "机器人",
       "time": "9:36",
-      "hunan": true
+      "boards": 1,
+      "reason": "机器人"
      }
     ],
     "maxB": 2
-   },
-   {
-    "name": "量子科技",
-    "count": 4,
-    "amount": 13.0,
-    "stocks": [
-     {
-      "code": "002017",
-      "name": "东信和平",
-      "boards": 2,
-      "reason": "量子科技",
-      "time": "9:30",
-      "hunan": true
-     },
-     {
-      "code": "603357",
-      "name": "设计总院",
-      "boards": 2,
-      "reason": "量子科技",
-      "time": "11:24",
-      "hunan": true
-     },
-     {
-      "code": "688651",
-      "name": "盛邦安全",
-      "boards": 1,
-      "reason": "量子科技",
-      "time": "9:32",
-      "hunan": true
-     },
-     {
-      "code": "003004",
-      "name": "声迅股份",
-      "boards": 1,
-      "reason": "量子科技",
-      "time": "9:35",
-      "hunan": true
-     }
-    ],
-    "maxB": 2
-   },
-   {
-    "name": "华为昇腾",
-    "count": 0,
-    "amount": 0,
-    "stocks": [
-     {
-      "code": "002642",
-      "name": "荣联科技",
-      "boards": 1,
-      "reason": "华为昇腾",
-      "time": "9:31",
-      "hunan": true
-     },
-     {
-      "code": "002406",
-      "name": "远东传动",
-      "boards": 1,
-      "reason": "华为昇腾",
-      "time": "9:39",
-      "hunan": true
-     },
-     {
-      "code": "002406",
-      "name": "远东传动",
-      "boards": 1,
-      "reason": "华为昇腾",
-      "time": "9:39",
-      "hunan": true
-     }
-    ],
-    "maxB": 1
    }
   ],
-  "src": "https://www.tgb.cn/a/2xpOGsvHlWZ",
-  "via": "tgb",
-  "postTime": "12.10湖南人消息汇总+晚间消息汇总",
-  "boards": 57
+  "src": "https://sina.cn/news/detail/5374630550571230.html",
+  "via": "weibo",
+  "postTime": "2026-12-10 17:34"
  },
  "20261211": {
   "themes": [
@@ -12894,149 +12882,178 @@
      {
       "code": "000721",
       "name": "西安饮食",
-      "time": "09:25",
       "boards": 5,
-      "reason": "餐饮"
+      "reason": "餐饮",
+      "time": "09:25",
+      "hunan": true
      },
      {
       "code": "000888",
       "name": "峨眉山A",
-      "time": "09:25",
       "boards": 3,
-      "reason": "综艺+冰雪旅游"
+      "reason": "综艺+冰雪旅游",
+      "time": "09:25",
+      "hunan": true
      },
      {
       "code": "605179",
       "name": "一鸣食品",
-      "time": "09:36",
       "boards": 2,
-      "reason": "大消费"
+      "reason": "",
+      "time": "09:36",
+      "hunan": true
      },
      {
       "code": "000530",
       "name": "冰山冷热",
-      "time": "09:37",
       "boards": 2,
-      "reason": "冰雪经济"
+      "reason": "冰雪经济",
+      "time": "09:37",
+      "hunan": true
      },
      {
       "code": "002696",
       "name": "百洋股份",
-      "time": "09:45",
       "boards": 2,
-      "reason": "鱼粉涨价"
+      "reason": "鱼粉涨价",
+      "time": "09:45",
+      "hunan": true
      },
      {
       "code": "600712",
       "name": "南宁百货",
-      "time": "10:36",
       "boards": 2,
-      "reason": "百货零售"
+      "reason": "百货零售",
+      "time": "10:36",
+      "hunan": true
      },
      {
       "code": "000978",
       "name": "桂林旅游",
-      "time": "13:41",
       "boards": 2,
-      "reason": "旅游酒店"
+      "reason": "旅游酒店",
+      "time": "13:41",
+      "hunan": true
      },
      {
       "code": "600682",
       "name": "南京新百",
-      "time": "09:35",
       "boards": 1,
-      "reason": "百货零售"
+      "reason": "百货零售",
+      "time": "09:35",
+      "hunan": true
      },
      {
       "code": "600127",
       "name": "金健米业",
-      "time": "09:39",
       "boards": 1,
-      "reason": "乳业"
+      "reason": "乳业",
+      "time": "09:39",
+      "hunan": true
      },
      {
       "code": "000759",
       "name": "中百集团",
-      "time": "09:40",
       "boards": 1,
-      "reason": "零售"
+      "reason": "零售",
+      "time": "09:40",
+      "hunan": true
      },
      {
       "code": "300313",
       "name": "天山生物",
-      "time": "10:08",
       "boards": 1,
-      "reason": "乳业"
+      "reason": "乳业",
+      "time": "10:08",
+      "hunan": true
      },
      {
       "code": "001338",
       "name": "永顺泰",
-      "time": "10:12",
       "boards": 1,
-      "reason": "啤酒麦芽"
+      "reason": "啤酒麦芽",
+      "time": "10:12",
+      "hunan": true
      },
      {
       "code": "001219",
       "name": "青岛食品",
-      "time": "10:21",
       "boards": 1,
-      "reason": "青啤入主"
+      "reason": "1",
+      "time": "10:21",
+      "hunan": false
      },
      {
       "code": "603103",
       "name": "横店影视",
-      "time": "10:30",
       "boards": 1,
-      "reason": "短剧+影视"
+      "reason": "短剧+影视",
+      "time": "10:30",
+      "hunan": true
      },
      {
       "code": "301287",
       "name": "康力源",
-      "time": "10:41",
       "boards": 1,
-      "reason": "冰雪运动"
+      "reason": "冰雪运动",
+      "time": "10:41",
+      "hunan": true
      },
      {
       "code": "603091",
       "name": "众鑫股份",
-      "time": "13:25",
       "boards": 1,
-      "reason": "纸浆模塑"
+      "reason": "纸浆模塑",
+      "time": "13:25",
+      "hunan": true
      },
      {
       "code": "603755",
       "name": "日辰股份",
-      "time": "13:38",
       "boards": 1,
-      "reason": "调味品"
+      "reason": "调味品",
+      "time": "13:38",
+      "hunan": true
      },
      {
       "code": "601086",
       "name": "国芳集团",
-      "time": "13:44",
       "boards": 1,
-      "reason": "零售"
+      "reason": "零售",
+      "time": "13:44",
+      "hunan": true
+     },
+     {
+      "code": "601086",
+      "name": "国芳集团",
+      "boards": 1,
+      "reason": "零售",
+      "time": "13:44",
+      "hunan": true
      },
      {
       "code": "600467",
       "name": "好当家",
-      "time": "13:44",
       "boards": 1,
-      "reason": "海参全产业链"
+      "reason": "",
+      "time": "13:44",
+      "hunan": true
      },
      {
       "code": "603696",
       "name": "安记食品",
-      "time": "14:07",
       "boards": 1,
-      "reason": "调味品"
+      "reason": "调味品",
+      "time": "14:07",
+      "hunan": true
      },
      {
       "code": "600706",
       "name": "曲江文旅",
-      "time": "14:25",
       "boards": 1,
-      "reason": "景区运营"
+      "reason": "景区运营",
+      "time": "14:25",
+      "hunan": true
      }
     ],
     "maxB": 5
@@ -13049,65 +13066,74 @@
      {
       "code": "603370",
       "name": "华新精科",
-      "time": "09:41",
       "boards": 3,
-      "reason": "机器人"
+      "reason": "机器人",
+      "time": "09:41",
+      "hunan": true
      },
      {
       "code": "000030",
       "name": "富奥股份",
-      "time": "09:30",
       "boards": 2,
-      "reason": "机器人"
+      "reason": "机器人",
+      "time": "09:30",
+      "hunan": true
      },
      {
       "code": "603166",
       "name": "福达股份",
-      "time": "13:35",
       "boards": 2,
-      "reason": "精密减速器"
+      "reason": "精密减速器",
+      "time": "13:35",
+      "hunan": true
      },
      {
       "code": "003032",
       "name": "传智教育",
-      "time": "09:25",
       "boards": 1,
-      "reason": "人形机器人"
+      "reason": "人形机器人",
+      "time": "09:25",
+      "hunan": true
      },
      {
       "code": "002162",
       "name": "悦心健康",
-      "time": "09:30",
       "boards": 1,
-      "reason": "康养机器人"
+      "reason": "康养机器人",
+      "time": "09:30",
+      "hunan": true
      },
      {
       "code": "001230",
       "name": "劲旅环境",
-      "time": "10:25",
       "boards": 1,
-      "reason": "无人环卫+Deepseek概念"
+      "reason": "无人环卫+Deepseek概念",
+      "time": "10:25",
+      "hunan": true
      },
      {
       "code": "000409",
       "name": "云鼎科技",
-      "time": "11:07",
       "boards": 1,
-      "reason": "华为昇腾"
+      "reason": "湖南",
+      "time": "11:07",
+      "hunan": false
      },
      {
       "code": "603112",
       "name": "华翔股份",
-      "time": "11:14",
       "boards": 1,
-      "reason": "液冷+机器人零部件"
+      "reason": "",
+      "time": "11:14",
+      "hunan": true
      },
      {
       "code": "002599",
       "name": "盛通股份",
-      "time": "14:30",
       "boards": 1,
-      "reason": "人形机器人+教育"
+      "reason": "人形机器人+教育",
+      "time": "14:30",
+      "hunan": true
      }
     ],
     "maxB": 3
@@ -13120,44 +13146,58 @@
      {
       "code": "603191",
       "name": "望变电气",
-      "time": "13:15",
       "boards": 2,
-      "reason": "数据中心变压器"
+      "reason": "数据中心变压器",
+      "time": "13:15",
+      "hunan": true
      },
      {
       "code": "003039",
       "name": "顺控发展",
-      "time": "09:32",
       "boards": 1,
-      "reason": "水务"
+      "reason": "水务",
+      "time": "09:32",
+      "hunan": true
      },
      {
       "code": "600149",
       "name": "廊坊发展",
-      "time": "09:33",
       "boards": 1,
-      "reason": "供热"
+      "reason": "供热",
+      "time": "09:33",
+      "hunan": true
      },
      {
       "code": "600719",
       "name": "大连热电",
-      "time": "09:33",
       "boards": 1,
-      "reason": "热电联产"
+      "reason": "热电联产",
+      "time": "09:33",
+      "hunan": true
      },
      {
       "code": "600396",
       "name": "华电辽能",
-      "time": "09:56",
       "boards": 1,
-      "reason": "电力"
+      "reason": "电力",
+      "time": "09:56",
+      "hunan": true
      },
      {
       "code": "605011",
       "name": "杭州热电",
-      "time": "10:03",
       "boards": 1,
-      "reason": "热电联产"
+      "reason": "热电联产",
+      "time": "10:03",
+      "hunan": true
+     },
+     {
+      "code": "605011",
+      "name": "杭州热电",
+      "boards": 1,
+      "reason": "热电联产",
+      "time": "10:03",
+      "hunan": true
      }
     ],
     "maxB": 2
@@ -13170,44 +13210,122 @@
      {
       "code": "600797",
       "name": "浙大网新",
-      "time": "09:49",
       "boards": 2,
-      "reason": "接入Deepseek模型"
+      "reason": "接入Deepseek模型",
+      "time": "09:49",
+      "hunan": true
      },
      {
       "code": "000818",
       "name": "航锦科技",
-      "time": "09:42",
       "boards": 1,
-      "reason": "参股超擎数智"
+      "reason": "参股超擎数智",
+      "time": "09:42",
+      "hunan": true
      },
      {
       "code": "600126",
       "name": "杭钢股份",
-      "time": "09:48",
       "boards": 1,
-      "reason": "杭钢云算力"
+      "reason": "杭钢云算力",
+      "time": "09:48",
+      "hunan": true
      },
      {
       "code": "002432",
       "name": "九安医疗",
-      "time": "10:22",
       "boards": 1,
-      "reason": "间接投资Deepseek"
+      "reason": "间接投资Deepseek",
+      "time": "10:22",
+      "hunan": true
      },
      {
       "code": "300766",
       "name": "每日互动",
-      "time": "13:14",
       "boards": 1,
-      "reason": "接入Deepseek模型"
+      "reason": "接入Deepseek模型",
+      "time": "13:14",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "量子科技",
+    "count": 4,
+    "amount": 38.0,
+    "stocks": [
+     {
+      "code": "002017",
+      "name": "东信和平",
+      "boards": 3,
+      "reason": "后量子密码+数字身份安全",
+      "time": "09:55",
+      "hunan": true
+     },
+     {
+      "code": "600658",
+      "name": "电子城",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "13:12",
+      "hunan": true
+     },
+     {
+      "code": "600571",
+      "name": "信雅达",
+      "boards": 1,
+      "reason": "后量子密码",
+      "time": "09:32",
+      "hunan": true
+     },
+     {
+      "code": "000521",
+      "name": "长虹美菱",
+      "boards": 1,
+      "reason": "",
+      "time": "13:20",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "新型烟草",
+    "count": 3,
+    "amount": 9.0,
+    "stocks": [
+     {
+      "code": "000812",
+      "name": "陕西金叶",
+      "boards": 2,
+      "reason": "烟草配套",
+      "time": "09:47",
+      "hunan": true
+     },
+     {
+      "code": "600356",
+      "name": "恒丰纸业",
+      "boards": 1,
+      "reason": "新型烟草用纸",
+      "time": "09:34",
+      "hunan": true
+     },
+     {
+      "code": "002191",
+      "name": "劲嘉股份",
+      "boards": 1,
+      "reason": "新型烟草",
+      "time": "10:57",
+      "hunan": true
      }
     ],
     "maxB": 2
    }
   ],
-  "src": "https://sina.cn/news/detail/5374989859817590.html",
-  "via": "weibo",
-  "postTime": "2026-12-11 17:21"
+  "src": "https://www.tgb.cn/a/2xrsFqRmUAm",
+  "via": "tgb",
+  "postTime": "12.11湖南人消息汇总+晚间消息汇总",
+  "boards": 73
  }
 }

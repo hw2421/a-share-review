@@ -82,9 +82,24 @@ def main():
     # 故直接沿用基线 3443 笔；待后续自然扩展基线快照即可。
     data["earnStreak"]["histSim"] = base.get("histSim", {"rule": "", "trades": []})
 
-    print("restore_custom_fields: eventsAll %d (%s~%s) / shapeAll %d 天(更新%d) / histSim %d 笔"
+    # ---------- 4) earnToday v147 昨日赚钱效应个股今表现 ----------
+    # 基线存全历史（2017~至今，2036 天），当前 data.json 由 build_merged 生成近25日
+    # 增量（口径=前端 ewPicks，含每日新增交易日）。基线为底、近窗覆盖，保证 CI
+    # 每日重建后既保留全历史又不丢失当日增量，且口径与今日复盘「赚钱效应在哪」一致。
+    earn_today = dict(base.get("earnToday", {}))
+    cur_et = data.get("earnToday") or {}
+    et_added = 0
+    for dt, v in cur_et.items():
+        if dt not in earn_today:
+            et_added += 1
+        earn_today[dt] = v  # 近窗（含当日）权威，覆盖基线同日
+    # 按日期排序保证稳定指纹
+    data["earnToday"] = {k: earn_today[k] for k in sorted(earn_today)}
+
+    print("restore_custom_fields: eventsAll %d (%s~%s) / shapeAll %d 天(更新%d) / histSim %d 笔 / earnToday %d 天(近窗新增%d)"
           % (len(evs), evs[-1]["d"] if evs else "-", evs[0]["d"] if evs else "-",
-             len(shapeAll), changed, len(data["earnStreak"]["histSim"]["trades"])))
+             len(shapeAll), changed, len(data["earnStreak"]["histSim"]["trades"]),
+             len(earn_today), et_added))
     print("data.js 重写：" + datajs.write_obj(data, OUT))
     return 0
 

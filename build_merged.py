@@ -971,6 +971,43 @@ for _d in _ZT_DAYS:
 print("v76 个股涨停形式映射（gapMap）：%d 天 / %d 个股票日（缺口 %d）"
       % (len(GAP_MAP), sum(len(v) for v in GAP_MAP.values()),
          sum(1 for v in GAP_MAP.values() for g in v.values() if g)))
+# ---- v147 昨日赚钱效应股今表现（earnToday 近窗增量，口径=前端 ewPicks）----
+# 昨日(dp)「赚钱效应在哪」个股（连板 b≥2 + 缺口 + 非一字）在今日(d)收盘的红绿比例与平均涨幅。
+# 与前端 ewPicks() 完全同源：直接读 DAY_ZT[dp] + GAP_MAP[dp]，不再用 eventsAll 赚钱龙头。
+# 历史部分由 output/custom_fields_base.json 的 earnToday 基线经 restore_custom_fields.py 合并，
+# 这里只产近25日增量，保证 CI 每日重建后新增交易日也有数据且口径一致。
+EARN_TODAY = {}
+_DIDX = {x: i for i, x in enumerate(dates)}
+for _dt in _ZT_DAYS:
+    _i = _DIDX.get(_dt, 0)
+    if _i < 1:
+        continue
+    _dp = dates[_i - 1]
+    _zt = DAY_ZT.get(_dp) or {}
+    _gm = GAP_MAP.get(_dp) or {}
+    _chgs = []
+    for _c, _v in _zt.items():
+        if len(_v) < 5:
+            continue
+        try:
+            _b = int(_v[3])
+        except (ValueError, TypeError):
+            _b = 0
+        if _b < 2 or _gm.get(_c) != 1 or _v[2] == "一字":
+            continue
+        _b0 = (KBARS.get(str(_c)) or {}).get(_dp)
+        _b1 = (KBARS.get(str(_c)) or {}).get(_dt)
+        if _b0 and _b1 and len(_b0) >= 3 and len(_b1) >= 3 and _b0[2]:
+            _chgs.append(round((_b1[2] / _b0[2] - 1) * 100, 2))
+    if _chgs:
+        EARN_TODAY[_dt] = {
+            "prev": _dp, "n": len(_chgs),
+            "red": sum(1 for x in _chgs if x > 0),
+            "green": sum(1 for x in _chgs if x < 0),
+            "flat": sum(1 for x in _chgs if x == 0),
+            "avg": round(sum(_chgs) / len(_chgs), 2),
+            "redPct": round(sum(1 for x in _chgs if x > 0) / len(_chgs) * 100, 1),
+        }
 # ---- 5.6.27d v82 明日赚钱效应候选（今日换手涨停≥2板 → 明日高开涨停晋级≥3板即兑现） ----
 import next_earn as NE
 NEXT_EARN = NE.compute(dates, pools, fd.yizi_map(pools), KBARS, theme_at,
@@ -1548,6 +1585,7 @@ data = {
     "brkTrack": BRK_TRACK,          # v67 高位断板跟踪：昨日≥3板断板 → 跟踪3日涨跌幅
     "relayFb": RELAY_FB,            # v69 昨日梯队 → 今日盈亏传导（逐股涨幅 + 是否晋级，按龙头/助攻/跟风分层）
     "dayZT": DAY_ZT,                # v74 近25日全量涨停股：{d:{code:[名称,首封,形态,板位,题材兜底]}}
+    "earnToday": EARN_TODAY,        # v147 昨日赚钱效应个股今表现（近窗增量；历史由基线合并）
     "dayZB": DAY_ZB,                # v70 近25日炸板池：{d:{code:[name,首封HH:MM,当日涨幅]}}
     "zbTheme": DAY_ZBT,             # v72 炸板股题材映射：{d:{code:题材}}（仅当日梯队题材）
     "gapMap": GAP_MAP,              # v76 个股涨停形式：{d:{code:1缺口/0长腿}}
