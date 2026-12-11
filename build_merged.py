@@ -836,9 +836,18 @@ def _up_shape(code, d, name=""):
     has_gap = b[3] > pv - .004                   # v110 缺口口径统一：今低 > 昨涨停价(=昨收)
     if b[1] <= dn_lim + .011:
         return "地天"
-    if b[3] >= up_lim - .004:                    # 最低价即涨停价：全天一字未开板（特别标记）
+    _ohlc_yizi = (abs(b[1]-b[2]) < .001 and abs(b[1]-b[3]) < .001 and
+                  abs(b[1]-b[4]) < .001)         # v146 开=高=低=收 四价全等真一字
+    if _ohlc_yizi or b[3] >= up_lim - .004:      # 全天一字未开板（特别标记）
         return "一字"
-    if has_gap:                                  # v110：有缺口的换手涨停 → 赚钱（含原赚T+原赚钱+好当家类）
+    # v146 缩量T字：开/收/高均=涨停、盘中有下影、量<昨量 → 普通（不标赚钱）
+    _pb = _prev_bar(code, d)
+    _shrink_t = bool(_pb and len(b) >= 6 and len(_pb) >= 6 and _pb[5] and
+                     abs(b[1]-up_lim) < .011 and abs(b[2]-up_lim) < .011 and
+                     abs(b[4]-up_lim) < .011 and b[3] < up_lim - .02 and b[5] < _pb[5])
+    if _shrink_t:
+        return "普通"
+    if has_gap:                                  # 有缺口的真换手涨停 → 赚钱
         return "赚钱"
     if amp > 12:
         return "长腿"
