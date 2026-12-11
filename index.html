@@ -1813,15 +1813,15 @@
     addScript(GH+'data.js'+q, null);
     addScript(CDNS[0]+'data.js'+q, null);
   }
-  /* v149b：version.js 只认 Pages 权威源，绝不让第三方镜像参与。
+  /* v149c：version.js 只用「可 purge 的可信源」——Pages + cdn.jsdelivr.net。
      根因：version.js 由 <script> 直接执行 window.DATA_VER= 赋值，gcore / b-cdn
      这类无法 purge 的镜像即使带 ?v=/?ts= 也返回旧缓存，其 script 会在任意时刻
      覆盖全局 DATA_VER（回调回写也拦不住），把版本号污染成旧指纹。
-     Pages 的 version.js 仅 31 字节（毫秒级），单源加载最稳；万一它不可达，
-     2.5s 兜底直接用时间戳启动 data.js，数据仍能正常渲染，仅「刷新比对」失效。 */
+     两个可信源都能被 purge 立即失效、内容恒为新指纹；谁先到谁定版本，且不会
+     出现新旧混写。若都不可达，2.5s 兜底用时间戳启动 data.js，数据仍正常渲染。 */
   function onVer(){
-    DATA_VER = window.DATA_VER || '';
     if(verGot) return; verGot = true;
+    DATA_VER = window.DATA_VER || '';
     startData();
   }
   if(LOCAL){
@@ -1831,6 +1831,7 @@
   } else {
     raceLoad('echarts.min.js', null);
     addScript(GH+'version.js?ts='+Date.now(), onVer);
+    addScript(CDNS[0]+'version.js?ts='+Date.now(), onVer);
     setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 2500);
   }
   window.__bootWhenReady = function(){
