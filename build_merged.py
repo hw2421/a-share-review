@@ -54,7 +54,10 @@ except Exception:
     hunan_boards = {}
 
 # 人工核对修正（OCR 误读，优先级最高）
+# v154：同时作为 manual_anchors 对所有日期（含 2026）生效——同花顺 high_days 是
+# 波段口径（如西安饮食「8天6板」含断板），无法触发 N天N板 修正，池漏抓时会被低估。
 ovp = os.path.join(OUT, ".board_overrides.json")
+manual_anchors = {}
 if os.path.exists(ovp):
     try:
         _ov = json.load(open(ovp, encoding="utf-8"))
@@ -64,8 +67,10 @@ if os.path.exists(ovp):
                 continue
             for _c, _b in _m.items():
                 hunan_boards.setdefault(_d, {})[_c] = _b
+                manual_anchors.setdefault(_d, {})[_c] = _b
                 n_ov += 1
-        print("人工修正连板数 %d 处" % n_ov)
+        print("人工修正连板数 %d 处（含 2026 锚点 %d 处）"
+              % (n_ov, sum(len(v) for d, v in manual_anchors.items() if d >= "20260101")))
     except Exception as e:
         print("修正表读取失败：%s" % e)
 
@@ -76,7 +81,7 @@ if os.path.exists(ovp):
 # v122 防复发：池偶发漏抓个股致递推链断裂（证通电子 12-01 实为 5 板却算成 2 板），
 # 用同花顺 high_days「N天N板」作仅上调锚点修正。口径与 verify_space 共用同一函数，
 # 杜绝两处逻辑漂移。
-streaks, _n_fix = fd.compute_streaks_v122(pools, hunan_boards, CUT)
+streaks, _n_fix = fd.compute_streaks_v122(pools, hunan_boards, CUT, manual_anchors)
 print("v122 同花顺「N天N板」锚点修正漏抓断裂 %d 处（连板数上调）" % _n_fix)
 for d in dates:
     for s in pools[d]:
