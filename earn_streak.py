@@ -68,6 +68,22 @@ def compute(dates, pools, yz, KBARS, theme_at, NAME=None, ALL_N=140):
                 return b
         return None
 
+    def _ohlc_yizi(b):
+        """v146 真一字：开=高=低=收（OHLC 四价全等），全天封死无换手。"""
+        return (b and len(b) >= 5 and
+                abs(b[1]-b[2]) < .001 and abs(b[1]-b[3]) < .001 and
+                abs(b[1]-b[4]) < .001)
+
+    def _shrink_t(b, pb, up):
+        """v146 缩量T字：开/收/高均=涨停价、盘中有下影（最低<涨停），
+           且成交量 < 昨日。不算真实换手，不标赚钱、不算赚钱效应股。"""
+        if not b or not pb or len(b) < 6 or len(pb) < 6:
+            return False
+        if not (abs(b[1]-up) < .011 and abs(b[2]-up) < .011 and
+                abs(b[4]-up) < .011 and b[3] < up - .02):
+            return False
+        return bool(pb[5]) and b[5] < pb[5]
+
     def shape(code, d, name):
         """涨停形态六分类（v110 与 build_merged._up_shape 完全同口径）。
            v110：赚T并入赚钱；赚钱＝有缺口（今低>昨涨停价=昨收）的换手涨停。"""
@@ -86,8 +102,10 @@ def compute(dates, pools, yz, KBARS, theme_at, NAME=None, ALL_N=140):
         has_gap = b[3] > pv - .004            # v110 缺口：今低 > 昨涨停价(=昨收)
         if b[1] <= dn + .011:
             return "地天"
-        if b[3] >= up - .004:
+        if _ohlc_yizi(b) or b[3] >= up - .004:   # v146 加上 OHLC 四价全等的真一字
             return "一字"
+        if _shrink_t(b, pb, up):                  # v146 缩量T字 → 普通（不标赚钱）
+            return "普通"
         if has_gap:                           # v110 有缺口的换手涨停 → 赚钱（含原赚T/原赚钱/好当家类）
             return "赚钱"
         if amp > 12:
@@ -127,7 +145,12 @@ def compute(dates, pools, yz, KBARS, theme_at, NAME=None, ALL_N=140):
             _y_up = b1[2]                                # 昨日涨停价＝昨收（昨日涨停板）
             if not (bt[3] > _y_up - .004):
                 continue
+            # v146：真一字（OHLC 四价全等）与缩量T字，均不算赚钱效应股，剔除。
             nm = s.get("name") or NAME.get(code) or code
+            _lim = lim_of(code, nm)
+            _up_today = round(_y_up * (1 + _lim), 2)
+            if _ohlc_yizi(bt) or _shrink_t(bt, b1, _up_today):
+                continue
             chg = round((bt[2] / b1[2] - 1) * 100, 2)
             chg1 = round((b1[2] / b2[2] - 1) * 100, 2) if (b2 and b2[2]) else None
             # 跳空高开标注（evidence「当日向上跳空」用）：开盘 > 昨日最高价。
