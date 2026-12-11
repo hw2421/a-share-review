@@ -47,23 +47,30 @@ def _write_meta(js_text, out_dir, ver):
                              ensure_ascii=False))
 
 
-def _write_version(js_text, out_dir):
-    """v30：写 version.js 数据指纹，供页面「刷新」回源比对。
-    排除 updated / klinesAt 这类纯时间戳字段，只有真实数据变化才换指纹。
-    放在 write_data 里统一处理，保证 build_merged / refresh_klines / 告警改写
-    等所有会重写 data.js 的路径都不会出现「数据变了但指纹没变」。
+def _calc_ver(js_text):
+    """v149：统一计算数据指纹（md5 of 归一化 JSON，排除纯时间戳字段）。
+
+    抽出独立函数，供 write_data 在「打包 data.js 之前」就算出指纹并写入
+    data.js 自校验头（window.__DATA_FP）。排除 updated / klinesAt 这类时间戳，
+    只有真实数据变化才换指纹。sort_keys=True 归一 key 顺序，跨次构建稳定。
     """
     try:
         obj = json.loads(js_text)
-        # sort_keys=True：dict 的插入顺序可能受进程 hash 随机化影响（如由 set
-        # 构造的映射），只归一 key 顺序才能得到跨次构建稳定的指纹。
         src = json.dumps({k: v for k, v in obj.items()
                           if k not in ("updated", "klinesAt")},
                          ensure_ascii=False, separators=(",", ":"),
                          sort_keys=True)
     except Exception:
         src = js_text
-    ver = hashlib.md5(src.encode("utf-8")).hexdigest()[:12]
+    return hashlib.md5(src.encode("utf-8")).hexdigest()[:12]
+
+
+def _write_version(js_text, out_dir, ver):
+    """v30：写 version.js 数据指纹，供页面「刷新」回源比对。
+    v149：指纹由 _calc_ver 提前算好传入，保证与 data.js 内的 __DATA_FP 一致。
+    放在 write_data 里统一处理，保证 build_merged / refresh_klines / 告警改写
+    等所有会重写 data.js 的路径都不会出现「数据变了但指纹没变」。
+    """
     _atomic_write(os.path.join(out_dir, "version.js"),
                   'window.DATA_VER="' + ver + '";')
     _write_meta(js_text, out_dir, ver)
@@ -88,24 +95,33 @@ def write_data(js_text, out_dir):
     _atomic_write(os.path.join(out_dir, "data.json"), js_text)
     path = os.path.join(out_dir, "data.js")
     raw_n = len(js_text.encode("utf-8"))
+    # v149：打包前先算指纹（与 version.js 同源），供 data.js 自校验头使用
+    ver = _calc_ver(js_text)
     if os.environ.get("NOCOMPRESS") or not os.path.exists(PAKO):
-        _atomic_write(path, "window.REVIEW=" + js_text + ";")
-        ver = _write_version(js_text, out_dir)
+        _atomic_write(path, "window.__DATA_FP=" + json.dumps(ver) +
+                      ";window.REVIEW=" + js_text + ";")
+        ver = _write_version(js_text, out_dir, ver)
         return "明文 %.2f MB（未压缩） ver=%s" % (os.path.getsize(path) / 1048576, ver)
     pack = base64.b64encode(zlib.compress(js_text.encode("utf-8"), 9)).decode("ascii")
     # UMD 尾部带 sourceMappingURL 注释，会让浏览器去请求不存在的 .map，去掉
     umd = re.sub(r"//[#@]\s*sourceMappingURL=.*$", "",
                  open(PAKO, encoding="utf-8").read(), flags=re.M)
+    # v149：data.js 自带指纹 __DATA_FP。inflate 后若与 version.js 的 DATA_VER
+    # 不符，说明这是旧 CDN 镜像缓存的过期包（gcore / b-cdn 无法 purge），
+    # 直接作废不写入 window.REVIEW，避免旧数据抢先渲染。DATA_VER 尚未就绪时
+    # 先落地（正常加载顺序下 version.js 31 字节必先于 6MB 的 data.js 到达）。
     boot = (
         ";(function(){try{"
+        "window.__DATA_FP=" + json.dumps(ver) + ";"
         "var P=" + json.dumps(pack) + ";"
         "var bin=atob(P),u=new Uint8Array(bin.length);"
         "for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);"
-        "window.REVIEW=JSON.parse(new TextDecoder().decode(pako.inflate(u)));"
+        "var D=JSON.parse(new TextDecoder().decode(pako.inflate(u)));"
+        "if(!window.DATA_VER||window.__DATA_FP===window.DATA_VER){window.REVIEW=D;}"
         "}catch(e){document.title='DATAJS_ERR:'+e.message;throw e}})();"
     )
     _atomic_write(path, umd + boot)
-    ver = _write_version(js_text, out_dir)
+    ver = _write_version(js_text, out_dir, ver)
     return "zlib 压缩 %.2f MB -> %.2f MB ver=%s" % (raw_n / 1048576,
                                                     os.path.getsize(path) / 1048576,
                                                     ver)

@@ -1806,11 +1806,35 @@
     if(dataStarted) return; dataStarted = true;
     if(LOCAL){ addScript('data.js'); return; }
     var q = '?v=' + encodeURIComponent(DATA_VER || ('ts'+Date.now()));
-    raceLoad('data.js'+q, null);   /* 谁先下载完谁设置 window.REVIEW，boot 自动渲染 */
+    /* v149：data.js 只用「可 purge 的可信源」——Pages（权威实时）+ cdn.jsdelivr.net
+       （purge 接口可立即失效）。gcore / b-cdn 是第三方镜像，jsdelivr 官方 purge
+       管不到，数据更新后长期返回旧缓存（带 ?v= / ?ts= 均被忽略），曾在竞速中
+       抢先把旧数据写进 window.REVIEW，导致 earnToday 停在旧值。 */
+    addScript(GH+'data.js'+q, null);
+    addScript(CDNS[0]+'data.js'+q, null);
   }
-  function onVer(){
-    DATA_VER = window.DATA_VER || '';
-    if(verGot) return; verGot = true;
+  /* v149：version.js 来源分级——Pages 权威源优先，镜像仅作兜底。
+     旧版四源竞速会被 gcore / b-cdn 无法 purge 的旧缓存（如 45a9851ba5f8）抢先，
+     把 DATA_VER 锁成旧指纹，进而 data.js?v=旧指纹 也拿到旧数据。
+     Pages 的 version.js 仅 31 字节，实为毫秒级；即便它后到，也允许纠正版本号
+     并重发一轮 data.js（旧指纹包会被 data.js 自检作废）。全局 DATA_VER 每次都
+     回写为选定值，防止后到的旧镜像 script 覆盖污染。 */
+  function onVer(authoritative){
+    var v = window.DATA_VER || '';
+    if(!v) return;
+    if(authoritative){
+      var changed = (v !== DATA_VER);
+      if(!verGot || changed){
+        DATA_VER = v; verGot = true;
+        if(changed && dataStarted) dataStarted = false;
+        startData();
+      }
+      window.DATA_VER = DATA_VER;
+      return;
+    }
+    if(verGot){ window.DATA_VER = DATA_VER; return; }
+    verGot = true; DATA_VER = v;
+    window.DATA_VER = DATA_VER;
     startData();
   }
   if(LOCAL){
@@ -1819,7 +1843,9 @@
     startData();
   } else {
     raceLoad('echarts.min.js', null);
-    raceLoad('version.js?ts='+Date.now(), onVer);
+    addScript(GH+'version.js?ts='+Date.now(), function(){ onVer(true); });
+    /* 800ms 权威源仍未到才启用镜像竞速兜底（宁可用可能旧的镜像也不卡死） */
+    setTimeout(function(){ if(!verGot) raceLoad('version.js?ts='+Date.now(), function(){ onVer(false); }); }, 800);
     setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 2500);
   }
   window.__bootWhenReady = function(){
