@@ -634,6 +634,11 @@
   details.sys>summary::-webkit-details-marker{display:none}
   details.sys>summary:hover{color:#fff;background:linear-gradient(90deg,rgba(240,185,11,.26),transparent)}
   details.sys[open]>summary{border-bottom:1px solid #3a4a63;border-radius:8px 8px 0 0}
+  /* v146 昨日推荐股今表现：折叠显示 */
+  details.yrec-fold{margin:0;border-color:rgba(255,158,100,.28)}
+  details.yrec-fold>summary{color:#ffb884;background:linear-gradient(90deg,rgba(255,158,100,.14),transparent)}
+  details.yrec-fold>summary:hover{color:#fff;background:linear-gradient(90deg,rgba(255,158,100,.26),transparent)}
+  details.yrec-fold .yrec-arrow{float:right;font-size:10px;color:var(--dim2);font-weight:400;margin-left:8px}
   .sysb{padding:12px 14px;color:var(--text);font-size:11.5px;line-height:1.75}
   .sys-lead{color:#c8d4e6;margin-bottom:11px;padding:9px 11px;background:rgba(240,185,11,.07);
     border-left:3px solid var(--gold);border-radius:4px}
@@ -1103,6 +1108,11 @@
   .hr-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;margin-bottom:6px;
          border-bottom:1px solid #1d2a42;padding-bottom:5px}
   .hr-date{font-weight:800;font-size:13px;color:#dcbafb}
+  /* v146 昨日赚钱效应股今日表现（逐日 t-1，非历史全量） */
+  .hr-prevearn{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:1px 8px;
+    font-size:10.5px;white-space:nowrap;background:rgba(120,132,154,.08);border:1px solid rgba(120,132,154,.3);color:#9fb0cc}
+  .hr-prevearn b{font-weight:700}
+  .hr-prevearn .up{color:#f5455c}.hr-prevearn .dn{color:#2ebd85}
   .hr-stg{display:inline-block;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:700}
   .hr-top{color:var(--dim2);font-size:10.5px}
   .hr-ld,.hr-pb{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:1px 7px;
@@ -1435,8 +1445,10 @@
       <div id="ep-nx"></div>
     </div>
     <div class="smod smod-3" id="smod-yrec">
-      <h4 class="ep-h" id="ep-yrec-h">昨日推荐股 → 今日表现 <span class="sub" id="ep-yrec-sub"></span></h4>
-      <div id="ep-yrec"></div>
+      <details class="sys yrec-fold" id="ep-yrec-fold">
+        <summary><span id="ep-yrec-h">昨日推荐股 → 今日表现 <span class="sub" id="ep-yrec-sub"></span></span> <span class="yrec-arrow">▾ 点击展开/收起</span></summary>
+        <div id="ep-yrec"></div>
+      </details>
     </div>
     <div class="smod smod-6" id="smod-heat">
       <h4 class="ep-h">多题材热力表 <span class="sub">仅统计窗口内出现 ≥3 次的题材（当日板块有连板且涨停 ≥3 家）· 格内＝当日涨停家数与梯队</span></h4>
@@ -5995,13 +6007,13 @@ function paintEarn(){
     .sort((a,b)=> b.d.localeCompare(a.d) || b.b-a.b || a.code.localeCompare(b.code));
   let h = '';
   if(!evs.length){
-    h = '<div class="sub" style="padding:10px 2px">'+fmtDate(start)+' ~ '+fmtDate(end)+' 暂无达标个股。</div>';
+    h = '<div class="sub" style="padding:10px 2px">'+fmtDate(start)+' ~ '+fmtDate(end)+' 暂无赚钱龙头。</div>';
   } else {
     const by = {};
     evs.forEach(e=>{ (by[e.d]||(by[e.d]=[])).push(e); });
     Object.keys(by).sort((a,b)=>b.localeCompare(a)).forEach(d=>{
       const arr = by[d];
-      h += '<div class="ep-dayh">'+fmtDate(d)+' · 达标 <b>'+arr.length+'</b> 只</div><div class="ep-rows">'+
+      h += '<div class="ep-dayh">'+fmtDate(d)+' · 赚钱龙头 <b>'+arr.length+'</b> 个</div><div class="ep-rows">'+
         arr.map(e=>{
           const g = e.gapT ? '<i class="gap">缺口</i>' : (e.gap1 ? '<i class="gapi">前日缺口</i>' : '');
           const tier = e.theme ? tierOf(e.d, e.theme) : '';
@@ -6484,6 +6496,17 @@ function renderHist(){
   let h = '';
   ds.forEach(d=>{
     const y = days[d] || {};
+    /* v146：昨日(t-1)赚钱效应股在今日 d 的表现（逐日，非历史全量）。
+       数据 earnToday[d] 由后端按全量日K预计算，已剔除一字/缩量T字口径。 */
+    const PE = (R.earnToday||{})[d];
+    const peHtml = PE && PE.n
+      ? '<span class="hr-prevearn" title="昨日（'+fmtDate(PE.prev)+'）达标的 '+PE.n+
+        ' 只赚钱龙头，今日（'+fmtDate(d)+'）收盘：红 '+PE.red+' / 绿 '+PE.green+
+        ' / 平 '+PE.flat+'，红盘率 '+PE.redPct+'%，平均涨幅 '+(PE.avg>0?'+':'')+PE.avg+'%">'+
+        '昨日龙头今表现 <b class="'+(PE.red>=PE.green?'up':'dn')+'">红'+PE.red+'/绿'+PE.green+
+        '</b>（'+(PE.red>=PE.green?'红盘':'绿盘')+'占优） · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
+        (PE.avg>0?'+':'')+PE.avg+'%</b></span>'
+      : '';
     const stg = y.stage
       ? '<span class="hr-stg" style="background:'+(STAGE_SOLID[y.stage]||'#78849a')+'22;'+
         'border:1px solid '+(STAGE_SOLID[y.stage]||'#78849a')+'66;color:'+(STAGE_SOLID[y.stage]||'#78849a')+
@@ -6533,7 +6556,7 @@ function renderHist(){
     const ths = thRows.length ? thRows.join('') : '<div class="hr-trow"><span class="hr-th" style="border-style:dashed">—</span>'+
         '<span style="color:'+C.dim2+';font-size:11px;padding:3px 0">无有题材效应的赚钱效应股</span></div>';
     h += '<div class="hr-day" data-d="'+d+'"><div class="hr-hd"><span class="hr-date">'+fmtDate(d)+'</span>'+stg+
-      '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span>'+ld+'</div>'+
+      '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span>'+ld+peHtml+'</div>'+
       '<div class="hr-ths">'+ths+'</div></div>';
   });
   root.innerHTML = h;
