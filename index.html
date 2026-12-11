@@ -293,7 +293,7 @@
   #ladpop .s.brk:hover{border-color:var(--down)}
   #ladpop .s em.brkb{font-style:normal;font-size:9px;margin-left:3px;border-radius:2px;
         padding:0 3px;font-weight:700;white-space:nowrap;background:rgba(46,189,133,.2);color:#8ce3bf}
-  /* v148：板块实况——某题材当日涨停股分时图墙（按连板高度降序·同高度涨停时间升序） */
+  /* v148/v150：题材实况——某题材当日涨停股分时图墙（按连板高度降序·同高度涨停时间升序；v150 覆盖近约30个交易日） */
   #bwpop{position:fixed;z-index:98;background:#0f1626;border:1px solid var(--gold);
          border-radius:10px;padding:12px 16px;width:min(1180px,calc(100vw - 20px));
          max-height:min(88vh,920px);overflow-y:auto;display:none;
@@ -2846,7 +2846,7 @@ function openLadPop(nm, d, ev){
     '<br>横条＝该板级个股数 · <b style="color:'+C.gold+'">HH:MM</b>＝首次封板时间 · 点个股名看日K'+
     (brk.length? ' · <b style="color:'+C.down+'">断板</b>行：昨日≥3板当日断板，跟踪3日（「当」＝当日涨跌幅，「累」＝断板以来累计）':'')+
     ' <button class="lad-exp-btn" id="lad-exp-btn" title="导出该题材当日梯队图片（含个股名称+代码，文件名以题材命名）">⬇ 导出梯队</button>'+
-    ' <button class="lad-exp-btn" id="bw-open-btn" title="板块实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（仅最新交易日可得）">📈 板块实况</button>'+
+    ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">📈 题材实况</button>'+
     (((window.REVIEW.transmit||{})[d]||{})[nm] ?
       ' <button class="hd-open" id="lad-tr-btn" title="传导路径图：昨日梯队分层→今日传导效果，看钱到第几层断了">⚡ 传导</button>' : '')+'</div>';
   pop.style.display = 'block';
@@ -2861,7 +2861,7 @@ function openLadPop(nm, d, ev){
   // v118：导出该题材当日梯队图片（闭包携带当前数据）
   const exb=document.getElementById('lad-exp-btn');
   if(exb) exb.onclick=e2=>{ e2.stopPropagation(); ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st); };
-  // v148：板块实况——该题材当日涨停股分时图墙
+  // v148：题材实况——该题材当日涨停股分时图墙
   const bwb=document.getElementById('bw-open-btn');
   if(bwb) bwb.onclick=e2=>{ e2.stopPropagation(); openBoardLive(nm, d, stocks, e2); };
   pop.querySelectorAll('.s').forEach(el=>{
@@ -2987,7 +2987,7 @@ function ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st){
   }catch(e){ toast('导出失败：'+e.message); }
 }
 
-/* ================= v148：板块实况——题材当日涨停股分时图墙 =================
+/* ================= v148：题材实况——题材当日涨停股分时图墙 =================
    需求：某题材当日涨停个股，按「连板高度降序、同高度涨停时间升序」排列，
         每只画一张迷你分时图（价格线 + 均价线），网格铺开成一堵「分时墙」。
    数据：腾讯 appstock/app/day/query 多日分时（每只一次，覆盖最近约5个交易日，含价+量）；
@@ -3043,38 +3043,63 @@ function bwDrawSpark(cv, pts, prevClose){
   g.arc(X(pts[pts.length-1].t), Y(last), 2.2, 0, Math.PI*2); g.fill();
 }
 
-/* 取一只股票在指定日期的分时点 + 昨收；一次腾讯多日分时请求搞定（约5日）：
-   days[i] 命中 date → pts；days[i-1] 的末点即昨收（比用首分钟更准）。 */
+/* 取一只股票在指定日期的分时点 + 昨收。
+   v150：三级兜底——① 腾讯多日分时（近约5日，分钟级最准）→ ② 东财5分钟K线
+   （近约30日，覆盖历史）→ 都拿不到返回 null。用户端东财若被网络拦截会自动跳过，
+   不会抛错；这样「题材实况」能覆盖最近约30个交易日，更早才提示无分时。 */
 async function bwFetchMinute(code, date){
+  // ① 腾讯多日分时（约5日）：days[i] 命中 date → pts；前一交易日末点 = 昨收
   try{
-    const days = await thsDayMinute(code, 8000);   // 复用 v51 腾讯多日分时（约5日）
-    if(!days || !days.length) return null;
-    const hit = days.find(x=>String(x.date)===String(date));
-    if(!hit || !hit.pts || !hit.pts.length) return null;
-    // 腾讯多日分时数组是【降序】（最新在前），故「前一交易日」= 日期小于 date 的最大者，
-    // 不能简单取 days[i-1]（那是更晚的一天，会把明日的盘中价误当昨收 → 涨幅算错）。
-    let prevDay = null;
-    for(const x of days){
-      if(String(x.date) < String(date) && x.pts && x.pts.length){
-        if(!prevDay || String(x.date) > String(prevDay.date)) prevDay = x;
+    const days = await thsDayMinute(code, 8000);
+    if(days && days.length){
+      const hit = days.find(x=>String(x.date)===String(date));
+      if(hit && hit.pts && hit.pts.length){
+        // 腾讯多日分时数组是【降序】（最新在前），「前一交易日」= 日期小于 date 的最大者，
+        // 不能简单取 days[i-1]（那是更晚的一天，会把明日盘中价误当昨收 → 涨幅算错）。
+        let prevDay = null;
+        for(const x of days){
+          if(String(x.date) < String(date) && x.pts && x.pts.length){
+            if(!prevDay || String(x.date) > String(prevDay.date)) prevDay = x;
+          }
+        }
+        const pc = prevDay ? prevDay.pts[prevDay.pts.length-1].price : null;
+        // 只保留标准连续竞价 9:30–15:00（过滤盘后固定价格点，避免尾端拉伸）
+        const pts = hit.pts.filter(x=>{ const m=bwParseHM(x.t); return m>=570 && m<=900; });
+        return {pts:(pts.length?pts:hit.pts), prevClose:pc, src:'腾讯分时'};
       }
     }
-    const pc = prevDay ? prevDay.pts[prevDay.pts.length-1].price : null;
-    // 只保留标准连续竞价 9:30–15:00（过滤 15:00 后的盘后固定价格交易点，避免尾端拉伸）
-    const pts = hit.pts.filter(x=>{ const m=bwParseHM(x.t); return m>=570 && m<=900; });
-    return {pts:(pts.length?pts:hit.pts), prevClose:pc};
-  }catch(e){ return null; }
+  }catch(e){}
+  // ② 东财5分钟K线（约30日）：整段一次请求，按 date 取当日、按日期取前一交易日末价
+  try{
+    const days = await emMinuteK(code, 5, 8000);
+    if(days && days.length){
+      const idx = days.findIndex(x=>String(x.date)===String(date));
+      if(idx>=0){
+        const hit = days[idx];
+        // emMinuteK 返回按日期【升序】（见其 Object.keys(days).sort()），故前一交易日 = idx-1
+        const prev = idx-1>=0 ? days[idx-1] : null;
+        const pc = prev && prev.pts && prev.pts.length ? prev.pts[prev.pts.length-1].price : null;
+        const pts = (hit.pts||[]).filter(x=>{ const m=bwParseHM(x.t); return m>=570 && m<=900; });
+        if(pts.length) return {pts:pts, prevClose:pc, src:'东财5分钟'};
+      }
+    }
+  }catch(e){}
+  return null;
 }
 
-/* 打开「板块实况」浮层：nm=题材，d=日期，stocks=当日该题材涨停股清单 */
+/* 打开「题材实况」浮层：nm=题材，d=日期，stocks=当日该题材涨停股清单
+   v150：覆盖最近约30个交易日（腾讯近5日 + 东财5分钟K线近30日滚动，无需本地存储） */
 async function openBoardLive(nm, d, stocks, ev){
   const pop = document.getElementById('bwpop');
   if(!pop) return;
-  const latest = BW_LATEST();
-  const isLatest = (d===latest);
+  const dates = ((window.REVIEW||{}).dates||[]).slice().sort();
+  const latest = dates.slice(-1)[0] || '';
+  const dIdx = dates.indexOf(d);
+  // 最近约30个交易日可看分时；更早日期数据源（腾讯5日/东财30日）都够不到
+  const inRange = dIdx>=0 && dIdx >= dates.length-30;
   // 头部
   const head = '<span class="popx">✕</span>'+
-    '<div class="bw-hd"><h4>'+fmtDate(d)+' · '+nm+' · 板块实况 '+
+    '<div class="bw-hd"><h4>'+fmtDate(d)+' · '+nm+' · 题材实况 '+
     '<span style="font-size:11px;color:var(--dim);font-weight:400">'+
     '按连板高度降序 · 同高度涨停时间升序 · 迷你分时（价格线/均价线/昨收）</span></h4></div>';
   const place=(hh)=>{
@@ -3085,10 +3110,10 @@ async function openBoardLive(nm, d, stocks, ev){
     const x=pop.querySelector('.popx'); if(x) x.onclick=()=>{ pop.style.display='none'; };
     return hh;
   };
-  if(!isLatest){
-    pop.innerHTML = head+'<div class="bw-empty">板块实况的分时数据只能取到最近约 5 个交易日（腾讯分时源）。<br>'+
-      '当前查看的是历史日期 <b>'+fmtDate(d)+'</b>，无分时数据。<br>'+
-      '<span style="color:var(--dim2);font-size:11px">请切到最新交易日（'+fmtDate(latest)+'）查看当日分时墙，或用「⬇ 导出梯队」看梯队结构。</span></div>';
+  if(!inRange){
+    pop.innerHTML = head+'<div class="bw-empty">题材实况的分时数据只覆盖<strong>最近约 30 个交易日</strong>（腾讯分时近5日 + 东财5分钟K线近30日，均随日期滚动，无需存储）。<br>'+
+      '当前查看的 <b>'+fmtDate(d)+'</b> 超出该范围，无分时数据。<br>'+
+      '<span style="color:var(--dim2);font-size:11px">最近可看区间：'+fmtDate(dates[Math.max(0,dates.length-30)])+' ~ '+fmtDate(latest)+'。更早日期请用「⬇ 导出梯队」看梯队结构。</span></div>';
     place();
     return;
   }
@@ -3123,7 +3148,7 @@ async function openBoardLive(nm, d, stocks, ev){
   });
   pop.innerHTML = head+
     '<div class="bw-note">共 <b style="color:var(--text)">'+arr.length+'</b> 只 · 最高 <b style="color:var(--text)">'+maxB+
-    '</b> 板 · '+bds.length+' 个板级 · 数据源：腾讯分时（最近约5日）· 只统计当日收盘涨停</div>'+
+    '</b> 板 · '+bds.length+' 个板级 · 数据源：腾讯分时（近5日）/ 东财5分钟K线（近30日）· 只统计当日收盘涨停</div>'+
     grid;
   place();
   // 点个股看日K
