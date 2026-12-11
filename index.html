@@ -485,12 +485,13 @@
   .tcard .ld{font-weight:800;font-size:8px;max-width:100%;white-space:normal;word-break:break-all;line-height:1.25}
   .tcard .ld em{font-style:normal;font-weight:500;font-size:7.5px;opacity:.75;margin-left:1px}
   .tcard .lad{font-variant-numeric:tabular-nums;font-weight:700;font-size:7.5px;opacity:.75;white-space:normal;word-break:break-all}
-  /* v153：每个题材卡片内「题材实况」纯文字入口（四个字·无图标，点开该题材当日涨停股分时墙） */
-  .tcard .bw-inline{display:block;width:100%;margin-top:1px;padding-top:1px;
-         font-size:7.5px;font-weight:700;line-height:1.25;color:#0c1c30;white-space:nowrap;
-         cursor:pointer;border-top:1px dashed rgba(21,26,33,.32);text-align:left;
-         text-decoration:underline dotted rgba(21,26,33,.42);text-underline-offset:2px}
-  .tcard .bw-inline:hover{color:#fff;text-decoration-color:rgba(255,255,255,.8)}
+  /* v154：题材实况浮层醒目关闭按钮（用户反馈原 ✕ 太不明显） */
+  .bw-close{position:absolute;top:8px;right:10px;z-index:5;
+         background:#8a2233;border:1px solid #f5455c;color:#fff;
+         font-size:12px;font-weight:800;letter-spacing:.5px;
+         padding:5px 12px;border-radius:6px;cursor:pointer;
+         box-shadow:0 2px 10px rgba(245,69,92,.35);transition:background .15s,transform .15s}
+  .bw-close:hover{background:#f5455c;color:#fff;transform:translateY(-1px)}
   .src-ths{color:var(--blue);font-size:10px}
   .scroll{overflow-y:auto;overflow-x:hidden}
   .scroll::-webkit-scrollbar{width:6px}
@@ -1883,12 +1884,12 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=153';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=154';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     // 双源竞速 + 6s 后若仍未定义 __renderAll 再补 Pages 源兜底
     load(CN+'app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=153b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=154b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
