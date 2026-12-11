@@ -850,8 +850,6 @@ function renderTheme(){
         (lad? '<span class="r4"><span class="lad" data-lad="1" data-th="'+nm+'" data-d="'+d+'" '+
               'title="点击查看 '+fmtDate(d)+'「'+nm+'」当日板块梯队">'+
               (full?'★':'')+lad+'</span></span>':'')+
-        // v153：每个题材模块内都放一个「题材实况」纯文字入口（今天6个题材=6个入口）
-        '<span class="bw-inline" data-bw="1" title="题材实况：看「'+nm+'」'+fmtDate(d)+' 当日涨停股分时图（连板高度降序·同高度涨停时间升序）">题材实况</span>'+
         '</div>';
     });
     // v72：断板后无梯队的题材卡不再单独展示（用户口径「无梯队的不用显示了」）；
@@ -869,24 +867,8 @@ function renderTheme(){
     el.onclick = ev=>{
       ev.stopPropagation();
       if(dragBlocked(ev)) return;
-      // v153：点在卡片内的「题材实况」入口 → 直接开该题材当日分时墙，不开线路图
-      if(ev.target.closest('.bw-inline')) return;
       if(el.dataset.brk){ openLadPop(el.dataset.th, el.dataset.d, ev); return; }  // v68 断板卡
       openThPop(el.dataset.th, ev, el.dataset.date);
-    };
-  });
-  // v153：每个题材卡片内的「题材实况」文字入口 → 打开该题材当日涨停股分时墙
-  list.querySelectorAll('.tcard .bw-inline').forEach(el=>{
-    el.onclick = ev=>{
-      ev.stopPropagation(); ev.preventDefault();
-      if(dragBlocked(ev)) return;
-      const card = el.closest('.tcard');
-      const nm = card.dataset.th, d = card.dataset.d;
-      // 当日该题材涨停股：优先 ladders 全量、其次梯队 full、最后题材块 stocks
-      const LF = (R.ladderFull&&R.ladderFull[d])||{};
-      const blk = get(nm, d);
-      const stocks = (LF[nm]&&LF[nm].length) ? LF[nm] : ((blk&&blk.stocks)||[]);
-      openBoardLive(nm, d, stocks, ev);
     };
   });
   // 点击卡片里的「梯队」→ 浮层显示当日板块梯队（阻止冒泡，不触发线路图）
@@ -1271,8 +1253,8 @@ async function openBoardLive(nm, d, stocks, ev){
   const dIdx = dates.indexOf(d);
   // 最近约30个交易日可看分时；更早日期数据源（腾讯5日/东财30日）都够不到
   const inRange = dIdx>=0 && dIdx >= dates.length-30;
-  // 头部
-  const head = '<span class="popx">✕</span>'+
+  // 头部（v154：关闭按钮改为醒目样式，用户反馈原 ✕ 太不明显）
+  const head = '<button class="bw-close" type="button">✕ 关闭</button>'+
     '<div class="bw-hd"><h4>'+fmtDate(d)+' · '+nm+' · 题材实况 '+
     '<span style="font-size:11px;color:var(--dim);font-weight:400">'+
     '按连板高度降序 · 同高度涨停时间升序 · 迷你分时（价格线/均价线/昨收）</span></h4></div>';
@@ -1281,7 +1263,7 @@ async function openBoardLive(nm, d, stocks, ev){
     const W=window.innerWidth,H=window.innerHeight;
     pop.style.left=Math.max(8,Math.min((W-pop.offsetWidth)/2,W-pop.offsetWidth-8))+'px';
     pop.style.top =Math.max(8,Math.min((H-pop.offsetHeight)/2,H-pop.offsetHeight-8))+'px';
-    const x=pop.querySelector('.popx'); if(x) x.onclick=()=>{ pop.style.display='none'; };
+    const x=pop.querySelector('.bw-close'); if(x) x.onclick=()=>{ pop.style.display='none'; };
     return hh;
   };
   if(!inRange){
@@ -1370,7 +1352,7 @@ function openBwSelector(ev){
   const latest=dates.slice(-1)[0]||'';
   const d=(typeof MOD_DATE!=='undefined' && MOD_DATE['theme']) || latest;
   const LF=(R.ladderFull||{})[d]||{};
-  const head='<span class="popx">✕</span><h4>'+fmtDate(d)+' · 题材实况</h4>'+
+  const head='<button class="bw-close" type="button">✕ 关闭</button><h4>'+fmtDate(d)+' · 题材实况</h4>'+
     '<div class="bwsel-hint">选当日题材 → 按连板高度降序 · 同高度涨停时间升序，看该题材涨停股分时图（最近约30个交易日）</div>';
   const names=Object.keys(LF).filter(nm=>(LF[nm]||[]).length)
     .sort((a,b)=> (LF[b].length-LF[a].length) || a.localeCompare(b));
@@ -1389,7 +1371,7 @@ function openBwSelector(ev){
   const W=innerWidth,H=innerHeight;
   sel.style.left=Math.max(8,Math.min((W-sel.offsetWidth)/2,W-sel.offsetWidth-8))+'px';
   sel.style.top=Math.max(8,Math.min((H-sel.offsetHeight)/2,H-sel.offsetHeight-8))+'px';
-  const x=sel.querySelector('.popx'); if(x) x.onclick=()=>{sel.style.display='none';};
+  const x=sel.querySelector('.bw-close'); if(x) x.onclick=()=>{sel.style.display='none';};
   sel.querySelectorAll('.bwsel-it').forEach(el=>{
     el.onclick=e2=>{
       e2.stopPropagation(); sel.style.display='none';
