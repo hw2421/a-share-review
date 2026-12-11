@@ -321,6 +321,26 @@
   #bwpop .bw-chg{font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
   #bwpop .bw-note{color:var(--dim);font-size:10px;margin:2px 0 4px;line-height:1.6}
   #bwpop .bw-empty{color:var(--dim);font-size:12px;padding:22px 4px;line-height:1.9}
+  /* v152：题材炒作图标题栏「题材实况」入口按钮 */
+  .bw-top-btn{float:right;background:#15301f;border:1px solid #2f6b45;color:#8fe0ab;
+        font-size:11px;font-weight:700;padding:3px 10px;border-radius:5px;cursor:pointer;
+        letter-spacing:.3px;transition:background .15s,color .15s,border-color .15s}
+  .bw-top-btn:hover{background:#1d4a2e;color:#fff;border-color:#8fe0ab}
+  /* v152：题材选择浮层（顶部入口点击后，选当日题材 → 开分时墙） */
+  #bwsel{position:fixed;z-index:99;background:#0f1626;border:1px solid var(--gold);
+        border-radius:10px;padding:12px 15px;width:min(560px,calc(100vw - 24px));
+        max-height:min(80vh,700px);overflow-y:auto;display:none;
+        box-shadow:0 12px 44px rgba(0,0,0,.72)}
+  #bwsel h4{color:var(--gold);font-size:13px;margin:0 0 3px;padding-right:24px}
+  #bwsel .bwsel-hint{color:var(--dim);font-size:10.5px;margin-bottom:10px;line-height:1.6}
+  #bwsel .bwsel-g{display:flex;flex-wrap:wrap;gap:8px}
+  #bwsel .bwsel-it{flex:1 1 160px;background:#151f33;border:1px solid #26354f;border-radius:6px;
+        padding:8px 10px;cursor:pointer;transition:border-color .15s,transform .15s}
+  #bwsel .bwsel-it:hover{border-color:var(--blue);transform:translateY(-1px)}
+  #bwsel .bwsel-it .nm{font-size:12px;font-weight:700;color:var(--text)}
+  #bwsel .bwsel-it .meta{font-size:10px;color:var(--dim);margin-top:3px}
+  #bwsel .bwsel-it .meta b{color:var(--gold)}
+  #bwsel .bwsel-empty{color:var(--dim2);font-size:12px;padding:18px 4px;text-align:center}
   .tcard .lad{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:2px}
   .tcard .ld.lad:hover{color:#fff;background:rgba(255,255,255,.14);border-radius:3px}
   .tcard .lad:hover{opacity:1;color:#fff}
@@ -1402,7 +1422,8 @@
 <!-- ============ 题材炒作图 ============ -->
 <section class="page" id="page-theme">
   <div class="card">
-    <h3>题材炒作图 <span class="sub">板块有连板且涨停 >3 只即纳入 · 金框 = 有赚钱效应的题材</span></h3>
+    <h3>题材炒作图 <span class="sub">板块有连板且涨停 >3 只即纳入 · 金框 = 有赚钱效应的题材</span>
+      <button class="bw-top-btn" id="bw-top-open" title="题材实况：选当日题材，按连板高度降序·同高度涨停时间升序看涨停股分时图（最近约30个交易日）">📈 题材实况</button></h3>
     <div class="dpick" id="dp-theme"></div>
     <div class="trange" id="theme-range"></div>
     <div class="tlegend" id="theme-legend"></div>
@@ -1753,6 +1774,7 @@
 <div id="thpop"></div>
 <div id="ladpop"></div>
 <div id="bwpop"></div>
+<div id="bwsel"></div>
 <div id="kpop"><div class="kt" id="kpop-t"></div><span class="kx" id="kpop-x">✕</span><button id="kov-btn" class="kov"></button><div class="kc" id="kpop-c"></div><div class="klad" id="kpop-klad"></div></div>
 <div id="mppop"><div class="mpt" id="mppop-t"></div><span class="mpx" id="mppop-x">✕</span><div class="mpc" id="mppop-c"></div><div class="mpnote" id="mppop-note"></div></div>
 <!-- v55 新旧龙头交接叠加图浮层 -->

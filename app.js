@@ -1343,6 +1343,53 @@ async function openBoardLive(nm, d, stocks, ev){
   await Promise.all(Array.from({length:Math.min(CONC,cards.length)},worker));
 }
 
+/* v152：题材炒作图标题栏「📈 题材实况」入口——弹出当日题材选择器，点题材直接看分时墙。
+   日期取题材炒作模块当前选中日（MOD_DATE['theme']），无则最新交易日。 */
+function openBwSelector(ev){
+  const sel=document.getElementById('bwsel'); if(!sel) return;
+  const R=window.REVIEW||{};
+  const dates=(R.dates||[]).slice().sort();
+  const latest=dates.slice(-1)[0]||'';
+  const d=(typeof MOD_DATE!=='undefined' && MOD_DATE['theme']) || latest;
+  const LF=(R.ladderFull||{})[d]||{};
+  const head='<span class="popx">✕</span><h4>'+fmtDate(d)+' · 题材实况</h4>'+
+    '<div class="bwsel-hint">选当日题材 → 按连板高度降序 · 同高度涨停时间升序，看该题材涨停股分时图（最近约30个交易日）</div>';
+  const names=Object.keys(LF).filter(nm=>(LF[nm]||[]).length)
+    .sort((a,b)=> (LF[b].length-LF[a].length) || a.localeCompare(b));
+  if(!names.length){
+    sel.innerHTML=head+'<div class="bwsel-empty">'+fmtDate(d)+' 当日无可看梯队的题材。<br>'+
+      '<span style="font-size:10px">可切到有连板的交易日再看。</span></div>';
+  }else{
+    sel.innerHTML=head+'<div class="bwsel-g">'+names.map(nm=>{
+      const arr=LF[nm]||[];
+      const maxB=Math.max.apply(null,arr.map(s=>s.boards||1));
+      return '<div class="bwsel-it" data-nm="'+nm+'" data-d="'+d+'">'+
+        '<div class="nm">'+nm+'</div><div class="meta">最高 <b>'+maxB+'</b> 板 · '+arr.length+' 只涨停</div></div>';
+    }).join('')+'</div>';
+  }
+  sel.style.display='block';
+  const W=innerWidth,H=innerHeight;
+  sel.style.left=Math.max(8,Math.min((W-sel.offsetWidth)/2,W-sel.offsetWidth-8))+'px';
+  sel.style.top=Math.max(8,Math.min((H-sel.offsetHeight)/2,H-sel.offsetHeight-8))+'px';
+  const x=sel.querySelector('.popx'); if(x) x.onclick=()=>{sel.style.display='none';};
+  sel.querySelectorAll('.bwsel-it').forEach(el=>{
+    el.onclick=e2=>{
+      e2.stopPropagation(); sel.style.display='none';
+      const nm=el.dataset.nm, dd=el.dataset.d;
+      const stocks=(LF[nm]||[]);
+      openBoardLive(nm, dd, stocks, e2);
+    };
+  });
+}
+/* 绑定顶部按钮（DOMContentLoaded 后，按钮由静态骨架渲染，通常已存在） */
+(function bindBwTop(){
+  function go(){
+    const b=document.getElementById('bw-top-open');
+    if(b && !b._bwBound){ b._bwBound=true; b.onclick=e=>{e.stopPropagation(); openBwSelector(e);}; }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go();
+})();
+
 /* ---- 题材连续炒作线路图弹窗：从最近一次出现往前，逐日显示（当日达标题材才入链） ---- */
 function openThPop(nm, ev, fromD){
   const R = window.REVIEW, TD = R.themeDetail;
