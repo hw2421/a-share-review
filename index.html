@@ -193,6 +193,24 @@
   .sp-tag.loss  {color:#5fe0a8;border-color:#2ebd85;background:rgba(46,189,133,.14)}
   .sp-tag .n{opacity:.85;font-variant-numeric:tabular-nums}
   .sp-empty{color:var(--dim2);font-size:10.5px;margin-top:4px}
+  /* v163 每日横截面：四段信息 */
+  .sp-day-full{padding:7px 11px}
+  .sp-sec{display:flex;align-items:flex-start;gap:7px;margin-top:5px;line-height:1.5}
+  .sp-sec .sp-lb{flex:0 0 66px;color:var(--dim2);font-size:10px;text-align:right;padding-top:2px;white-space:nowrap}
+  .sp-sec .sp-chips{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+  .sp-sec .sp-empty{margin-top:0}
+  .sp-th{font-size:10.5px;border:1px solid;border-radius:4px;padding:0 6px;background:rgba(255,255,255,.03);
+         font-weight:700;white-space:nowrap}
+  .sp-th i{font-style:normal;font-size:9px;opacity:.85}
+  .sp-earn{font-size:10.5px;border:1px solid rgba(240,185,11,.4);border-radius:4px;padding:0 6px;
+           color:#ffd24a;background:rgba(240,185,11,.08);white-space:nowrap}
+  .sp-earn b{font-variant-numeric:tabular-nums;margin-left:2px}
+  .sp-lead{font-size:10.5px;border:1px solid rgba(245,69,92,.45);border-radius:4px;padding:0 6px;
+           color:#ff8fa8;background:rgba(245,69,92,.10);white-space:nowrap}
+  .sp-lead i{font-style:normal;font-size:9px;color:#ffb0c0;margin-left:2px}
+  .sp-aid{font-size:10.5px;border:1px solid rgba(255,110,180,.45);border-radius:4px;padding:0 6px;
+          color:#ffb3d9;background:rgba(255,110,180,.10);white-space:nowrap}
+  .sp-aid i{font-style:normal;font-size:9px;opacity:.85;margin-left:2px}
   /* 当日事件明细浮层 */
   #specpop{position:fixed;z-index:96;background:#141c2e;border:1px solid #ff6eb4;
            border-radius:9px;padding:10px 14px;width:min(680px,calc(100vw - 16px));display:none;
@@ -1667,14 +1685,15 @@
   </div>
 </section>
 
-<!-- ============ 投机总览（v162：市场情绪四阶段 + 题材炒作六事件线路图） ============ -->
+<!-- ============ 投机总览（v163：每日横截面——情绪阶段+题材阶段+赚钱效应股+助攻+领涨） ============ -->
 <section class="page" id="page-spec">
   <div class="card">
-    <h3>投机总览 <span class="sub">市场情绪 × 题材炒作 · 按交易日串成投机线路图（2025—2026）· 点节点看当日事件明细</span></h3>
+    <h3>投机总览 <span class="sub">每个交易日横截面：市场情绪阶段 → 题材板块阶段 → 赚钱效应股（按题材归类）→ 赚钱助攻 → 领涨股（2025—2026）· 点节点看明细</span></h3>
     <div class="sp-intro">
-      把「市场情绪」与「题材炒作」两条线叠在每个交易日上，形成一条投机线路图。<br>
-      <b>市场情绪</b>（复用空间情绪四阶段）：<b>节点</b>＝空间龙头断板、情绪退潮起点；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
-      <b>题材炒作六事件</b>：① <b>启动</b>＝题材近5日首次出现且板块有连板+多只涨停；② <b>领涨</b>＝最高板个股在连板段率先封板带动板块；③ <b>助攻</b>＝龙头之下出现连板跟风；④ <b>高开连板</b>＝跳空高开的换手连板股（赚钱信号）；⑤ <b>卡位</b>＝题材最高板龙头被新龙头更替；⑥ <b>亏钱效应</b>＝最高板龙头断板大跌。
+      每个交易日显示一张「投机横截面」快照，沿时间轴串成线路图。<br>
+      <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
+      <b>题材板块阶段</b>（同题材炒作页）：启动 / 加强 / 转弱 / 反复。<br>
+      <b>赚钱效应股</b>＝连续两日换手涨停且跳空高开（≥3板），按题材归类；<b>赚钱助攻</b>＝同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；<b>领涨股</b>＝连板段率先封板带动板块者（2026秒级首封、2025分钟级近似）。
     </div>
     <div class="sp-legend" id="sp-legend"></div>
     <div class="sp-tools">
@@ -1682,10 +1701,10 @@
       <select id="sp-year"><option value="all">全部</option><option value="2026">2026</option><option value="2025">2025</option></select>
       <span style="color:var(--dim);font-size:11px">阶段</span>
       <select id="sp-stage"><option value="all">全部</option><option value="节点">节点</option><option value="补涨">补涨</option><option value="突破">突破</option><option value="主升">主升</option></select>
-      <span style="color:var(--dim);font-size:11px">事件</span>
+      <span style="color:var(--dim);font-size:11px">含内容</span>
       <select id="sp-ev">
-        <option value="all">全部事件</option><option value="start">题材启动</option><option value="lead">龙头领涨</option>
-        <option value="assist">助攻出现</option><option value="earn">高开连板</option><option value="cut">龙头卡位</option><option value="loss">亏钱效应</option>
+        <option value="all">全部交易日</option><option value="theme">有题材板块</option><option value="earn">有赚钱效应股</option>
+        <option value="aid">有赚钱助攻</option><option value="lead">有领涨股</option>
       </select>
       <button id="sp-reset">清除筛选</button>
       <span id="sp-cnt" style="color:var(--dim);font-size:11px;margin-left:auto"></span>
@@ -2032,16 +2051,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=162';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=163';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='39340a4973bca8cdf5b14d91934befee1c0ee35b';
+    var APIN='c25c6bb6a09fb8bc520a152ace502e4eba600000';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=162b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=163b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
