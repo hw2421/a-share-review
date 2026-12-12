@@ -5446,34 +5446,31 @@ function openTransPop(nm, d, ev){
   pop.style.top = Math.max(8, Math.min((ev&&ev.clientY||H/2)-40, H-pop.offsetHeight-8))+'px';
   pop.querySelector('.popx').onclick = ()=>{ pop.style.display='none'; };
 }
-/* ================= v162 投机总览·市场线路图 ================= */
-const SPEC_EVS = [
-  {k:'start', nm:'题材启动', c:'start'},
-  {k:'lead',  nm:'龙头领涨', c:'lead'},
-  {k:'assist',nm:'助攻出现', c:'assist'},
-  {k:'earn',  nm:'高开连板', c:'earn'},
-  {k:'cut',   nm:'龙头卡位', c:'cut'},
-  {k:'loss',  nm:'亏钱效应', c:'loss'}
-];
-let _SPEC_SORT = 'desc';   // 线路图排序：desc 最新在前
-function specDays(){
+/* ================= v162/v163 投机总览·市场线路图（每日横截面） ================= */
+const SPEC_TH_STAGE_COL = {'启动':'#f2f6ff','加强':'#f5455c','转弱':'#2ebd85','反复':'#f0b90b'};
+function specDays(){ const S=(window.REVIEW||{}).specMap||{}; return Object.keys(S).sort(); }
+function specTotal(){
   const S=(window.REVIEW||{}).specMap||{};
-  return Object.keys(S).sort();
+  const V=Object.values(S);
+  return {
+    days:V.length,
+    theme:V.filter(o=>o.themes&&o.themes.length).length,
+    earn:V.filter(o=>o.earns&&o.earns.length).length,
+    aid:V.filter(o=>o.aids&&o.aids.length).length,
+    lead:V.filter(o=>o.leads&&o.leads.length).length,
+  };
 }
 function renderSpec(){
   const S=(window.REVIEW||{}).specMap||{};
-  if(!Object.keys(S).length){ return; }
-  // 图例
+  if(!Object.keys(S).length) return;
   const lg=document.getElementById('sp-legend');
   if(lg && !lg.dataset.done){
-    const stageLg = ['节点','补涨','突破','主升'].map(st=>
-      '<span class="lg"><i class="dot" style="background:'+STAGE_SOLID[st]+'"></i>'+st+'</span>').join('');
-    const evLg = SPEC_EVS.map(e=>{
-      const col={'start':'#3d6fd0','lead':'#f5455c','assist':'#3d8bff','earn':'#f0b90b','cut':'#a55af0','loss':'#2ebd85'}[e.c];
-      return '<span class="lg"><i class="dot" style="background:'+col+'"></i>'+e.nm+'</span>';
-    }).join('');
-    lg.innerHTML='<span class="lg" style="color:var(--text);font-weight:700">情绪阶段</span>'+stageLg+
-                 '<span class="lg" style="color:var(--text);font-weight:700;margin-left:8px">炒作事件</span>'+evLg;
+    const stageLg=['节点','补涨','突破','主升'].map(st=>
+      '<span class="lg"><i class="dot" style="background:'+STAGE_SOLID[st]+'"></i>情绪'+st+'</span>').join('');
+    const thLg=['启动','加强','转弱','反复'].map(st=>
+      '<span class="lg"><i class="dot" style="background:'+SPEC_TH_STAGE_COL[st]+'"></i>题材'+st+'</span>').join('');
+    lg.innerHTML='<span class="lg" style="color:var(--text);font-weight:700">市场情绪</span>'+stageLg+
+      '<span class="lg" style="color:var(--text);font-weight:700;margin-left:6px">题材阶段</span>'+thLg;
     lg.dataset.done='1';
   }
   bindSpecTools();
@@ -5481,81 +5478,98 @@ function renderSpec(){
 }
 function specFiltered(){
   const S=(window.REVIEW||{}).specMap||{};
-  const yr=document.getElementById('sp-year').value;
-  const st=document.getElementById('sp-stage').value;
+  const yr=document.getElementById('sp-year').value, st=document.getElementById('sp-stage').value;
   const ev=document.getElementById('sp-ev').value;
   let days=specDays();
   if(yr!=='all') days=days.filter(d=>d.slice(0,4)===yr);
   if(st!=='all') days=days.filter(d=>(S[d].stage||'')===st);
-  if(ev!=='all') days=days.filter(d=>((S[d].ev||{})[ev]||[]).length>0);
+  if(ev!=='all') days=days.filter(d=>{
+    const o=S[d];
+    if(ev==='theme') return o.themes&&o.themes.length;
+    if(ev==='earn')  return o.earns&&o.earns.length;
+    if(ev==='aid')   return o.aids&&o.aids.length;
+    if(ev==='lead')  return o.leads&&o.leads.length;
+    return true;
+  });
   return days;
 }
 function drawSpec(){
   const S=(window.REVIEW||{}).specMap||{};
   const days=specFiltered();
-  let list = _SPEC_SORT==='desc' ? days.slice().reverse() : days;
-  // 顶部色带（用全部交易日，不受筛选影响，点击定位）
+  const list=days.slice().reverse();   // 最新在前
   const all=specDays();
+  // 顶部情绪色带
   const band=document.getElementById('sp-band');
   band.innerHTML=all.map(d=>{
     const st=S[d].stage||'';
     return '<i data-d="'+d+'" style="background:'+(STAGE_SOLID[st]||'#2a3242')+'" title="'+fmtDate(d)+' '+st+'"></i>';
   }).join('');
-  band.querySelectorAll('i').forEach(el=>el.onclick=()=>{
-    const node=document.querySelector('.sp-day[data-d="'+el.dataset.d+'"]');
-    if(node){ node.scrollIntoView({behavior:'smooth',block:'center'}); node.style.outline='2px solid #ff6eb4'; setTimeout(()=>node.style.outline='',1200); }
-    else { // 被筛选掉时清除筛选再定位
-      document.getElementById('sp-year').value='all';
-      document.getElementById('sp-stage').value='all';
-      document.getElementById('sp-ev').value='all';
-      drawSpec();
-      setTimeout(()=>{ const n=document.querySelector('.sp-day[data-d="'+el.dataset.d+'"]'); if(n){n.scrollIntoView({behavior:'smooth',block:'center'});n.style.outline='2px solid #ff6eb4';setTimeout(()=>n.style.outline='',1200);} },60);
-    }
-  });
-  // 统计（当前筛选）
-  const cnt={start:0,lead:0,assist:0,earn:0,cut:0,loss:0};
-  days.forEach(d=>SPEC_EVS.forEach(e=>{ if(((S[d].ev||{})[e.k]||[]).length) cnt[e.k]++; }));
+  band.querySelectorAll('i').forEach(el=>el.onclick=()=>specLocate(el.dataset.d));
+  // 统计
+  const t=specTotal();
   const stat=document.getElementById('sp-stat');
-  stat.innerHTML='<div class="box"><b>'+days.length+'</b><span>交易日</span></div>'+
-    SPEC_EVS.map(e=>{
-      const col={'start':'#8fb4ff','lead':'#ff8fa8','assist':'#7fd4ff','earn':'#ffd24a','cut':'#d6a2ff','loss':'#5fe0a8'}[e.c];
-      return '<div class="box"><b style="color:'+col+'">'+cnt[e.k]+'</b><span>'+e.nm+'日</span></div>';
-    }).join('');
+  stat.innerHTML='<div class="box"><b>'+days.length+'</b><span>显示交易日</span></div>'+
+    '<div class="box"><b>'+t.days+'</b><span>全期交易日</span></div>'+
+    '<div class="box"><b style="color:#8fb4ff">'+t.theme+'</b><span>有题材板块</span></div>'+
+    '<div class="box"><b style="color:#ffd24a">'+t.earn+'</b><span>有赚钱效应股</span></div>'+
+    '<div class="box"><b style="color:#ff8fa8">'+t.aid+'</b><span>有赚钱助攻</span></div>'+
+    '<div class="box"><b style="color:#f5455c">'+t.lead+'</b><span>有领涨股</span></div>';
   document.getElementById('sp-cnt').textContent='显示 '+days.length+' / '+all.length+' 个交易日';
   document.getElementById('sp-band-a').textContent=all.length?fmtDate(all[0]):'';
   document.getElementById('sp-band-b').textContent=all.length?fmtDate(all[all.length-1]):'';
-  // 线路图
+  // 线路图节点
   const host=document.getElementById('sp-line');
   if(!list.length){ host.innerHTML='<div class="sp-empty">当前筛选无交易日</div>'; return; }
   const WK=['日','一','二','三','四','五','六'];
   host.innerHTML=list.map(d=>{
-    const o=S[d], st=o.stage||'';
-    const dotc=STAGE_SOLID[st]||'#2a3242';
-    const stbg=STAGE_BG[st]||STAGE_BG[null];
-    const stfg=STAGE_TXT[st]||'#c7d0e0';
-    const dt=o.date||d;
-    const wk=WK[new Date(+dt.slice(0,4),+dt.slice(4,6)-1,+dt.slice(6,8)).getDay()];
-    const tags=SPEC_EVS.map(e=>{
-      const arr=(o.ev||{})[e.k]||[];
-      if(!arr.length) return '';
-      return '<span class="sp-tag '+e.c+'">'+e.nm+' <span class="n">'+arr.length+'</span></span>';
+    const o=S[d], st=o.stage||'', dotc=STAGE_SOLID[st]||'#2a3242';
+    const stbg=STAGE_BG[st]||STAGE_BG[null], stfg=STAGE_TXT[st]||'#c7d0e0';
+    const wk=WK[new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8)).getDay()];
+    // 题材板块阶段
+    const thTags=(o.themes||[]).map(g=>{
+      const col=SPEC_TH_STAGE_COL[g.stage]||'#78849a';
+      return '<span class="sp-th" style="color:'+col+';border-color:'+col+'">'+
+        escHtml(g.name)+' <i>'+escHtml(g.stage||'—')+'</i></span>';
     }).join('');
-    return '<div class="sp-day" data-d="'+d+'" style="--dotc:'+dotc+'">'+
-      '<div class="sp-day-hd"><span class="dt">'+dt.slice(0,4)+'-'+fmtDate(d)+'</span>'+
+    // 赚钱效应股（按题材归类，概览题材名+只数）
+    const earnCnt={}; (o.earns||[]).forEach(p=>{ earnCnt[p.theme]=(earnCnt[p.theme]||0)+1; });
+    const earnHtml=Object.keys(earnCnt).map(th=>
+      '<span class="sp-earn">'+escHtml(th)+' <b>'+earnCnt[th]+'</b></span>').join('');
+    const leadHtml=(o.leads||[]).map(e=>
+      '<span class="sp-lead">'+escHtml(e.name)+' <i>'+escHtml(e.th)+' '+e.boards+'板</i></span>').join('');
+    const aidHtml=(o.aids||[]).map(a=>
+      '<span class="sp-aid">'+escHtml(a.theme)+' <i>+'+a.n+'</i></span>').join('');
+    const dash='<span class="sp-empty">—</span>';
+    let rows='<div class="sp-day-hd"><span class="dt">'+d.slice(0,4)+'-'+fmtDate(d)+'</span>'+
       '<span class="wk">周'+wk+'</span>'+
       '<span class="stg" style="background:'+stbg+';color:'+stfg+'">'+(st||'—')+'</span>'+
       (o.spaceTop? '<span class="sp-top">空间 '+o.spaceTop+'板</span>':'')+
-      '<span class="ztc">涨停 '+(o.ztCount||'—')+'</span></div>'+
-      (tags? '<div class="sp-tags">'+tags+'</div>':'<div class="sp-empty">当日无题材炒作事件标记</div>')+
-      '</div>';
+      '<span class="ztc">涨停 '+(o.ztCount||'—')+'</span></div>';
+    rows+='<div class="sp-sec"><span class="sp-lb">题材板块</span><div class="sp-chips">'+(thTags||dash)+'</div></div>';
+    rows+='<div class="sp-sec"><span class="sp-lb">赚钱效应股</span><div class="sp-chips">'+(earnHtml||dash)+'</div></div>';
+    rows+='<div class="sp-sec"><span class="sp-lb">赚钱助攻</span><div class="sp-chips">'+(aidHtml||dash)+'</div></div>';
+    rows+='<div class="sp-sec"><span class="sp-lb">领涨股</span><div class="sp-chips">'+(leadHtml||dash)+'</div></div>';
+    return '<div class="sp-day sp-day-full" data-d="'+d+'" style="--dotc:'+dotc+'">'+rows+'</div>';
   }).join('');
   host.querySelectorAll('.sp-day').forEach(el=>el.onclick=()=>openSpecPop(el.dataset.d));
 }
+function specLocate(d){
+  let node=document.querySelector('.sp-day[data-d="'+d+'"]');
+  if(!node){
+    document.getElementById('sp-year').value='all';
+    document.getElementById('sp-stage').value='all';
+    document.getElementById('sp-ev').value='all';
+    drawSpec();
+    setTimeout(()=>specLocate(d),60);
+    return;
+  }
+  node.scrollIntoView({behavior:'smooth',block:'center'});
+  node.style.outline='2px solid #ff6eb4';
+  setTimeout(()=>node.style.outline='',1200);
+}
 function bindSpecTools(){
   if(document.getElementById('sp-year').dataset.bound) return;
-  ['sp-year','sp-stage','sp-ev'].forEach(id=>{
-    document.getElementById(id).addEventListener('change',drawSpec);
-  });
+  ['sp-year','sp-stage','sp-ev'].forEach(id=>document.getElementById(id).addEventListener('change',drawSpec));
   document.getElementById('sp-reset').onclick=()=>{
     document.getElementById('sp-year').value='all';
     document.getElementById('sp-stage').value='all';
@@ -5568,41 +5582,32 @@ function openSpecPop(d){
   const S=(window.REVIEW||{}).specMap||{}, o=S[d];
   if(!o) return;
   const P=document.getElementById('specpop'), B=document.getElementById('specpop-body');
-  const dt=d;
   const st=o.stage||'—';
-  let h='<h4>'+dt.slice(0,4)+'-'+fmtDate(d)+' · 市场情绪 <span style="color:'+(STAGE_SOLID[o.stage]||'#fff')+'">'+st+'</span>'+
+  let h='<h4>'+d.slice(0,4)+'-'+fmtDate(d)+' · 市场情绪 <span style="color:'+(STAGE_SOLID[o.stage]||'#fff')+'">'+st+'</span>'+
         ' <span style="color:var(--dim);font-size:10.5px;font-weight:400">空间 '+(o.spaceTop||'—')+'板 · 涨停 '+(o.ztCount||'—')+'</span></h4>';
   const nm=(code,name,evd)=>'<span class="nm" data-c="'+escHtml(code||'')+'" data-n="'+escHtml(name||'')+'" data-d="'+evd+'">'+escHtml(name||code)+'</span>';
-  // 题材启动
-  const start=(o.ev.start||[]);
-  if(start.length) h+='<div class="sgrp"><div class="sgt" style="color:#8fb4ff">① 题材启动（'+start.length+'）</div>'+
-    start.map(x=>'<div class="row">'+escHtml(x.th)+' · '+x.maxB+'板 · '+x.count+'只涨停</div>').join('')+'</div>';
-  // 领涨
-  const lead=(o.ev.lead||[]);
-  if(lead.length) h+='<div class="sgrp"><div class="sgt" style="color:#ff8fa8">② 龙头领涨（'+lead.length+'）</div>'+
-    lead.map(x=>'<div class="row">'+nm(x.code,x.name,d)+' · '+x.boards+'板 · '+escHtml(x.th)+' · 首封 '+escHtml(x.t||'—')+
-      (x.src==='min'?' <span style="color:var(--dim2)">(分钟级近似)</span>':'')+'</div>').join('')+'</div>';
-  // 助攻
-  const assist=(o.ev.assist||[]);
-  if(assist.length) h+='<div class="sgrp"><div class="sgt" style="color:#7fd4ff">③ 助攻出现（'+assist.length+'）</div>'+
-    assist.map(x=>'<div class="row">'+escHtml(x.th)+'：龙头 '+escHtml(x.lead)+' '+x.leadB+'板 → 助攻 '+nm(x.code,x.name,d)+
-      ' '+x.boards+'板（该题材助攻 '+x.n+' 只）</div>').join('')+'</div>';
-  // 高开连板
-  const earn=(o.ev.earn||[]);
-  if(earn.length) h+='<div class="sgrp"><div class="sgt" style="color:#ffd24a">④ 赚钱效应·跳空高开连板（'+earn.length+'）</div>'+
-    earn.slice(0,30).map(x=>'<div class="row">'+nm(x.code,x.name,d)+' · '+x.boards+'板 · '+escHtml(x.th)+
-      ' · 首封 '+escHtml(x.t||'—')+'</div>').join('')+(earn.length>30?'<div class="note">…另 '+(earn.length-30)+' 只省略</div>':'')+'</div>';
-  // 卡位
-  const cut=(o.ev.cut||[]);
-  if(cut.length) h+='<div class="sgrp"><div class="sgt" style="color:#d6a2ff">⑤ 龙头卡位（'+cut.length+'）</div>'+
-    cut.map(x=>'<div class="row">'+escHtml(x.th)+'：'+escHtml(x.old)+' '+x.oldB+'板 → '+escHtml(x.new)+' '+x.newB+'板（新龙头更替）</div>').join('')+'</div>';
-  // 亏钱效应
-  const loss=(o.ev.loss||[]);
-  if(loss.length) h+='<div class="sgrp"><div class="sgt" style="color:#5fe0a8">⑥ 亏钱效应·龙头断板补跌（'+loss.length+'）</div>'+
-    loss.map(x=>'<div class="row">'+nm(x.code,x.name,d)+' · 断板前 '+x.oldB+'板 · 断板日 '+x.chg+'%</div>').join('')+'</div>';
-  h+='<div class="note">口径：情绪阶段复用空间情绪四阶段（节点/补涨/突破/主升）。领涨：2026 用秒级首封，2025 用分钟级首封近似'+
-     '（同题材最早封板+30分钟内跟风≥3）。助攻＝龙头之下连板；高开连板＝形态「赚钱/赚T」且≥2板；卡位＝题材最高板龙头被新龙头更替；'+
-     '亏钱效应＝空间龙头断板当日大跌（≤-7%）。点个股名看日K。</div>';
+  const themes=o.themes||[];
+  if(themes.length) h+='<div class="sgrp"><div class="sgt" style="color:#8fb4ff">题材板块 · 阶段（'+themes.length+'）</div>'+
+    themes.map(g=>'<div class="row"><b>'+escHtml(g.name)+'</b> <span style="color:'+(SPEC_TH_STAGE_COL[g.stage]||'#78849a')+'">'+escHtml(g.stage||'—')+'</span>'+
+      ' · '+escHtml(g.ladder||'')+' · '+g.count+'只涨停 · 龙头 '+escHtml(g.lead||'—')+'</div>').join('')+'</div>';
+  const leads=o.leads||[];
+  if(leads.length) h+='<div class="sgrp"><div class="sgt" style="color:#ff8fa8">领涨股（'+leads.length+'）</div>'+
+    leads.map(e=>'<div class="row">'+nm(e.code,e.name,d)+' · '+escHtml(e.th)+' · '+e.boards+'板 · 首封 '+escHtml(e.t||'—')+
+      (e.src==='min'?' <span style="color:var(--dim2)">(分钟级近似)</span>':'')+'</div>').join('')+'</div>';
+  const earns=o.earns||[];
+  if(earns.length){
+    const g={}; earns.forEach(p=>{ (g[p.theme]=g[p.theme]||[]).push(p); });
+    h+='<div class="sgrp"><div class="sgt" style="color:#ffd24a">赚钱效应股 · 按题材归类（'+earns.length+'）</div>'+
+      Object.keys(g).map(th=>'<div class="row"><b style="min-width:76px">'+escHtml(th)+'</b>'+
+        g[th].map(p=>'<span>'+nm(p.code,p.name,d)+' '+p.b+'板</span>').join('　')+'</div>').join('')+'</div>';
+  }
+  const aids=o.aids||[];
+  if(aids.length) h+='<div class="sgrp"><div class="sgt" style="color:#ff8fa8">赚钱助攻板块（'+aids.length+'）</div>'+
+    aids.map(a=>'<div class="row"><b>'+escHtml(a.theme)+'</b>：龙头 '+escHtml(a.leader)+' '+a.leaderB+'板 → 助攻 '+
+      a.aids.map(p=>nm(p.code,p.name,d)+' '+p.b+'板').join('、')+'</div>').join('')+'</div>';
+  h+='<div class="note">口径：市场情绪复用空间情绪四阶段（节点/补涨/突破/主升）；题材阶段=题材炒作页启动/加强/转弱/反复；'+
+     '赚钱效应股=连续两日换手涨停且跳空高开（≥3板全期口径），按题材归类；赚钱助攻=同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；'+
+     '领涨股=2026秒级首封、2025分钟级近似。点个股名看日K。</div>';
   B.innerHTML=h;
   P.style.display='block';
   const W=window.innerWidth,H=window.innerHeight;
