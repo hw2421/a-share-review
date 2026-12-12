@@ -4952,8 +4952,8 @@ function renderHist(){
       ? '<span class="hr-prevearn" data-pe="1" data-d="'+d+'" data-prev="'+(PE.prev||'')+'" '+
         'title="点击查看明细：昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
         ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(d)+'）个股·题材·涨跌幅，按题材分组（组内个股多者优先）、同题材按昨日连板高度降序">'+
-        '昨日赚钱效应股今表现 <b class="'+(PE.red>=PE.green?'up':'dn')+'">红'+PE.red+'/绿'+PE.green+
-        '</b>（'+(PE.red>=PE.green?'红盘':'绿盘')+'占优） · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
+        '昨日赚钱效应股今表现 红盘率 <b class="'+((PE.redPct!=null?PE.redPct:0)>=50?'up':'dn')+'">'+
+        (PE.redPct!=null?PE.redPct:'—')+'%</b> · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
         (PE.avg>0?'+':'')+PE.avg+'%</b> <i style="font-style:normal;opacity:.72;font-size:9.5px">▸明细</i></span>'
       : '';
     const stg = y.stage
@@ -5033,7 +5033,9 @@ function renderHist(){
 /* v155：昨日赚钱效应股今表现——点击弹出个股明细浮层
    汇总数字取 earnToday[d]（与日期头一致，权威）。
    v156：明细改「按题材分组」排列——题材按组内个股数降序（数量多优先），
-   同题材内按昨日连板高度降序、同板按今日涨幅降序；个股/题材/昨日板/今日涨跌幅；点个股联动日K。 */
+   同题材内按昨日连板高度降序、同板按今日涨幅降序；个股/题材/昨日板/今日涨跌幅；点个股联动日K。
+   v157：浮层标题栏可拖动（视口内限位）、加宽加高+滚动区放大（个股多可看全）；
+   历史复盘日期头「红X/绿X(红盘占优)」改为只显示「红盘率 X%」（≥50 红 / <50 绿）。 */
 function openPrevEarnDetail(d, ev){
   const R = window.REVIEW||{};
   const PE = (R.earnToday||{})[d] || {};
@@ -5043,7 +5045,7 @@ function openPrevEarnDetail(d, ev){
   const prev = PE.prev || '';
   const chgFmt = v => { const n=Number(v)||0; return '<span class="'+(n>0?'ped-up':(n<0?'ped-dn':'ped-flat'))+'">'+
     (n>0?'+':'')+n.toFixed(2)+'%</span>'; };
-  let head = '<div class="ped-hd">'+fmtDate(prev)+' 赚钱效应股 → '+fmtDate(d)+' 今日表现</div>'+
+  let head = '<div class="ped-hd" id="ped-drag" title="按住标题栏可拖动浮层">'+fmtDate(prev)+' 赚钱效应股 → '+fmtDate(d)+' 今日表现</div>'+
     '<button class="bw-close" id="ped-x">✕ 关闭</button>'+
     '<div class="ped-sub">昨日（'+fmtDate(prev)+'）连板 b≥2、有缺口、非一字的赚钱效应个股，今日收盘表现。'+
     '按题材分组排列，<b style="color:#ffd24a">组内个股多者优先</b>；同题材内按<b style="color:#ffd24a">昨日连板高度降序</b>，同板按今日涨幅降序。</div>';
@@ -5091,7 +5093,7 @@ function openPrevEarnDetail(d, ev){
       }).join('');
       return ghd + rows;
     }).join('');
-    body = '<div class="scroll" style="max-height:min(52vh,520px)"><table class="ped-tbl">'+
+    body = '<div class="scroll" style="max-height:min(70vh,760px)"><table class="ped-tbl">'+
       '<thead><tr><th>个股</th><th>题材</th><th>昨日板</th><th>今日涨跌幅</th></tr></thead>'+
       '<tbody>'+blocks+'</tbody></table></div>';
   }
@@ -5103,6 +5105,24 @@ function openPrevEarnDetail(d, ev){
   pop.style.left=Math.max(8,Math.min((W-pop.offsetWidth)/2,W-pop.offsetWidth-8))+'px';
   pop.style.top =Math.max(8,Math.min((H-pop.offsetHeight)/2,H-pop.offsetHeight-8))+'px';
   pop.querySelector('#ped-x').onclick=()=>{ pop.style.display='none'; };
+  /* v157：标题栏拖动——pop 上事件委托 + 全局监听只注册一次（innerHTML 每次重写，故不在标题元素上直接绑定） */
+  if(!pop.__dragBound){
+    pop.__dragBound = true;
+    const st = {ds:null};
+    pop.addEventListener('mousedown', e=>{
+      if(!e.target.closest('#ped-drag') || e.target.closest('.bw-close')) return;
+      st.ds = {x:e.clientX, y:e.clientY, l:pop.offsetLeft, t:pop.offsetTop};
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', e=>{
+      if(!st.ds || pop.style.display!=='block') return;
+      const maxL = Math.max(0, window.innerWidth - pop.offsetWidth);
+      const maxT = Math.max(0, window.innerHeight - pop.offsetHeight);
+      pop.style.left = Math.max(0, Math.min(maxL, st.ds.l + e.clientX - st.ds.x))+'px';
+      pop.style.top  = Math.max(0, Math.min(maxT, st.ds.t + e.clientY - st.ds.y))+'px';
+    });
+    window.addEventListener('mouseup', ()=>{ st.ds = null; });
+  }
   pop.querySelectorAll('.ped-stk').forEach(el=>{
     el.onclick=ev2=>{ ev2.stopPropagation(); showK(el.dataset.c, el.dataset.n, ev2, el.dataset.d); };
   });
