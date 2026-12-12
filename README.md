@@ -4096,3 +4096,10 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
 - **CDN**：app.js 走 commit 寻址，APIN 更新为含 v158 的 commit `fa685cad`；其余 purge @main。
 - **数据指纹**：`eb3c294dfdb3→7f0cf9979f06`（data.js 重构）。推送 data.js/version.js/app.js/index.html（Contents API）。
 - **验证**：本地+线上均 PASS——68股78事件、历史复盘 7 个领标记、点击弹层显示「长虹美菱 12-09 09:25 4板 量子科技 跟风3只」、口径文案完整、0 JS 报错；截图 `v158_线上_领涨提示.png`。
+
+## v159（2026-12-12）板块领涨股改「历史复盘页顶部集中汇总」，一打开即见
+- **问题**：v158 的「领」标记散落在四处个股名上，但 12-10~12-12 无领涨事件，各 tab 默认显示最新交易日，导致标记实际只在历史复盘逐日明细深处（y=555/1714/6380…）可见，用户翻不到。
+- **改动**：`index.html` 历史复盘页 `#hist-intro` 后、`#hist-stat` 前新增默认展开的 `<details id="hist-lead">` 汇总区；`app.js` 新增 `renderLeadSummary()` 并在 `renderHist()` 开头调用——遍历全部 `leadMark`，按日期倒序、同日按板位降序，个股名红字+「领」+题材+板位；点「领」复用 v158 全局委托弹详情。
+- **样式**：`.lead-day/.lead-dt/.lead-items/.lead-item/.lead-th/.lead-bd`，日期金色、个股红字、题材灰、板位蓝底。
+- **版本**：app.js `?v=158→159`（兜底 159b），APIN 更新为含 v159 的 commit `e36c6f31`；数据未动，指纹仍 `7f0cf9979f06`。推 app.js+index.html，purge @main，等 Pages 构建 built。
+- **验证**：本地+线上均 PASS——汇总区默认展开、页面顶部第一屏可见（boxTop=202）、60 天 78 条、点击「长虹美菱 领」弹详情（12-09 09:25 4板 量子科技 跟风3只）、0 JS 报错；截图 `v159_线上_历史复盘顶部汇总.png`。
