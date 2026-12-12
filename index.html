@@ -492,6 +492,31 @@
          padding:5px 12px;border-radius:6px;cursor:pointer;
          box-shadow:0 2px 10px rgba(245,69,92,.35);transition:background .15s,transform .15s}
   .bw-close:hover{background:#f5455c;color:#fff;transform:translateY(-1px)}
+  /* v155 昨日赚钱效应股今表现：点击弹出的个股明细浮层 */
+  .hr-prevearn{cursor:pointer;transition:background .15s,border-color .15s}
+  .hr-prevearn:hover{background:rgba(240,185,11,.14);border-color:rgba(240,185,11,.6);color:#ffe08a}
+  #pedpop{position:fixed;z-index:132;display:none;background:#0f1626;border:1px solid var(--gold);
+    border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);width:min(620px,94vw);
+    max-height:min(78vh,720px);padding:14px 16px 12px;color:#e6eefc}
+  #pedpop .ped-hd{font-size:14px;font-weight:800;color:#ffd24a;padding-right:96px;line-height:1.45}
+  #pedpop .ped-sub{font-size:11px;color:var(--dim);margin:5px 0 10px;line-height:1.6;padding-right:70px}
+  #pedpop .ped-sum{display:inline-flex;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-bottom:8px;
+    background:rgba(120,132,154,.10);border:1px solid rgba(120,132,154,.3);border-radius:6px;padding:5px 10px}
+  #pedpop .ped-sum b{font-weight:800}
+  #pedpop .ped-tbl{width:100%;border-collapse:collapse;font-size:12px}
+  #pedpop .ped-tbl th{color:var(--dim2);font-weight:600;text-align:left;padding:5px 8px;
+    border-bottom:1px solid var(--line);font-size:10.5px;position:sticky;top:0;background:#0f1626}
+  #pedpop .ped-tbl td{padding:6px 8px;border-bottom:1px solid rgba(120,132,154,.12)}
+  #pedpop .ped-tbl tr:hover td{background:rgba(120,132,154,.08)}
+  #pedpop .ped-stk{cursor:pointer;color:#dce8ff}
+  #pedpop .ped-stk:hover{color:#ffe08a;text-decoration:underline}
+  #pedpop .ped-bd{font-weight:800;color:#ffd24a;font-variant-numeric:tabular-nums}
+  #pedpop .ped-th{color:#9fb0cc}
+  #pedpop .ped-up{color:#f5455c;font-weight:800;font-variant-numeric:tabular-nums}
+  #pedpop .ped-dn{color:#2ebd85;font-weight:800;font-variant-numeric:tabular-nums}
+  #pedpop .ped-flat{color:var(--dim);font-weight:700}
+  #pedpop .ped-note{font-size:10px;color:var(--dim2);margin-top:9px;line-height:1.6}
+  #pedpop .ped-empty{color:var(--dim);font-size:12px;padding:18px 4px;text-align:center}
   .src-ths{color:var(--blue);font-size:10px}
   .scroll{overflow-y:auto;overflow-x:hidden}
   .scroll::-webkit-scrollbar{width:6px}
@@ -1782,6 +1807,7 @@
 <div id="ladpop"></div>
 <div id="bwpop"></div>
 <div id="bwsel"></div>
+<div id="pedpop"></div>
 <div id="kpop"><div class="kt" id="kpop-t"></div><span class="kx" id="kpop-x">✕</span><button id="kov-btn" class="kov"></button><div class="kc" id="kpop-c"></div><div class="klad" id="kpop-klad"></div></div>
 <div id="mppop"><div class="mpt" id="mppop-t"></div><span class="mpx" id="mppop-x">✕</span><div class="mpc" id="mppop-c"></div><div class="mpnote" id="mppop-note"></div></div>
 <!-- v55 新旧龙头交接叠加图浮层 -->
@@ -1884,12 +1910,12 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=154';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=155';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     // 双源竞速 + 6s 后若仍未定义 __renderAll 再补 Pages 源兜底
     load(CN+'app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=154b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=155b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
