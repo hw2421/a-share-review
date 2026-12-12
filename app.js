@@ -4951,7 +4951,7 @@ function renderHist(){
     const peHtml = PE && PE.n
       ? '<span class="hr-prevearn" data-pe="1" data-d="'+d+'" data-prev="'+(PE.prev||'')+'" '+
         'title="点击查看明细：昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
-        ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(d)+'）个股·题材·涨跌幅，按昨日连板高度降序">'+
+        ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(d)+'）个股·题材·涨跌幅，按题材分组（组内个股多者优先）、同题材按昨日连板高度降序">'+
         '昨日赚钱效应股今表现 <b class="'+(PE.red>=PE.green?'up':'dn')+'">红'+PE.red+'/绿'+PE.green+
         '</b>（'+(PE.red>=PE.green?'红盘':'绿盘')+'占优） · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
         (PE.avg>0?'+':'')+PE.avg+'%</b> <i style="font-style:normal;opacity:.72;font-size:9.5px">▸明细</i></span>'
@@ -5031,8 +5031,9 @@ function renderHist(){
 }
 
 /* v155：昨日赚钱效应股今表现——点击弹出个股明细浮层
-   汇总数字取 earnToday[d]（与日期头一致，权威）；明细 list 按昨日连板高度降序：
-   个股 / 对应题材 / 昨日连板 / 今日涨跌幅；点个股联动日K。 */
+   汇总数字取 earnToday[d]（与日期头一致，权威）。
+   v156：明细改「按题材分组」排列——题材按组内个股数降序（数量多优先），
+   同题材内按昨日连板高度降序、同板按今日涨幅降序；个股/题材/昨日板/今日涨跌幅；点个股联动日K。 */
 function openPrevEarnDetail(d, ev){
   const R = window.REVIEW||{};
   const PE = (R.earnToday||{})[d] || {};
@@ -5045,7 +5046,7 @@ function openPrevEarnDetail(d, ev){
   let head = '<div class="ped-hd">'+fmtDate(prev)+' 赚钱效应股 → '+fmtDate(d)+' 今日表现</div>'+
     '<button class="bw-close" id="ped-x">✕ 关闭</button>'+
     '<div class="ped-sub">昨日（'+fmtDate(prev)+'）连板 b≥2、有缺口、非一字的赚钱效应个股，今日收盘表现。'+
-    '按<b style="color:#ffd24a">昨日连板高度降序</b>，同板按今日涨幅降序。</div>';
+    '按题材分组排列，<b style="color:#ffd24a">组内个股多者优先</b>；同题材内按<b style="color:#ffd24a">昨日连板高度降序</b>，同板按今日涨幅降序。</div>';
   const sum = '<div class="ped-sum">'+
     '<span>共 <b>'+(PE.n||0)+'</b> 只</span>'+
     '<span>红 <b class="ped-up">'+(PE.red||0)+'</b> / 绿 <b class="ped-dn">'+(PE.green||0)+'</b>'+(PE.flat?' / 平 '+PE.flat:'')+'</span>'+
@@ -5056,19 +5057,43 @@ function openPrevEarnDetail(d, ev){
   if(!list.length){
     body = '<div class="ped-empty">该交易日无可追溯的个股明细（历史全量涨停池数据已归档）。</div>';
   } else {
-    const rows = list.map(x=>{
-      const bd = Number(x.boards)||0;
-      const th = x.theme || '—';
-      return '<tr>'+
-        '<td><span class="ped-stk" data-c="'+escHtml(x.code)+'" data-n="'+escHtml(x.name)+'" data-d="'+d+'" '+
-        'title="'+escHtml(x.name)+' · 点击查看日K（箭头指 '+fmtDate(d)+'）">'+escHtml(x.name)+'</span></td>'+
-        '<td class="ped-th">'+escHtml(th)+'</td>'+
-        '<td><span class="ped-bd">'+bd+'板</span></td>'+
-        '<td>'+chgFmt(x.chg)+'</td></tr>';
+    /* v156：按题材分组——题材按组内个股数降序（数量多优先），组内按昨日板高度降序、同板按今日涨幅降序。
+       题材用完整题材名做键（与历史复盘题材对齐区 tName 口径一致），复合题材如「华为+算力」保持整串。 */
+    const grp = {};
+    list.forEach(x=>{
+      const key = x.theme || '未归类';
+      (grp[key] || (grp[key]={name:key, list:[]})).list.push(x);
+    });
+    const tkeys = Object.keys(grp).sort((a,b)=>{
+      const la = grp[a].list.length, lb = grp[b].list.length;
+      if(lb !== la) return lb - la;                                  // 题材数量多优先
+      const ma = Math.max.apply(null, grp[a].list.map(x=>Number(x.boards)||0));
+      const mb = Math.max.apply(null, grp[b].list.map(x=>Number(x.boards)||0));
+      if(mb !== ma) return mb - ma;                                  // 数量同看题材最高板
+      return a.localeCompare(b, 'zh-CN');
+    });
+    const blocks = tkeys.map((k, gi)=>{
+      const g = grp[k];
+      g.list.sort((a,b)=> (Number(b.boards)||0)-(Number(a.boards)||0) ||
+                          ((Number(b.chg)||0)-(Number(a.chg)||0)) ||
+                          String(a.code).localeCompare(String(b.code)));
+      const maxB = Math.max.apply(null, g.list.map(x=>Number(x.boards)||0));
+      const ghd = '<tr class="ped-grp"><td colspan="4"><span class="ped-gname">'+
+        (gi+1)+'. '+escHtml(g.name)+'</span><span class="ped-gmeta">'+g.list.length+'只 · 最高'+maxB+'板</span></td></tr>';
+      const rows = g.list.map(x=>{
+        const bd = Number(x.boards)||0;
+        return '<tr>'+
+          '<td><span class="ped-stk" data-c="'+escHtml(x.code)+'" data-n="'+escHtml(x.name)+'" data-d="'+d+'" '+
+          'title="'+escHtml(x.name)+' · 点击查看日K（箭头指 '+fmtDate(d)+'）">'+escHtml(x.name)+'</span></td>'+
+          '<td class="ped-th">'+escHtml(g.name)+'</td>'+
+          '<td><span class="ped-bd">'+bd+'板</span></td>'+
+          '<td>'+chgFmt(x.chg)+'</td></tr>';
+      }).join('');
+      return ghd + rows;
     }).join('');
     body = '<div class="scroll" style="max-height:min(52vh,520px)"><table class="ped-tbl">'+
       '<thead><tr><th>个股</th><th>题材</th><th>昨日板</th><th>今日涨跌幅</th></tr></thead>'+
-      '<tbody>'+rows+'</tbody></table></div>';
+      '<tbody>'+blocks+'</tbody></table></div>';
   }
   pop.innerHTML = head + sum + body +
     '<div class="ped-note">口径：昨日赚钱效应个股＝连板 b≥2 + 有缺口（今低&gt;昨收）+ 非一字；'+
