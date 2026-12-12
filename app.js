@@ -4949,12 +4949,12 @@ function renderHist(){
        数据 earnToday[d] 由后端按全量日K预计算，近25日与前端 dayZT+gapMap 完全同源。 */
     const PE = (R.earnToday||{})[d];
     const peHtml = PE && PE.n
-      ? '<span class="hr-prevearn" title="昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
-        ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(d)+'）收盘：红 '+PE.red+' / 绿 '+PE.green+
-        ' / 平 '+PE.flat+'，红盘率 '+PE.redPct+'%，平均涨幅 '+(PE.avg>0?'+':'')+PE.avg+'%">'+
+      ? '<span class="hr-prevearn" data-pe="1" data-d="'+d+'" data-prev="'+(PE.prev||'')+'" '+
+        'title="点击查看明细：昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
+        ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(d)+'）个股·题材·涨跌幅，按昨日连板高度降序">'+
         '昨日赚钱效应股今表现 <b class="'+(PE.red>=PE.green?'up':'dn')+'">红'+PE.red+'/绿'+PE.green+
         '</b>（'+(PE.red>=PE.green?'红盘':'绿盘')+'占优） · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
-        (PE.avg>0?'+':'')+PE.avg+'%</b></span>'
+        (PE.avg>0?'+':'')+PE.avg+'%</b> <i style="font-style:normal;opacity:.72;font-size:9.5px">▸明细</i></span>'
       : '';
     const stg = y.stage
       ? '<span class="hr-stg" style="background:'+(STAGE_SOLID[y.stage]||'#78849a')+'22;'+
@@ -5013,6 +5013,10 @@ function renderHist(){
     el.onclick = ev=>{ ev.stopPropagation();
       if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d); };
   });
+  /* v155：昨日赚钱效应股今表现 → 点击查看个股明细浮层 */
+  root.querySelectorAll('.hr-prevearn[data-pe]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); openPrevEarnDetail(el.dataset.d, ev); };
+  });
   root.querySelectorAll('.hr-th').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); openLadPop(el.dataset.th, el.dataset.d, ev); };
   });
@@ -5024,6 +5028,59 @@ function renderHist(){
   fillHistDPick();
   /* v114：数据统计模块（折叠）——首次进入时初始化区间选择并渲染 */
   initHistStat();
+}
+
+/* v155：昨日赚钱效应股今表现——点击弹出个股明细浮层
+   汇总数字取 earnToday[d]（与日期头一致，权威）；明细 list 按昨日连板高度降序：
+   个股 / 对应题材 / 昨日连板 / 今日涨跌幅；点个股联动日K。 */
+function openPrevEarnDetail(d, ev){
+  const R = window.REVIEW||{};
+  const PE = (R.earnToday||{})[d] || {};
+  const pop = document.getElementById('pedpop');
+  if(!pop) return;
+  const list = Array.isArray(PE.list) ? PE.list : [];
+  const prev = PE.prev || '';
+  const chgFmt = v => { const n=Number(v)||0; return '<span class="'+(n>0?'ped-up':(n<0?'ped-dn':'ped-flat'))+'">'+
+    (n>0?'+':'')+n.toFixed(2)+'%</span>'; };
+  let head = '<div class="ped-hd">'+fmtDate(prev)+' 赚钱效应股 → '+fmtDate(d)+' 今日表现</div>'+
+    '<button class="bw-close" id="ped-x">✕ 关闭</button>'+
+    '<div class="ped-sub">昨日（'+fmtDate(prev)+'）连板 b≥2、有缺口、非一字的赚钱效应个股，今日收盘表现。'+
+    '按<b style="color:#ffd24a">昨日连板高度降序</b>，同板按今日涨幅降序。</div>';
+  const sum = '<div class="ped-sum">'+
+    '<span>共 <b>'+(PE.n||0)+'</b> 只</span>'+
+    '<span>红 <b class="ped-up">'+(PE.red||0)+'</b> / 绿 <b class="ped-dn">'+(PE.green||0)+'</b>'+(PE.flat?' / 平 '+PE.flat:'')+'</span>'+
+    '<span>红盘率 <b>'+(PE.redPct!=null?PE.redPct:'—')+'%</b></span>'+
+    '<span>均涨 <b class="'+((PE.avg||0)>0?'ped-up':((PE.avg||0)<0?'ped-dn':'ped-flat'))+'">'+
+    ((PE.avg||0)>0?'+':'')+(PE.avg||0)+'%</b></span></div>';
+  let body;
+  if(!list.length){
+    body = '<div class="ped-empty">该交易日无可追溯的个股明细（历史全量涨停池数据已归档）。</div>';
+  } else {
+    const rows = list.map(x=>{
+      const bd = Number(x.boards)||0;
+      const th = x.theme || '—';
+      return '<tr>'+
+        '<td><span class="ped-stk" data-c="'+escHtml(x.code)+'" data-n="'+escHtml(x.name)+'" data-d="'+d+'" '+
+        'title="'+escHtml(x.name)+' · 点击查看日K（箭头指 '+fmtDate(d)+'）">'+escHtml(x.name)+'</span></td>'+
+        '<td class="ped-th">'+escHtml(th)+'</td>'+
+        '<td><span class="ped-bd">'+bd+'板</span></td>'+
+        '<td>'+chgFmt(x.chg)+'</td></tr>';
+    }).join('');
+    body = '<div class="scroll" style="max-height:min(52vh,520px)"><table class="ped-tbl">'+
+      '<thead><tr><th>个股</th><th>题材</th><th>昨日板</th><th>今日涨跌幅</th></tr></thead>'+
+      '<tbody>'+rows+'</tbody></table></div>';
+  }
+  pop.innerHTML = head + sum + body +
+    '<div class="ped-note">口径：昨日赚钱效应个股＝连板 b≥2 + 有缺口（今低&gt;昨收）+ 非一字；'+
+    '今日涨跌幅＝今日收盘相对昨日收盘。点个股名看日K图。</div>';
+  pop.style.display='block';
+  const W=window.innerWidth,H=window.innerHeight;
+  pop.style.left=Math.max(8,Math.min((W-pop.offsetWidth)/2,W-pop.offsetWidth-8))+'px';
+  pop.style.top =Math.max(8,Math.min((H-pop.offsetHeight)/2,H-pop.offsetHeight-8))+'px';
+  pop.querySelector('#ped-x').onclick=()=>{ pop.style.display='none'; };
+  pop.querySelectorAll('.ped-stk').forEach(el=>{
+    el.onclick=ev2=>{ ev2.stopPropagation(); showK(el.dataset.c, el.dataset.n, ev2, el.dataset.d); };
+  });
 }
 
 /* ============ v114 历史复盘数据统计：涨停价买入持仓模拟 ============
