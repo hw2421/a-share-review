@@ -1934,16 +1934,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=160';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=161';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='40682334450ebf2613f9a0b1056a59b81cf64220';
+    var APIN='5c974b4eefbe13fbccf80b2d7f67e690f711cb08';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=160b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=161b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
