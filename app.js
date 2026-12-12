@@ -28,7 +28,15 @@ function leadEventOn(code, date){
   const M=(window.REVIEW||{}).leadMark||{};
   const evs=M[String(code)];
   if(!evs || !evs.length) return null;
-  if(date){ for(let i=0;i<evs.length;i++) if(evs[i].d===date) return evs[i]; return null; }
+  if(date){
+    // v160：只要当日落在该股「领涨连板段」span 内就标记（出现过领涨、连续涨停即保留）
+    for(let i=0;i<evs.length;i++){
+      const sp=evs[i].span;
+      if(sp && sp.indexOf(date)>=0) return evs[i];
+      if(!sp && evs[i].d===date) return evs[i];  // 兼容旧数据
+    }
+    return null;
+  }
   return evs[evs.length-1];   // 无日期：最近一次
 }
 function leadFlagHtml(code, date){
@@ -4966,36 +4974,6 @@ initElrn();   // v97 赚钱效应学习子模块（事件绑定 + 周总结初�
    v76：个股逐日展示——涨停日（涨停X板）+ 断板日（断板第X天），断板后持续展示三日，
    三日均未涨停第四日起移除（按日控制可见性，不再整条删除）；
    叠加当日空间龙头 + 上一个仍存活的断板空间龙头辅助判断；点题材看当日梯队，点个股看日K。 */
-/* v159：2026 板块领涨股集中汇总（历史复盘页顶部）。
-   遍历 leadMark 全部事件，按日期倒序、同日按板位降序排列；个股名红字+「领」，
-   点击「领」走全局委托弹详情。 */
-function renderLeadSummary(){
-  const box=document.getElementById('lead-summary');
-  const cnt=document.getElementById('lead-cnt');
-  if(!box) return;
-  const M=(window.REVIEW||{}).leadMark||{};
-  const rows=[];
-  Object.keys(M).forEach(c=>{
-    (M[c]||[]).forEach(e=>rows.push({c:c,name:e.name||'',d:e.d,th:e.th,t:e.t,n:e.n,boards:e.boards}));
-  });
-  rows.sort((a,b)=> b.d.localeCompare(a.d) || (b.boards-a.boards) || a.c.localeCompare(b.c));
-  if(cnt) cnt.textContent='（共 '+rows.length+' 次 / '+Object.keys(M).length+' 只）';
-  if(!rows.length){ box.innerHTML='<div class="sub" style="padding:8px 2px">暂无领涨数据。</div>'; return; }
-  // 按日期分组
-  const byD={};
-  rows.forEach(r=>{ (byD[r.d]||(byD[r.d]=[])).push(r); });
-  const html=Object.keys(byD).sort((a,b)=>b.localeCompare(a)).map(d=>{
-    const items=byD[d].map(r=>
-      '<span class="lead-item" title="'+escHtml(r.th)+' · 首封 '+escHtml(r.t)+' · '+r.boards+'板 · 跟风'+r.n+'只">'+
-        leadName(r.name, r.c, r.d)+
-        '<span class="lead-th">'+escHtml(r.th)+'</span>'+
-        '<span class="lead-bd">'+r.boards+'板</span>'+
-      '</span>'
-    ).join('');
-    return '<div class="lead-day"><span class="lead-dt">'+fmtDate(d)+'</span><span class="lead-items">'+items+'</span></div>';
-  }).join('');
-  box.innerHTML=html;
-}
 function renderHist(){
   const root = document.getElementById('hist-list');
   if(!root) return;
@@ -5012,9 +4990,6 @@ function renderHist(){
       '模块介绍');
     intro.dataset.done = '1';
   }
-  /* v159：2026 板块领涨股集中汇总——按日期倒序列出全部领涨事件，个股名红字+「领」，
-     点击「领」复用全局委托弹详情浮层。散落在逐日明细里的标记不易发现，这里集中呈现。 */
-  renderLeadSummary();
   const R = window.REVIEW || {};
   const H = R.histReview || {};
   const days = H.days || {};
