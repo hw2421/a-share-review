@@ -540,16 +540,6 @@
   #leaddpop .lead-row span{color:var(--dim2)}
   #leaddpop .lead-row b{color:#e6eefc;font-weight:700;text-align:right}
   #leaddpop .lead-note{font-size:10px;color:var(--dim2);margin-top:10px;line-height:1.6}
-  /* v159：历史复盘页顶部「板块领涨股」集中汇总区 */
-  #hist-lead .sysb{padding:8px 0 2px}
-  .lead-day{display:flex;align-items:flex-start;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(120,132,154,.12)}
-  .lead-day:last-child{border-bottom:none}
-  .lead-dt{flex:0 0 42px;color:#ffd24a;font-weight:800;font-size:11px;font-variant-numeric:tabular-nums;padding-top:1px}
-  .lead-items{display:flex;flex-wrap:wrap;gap:6px 10px}
-  .lead-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
-  .lead-th{color:#9fb0cc;font-size:10px}
-  .lead-bd{color:#7fb0ff;font-size:9.5px;background:rgba(61,139,255,.14);border:1px solid rgba(61,139,255,.35);
-    border-radius:3px;padding:0 4px;line-height:14px}
   .src-ths{color:var(--blue);font-size:10px}
   .scroll{overflow-y:auto;overflow-x:hidden}
   .scroll::-webkit-scrollbar{width:6px}
@@ -1615,11 +1605,6 @@
   <div class="card">
     <h3>历史复盘 <span class="sub">赚钱效应股逐日跟踪 · 断板起展示 3 日 · 点题材看当日梯队 · 点个股看日K</span></h3>
     <div id="hist-intro"></div>
-    <!-- v159：2026 板块领涨股集中汇总（红字+领，点击看领涨详情），一打开即可见 -->
-    <details class="sys" id="hist-lead" open>
-      <summary>🔴 板块领涨股 · 2026 年 <span id="lead-cnt" style="color:#ffd24a"></span>（三板+个股在2板及之后 · 红字「领」= 板块领涨 · 点「领」看领涨时间/题材） ▾</summary>
-      <div class="sysb"><div id="lead-summary"></div></div>
-    </details>
     <!-- v114 数据统计（折叠）：选定时间区间内历史复盘涨停效应股的涨停价买入持仓模拟 -->
     <details class="sys" id="hist-stat">
       <summary>📊 数据统计 · 涨停价买入持仓模拟（选定时间区间 · 成功率 / 盈亏比 / 平均盈利比例） ▾</summary>
@@ -1949,16 +1934,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=159';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=160';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='e36c6f3191b1848a92bd0eebe003ab6dab899206';
+    var APIN='40682334450ebf2613f9a0b1056a59b81cf64220';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=159b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=160b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
