@@ -512,6 +512,11 @@
   #pedpop .ped-stk:hover{color:#ffe08a;text-decoration:underline}
   #pedpop .ped-bd{font-weight:800;color:#ffd24a;font-variant-numeric:tabular-nums}
   #pedpop .ped-th{color:#9fb0cc}
+  /* v156：题材分组标题行 */
+  #pedpop .ped-grp td{background:rgba(240,185,11,.10);border-bottom:1px solid rgba(240,185,11,.32);
+    padding:5px 8px 4px;font-size:11px}
+  #pedpop .ped-gname{color:#ffd24a;font-weight:800}
+  #pedpop .ped-gmeta{float:right;color:#9fb0cc;font-weight:600;font-size:10px}
   #pedpop .ped-up{color:#f5455c;font-weight:800;font-variant-numeric:tabular-nums}
   #pedpop .ped-dn{color:#2ebd85;font-weight:800;font-variant-numeric:tabular-nums}
   #pedpop .ped-flat{color:var(--dim);font-weight:700}
@@ -1910,12 +1915,12 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=155';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=156';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     // 双源竞速 + 6s 后若仍未定义 __renderAll 再补 Pages 源兜底
     load(CN+'app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=155b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=156b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
