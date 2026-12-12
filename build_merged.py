@@ -990,7 +990,9 @@ for _dt in _ZT_DAYS:
     _dp = dates[_i - 1]
     _zt = DAY_ZT.get(_dp) or {}
     _gm = GAP_MAP.get(_dp) or {}
+    _tm0 = theme_at.get(_dp) or {}
     _chgs = []
+    _list = []                       # v155 个股明细：昨日连板降序，供「昨日赚钱效应股今表现」点击展示
     for _c, _v in _zt.items():
         if len(_v) < 5:
             continue
@@ -1003,8 +1005,14 @@ for _dt in _ZT_DAYS:
         _b0 = (KBARS.get(str(_c)) or {}).get(_dp)
         _b1 = (KBARS.get(str(_c)) or {}).get(_dt)
         if _b0 and _b1 and len(_b0) >= 3 and len(_b1) >= 3 and _b0[2]:
-            _chgs.append(round((_b1[2] / _b0[2] - 1) * 100, 2))
+            _chg = round((_b1[2] / _b0[2] - 1) * 100, 2)
+            _chgs.append(_chg)
+            _list.append({"code": str(_c), "name": _v[0] or "",
+                          "theme": _tm0.get(_c) or carry.get(_c, ""),
+                          "boards": _b, "chg": _chg})
     if _chgs:
+        # v155：与汇总完全同源（同一批 _chgs），按昨日连板高度降序、同板按涨幅降序
+        _list.sort(key=lambda x: (-x["boards"], -x["chg"], x["code"]))
         EARN_TODAY[_dt] = {
             "prev": _dp, "n": len(_chgs),
             "red": sum(1 for x in _chgs if x > 0),
@@ -1012,6 +1020,7 @@ for _dt in _ZT_DAYS:
             "flat": sum(1 for x in _chgs if x == 0),
             "avg": round(sum(_chgs) / len(_chgs), 2),
             "redPct": round(sum(1 for x in _chgs if x > 0) / len(_chgs) * 100, 1),
+            "list": _list,
         }
 # ---- 5.6.27d v82 明日赚钱效应候选（今日换手涨停≥2板 → 明日高开涨停晋级≥3板即兑现） ----
 import next_earn as NE
