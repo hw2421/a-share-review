@@ -4025,3 +4025,40 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   推送 app.js/index.html/version.js/fetch_data.py/build_merged.py/.board_overrides.json/
   data.js/README.md 共 8 文件（Contents API，因本地 HEAD 落后+token 换用 remote 内嵌令牌），
   purge jsDelivr 四个文件缓存。线上实测三项全通过、0 JS 报错。截图 `v154_*.png`。
+
+## v155（2026-12-12）昨日赚钱效应股今表现 → 点击弹出个股明细浮层
+- **需求**：「昨日赚钱效应今日表现」点击要显示对应个股、对应题材、今日涨跌幅，
+  按昨日连板高度降序排列。
+- **数据**：`earnToday[d]` 全历史 2037 天新增 `list` 明细
+  `[{code,name,theme,boards(昨日连板),chg(今日涨跌幅%)}]`，按 boards 降序、同板按涨幅降序。
+  - 近窗（prev∈dayZT）：dayZT+gapMap+K线，与汇总 100% 同源；
+  - 历史：pool_cache(2026 涨停池递推板数) → hunan_boards(连板锚点) 三级优先 + K线缺口 +
+    非一字 + themeAt/stockTheme 题材；1753/2037 天明细与汇总逐日一致（2021-2025 近乎全覆盖）。
+  - 汇总数值保持原样（权威），浮层统计直接取 earnToday 汇总，确保与日期头数字一致。
+  - 新增 `gen_earn_detail.py`（一次性生成明细，写回基线+data.json）；
+    `build_merged.py` 近窗增量 EARN_TODAY 同步带 list，CI 每日重建不掉明细。
+- **前端**：`.hr-prevearn` 加 data-d/data-prev 与「▸明细」提示；新增 `openPrevEarnDetail(d)`
+  浮层 `#pedpop`（个股/题材/昨日板/今日涨跌幅四列表，红涨绿跌，点个股联动日K，醒目红底关闭按钮）。
+- **版本**：app.js 戳 `?v=154→155`；数据指纹 `e0510307f4fd→eb3c294dfdb3`。
+  推送 8 文件（index/app/data.js/version/build_merged/基线/gen脚本/data.json），purge CDN 四文件。
+  本地+线上实测：共6只红3/绿3均涨+2.13%、6行明细按板降序(3,2,2,2,2,2)、0 实质报错。
+
+## v156（2026-12-12）昨日赚钱效应股今表现 → 明细浮层改为按题材分组排列
+- **需求**：「赚钱效应表现今日股按题材去排列，排列按题材数量多优先，同题材高度优先」。
+- **前端** `app.js` `openPrevEarnDetail()`：浮层明细由「全表按昨日板降序」改为**按题材分组**——
+  - 题材之间按组内个股数降序（数量多优先）；数量相同按该题材最高板降序、再按题材名。
+  - 题材组内按昨日连板高度降序、同板按今日涨幅降序（保留原口径）。
+  - 每个题材一个金色标题行（序号+题材名+「N只·最高X板」），下方列该题材个股。
+  - 题材用完整题材名做键（与历史复盘题材对齐区 tName 口径一致），复合题材如「华为+算力」保持整串。
+  - 汇总数字仍取 earnToday[d]（权威），与日期头一致；数据无需改动，纯前端。
+  - 说明文案/hover 提示同步改为「按题材分组、组内多者优先、同题材板高降序」。
+- **样式** `index.html`：新增 `#pedpop .ped-grp/.ped-gname/.ped-gmeta` 分组标题行样式。
+- **CDN 根因修复**：jsDelivr 对 `@main` 分支名有长效缓存、purge 不刷新，双源竞速中旧版 app.js
+  （v155/337556字节）抢先返回，导致线上分组不生效（Pages 源已是新版）。修复：app.js 的 CDN 竞速源
+  由 `@main/` 改为 `@<commit SHA>/` 内容寻址（APIN=c95dbee2），永久命中正确版本；
+  data.js/version.js 仍走 `@main`（带数据指纹 ?v=，实测正常）。**今后 app.js 改动 bump v 时须同步更新 APIN。**
+- **版本**：app.js 戳 `?v=155→156`；数据指纹保持 `eb3c294dfdb3`（数据未动）。推送 app.js + index.html
+  两文件（Contents API），purge 缓存；等待 Pages 部署后复验。
+- **验证**：本地 4 个交易日 + 线上 2 个交易日均通过——题材数量降序（如 12-04 为 4/3/1/1/1）、
+  组内板高降序（华为+算力组 6板→2板），红涨绿跌正常、0 JS 报错；截图 `v156_题材分组明细.png`、
+  `v156_线上_题材分组明细.png`。
