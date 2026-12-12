@@ -17,6 +17,60 @@ const STAGE_BG = {'节点':'rgba(159,227,224,.85)','补涨':'rgba(255,210,74,.75
 const STAGE_TXT = {'节点':'#1f4f4c','补涨':'#5a4300','突破':'#fff','主升':'#fff'};
 
 function fmtDate(d){ return d.slice(4,6)+'-'+d.slice(6,8); }
+
+/* v158：板块领涨股标记——对象=最高板>=3的个股在2板及之后的领涨日。
+   数据 leadMark[code] = [{d,th,t,n,boards,name}]（gen_lead_mark.py 生成）。
+   领涨=同题材(reason拆分)中最先封板(first_seal) 且 封板后30分钟内同题材跟风涨停>=3只。
+   leadFlagHtml(code, date)：返回该股在 date 当日若为领涨的「领」标记 HTML；
+   支持 date 为空时用该股全部领涨记录取最近一次（用于跨日展示兜底）。
+   个股名由调用方包红字（.lead-name），本函数只出「领」徽标。 */
+function leadEventOn(code, date){
+  const M=(window.REVIEW||{}).leadMark||{};
+  const evs=M[String(code)];
+  if(!evs || !evs.length) return null;
+  if(date){ for(let i=0;i<evs.length;i++) if(evs[i].d===date) return evs[i]; return null; }
+  return evs[evs.length-1];   // 无日期：最近一次
+}
+function leadFlagHtml(code, date){
+  const e=leadEventOn(code, date);
+  if(!e) return '';
+  const tip='板块领涨：'+fmtDate(e.d)+' '+e.t+' 首封（'+e.boards+'板）·「'+e.th+
+    '」题材，封板后30分钟内同题材再有 '+e.n+' 只涨停｜点看领涨详情';
+  return '<i class="lead-flag" data-lead="1" data-c="'+escHtml(String(code))+'" data-d="'+e.d+'" title="'+escHtml(tip)+'">领</i>';
+}
+/* 个股名 + 领涨标记：领涨则整名红字并附「领」徽标 */
+function leadName(name, code, date){
+  const e=leadEventOn(code, date);
+  return e ? '<span class="lead-name">'+escHtml(name)+'</span>'+leadFlagHtml(code, date) : escHtml(name);
+}
+/* 全局点击委托：点「领」→ 弹出领涨详情浮层（不触发个股日K） */
+document.addEventListener('click', ev=>{
+  const f=ev.target && ev.target.closest && ev.target.closest('.lead-flag');
+  if(!f) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const M=(window.REVIEW||{}).leadMark||{}, evs=M[String(f.dataset.c)]||[];
+  const e=evs.find(x=>x.d===f.dataset.d);
+  if(!e) return;
+  const P=document.getElementById('leaddpop');
+  if(!P) return;
+  P.innerHTML='<div class="ped-hd">板块领涨 · '+escHtml(e.name||'')+' <span style="font-size:11px;color:var(--dim)">'+escHtml(String(f.dataset.c))+'</span></div>'+
+    '<button class="bw-close" id="lead-x">✕ 关闭</button>'+
+    '<div class="lead-body">'+
+      '<div class="lead-row"><span>领涨日</span><b>'+fmtDate(e.d)+'</b></div>'+
+      '<div class="lead-row"><span>首次封板</span><b>'+escHtml(e.t)+'</b></div>'+
+      '<div class="lead-row"><span>当日板位</span><b>'+e.boards+'板</b></div>'+
+      '<div class="lead-row"><span>领涨题材</span><b>'+escHtml(e.th)+'</b></div>'+
+      '<div class="lead-row"><span>跟风涨停</span><b>封板后30分钟内同题材再有 '+e.n+' 只涨停</b></div>'+
+      '<div class="lead-note">口径：三板+个股在2板及之后，时间上为当日同题材涨停股中<b>最先涨停</b>'+
+      '（近似分时最先拉升3-5%），且其涨停后30分钟内同题材有<b>3只以上</b>涨停，判为板块领涨。'+
+      '历史无分时数据，拉升先后以首封时间近似。</div>'+
+    '</div>';
+  P.style.display='block';
+  const W=window.innerWidth,H=window.innerHeight;
+  P.style.left=Math.max(8,Math.min((W-P.offsetWidth)/2,W-P.offsetWidth-8))+'px';
+  P.style.top =Math.max(8,Math.min((H-P.offsetHeight)/2,H-P.offsetHeight-8))+'px';
+  P.querySelector('#lead-x').onclick=()=>{ P.style.display='none'; };
+}, true);
 /* v45：全站「口径」说明统一折叠展示（默认收起，点开才看规则细节） */
 function kjNote(body, title){
   return '<details class="kj"><summary>'+(title||'口径说明')+' ▾</summary>'+
@@ -1454,7 +1508,7 @@ function openThPop(nm, ev, fromD){
             ' · 涨停形态 '+(sp||'无日K数据')+
             '（'+fmtDate(c.d)+'）｜点看日K';
           return '<span class="thstk" data-c="'+s.code+'" data-n="'+s.name+'" data-d="'+c.d+'" '+
-            'title="'+tip+'">'+s.name+
+            'title="'+tip+'">'+leadName(s.name, s.code, c.d)+
             (seal? '<span class="tt">'+seal+'</span>':'')+
             (sp? '<em class="sp '+shapeCls(sp)+'">'+sp+'</em>'
                : '<em class="sp sp-na" title="早年日K缺失，无法判定形态">?</em>')+'</span>';
@@ -1783,7 +1837,7 @@ function renderLadder(date){
         return '<span class="lbstk'+(th?'':' noth')+'" data-c="'+code+'" data-n="'+nm+
           '" data-d="'+date+'" title="'+nm+' · 涨停时间 '+(tm||'—')+
           ' ｜ 点击看日K（箭头指 '+fmtDate(date)+'）">'+
-          '<span class="nm">'+nm+'</span>'+shapeTag(date, code)+
+          '<span class="nm">'+leadName(nm, code, date)+'</span>'+shapeTag(date, code)+
           '<span class="lbstk-r">'+
           (tm? '<span class="stime'+(tm>='14:00'?' late':'')+'" title="首次封板 '+tm+'">'+tm+'</span>':'')+
           '<span class="th" data-th="'+th+'" data-d="'+date+'" title="'+
@@ -4990,7 +5044,7 @@ function renderHist(){
         const srcTag = (g.src==='stockTheme'||g.src==='事件') ? '<i class="thsrc">'+(g.src==='事件'?'事件':'归类')+'</i>' : '';
         return '<span class="hr-stk" data-c="'+s.code+'" data-n="'+s.name+'" data-d="'+d+'" '+
           'title="'+s.name+'：'+s.boards+'板 · 题材 '+g.name+'（题材炒作口径 · '+g.src+'）· 市场空间高度 '+
-          (y.spaceTop==null?'—':y.spaceTop)+' · '+s.state+(s.s? ' · 形态 '+shapeName(s.s):'')+' ｜点看日K"><b>'+s.name+'</b>'+
+          (y.spaceTop==null?'—':y.spaceTop)+' · '+s.state+(s.s? ' · 形态 '+shapeName(s.s):'')+' ｜点看日K"><b>'+leadName(s.name, s.code, d)+'</b>'+
           '<em>'+s.boards+'板</em>'+shapeTag(d, s.code, s.s)+
           (s.gap!=null? (s.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+
           stateTag(d, s.code)+srcTag+'</span>';
@@ -5086,7 +5140,7 @@ function openPrevEarnDetail(d, ev){
         const bd = Number(x.boards)||0;
         return '<tr>'+
           '<td><span class="ped-stk" data-c="'+escHtml(x.code)+'" data-n="'+escHtml(x.name)+'" data-d="'+d+'" '+
-          'title="'+escHtml(x.name)+' · 点击查看日K（箭头指 '+fmtDate(d)+'）">'+escHtml(x.name)+'</span></td>'+
+          'title="'+escHtml(x.name)+' · 点击查看日K（箭头指 '+fmtDate(d)+'）">'+leadName(x.name, x.code, prev)+'</span></td>'+
           '<td class="ped-th">'+escHtml(g.name)+'</td>'+
           '<td><span class="ped-bd">'+bd+'板</span></td>'+
           '<td>'+chgFmt(x.chg)+'</td></tr>';
