@@ -29,7 +29,7 @@ function leadEventOn(code, date){
   const evs=M[String(code)];
   if(!evs || !evs.length) return null;
   if(date){
-    // v160：只要当日落在该股「领涨连板段」span 内就标记（出现过领涨、连续涨停即保留）
+    // v161：只在该股「领涨当日及之后的连续涨停段」span 内标记；领涨日之前（n-1）不标。
     for(let i=0;i<evs.length;i++){
       const sp=evs[i].span;
       if(sp && sp.indexOf(date)>=0) return evs[i];
@@ -374,7 +374,7 @@ function renderMarket(){
   document.getElementById('mkt-info').innerHTML =
     '<span class="lb">'+fmtDate(last.date)+' 空间龙头：</span>'+
     (sf.length? sf.map(s=>
-      '<span class="schip"><b>'+s.name+'</b><em style="color:'+C.up+'">'+s.boards+'板</em>'+
+      '<span class="schip"><b>'+leadName(s.name, s.code, last.date)+'</b><em style="color:'+C.up+'">'+s.boards+'板</em>'+
       shapeTag(last.date, s.code, s.s)+
       (s.theme? '<span class="th">'+s.theme+'</span>':'')+'</span>').join('')
      : '<span style="color:'+C.dim+'">无（当日无空间龙头）</span>');
@@ -453,7 +453,7 @@ function renderMarket(){
       // 一行显示全部信息：龙头+连板 | 题材·梯队·阶段
       th += '<td class="stk-cell" data-code="'+s.code+'" data-name="'+s.name+'" data-date="'+d.date+'" '+
         'title="点击查看该股日K（箭头指当日）">'+
-        '<b class="'+(hotDay?'lead-hot':'')+'" style="'+hotBg+'">'+s.name+'</b>'+
+        '<b class="'+(hotDay?'lead-hot':'')+'" style="'+hotBg+'">'+leadName(s.name, s.code, d.date)+'</b>'+
         '<em style="font-style:normal;color:'+C.up+';margin-left:3px">'+s.boards+'板</em>'+
         shapeTag(d.date, s.code, s.s)+'</td>'+
         '<td class="'+(s.theme?'th-cell':'')+'" data-th="'+(s.theme||'')+'" data-dt="'+d.date+'"'+
@@ -612,7 +612,7 @@ function showSupPop(d, e, withK){
       const showDay = cDay && cDay.date === d.date && d.date !== s.breakDate;
       const showLast = cLast && cLast.date !== s.breakDate &&
                        (!showDay || cLast.date !== d.date);
-      return '<div class="row"><b>'+s.name+'</b> '+s.boards+'板 · '+fmtDate(s.breakDate)+'断板'+
+      return '<div class="row"><b>'+leadName(s.name, s.code, s.breakDate)+'</b> '+s.boards+'板 · '+fmtDate(s.breakDate)+'断板'+
       (s.theme? '<span class="th">'+s.theme+'</span>':'')+
       (s.reason? '<span class="rs">'+s.reason+'</span>':'')+'</div>'+
       '<div class="row" style="font-size:11.5px;color:'+C.dim+'">断板当日'+
@@ -906,7 +906,7 @@ function renderTheme(){
           ' 只昨日 ≥3 板个股断板（点梯队可见断板跟踪）">断'+brkN+'</span>':'')+'</span>'+
         (leader? '<span class="r3"><span class="ld lad" data-lad="1" data-th="'+nm+'" data-d="'+d+'" '+
           'title="点击「'+leader.name+'」查看 '+fmtDate(d)+'「'+nm+'」当日板块梯队（含个股涨停形态）">'+
-          leader.name+
+          leadName(leader.name, leader.code, d)+
           (leader.boards>=2? '<em>'+leader.boards+'板</em>':'<em>首板</em>')+
           shapeTag(d, leader.code, leader.s)+'</span></span>':'')+
         (lad? '<span class="r4"><span class="lad" data-lad="1" data-th="'+nm+'" data-d="'+d+'" '+
@@ -1027,7 +1027,7 @@ function openLadPop(nm, d, ev){
         return '<span class="s'+(bd===topB?' lead':'')+'" data-c="'+(s.code||'')+'" '+
         'data-n="'+s.name+'" data-d="'+d+'" title="'+s.name+' · '+(sp? sp+'板':'—')+
         ' · 涨停时间 '+(tm||'—')+' ｜ 点击查看日K（箭头指 '+fmtDate(d)+'）">'+
-        '<b>'+s.name+'</b>'+shapeTag(d, (s.code||''), sp)+
+        '<b>'+leadName(s.name, (s.code||''), d)+'</b>'+shapeTag(d, (s.code||''), sp)+
         (tm? '<em class="st'+(lateSeal(tm)?' late':'')+'">'+tm+'</em>':'')+
         '</span>';
       }).join('')+'</span></div>';
@@ -1043,7 +1043,7 @@ function openLadPop(nm, d, ev){
       return '<span class="s brk" data-c="'+x.code+'" data-n="'+x.name+'" data-d="'+d+'" '+
         'title="'+x.name+'：'+x.b+'板 → '+fmtDate(x.bd)+' 断板，'+dayTag+
         '（自断板日起跟踪 3 个交易日）｜点看日K（箭头指 '+fmtDate(d)+'）">'+
-        '<b>'+x.name+'</b>'+
+        '<b>'+leadName(x.name, x.code, x.bd)+'</b>'+
         '<em class="sp brkb">'+x.b+'板→断板</em>'+
         '<em class="st">'+dayTag+'</em>'+
         '<em class="st" style="color:'+C.dim2+'">当'+CHG2(x.chg)+' 累'+CHG2(x.cum)+'</em>'+
@@ -1356,7 +1356,7 @@ async function openBoardLive(nm, d, stocks, ev){
       const late = tm && tm>='14:00';
       grid += '<div class="bw-c'+(bd===maxB?' lead':'')+'" data-c="'+s.code+'" data-n="'+s.name+'" data-d="'+d+'" '+
         'title="'+s.name+' · '+bd+'板 · 涨停 '+(tm||'—')+' ｜ 点看日K">'+
-        '<div class="bw-top"><span class="bw-nm">'+s.name+'</span>'+
+        '<div class="bw-top"><span class="bw-nm">'+leadName(s.name, s.code, d)+'</span>'+
         '<span class="bw-tm'+(late?' late':'')+'">'+(tm||'—')+'</span></div>'+
         '<canvas class="bw-cv"></canvas>'+
         '<div class="bw-foot"><span class="bw-chg" style="color:var(--dim2)">加载中…</span>'+
@@ -1776,10 +1776,10 @@ async function renderHandover(){
   document.getElementById('hdpop-lg').innerHTML=
     '<span class="hd-grp"><b>🆕 新龙头(上位)：</b>'+
     (news.length?news.map((x,gi)=>'<a data-c="'+x.code+'" data-n="'+x.name+'" data-d="'+e.date+
-      '" style="color:'+(HD_COLORS_NEW[gi%HD_COLORS_NEW.length])+'">'+x.name+' '+x.boards+'板'+shapeTag(x.date||e.date, x.code)+'</a>').join('、'):'—')+
+      '" style="color:'+(HD_COLORS_NEW[gi%HD_COLORS_NEW.length])+'">'+leadName(x.name, x.code, x.date||e.date)+' '+x.boards+'板'+shapeTag(x.date||e.date, x.code)+'</a>').join('、'):'—')+
     '　｜　<b>🔻 旧龙头(断板)：</b>'+
     (olds.length?olds.map((x,gi)=>'<a data-c="'+x.code+'" data-n="'+x.name+'" data-d="'+(x.lastDate||e.date)+
-      '" style="color:'+(HD_COLORS_OLD[gi%HD_COLORS_OLD.length])+'">'+x.name+' '+x.boards+'板'+shapeTag(x.date||e.date, x.code)+'</a>').join('、'):'—')+
+      '" style="color:'+(HD_COLORS_OLD[gi%HD_COLORS_OLD.length])+'">'+leadName(x.name, x.code, x.lastDate||e.date)+' '+x.boards+'板'+shapeTag(x.date||e.date, x.code)+'</a>').join('、'):'—')+
     '</span>';
   document.querySelectorAll('#hdpop-lg a[data-c]').forEach(a=>{
     a.onclick=()=>showK(a.dataset.c,a.dataset.n,null,a.dataset.d);
@@ -2184,7 +2184,7 @@ function renderReview(){
         '<div class="lrow"><span class="lbd">'+bd+'板</span>'+
         '<span class="lbar" title="模拟买入冲击板位"><i style="width:100%"></i></span>'+
         '<span class="lstk"><span class="s lead" data-c="'+(t.code||'')+'" '+
-        'data-n="'+(t.name||'')+'" data-d="'+d+'"><b>'+(t.name||'—')+'</b>'+
+        'data-n="'+(t.name||'')+'" data-d="'+d+'"><b>'+leadName(t.name||'', (t.code||''), d)+'</b>'+
         (t.burst?'<em class="st late">炸板</em>':'')+'</span></span></div>'+
         '<div class="lfoot">按全站「<b>必须涨停才统计</b>」口径，题材「'+th+'」在 '+
         rvDateStr(d)+' 无收盘涨停个股，真实梯队为空。该笔为<b>盘中冲击 '+bd+' 板'+
@@ -4358,7 +4358,7 @@ function ewRenderWhere(end){
         const hi=p.b>=3?' hi3':'';   // v121：≥3板赚钱效应股加粗加亮
         return '<span class="ep-ch nx nx-sm'+hi+'" data-c="'+escHtml(p.code)+'" data-n="'+escHtml(p.name)+'" data-d="'+end+'" '+
           'title="'+escHtml(p.name)+' · '+p.b+'板'+(p.b>=3?'（≥3板高亮）':'')+' · 形态 '+shapeName(p.shape)+(p.t?' · 首封 '+p.t:'')+' · 有缺口（今低&gt;昨涨停价）｜点看日K">'+
-          '<b>'+escHtml(p.name)+'</b><em class="b">'+p.b+'板</em>'+shapeTag(end,p.code,p.shape)+
+          '<b>'+leadName(p.name, p.code, end)+'</b><em class="b">'+p.b+'板</em>'+shapeTag(end,p.code,p.shape)+
           (p.t?'<i class="hi2">'+escHtml(p.t)+'</i>':'')+gap+'</span>';
       }).join('');
       return '<div class="thgrp" style="background:'+bg+';border-color:'+bd+'">'+
@@ -4529,7 +4529,7 @@ function paintEarn(){
           const tier = e.theme ? tierOf(e.d, e.theme) : '';
           return '<span class="ep-ch" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+e.d+'" '+
             'title="'+e.name+' '+e.b+'板'+(e.s? ' · 形态 '+shapeName(e.s):'')+' · 点看日K（箭头指 '+fmtDate(e.d)+'）">'+
-            '<b>'+e.name+'</b><em class="b">'+e.b+'板</em>'+shapeTag(e.d, e.code, e.s)+g+stateTag(e.d, e.code)+
+            '<b>'+leadName(e.name, e.code, e.d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(e.d, e.code, e.s)+g+stateTag(e.d, e.code)+
             '<span class="th" data-th="'+(e.theme||'')+'" data-d="'+e.d+'"'+
             (e.theme? ' title="点看 '+fmtDate(e.d)+'「'+e.theme+'」当日梯队"':' title="当日无复盘题材归类"')+'>'+
             (e.theme||'—')+(tier? '<em class="tier">'+tier+'</em>':'')+'</span></span>';
@@ -4607,7 +4607,7 @@ function paintYesterdayRec(d){
       : '';
     return '<div class="yr-item">'+
       '<span class="yr-card'+cls+'" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+d+'" title="'+tip+'">'+
-        '<b>'+e.name+'</b><span class="yr-c">'+bTag+'</span>'+shapeTag(dp, e.code, e.s)+
+        '<b>'+leadName(e.name, e.code, dp)+'</b><span class="yr-c">'+bTag+'</span>'+shapeTag(dp, e.code, e.s)+
         '<span class="yr-chg" style="color:'+col(nx&&nx.chg)+'">'+fnum(nx&&nx.chg)+'</span>'+
         ztTag+mk+
       '</span>'+ fold + themeLine +
@@ -4719,7 +4719,7 @@ function paintNextEarn(d){
       return '<span class="ep-ch nx nx-sm'+cls+'" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+d+'" '+
         'title="'+e.name+' 今日 '+e.b+'板'+(e.s? ' · 形态 '+shapeName(e.s):'')+' · 明日最低需＞今涨停价 '+(e.hi?e.hi.toFixed(2):'—')+
         ' 元且换手涨停晋级≥3板 → 兑现赚钱效应 ｜点看日K">'+
-        '<b>'+e.name+'</b><em class="b">'+e.b+'板</em>'+shapeTag(d, e.code, e.s)+g+
+        '<b>'+leadName(e.name, e.code, d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(d, e.code, e.s)+g+
         (e.t?'<i class="hi2">'+e.t+'</i>':'')+mk+'</span>';
     }).join('');
     return '<div class="thgrp" style="background:'+bg+';border-color:'+bd+'">'+
@@ -4755,7 +4755,7 @@ function relayFoldHtml(d, theme){
       const col = x[3]==null ? C.dim2 : (x[3]>=0 ? C.up : C.down);
       return '<span class="fbst" data-c="'+x[1]+'" data-n="'+x[0]+'" data-d="'+d+'" '+
         'title="'+x[0]+'：昨日 '+x[2]+' 板 → 今日 '+EP_NUM(x[3])+'（'+(x[4]===1?'晋级':(x[4]===0?'未晋级':'无数据'))+'）｜点看日K">'+
-        x[0]+'<em class="y">'+x[2]+'板</em>'+shapeTag(d, x[1])+
+        leadName(x[0], x[1], d)+'<em class="y">'+x[2]+'板</em>'+shapeTag(d, x[1])+
         '<em class="c" style="color:'+col+'">'+EP_NUM(x[3])+'</em>'+mark+stateTag(d, x[1])+'</span>';
     }).join('');
     return '<div class="fbl"><span class="fbrole" style="background:'+rc+';color:'+roleTxt(l.role)+'">'+l.role+'</span>'+
@@ -4774,7 +4774,7 @@ function relayFoldHtml(d, theme){
     return '<div class="ladrow"><span class="ladb" style="color:'+rc+'">'+role+' '+bd+'板</span><span class="ladst">'+
       byB[bd].map(s=>'<span class="fbst" data-c="'+(s.code||'')+'" data-n="'+(s.name||'')+'" data-d="'+d+'" '+
         'title="'+(s.name||'')+'：今日 '+bd+'板（'+role+'）'+(s.t? ' · 首封 '+s.t:'')+
-        (s.s? ' · '+s.s:'')+' ｜点看日K">'+(s.name||'')+
+        (s.s? ' · '+s.s:'')+' ｜点看日K">'+leadName(s.name||'', (s.code||''), d)+
         '<em class="y">'+bd+'板</em>'+shapeTag(d, s.code, s.s)+gapTag(d, s.code)+stateTag(d, s.code)+'</span>').join('')+
       '</span></div>';
   }).join('') : '<span class="sub" style="padding:4px 0">今日该题材无梯队</span>';
@@ -4817,7 +4817,7 @@ function paintNewLad(d){
       return '<div class="ladrow"><span class="ladb" style="color:'+rc+'">'+role+' '+bd+'板</span><span class="ladst">'+
         byB[bd].map(s=>'<span class="fbst" data-c="'+(s.code||'')+'" data-n="'+(s.name||'')+'" data-d="'+d+'" '+
           'title="'+(s.name||'')+'：今日 '+bd+'板（'+role+'）'+(s.t? ' · 首封 '+s.t:'')+
-          (s.s? ' · '+s.s:'')+' ｜点看日K">'+(s.name||'')+
+          (s.s? ' · '+s.s:'')+' ｜点看日K">'+leadName(s.name||'', (s.code||''), d)+
           '<em class="y">'+bd+'板</em>'+shapeTag(d, s.code, s.s)+gapTag(d, s.code)+stateTag(d, s.code)+'</span>').join('')+
         '</span></div>';
     }).join('') : '<span class="sub" style="padding:4px 0">无梯队明细</span>';
@@ -5024,7 +5024,7 @@ function renderHist(){
         '" title="当日市场阶段（空间龙头四阶段）· 点击跳空间情绪明细表">'+y.stage+'</span>' : '';
     const ld = y.leader
       ? '<span class="hr-ld" data-c="'+y.leader.code+'" data-n="'+y.leader.name+'" data-d="'+d+'" '+
-        'title="当日空间龙头 · 点看日K">空间龙头 <b>'+y.leader.name+'</b> '+y.leader.boards+
+        'title="当日空间龙头 · 点看日K">空间龙头 <b>'+leadName(y.leader.name, y.leader.code, d)+'</b> '+y.leader.boards+
         '板 '+shapeTag(d, y.leader.code)+
         (y.leader.gap!=null? (y.leader.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+'</span>'
       : '<span class="hr-top">当日无空间龙头</span>';
