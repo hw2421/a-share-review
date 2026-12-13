@@ -4201,3 +4201,11 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   - 版本戳 `166→167`（兜底167b）。
 - **数据**：结构未变，指纹 `bc5b3e65c38b`。APIN 更新为含新 app.js 的 commit。
 - **验证**：本地 PASS——表头滚动后 thTop=72=header底、471行、日期列158px+首行不换行、题材两行结构+涨停数+梯队、无横向拖动、顶部全折叠、题材配色一致、浮层正常、0 功能性 JS 错误。
+
+## v168（2026-12-13）空间龙头 + 昨日赚钱效应股今表现：从历史复盘移到今日复盘
+- **需求**：用户要「把历史复盘的空间龙头和昨日赚钱效应股今日表现移到今日复盘去」。经确认：从历史复盘移除（不保留），在今日复盘做成顶部独立模块（非并入标题栏）。
+- **前端改造**：
+  - `index.html`：今日复盘 `#page-decision` 在日期控件下方、`#smod-earn` 之前新增 `<div class="smod smod-top" id="smod-dtop">` 模块（`#dtop-root` + `#dtop-hint`）；新增 `.smod-top/.dtop-bar/.dtop-sep/.dtop-none` 样式，复用 `.hr-ld/.hr-prevearn`。历史复盘 h3 副标题注明两项已移出。版本戳 `167→168`（兜底168b）。
+  - `app.js`：新增 `paintDTop(end)`——按「回看截止日」从 `histReview.days[end].leader` 渲染空间龙头（点看日K）、从 `earnToday[end]` 渲染昨日赚钱效应股今表现红盘率/均涨（点开 `openPrevEarnDetail` 明细浮层）；在 `paintEarn()` 中 `paintDpStage` 之后调用，随日期切换联动。`renderHist()` 删除每日 header 的 `ld`/`peHtml` 及其点击绑定，只保留日期/阶段/空间高度/题材股明细；模块介绍文案同步更新。
+- **数据**：结构未变，指纹 `bc5b3e65c38b`。APIN 更新为含新 app.js 的 commit。
+- **验证**：本地 PASS——顶部模块存在且在赚钱效应区之前、空间龙头「西安饮食5板」与昨日今表现红盘率50%/均涨+2.13%显示、hint日期跟随回看截止日（12-11→12-10联动）、明细浮层标题正确、龙头日K浮层可开、历史复盘无 hr-ld/hr-prevearn 但仍有日期卡片与题材股、0 功能性 JS 错误。
