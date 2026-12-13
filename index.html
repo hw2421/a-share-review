@@ -18,9 +18,10 @@
          border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,14,22,.98);z-index:70}
   header .hrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   header .htop{flex-wrap:wrap;row-gap:2px}
-  /* v169：品牌标题与导航同一行——导航在最左、标题居中、工具按钮靠右 */
-  .brand{display:flex;flex:1 1 auto;align-items:center;justify-content:center;padding:1px 0 3px}
-  header h1{font-size:18px;letter-spacing:3px;font-weight:900;white-space:nowrap;
+  /* 品牌标题：独占首行、置顶、放大高亮（所有页面共用同一个 header） */
+  .brand{display:flex;align-items:center;justify-content:center;padding:1px 0 3px;
+         border-bottom:1px solid rgba(240,185,11,.2)}
+  header h1{font-size:21px;letter-spacing:3.5px;font-weight:900;white-space:nowrap;
             background:linear-gradient(90deg,#ffe08a,#ff9d5c 50%,#ffe08a);
             -webkit-background-clip:text;background-clip:text;color:transparent;
             filter:drop-shadow(0 0 8px rgba(240,185,11,.5))}
@@ -1427,25 +1428,6 @@
   .dtop-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;padding:2px 0 4px}
   .dtop-sep{color:var(--line);font-size:14px}
   .dtop-none{color:var(--dim2);font-size:10.5px}
-  /* v169：市场空间压制标签（今日复盘顶部当日空间龙头模块内） */
-  .hr-suppress{display:inline-flex;align-items:center;gap:4px;border-radius:5px;padding:1px 8px;
-               background:rgba(245,69,92,.10);border:1px solid rgba(245,69,92,.5);color:#ff9db0;
-               cursor:pointer;transition:background .15s,border-color .15s}
-  .hr-suppress:hover{background:rgba(245,69,92,.2);border-color:#f5455c;color:#ffc2ce}
-  .hr-suppress b{color:#ffd0d8;font-weight:700}
-  /* v169：今日复盘子标签（市场阶段 / 历史复盘） */
-  .dec-subtabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 8px;padding:4px 6px;
-               border:1px solid var(--line);border-radius:8px;background:var(--card2)}
-  .dec-subtabs button{background:transparent;border:1px solid var(--line);color:var(--dim);
-               border-radius:6px;padding:3px 14px;font-size:12px;font-weight:700;cursor:pointer;transition:filter .15s}
-  .dec-subtabs button:hover{filter:brightness(1.3)}
-  .dec-subtabs button.on{background:#0e6a78;color:#fff;border-color:#5fe0ef;box-shadow:0 0 8px rgba(38,198,218,.4)}
-  .dec-sub-hint{color:var(--dim2);font-size:10px;margin-left:auto}
-  /* v169：连板梯队移入今日复盘后的配色 */
-  .smod-ladder{background:rgba(46,189,133,.05);border-color:rgba(46,189,133,.24)}
-  .smod-ladder .ep-h{color:#96e3c6}
-  /* v169：空间情绪独立页返回今日复盘按钮 */
-  #mkt-back-decision{background:rgba(38,198,218,.14);border-color:rgba(38,198,218,.5);color:#9fe8f2}
   .smod-1{background:rgba(240,185,11,.05);border-color:rgba(240,185,11,.24)}
   .smod-1 .ep-h{color:#ffd24a}
   .smod-2{background:rgba(38,198,218,.05);border-color:rgba(38,198,218,.24)}
@@ -1557,15 +1539,16 @@
   <div class="bhint" id="boot-hint">首次打开需下载数据包，请稍候几秒。若长时间停留，请检查网络或点浏览器刷新。</div>
 </div>
 <header>
-  <!-- v169：导航移到顶端最左，与品牌标题同一行；只留 题材炒作 / 今日复盘 / 投机总览。
-       空间情绪→点今日复盘「市场阶段」徽标跳转；连板梯队→内容并入今日复盘；历史复盘→今日复盘子标签 -->
+  <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
+      <button data-t="market" class="on">空间情绪</button>
       <button data-t="theme">题材炒作</button>
-      <button data-t="decision" class="on">今日复盘</button>
+      <button data-t="ladder">连板梯队</button>
+      <button data-t="decision">今日复盘</button>
       <button data-t="spec">投机总览</button>
+      <button data-t="hist">历史复盘</button>
     </nav>
-    <div class="brand"><h1>山顶洞人复盘</h1></div>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
     <span class="alert" id="alert" title="点击查看详情"></span>
@@ -1586,11 +1569,11 @@
 </div>
 
 <!-- ============ 空间情绪图 ============ -->
-<section class="page" id="page-market">
+<section class="page on" id="page-market">
   <div class="card">
     <div class="dpick" id="dp-market"></div>
     <div class="mkt-sticky" id="mkt-sticky">
-      <h3>空间情绪图 <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button><button class="hd-open" id="mkt-back-decision" title="空间情绪已并入今日复盘：返回今日复盘页" style="margin-left:8px">← 返回今日复盘</button></h3>
+      <h3>空间情绪图 <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button></h3>
       <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
     </div>
     <div class="mkt-info" id="mkt-info"></div>
@@ -1610,18 +1593,36 @@
   </div>
 </section>
 
-<!-- v169：连板梯队原独立导航页已删除，每日内容移入「今日复盘」→「昨日推荐股今日表现」模块下方（#smod-ladder） -->
+<!-- ============ 连板梯队（当日连板个股 + 题材穿透） ============ -->
+<section class="page" id="page-ladder">
+  <div class="card">
+    <h3>连板梯队 <span class="sub">当日 2 板及以上个股 · 按板位分组 · 每只标 <b>六类涨停形态</b>（一字/地天/赚钱/普通/长腿/低开，赚T已并入赚钱；颜色见下方图例）· 点题材标签就地看当日梯队 · 点个股看日K</span></h3>
+    <div class="dbar">
+      <div class="dbar-r">
+        <span class="ep-lb">跳转日期</span>
+        <select id="ld-y" class="ep-sel" title="年"></select><span class="ep-lb">年</span>
+        <select id="ld-m" class="ep-sel" title="月"></select><span class="ep-lb">月</span>
+        <select id="ld-d" class="ep-sel" title="日"></select><span class="ep-lb">日</span>
+        <!-- v101：确定按钮统一为 ep-go 样式，与其他模块保持一致（原 ch-go 无生效样式=浏览器默认灰按钮） -->
+        <button id="ld-go" class="ep-go" title="跳转到所选交易日">确定</button>
+      </div>
+      <div class="dbar-r dbar-r2">
+        <button id="ld-prev" class="dbtn">◀ 上一个交易日</button>
+        <button id="ld-today" class="dbtn today">今日</button>
+        <button id="ld-next" class="dbtn">下一个交易日 ▶</button>
+      </div>
+    </div>
+    <div class="lb-legend" style="display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;font-size:9.5px;color:var(--dim2);padding:2px 4px 5px;border-bottom:1px solid #2c3a54">
+      <span>涨停形态：</span>
+      <span><em class="sp sp-yz sp-yz-star">一字</em></span><span><em class="sp sp-dt">地天</em></span><span><em class="sp sp-zq">赚钱</em></span><span><em class="sp sp-pt">普通</em></span><span><em class="sp sp-lt">长腿</em></span><span><em class="sp sp-dk">低开</em></span>
+    </div>
+    <div class="scroll" id="ladder-list"></div>
+  </div>
+</section>
 
-<section class="page on" id="page-decision">
+<section class="page" id="page-decision">
   <div class="card">
     <h3>赚钱效应 <span id="dp-stg-decision"></span><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
-    <!-- v169：今日复盘子标签——市场阶段（默认）/ 历史复盘（右侧，原顶级导航移入）；点标题的「市场阶段·节点」徽标跳空间情绪独立页 -->
-    <div class="dec-subtabs" id="dec-subtabs">
-      <button data-sub="stage" class="on">市场阶段</button>
-      <button data-sub="hist">历史复盘</button>
-      <span class="dec-sub-hint">点标题「市场阶段·x」看空间情绪图</span>
-    </div>
-    <div id="dec-stage-pane">
     <div class="ep-bar dbar">
       <div class="dbar-r">
         <span class="ep-lb">回看截止日</span>
@@ -1664,29 +1665,6 @@
         <summary><span id="ep-yrec-h">昨日推荐股 → 今日表现 <span class="sub" id="ep-yrec-sub"></span></span> <span class="yrec-arrow">▾ 点击展开/收起</span></summary>
         <div id="ep-yrec"></div>
       </details>
-    </div>
-    <!-- v169：连板梯队每日内容（原独立导航页移入），放在「昨日推荐股 → 今日表现」模块下方 -->
-    <div class="smod smod-ladder" id="smod-ladder">
-      <h4 class="ep-h">连板梯队 <span class="sub">当日 2 板及以上个股 · 按板位分组 · 每只标六类涨停形态（一字/地天/赚钱/普通/长腿/低开）· 点题材标签就地看当日梯队 · 点个股看日K</span></h4>
-      <div class="dbar">
-        <div class="dbar-r">
-          <span class="ep-lb">跳转日期</span>
-          <select id="ld-y" class="ep-sel" title="年"></select><span class="ep-lb">年</span>
-          <select id="ld-m" class="ep-sel" title="月"></select><span class="ep-lb">月</span>
-          <select id="ld-d" class="ep-sel" title="日"></select><span class="ep-lb">日</span>
-          <button id="ld-go" class="ep-go" title="跳转到所选交易日">确定</button>
-        </div>
-        <div class="dbar-r dbar-r2">
-          <button id="ld-prev" class="dbtn">◀ 上一个交易日</button>
-          <button id="ld-today" class="dbtn today">今日</button>
-          <button id="ld-next" class="dbtn">下一个交易日 ▶</button>
-        </div>
-      </div>
-      <div class="lb-legend" style="display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;font-size:9.5px;color:var(--dim2);padding:2px 4px 5px;border-bottom:1px solid #2c3a54">
-        <span>涨停形态：</span>
-        <span><em class="sp sp-yz sp-yz-star">一字</em></span><span><em class="sp sp-dt">地天</em></span><span><em class="sp sp-zq">赚钱</em></span><span><em class="sp sp-pt">普通</em></span><span><em class="sp sp-lt">长腿</em></span><span><em class="sp sp-dk">低开</em></span>
-      </div>
-      <div class="scroll" id="ladder-list"></div>
     </div>
     <div class="smod smod-6" id="smod-heat">
       <h4 class="ep-h">多题材热力表 <span class="sub">仅统计窗口内出现 ≥3 次的题材（当日板块有连板且涨停 ≥3 家）· 格内＝当日涨停家数与梯队</span></h4>
@@ -1731,9 +1709,6 @@
         <div id="elrn-week-body"></div>
       </div>
     </div>
-    </div><!-- /#dec-stage-pane 市场阶段子页 -->
-    <!-- v169：历史复盘子页——初始化时由脚本把原 #page-hist 的 card 整体移入此处，保留 #hist-list 等全部 id -->
-    <div id="dec-hist-pane" style="display:none"></div>
   </div>
 </section>
 
@@ -2111,16 +2086,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=169';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=170';  // 构建戳：回退到 v168 功能，版本戳 bump 到 170 以强制失效旧 CDN 缓存
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='28afc6f85798a724ecb1cd3de8fa0189659f1c5f';
+    var APIN='b79b381a389b63670728f3ac6820be21dec8dc35';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=169b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=170b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
