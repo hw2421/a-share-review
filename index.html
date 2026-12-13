@@ -144,22 +144,29 @@
   .mtable td.sup-cell:hover{background:rgba(240,185,11,.10)}
   /* ===== v162 投机总览·市场线路图 ===== */
   #page-spec{padding:0 4px}
-  .sp-intro{color:var(--dim);font-size:11.5px;line-height:1.75;margin:6px 2px 8px;
-            padding:7px 11px;background:var(--card2);border:1px solid var(--line);border-radius:7px}
+  /* v165 口径说明折叠：默认收起，只占一行 */
+  .sp-help{margin:2px 2px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card2)}
+  .sp-help summary{cursor:pointer;list-style:none;padding:4px 10px;color:var(--dim);
+            font-size:10.5px;line-height:1.4;user-select:none}
+  .sp-help summary::-webkit-details-marker{display:none}
+  .sp-help summary:before{content:'▸ ';color:#ff6eb4;font-weight:800}
+  .sp-help[open] summary:before{content:'▾ '}
+  .sp-help summary:hover{color:var(--text)}
+  .sp-intro{color:var(--dim);font-size:10.5px;line-height:1.6;margin:2px 10px 8px}
   .sp-intro b{color:#ffb3d9}
-  .sp-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0 2px 9px;font-size:11px;align-items:center}
-  .sp-legend .lg{display:inline-flex;align-items:center;gap:4px;color:var(--dim)}
-  .sp-legend .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
-  .sp-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 2px 10px}
+  .sp-legend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 2px 6px;font-size:10px;align-items:center}
+  .sp-legend .lg{display:inline-flex;align-items:center;gap:3px;color:var(--dim)}
+  .sp-legend .dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+  .sp-tools{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 2px 7px}
   .sp-tools select,.sp-tools button{background:var(--card2);border:1px solid var(--line);
-            color:var(--text);border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+            color:var(--text);border-radius:6px;padding:2px 7px;font-size:10.5px;cursor:pointer}
   .sp-tools select:hover,.sp-tools button:hover{border-color:#ff6eb4}
   .sp-tools .sp-on{background:#8a1c52;border-color:#ff6eb4;color:#fff}
-  .sp-stat{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 10px}
-  .sp-stat .box{flex:1 1 92px;background:var(--card2);border:1px solid var(--line);border-radius:7px;
-                padding:5px 9px;text-align:center}
-  .sp-stat .box b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.2}
-  .sp-stat .box span{font-size:10px;color:var(--dim)}
+  .sp-stat{display:flex;flex-wrap:wrap;gap:6px;margin:0 2px 7px}
+  .sp-stat .box{flex:1 1 80px;background:var(--card2);border:1px solid var(--line);border-radius:6px;
+                padding:3px 6px;text-align:center}
+  .sp-stat .box b{display:block;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.15}
+  .sp-stat .box span{font-size:9px;color:var(--dim)}
   /* 情绪阶段色带 */
   .sp-band{display:flex;height:16px;border-radius:4px;overflow:hidden;margin:0 2px 4px;
            border:1px solid var(--line)}
@@ -167,15 +174,15 @@
   .sp-band i:hover{transform:scaleY(1.6);z-index:2;position:relative}
   .sp-band-lb{display:flex;justify-content:space-between;color:var(--dim2);font-size:9.5px;
               margin:0 2px 12px}
-  /* v164 横向表格：顶部列标题 + 每交易日一行，四类内容横向排列 */
-  .sp-wrap{margin:0 2px;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-  .sp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;min-width:960px}
-  .sp-tbl th,.sp-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 9px;vertical-align:top}
+  /* v165 紧凑横向表格：小字体 + 窄行高 + 允许换行，一屏显示更多交易日 */
+  .sp-wrap{margin:0 2px;overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+  .sp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;min-width:900px}
+  .sp-tbl th,.sp-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 6px;vertical-align:top;line-height:1.35}
   .sp-tbl th:last-child,.sp-tbl td:last-child{border-right:none}
   .sp-tbl thead th{position:sticky;top:0;z-index:3;background:#1b2437;color:var(--text);
-          font-size:11px;font-weight:800;text-align:left;white-space:nowrap;
+          font-size:10px;font-weight:800;text-align:left;white-space:nowrap;
           box-shadow:0 2px 6px rgba(0,0,0,.3)}
-  .sp-tbl thead th.c1{width:150px}
+  .sp-tbl thead th.c1{width:132px}
   .sp-tbl thead th.c2{width:32%}
   .sp-tbl thead th.c3{width:23%}
   .sp-tbl thead th.c4{width:18%}
@@ -183,28 +190,28 @@
   .sp-tbl tbody tr{background:var(--card);transition:background .12s;cursor:pointer}
   .sp-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
   .sp-tbl tbody tr:hover{background:rgba(255,110,180,.08)}
-  /* 日期列 */
-  .sp-dcell .dt{color:var(--text);font-weight:800;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .sp-dcell .wk{color:var(--dim2);font-size:9.5px;margin-left:3px}
-  .sp-dcell .stg{padding:1px 7px;border-radius:10px;font-size:10px;font-weight:800;white-space:nowrap;margin-top:3px;display:inline-block}
-  .sp-dcell .sp-top{color:var(--gold);font-size:10px;font-weight:700}
-  .sp-dcell .meta{color:var(--dim2);font-size:9.5px;margin-top:3px}
-  .sp-dcell .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dotc,#888);
-          box-shadow:0 0 0 1px var(--dotc,#888);margin-right:5px;vertical-align:middle}
-  .sp-cell .chips{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
-  .sp-empty{color:var(--dim2);font-size:10.5px}
-  .sp-th{font-size:10.5px;border:1px solid;border-radius:4px;padding:0 6px;background:rgba(255,255,255,.03);
+  /* 日期列：日期+周几+情绪标签挤在首行，空间/涨停次行 */
+  .sp-dcell .dt{color:var(--text);font-weight:800;font-size:10.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sp-dcell .wk{color:var(--dim2);font-size:9px;margin-left:2px}
+  .sp-dcell .stg{padding:0 5px;border-radius:8px;font-size:9px;font-weight:800;white-space:nowrap;margin-left:3px}
+  .sp-dcell .sp-top{color:var(--gold);font-size:9px;font-weight:700}
+  .sp-dcell .meta{color:var(--dim2);font-size:9px;margin-top:2px;white-space:nowrap}
+  .sp-dcell .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dotc,#888);
+          box-shadow:0 0 0 1px var(--dotc,#888);margin-right:3px;vertical-align:middle}
+  .sp-cell .chips{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+  .sp-empty{color:var(--dim2);font-size:9.5px}
+  .sp-th{font-size:9.5px;border:1px solid;border-radius:3px;padding:0 4px;background:rgba(255,255,255,.03);
          font-weight:700;white-space:nowrap}
-  .sp-th i{font-style:normal;font-size:9px;opacity:.85}
-  .sp-earn{font-size:10.5px;border:1px solid rgba(240,185,11,.4);border-radius:4px;padding:0 6px;
+  .sp-th i{font-style:normal;font-size:8px;opacity:.85}
+  .sp-earn{font-size:9.5px;border:1px solid rgba(240,185,11,.4);border-radius:3px;padding:0 4px;
            color:#ffd24a;background:rgba(240,185,11,.08);white-space:nowrap}
-  .sp-earn b{font-variant-numeric:tabular-nums;margin-left:2px}
-  .sp-lead{font-size:10.5px;border:1px solid rgba(245,69,92,.45);border-radius:4px;padding:0 6px;
+  .sp-earn b{font-variant-numeric:tabular-nums;margin-left:1px}
+  .sp-lead{font-size:9.5px;border:1px solid rgba(245,69,92,.45);border-radius:3px;padding:0 4px;
            color:#ff8fa8;background:rgba(245,69,92,.10);white-space:nowrap}
-  .sp-lead i{font-style:normal;font-size:9px;color:#ffb0c0;margin-left:2px}
-  .sp-aid{font-size:10.5px;border:1px solid rgba(255,110,180,.45);border-radius:4px;padding:0 6px;
+  .sp-lead i{font-style:normal;font-size:8px;color:#ffb0c0;margin-left:2px}
+  .sp-aid{font-size:9.5px;border:1px solid rgba(255,110,180,.45);border-radius:3px;padding:0 4px;
           color:#ffb3d9;background:rgba(255,110,180,.10);white-space:nowrap}
-  .sp-aid i{font-style:normal;font-size:9px;opacity:.85;margin-left:2px}
+  .sp-aid i{font-style:normal;font-size:8px;opacity:.85;margin-left:2px}
   /* 当日事件明细浮层 */
   #specpop{position:fixed;z-index:96;background:#141c2e;border:1px solid #ff6eb4;
            border-radius:9px;padding:10px 14px;width:min(680px,calc(100vw - 16px));display:none;
@@ -1683,12 +1690,15 @@
 <section class="page" id="page-spec">
   <div class="card">
     <h3>投机总览 <span class="sub">横向表格：每个交易日一行 · 顶部四列标题（题材板块 / 赚钱效应股 / 赚钱助攻 / 领涨股）· 市场情绪阶段着色（2025—2026）· 点行看明细</span></h3>
-    <div class="sp-intro">
-      每个交易日显示一张「投机横截面」快照，沿时间轴串成线路图。<br>
-      <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
-      <b>题材板块阶段</b>（同题材炒作页）：启动 / 加强 / 转弱 / 反复。<br>
-      <b>赚钱效应股</b>＝连续两日换手涨停且跳空高开（≥3板），按题材归类；<b>赚钱助攻</b>＝同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；<b>领涨股</b>＝连板段率先封板带动板块者（2026秒级首封、2025分钟级近似）。
-    </div>
+    <details class="sp-help">
+      <summary>口径说明（市场情绪四阶段 · 题材板块阶段 · 赚钱效应股/助攻/领涨）—— 点击展开</summary>
+      <div class="sp-intro">
+        每个交易日显示一张「投机横截面」快照，同一行横向展示题材板块、赚钱效应股、赚钱助攻、领涨股。<br>
+        <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
+        <b>题材板块阶段</b>（同题材炒作页）：启动 / 加强 / 转弱 / 反复。<br>
+        <b>赚钱效应股</b>＝连续两日换手涨停且跳空高开（≥3板），按题材归类；<b>赚钱助攻</b>＝同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；<b>领涨股</b>＝连板段率先封板带动板块者（2026秒级首封、2025分钟级近似）。
+      </div>
+    </details>
     <div class="sp-legend" id="sp-legend"></div>
     <div class="sp-tools">
       <span style="color:var(--dim);font-size:11px">年份</span>
@@ -2045,16 +2055,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=164';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=165';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='fd2a7bfa3450a0b489376e46ebfd3d229d9533c3';
+    var APIN='9956a7509c0fc7cb4ce810ecbb011636c5e0a077';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=164b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=165b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
