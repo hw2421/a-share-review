@@ -4499,7 +4499,7 @@ function paintDTop(end){
   const R = window.REVIEW||{}, H = R.histReview||{}, days = H.days||{};
   const y = days[end]||{};
   const hint = document.getElementById('dtop-hint');
-  if(hint) hint.textContent = '回看截止日 '+fmtDate(end)+' · 点龙头看日K、点红盘率看个股明细';
+  if(hint) hint.textContent = '回看截止日 '+fmtDate(end)+' · 点龙头看日K、点压制看断板龙头、点红盘率看个股明细';
   let h = '<div class="dtop-bar">';
   // 空间龙头
   if(y.leader){
@@ -4511,6 +4511,22 @@ function paintDTop(end){
     h += '<span class="dtop-none">当日无空间龙头</span>';
   }
   h += '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span>';
+  /* v173：当日空间龙头显示「空间压制情况」（与空间情绪明细表同口径：突破/主升显示阶段+高度；
+     其余显示压制高度，可点击弹出形成压制的断板空间龙头）。数据源 R.stages 按 end 日索引。 */
+  const sd = (R.stages||[]).find(x=>x.date===end) || {};
+  const hot = sd.stage==='突破' || sd.stage==='主升';
+  const broke = sd.suppress!=null && sd.spaceTop>sd.suppress;
+  if(hot){
+    h += '<span class="hr-sup" style="color:'+(sd.stage==='突破'?C.up:'#b07cf0')+';font-weight:bold">'+
+         sd.stage+' '+(sd.spaceTop||0)+'板</span>';
+  } else if(sd.suppress!=null){
+    h += '<span class="hr-sup clickable" data-sup="1" title="点击查看形成空间压制的断板空间龙头">'+
+         '空间压制 <b>'+sd.suppress+'板 ▾</b></span>';
+  } else if(broke){
+    h += '<span class="hr-sup" style="color:'+C.up+';font-weight:bold">突破 '+(sd.spaceTop||0)+'板</span>';
+  } else {
+    h += '<span class="hr-sup">空间压制 —</span>';
+  }
   h += '<span class="dtop-sep">｜</span>';
   // 昨日赚钱效应股今表现
   const PE = (R.earnToday||{})[end];
@@ -4528,6 +4544,9 @@ function paintDTop(end){
   root.innerHTML = h;
   root.querySelectorAll('.hr-ld').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d); };
+  });
+  root.querySelectorAll('.hr-sup[data-sup]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); const d=(R.stages||[]).find(x=>x.date===end); if(d && d.suppress!=null) showSupPop(d, ev); };
   });
   root.querySelectorAll('.hr-prevearn[data-pe]').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); openPrevEarnDetail(el.dataset.d, ev); };
