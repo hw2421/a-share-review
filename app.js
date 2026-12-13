@@ -3681,7 +3681,7 @@ function initModuleDates(){ MODS.forEach(buildDPick); }
 /* v99：模块介绍文字折叠——给标题加 has-intro，插 i 图标，点击展开/收起。
    幂等：innerHTML 被重绘覆盖掉 i 按钮后，重调用本函数会补回；open 状态保留在标题 class 上。 */
 function initInfoFolds(){
-  const sels='#page-market h3, #page-theme h3, #page-ladder h3, #page-decision h3, #page-decision h4.ep-h, #page-hist h3';
+  const sels='#page-market h3, #page-theme h3, #page-ladder h3, #page-decision h3, #page-decision h4.ep-h, #dec-hist-pane h3';
   document.querySelectorAll(sels).forEach(h=>{
     const sub = Array.prototype.find.call(h.children, c=>c.classList && c.classList.contains('sub'));
     if(!sub) return;
@@ -5653,7 +5653,10 @@ document.querySelector('#specpop .popx').onclick=()=>{ document.getElementById('
 
 /* ================= tabs ================= */
 function switchTab(t){
-  if(!document.getElementById('page-'+t)) t='market';   // v63：作战页等已删页签兜底
+  /* v171：投机总览已删；历史复盘已并入今日复盘子面板；今日复盘为首页 */
+  if(t==='spec') t='decision';
+  if(t==='hist'){ if(window.__decShowHist) window.__decShowHist(); t='decision'; }
+  if(!document.getElementById('page-'+t)) t='decision';   // v63/v171：已删页签兜底到今日复盘
   try{ sessionStorage.setItem('sd_tab', t); }catch(e){}   // v30：刷新重载后回到原页签
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+t));
@@ -5676,9 +5679,41 @@ function switchTab(t){
   if(tlist) tlist.scrollTop = 0;              // 题材按时间降序，最新在最上
   if(t==='ladder') renderLadder(LADDER_DATE);
   if(t==='decision') paintEarn();
-  if(t==='spec') try{ drawSpec(); }catch(e){ document.title='SPECDERR:'+e.message; }
-  if(t==='hist') renderHist();
   if(t==='market' && mktChart) setTimeout(()=>mktChart.resize(), 30);
+}
+/* v171：历史复盘作为今日复盘子模块，入口在标题栏 i 感叹号右侧 */
+function initDecisionHist(){
+  const pane = document.getElementById('dec-hist-pane');
+  const stagePane = document.getElementById('dec-stage-pane');
+  const sec = document.getElementById('page-hist');
+  if(pane && sec){
+    const card = sec.querySelector('.card');
+    if(card){ pane.appendChild(card); sec.parentNode.removeChild(sec); }
+  }
+  const toggle = document.getElementById('hist-toggle');
+  /* i 信息按钮由 initInfoFolds 稍后动态插入，故重排延后到 initInfoFolds 之后调用 */
+  window.__decReorderToggle = function(){
+    const h3 = toggle ? toggle.closest('h3') : null;
+    if(h3){
+      const info = h3.querySelector(':scope > .info-i');
+      if(info && info.nextSibling !== toggle) h3.insertBefore(toggle, info.nextSibling);
+    }
+  };
+  function show(hist){
+    if(toggle){
+      toggle.classList.toggle('on', hist);
+      toggle.innerHTML = hist ? '◂ 今日复盘' : '历史复盘 ▸';
+      toggle.title = hist ? '返回今日复盘' : '切换到历史复盘（赚钱效应股逐日归档）';
+    }
+    if(stagePane) stagePane.style.display = hist ? 'none' : '';
+    if(pane) pane.style.display = hist ? '' : 'none';
+    if(hist){ try{ renderHist(); }catch(e){} try{ renderHistStat && renderHistStat(); }catch(e){} }
+    else { try{ paintEarn(); }catch(e){} }
+    window.scrollTo(0,0);
+  }
+  if(toggle) toggle.onclick = ()=>show(pane && pane.style.display!=='none' ? false : true);
+  window.__decShowHist = ()=>show(true);
+  window.__decSetSub = (s)=>show(s==='hist');
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
@@ -5687,26 +5722,28 @@ window.__renderAll = function(){
   var _bs = document.getElementById('boot-splash');
   if(_bs) _bs.parentNode.removeChild(_bs);   // v135/v136：数据就绪，移除骨架屏
   renderHeader();
+  try{ initDecisionHist(); }catch(e){ document.title='HISTDOMERR:'+e.message; }  // v171：历史复盘并入今日复盘子面板
   try{ renderMarket(); }catch(e){ document.title='MKTERR:'+e.message; }
   try{ renderTheme(); }catch(e){ document.title='THMERR:'+e.message; }
   try{ renderLadder(); }catch(e){ document.title='LADERR:'+e.message; }
-  try{ renderSpec(); }catch(e){ document.title='SPECERR:'+e.message; }      // v162：投机总览线路图
   try{ initModuleDates(); }catch(e){ document.title='DPERR:'+e.message; }   // v71：各模块独立日期控件
   try{ renderHist(); }catch(e){ document.title='HISTERR:'+e.message; }      // v73：历史复盘
   try{ initInfoFolds(); }catch(e){ document.title='FOLDERR:'+e.message; }   // v99：模块介绍 i 折叠
+  try{ window.__decReorderToggle && window.__decReorderToggle(); }catch(e){}  // v171：切换按钮移到 i 右边
   const spHd=document.getElementById('sp-handover');
   if(spHd) spHd.onclick=e=>openHandover('space','全市场',e);
   try{ nrInit(); }catch(e){ document.title='NRERR:'+e.message; }
   let p = new URLSearchParams(location.search).get('tab');
   if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
-  if(p) switchTab(p);
+  if(p==='spec' || p==='hist') p='decision';   // v171：已删/已并入页签兜底
+  if(!p) p='decision';                          // v171：今日复盘为首页
+  switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
   window.__RENDERED = true;
   window.__redrawCharts = function(){
     try{ renderMarket(); }catch(e){}
     try{ renderTheme(); }catch(e){}
     try{ renderLadder(); }catch(e){}
-    try{ renderSpec(); }catch(e){}
     try{ renderHist(); }catch(e){}
     try{ renderHistStat && renderHistStat(); }catch(e){}
     if(p) switchTab(p);
