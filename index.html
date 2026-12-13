@@ -1418,6 +1418,13 @@
     background:none;color:var(--dim);font-size:11px;font-weight:800;cursor:pointer;
     margin-left:6px;vertical-align:middle;padding:0}
   .info-i:hover,.info-i.on{color:var(--gold);border-color:var(--gold);background:rgba(240,185,11,.1)}
+  /* v171 历史复盘切换按钮（标题栏 i 感叹号右侧） */
+  .hist-toggle{display:inline-flex;align-items:center;gap:2px;margin-left:6px;vertical-align:middle;
+    padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;
+    color:#ffe29a;border:1px solid rgba(255,210,74,.45);background:rgba(255,210,74,.10)}
+  .hist-toggle:hover{filter:brightness(1.25);border-color:#ffd24a}
+  .hist-toggle.on{background:#8a6a00;color:#fff;border-color:#ffd24a}
+  #dec-hist-pane>.card{margin-top:0}
   .has-intro > .sub{display:none}
   .has-intro.open > .sub{display:inline}
   /* 今日复盘子模块配色（底色 + 标题字体色） */
@@ -1542,12 +1549,10 @@
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
-      <button data-t="market" class="on">空间情绪</button>
+      <button data-t="market">空间情绪</button>
       <button data-t="theme">题材炒作</button>
       <button data-t="ladder">连板梯队</button>
-      <button data-t="decision">今日复盘</button>
-      <button data-t="spec">投机总览</button>
-      <button data-t="hist">历史复盘</button>
+      <button data-t="decision" class="on">今日复盘</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -1569,7 +1574,7 @@
 </div>
 
 <!-- ============ 空间情绪图 ============ -->
-<section class="page on" id="page-market">
+<section class="page" id="page-market">
   <div class="card">
     <div class="dpick" id="dp-market"></div>
     <div class="mkt-sticky" id="mkt-sticky">
@@ -1620,9 +1625,10 @@
   </div>
 </section>
 
-<section class="page" id="page-decision">
+<section class="page on" id="page-decision">
   <div class="card">
-    <h3>赚钱效应 <span id="dp-stg-decision"></span><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
+    <h3>赚钱效应 <span id="dp-stg-decision"></span><button class="hist-toggle" id="hist-toggle" type="button" title="切换到历史复盘（赚钱效应股逐日归档）">历史复盘 ▸</button><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
+    <div id="dec-stage-pane">
     <div class="ep-bar dbar">
       <div class="dbar-r">
         <span class="ep-lb">回看截止日</span>
@@ -1709,47 +1715,12 @@
         <div id="elrn-week-body"></div>
       </div>
     </div>
+    </div><!-- /#dec-stage-pane 今日复盘主体 -->
+    <div id="dec-hist-pane" style="display:none"></div>
   </div>
 </section>
 
-<!-- ============ 投机总览（v166：顶部全折叠 + 一屏无横向拖动表格 + 题材统一配色） ============ -->
-<section class="page" id="page-spec">
-  <div class="card">
-    <h3>投机总览 <span class="sub">每交易日一行 · 题材/赚钱效应股/助攻/领涨股同格内自动换行，一屏看完 · 题材按炒作页同题材底色着色 · 点行看明细</span></h3>
-    <details class="sp-topfold" id="sp-topfold">
-      <summary>筛选 / 图例 / 统计 / 情绪色带 / 口径说明 —— 点击展开</summary>
-      <div class="sp-topbody">
-        <details class="sp-help">
-          <summary>口径说明（市场情绪四阶段 · 题材板块阶段 · 赚钱效应股/助攻/领涨）—— 点击展开</summary>
-          <div class="sp-intro">
-            每个交易日显示一张「投机横截面」快照，同一行横向展示题材板块、赚钱效应股、赚钱助攻、领涨股。<br>
-            <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
-            <b>题材板块阶段</b>（同题材炒作页）：启动 / 加强 / 转弱 / 反复。<br>
-            <b>赚钱效应股</b>＝连续两日换手涨停且跳空高开（≥3板），按题材归类；<b>赚钱助攻</b>＝同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；<b>领涨股</b>＝连板段率先封板带动板块者（2026秒级首封、2025分钟级近似）。
-          </div>
-        </details>
-        <div class="sp-legend" id="sp-legend"></div>
-        <div class="sp-tools">
-          <span style="color:var(--dim);font-size:11px">年份</span>
-          <select id="sp-year"><option value="all">全部</option><option value="2026">2026</option><option value="2025">2025</option></select>
-          <span style="color:var(--dim);font-size:11px">阶段</span>
-          <select id="sp-stage"><option value="all">全部</option><option value="节点">节点</option><option value="补涨">补涨</option><option value="突破">突破</option><option value="主升">主升</option></select>
-          <span style="color:var(--dim);font-size:11px">含内容</span>
-          <select id="sp-ev">
-            <option value="all">全部交易日</option><option value="theme">有题材板块</option><option value="earn">有赚钱效应股</option>
-            <option value="aid">有赚钱助攻</option><option value="lead">有领涨股</option>
-          </select>
-          <button id="sp-reset">清除筛选</button>
-          <span id="sp-cnt" style="color:var(--dim);font-size:11px;margin-left:auto"></span>
-        </div>
-        <div class="sp-stat" id="sp-stat"></div>
-        <div class="sp-band" id="sp-band" title="顶部色带：每个交易日的市场情绪阶段，点击定位"></div>
-        <div class="sp-band-lb"><span id="sp-band-a">2025-01</span><span id="sp-band-b">2026-12</span></div>
-      </div>
-    </details>
-    <div class="sp-line" id="sp-line"></div>
-  </div>
-</section>
+<!-- 投机总览已删除（v171） -->
 
 <!-- ============ 历史复盘（v73：赚钱效应股断板跟踪 + 空间龙头叠加） ============ -->
 <section class="page" id="page-hist">
@@ -2086,16 +2057,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=170';  // 构建戳：回退到 v168 功能，版本戳 bump 到 170 以强制失效旧 CDN 缓存
+    var v='?v=171';  // 构建戳：今日复盘为首页 + 删投机总览 + 历史复盘作为子模块移入标题栏
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='b79b381a389b63670728f3ac6820be21dec8dc35';
+    var APIN='2fef354aeb73f763373a4abe8ea5cad573a1def6';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=170b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=171b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
