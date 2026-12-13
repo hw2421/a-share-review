@@ -5517,11 +5517,14 @@ function drawSpec(){
   document.getElementById('sp-cnt').textContent='显示 '+days.length+' / '+all.length+' 个交易日';
   document.getElementById('sp-band-a').textContent=all.length?fmtDate(all[0]):'';
   document.getElementById('sp-band-b').textContent=all.length?fmtDate(all[all.length-1]):'';
-  // 线路图节点
+  // v164 横向表格：顶部列标题 + 每交易日一行，四类内容横向排列
   const host=document.getElementById('sp-line');
-  if(!list.length){ host.innerHTML='<div class="sp-empty">当前筛选无交易日</div>'; return; }
+  if(!list.length){ host.innerHTML='<div class="sp-empty" style="padding:14px">当前筛选无交易日</div>'; return; }
   const WK=['日','一','二','三','四','五','六'];
-  host.innerHTML=list.map(d=>{
+  const head='<thead><tr>'+
+    '<th class="c1">交易日 · 情绪</th><th class="c2">题材板块</th><th class="c3">赚钱效应股</th>'+
+    '<th class="c4">赚钱助攻</th><th class="c5">领涨股</th></tr></thead>';
+  const rows=list.map(d=>{
     const o=S[d], st=o.stage||'', dotc=STAGE_SOLID[st]||'#2a3242';
     const stbg=STAGE_BG[st]||STAGE_BG[null], stfg=STAGE_TXT[st]||'#c7d0e0';
     const wk=WK[new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8)).getDay()];
@@ -5540,21 +5543,19 @@ function drawSpec(){
     const aidHtml=(o.aids||[]).map(a=>
       '<span class="sp-aid">'+escHtml(a.theme)+' <i>+'+a.n+'</i></span>').join('');
     const dash='<span class="sp-empty">—</span>';
-    let rows='<div class="sp-day-hd"><span class="dt">'+d.slice(0,4)+'-'+fmtDate(d)+'</span>'+
-      '<span class="wk">周'+wk+'</span>'+
-      '<span class="stg" style="background:'+stbg+';color:'+stfg+'">'+(st||'—')+'</span>'+
-      (o.spaceTop? '<span class="sp-top">空间 '+o.spaceTop+'板</span>':'')+
-      '<span class="ztc">涨停 '+(o.ztCount||'—')+'</span></div>';
-    rows+='<div class="sp-sec"><span class="sp-lb">题材板块</span><div class="sp-chips">'+(thTags||dash)+'</div></div>';
-    rows+='<div class="sp-sec"><span class="sp-lb">赚钱效应股</span><div class="sp-chips">'+(earnHtml||dash)+'</div></div>';
-    rows+='<div class="sp-sec"><span class="sp-lb">赚钱助攻</span><div class="sp-chips">'+(aidHtml||dash)+'</div></div>';
-    rows+='<div class="sp-sec"><span class="sp-lb">领涨股</span><div class="sp-chips">'+(leadHtml||dash)+'</div></div>';
-    return '<div class="sp-day sp-day-full" data-d="'+d+'" style="--dotc:'+dotc+'">'+rows+'</div>';
+    const cell=html=>'<td class="sp-cell"><div class="chips">'+(html||dash)+'</div></td>';
+    const dcell='<td class="sp-dcell" style="--dotc:'+dotc+'">'+
+      '<span class="dot"></span><span class="dt">'+d.slice(0,4)+'-'+fmtDate(d)+'</span><span class="wk">周'+wk+'</span>'+
+      '<div><span class="stg" style="background:'+stbg+';color:'+stfg+'">'+(st||'—')+'</span></div>'+
+      '<div class="meta">'+(o.spaceTop?'<span class="sp-top">空间 '+o.spaceTop+'板</span> · ':'')+
+      '涨停 '+(o.ztCount||'—')+'</div></td>';
+    return '<tr class="sp-row" data-d="'+d+'">'+dcell+cell(thTags)+cell(earnHtml)+cell(aidHtml)+cell(leadHtml)+'</tr>';
   }).join('');
-  host.querySelectorAll('.sp-day').forEach(el=>el.onclick=()=>openSpecPop(el.dataset.d));
+  host.innerHTML='<div class="sp-wrap"><table class="sp-tbl">'+head+'<tbody>'+rows+'</tbody></table></div>';
+  host.querySelectorAll('.sp-row').forEach(el=>el.onclick=()=>openSpecPop(el.dataset.d));
 }
 function specLocate(d){
-  let node=document.querySelector('.sp-day[data-d="'+d+'"]');
+  let node=document.querySelector('.sp-row[data-d="'+d+'"]');
   if(!node){
     document.getElementById('sp-year').value='all';
     document.getElementById('sp-stage').value='all';
