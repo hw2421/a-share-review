@@ -4231,3 +4231,11 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   - `app.js`：新增 `initDecisionHist()`——把 `#page-hist .card` 整体移入 `#dec-hist-pane` 并删除原 section（保留 `#hist-list` 等全部 id 与绑定），绑定标题栏切换按钮（显示时文字变「◂ 今日复盘」），切换时调 renderHist/renderHistStat 或 paintEarn；`__decReorderToggle()` 在 initInfoFolds 之后把切换按钮移到 i 感叹号右侧。`switchTab` 把 spec/hist 映射到 decision、兜底改 decision；`__renderAll` 移除 renderSpec 调用、先调 initDecisionHist 再 initInfoFolds、默认 `switchTab('decision')`；`initInfoFolds` 选择器 `#page-hist h3`→`#dec-hist-pane h3`。
   - renderSpec/drawSpec 等投机总览函数定义保留（不再调用，无副作用）。数据指纹未变 `bc5b3e65c38b`。
 - **验证**：本地 PASS 20 项——导航4项无spec/hist、首页=page-decision、page-spec已删、历史复盘card迁入子面板且page-hist移除、切换按钮在i感叹号右边(i@1<t@2)、默认显示今日复盘主体、点击切历史复盘显示1401条日期卡片且保留全部功能、再点返回、市场阶段跳空间情绪、0功能性JS错误。截图确认两状态视觉正确。
+
+## v172（2026-12-13）今日复盘导航置顶 + 连板梯队作为子模块（历史复盘前）
+- **需求**：用户「今日复盘移到导航条最左，连板梯队模块也移到今日复盘作为子模块，放在历史复盘前」。
+- **前端改造**：
+  - `index.html`：导航改为 3 项【今日复盘｜空间情绪｜题材炒作】，今日复盘最左且 on，删除连板梯队按钮；标题栏 i 右边新增 `#ladder-toggle`（连板梯队▸），位于 `#hist-toggle`（历史复盘▸）之前；今日复盘内新增 `#dec-ladder-pane`（在 `#dec-hist-pane` 前，默认隐藏）；版本戳 `171→172`（兜底172b）。
+  - `app.js`：`initDecisionHist()` 扩展为迁移连板梯队 card（`#page-ladder` → `#dec-ladder-pane`，保留 ld-* 日期控件 id 与已绑定事件）；切换逻辑改为三态 `show(sub)`：stage 今日复盘主体 / ladder 连板梯队 / hist 历史复盘，两个 toggle 互斥且当前项变「◂ 今日复盘」并返回；`__decReorderToggle()` 按 i→连板梯队→历史复盘 重排；新增 `window.__decShowLadder`，`switchTab` 把 ladder 映射为切 ladder 子面板；`initInfoFolds` 选择器更新为 `#dec-ladder-pane h3, #dec-hist-pane h3`。
+  - 数据指纹未变 `bc5b3e65c38b`。
+- **验证**：本地 PASS 26 项——导航3项今日复盘最左高亮、无ladder按钮、首页page-decision、历史/连板card均迁入子面板、按钮顺序 i(1)<lad(2)<hist(3)、三面板默认/切换状态、连板梯队有内容且按钮变返回、与历史复盘互斥切换、返回今日复盘、市场阶段跳空间情绪、0功能性JS错误。截图确认两状态视觉正确。
