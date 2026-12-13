@@ -4490,6 +4490,50 @@ const count2=x=>ewIsNum(x)?x:'—';
 const ewPct=(x,d=1)=>ewIsNum(x)?(x>0?'+':'')+x.toFixed(d)+'%':'—';
 
 /* ① 赚钱效应名单：个股（板位/缺口/当日状态） + 题材（当日梯队） */
+/* v168：今日复盘顶部独立模块——当日空间龙头 + 昨日赚钱效应股今表现。
+   数据源与历史复盘相同：空间龙头取 histReview.days[d].leader；昨日赚钱效应今表现取 earnToday[d]。
+   从历史复盘每日 header 移入，跟随「回看截止日」联动。 */
+function paintDTop(end){
+  const root = document.getElementById('dtop-root');
+  if(!root) return;
+  const R = window.REVIEW||{}, H = R.histReview||{}, days = H.days||{};
+  const y = days[end]||{};
+  const hint = document.getElementById('dtop-hint');
+  if(hint) hint.textContent = '回看截止日 '+fmtDate(end)+' · 点龙头看日K、点红盘率看个股明细';
+  let h = '<div class="dtop-bar">';
+  // 空间龙头
+  if(y.leader){
+    h += '<span class="hr-ld" data-c="'+y.leader.code+'" data-n="'+y.leader.name+'" data-d="'+end+'" '+
+      'title="当日空间龙头 · 点看日K">空间龙头 <b>'+leadName(y.leader.name, y.leader.code, end)+'</b> '+
+      y.leader.boards+'板 '+shapeTag(end, y.leader.code)+
+      (y.leader.gap!=null? (y.leader.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+'</span>';
+  } else {
+    h += '<span class="dtop-none">当日无空间龙头</span>';
+  }
+  h += '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span>';
+  h += '<span class="dtop-sep">｜</span>';
+  // 昨日赚钱效应股今表现
+  const PE = (R.earnToday||{})[end];
+  if(PE && PE.n){
+    h += '<span class="hr-prevearn" data-pe="1" data-d="'+end+'" '+
+      'title="点击查看明细：昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
+      ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(end)+'）个股·题材·涨跌幅，按题材分组">'+
+      '昨日赚钱效应股今表现 红盘率 <b class="'+((PE.redPct!=null?PE.redPct:0)>=50?'up':'dn')+'">'+
+      (PE.redPct!=null?PE.redPct:'—')+'%</b> · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
+      (PE.avg>0?'+':'')+PE.avg+'%</b> <i style="font-style:normal;opacity:.72;font-size:9.5px">▸明细</i></span>';
+  } else {
+    h += '<span class="dtop-none">昨日赚钱效应股今表现 —</span>';
+  }
+  h += '</div>';
+  root.innerHTML = h;
+  root.querySelectorAll('.hr-ld').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d); };
+  });
+  root.querySelectorAll('.hr-prevearn[data-pe]').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); openPrevEarnDetail(el.dataset.d, ev); };
+  });
+}
+
 function paintEarn(){
   const root = document.getElementById('es-root');
   if(!root) return;
@@ -4507,6 +4551,8 @@ function paintEarn(){
   if(rg) rg.textContent = fmtDate(start)+' ~ '+fmtDate(end)+(end!==last ? '（历史回看）' : '');
   /* v74：今日复盘显示市场阶段（点击跳空间情绪明细表） */
   paintDpStage('decision', end);
+  /* v168：顶部独立模块——当日空间龙头 + 昨日赚钱效应股今表现（从历史复盘移入，跟随回看截止日） */
+  paintDTop(end);
 
   const best = {};
   for(const e of evsAll){
@@ -4986,7 +5032,8 @@ function renderHist(){
       '题材归属与梯队一律以「题材炒作」数据为准——个股当日题材用题材炒作口径'+
       '（当日题材卡→当日梯队→全局题材归类，三级回退）反查后重新分组，与该页题材/梯队完全对齐；'+
       '个股一律正常显示（不再灰显）· 仅展示当日涨停达标的赚钱效应股，<b>不再展示断板后的跟踪情况</b> · '+
-      '每只个股标注涨停形态（六色徽标：一字/地天/赚钱/普通/长腿/低开，赚T已并入赚钱）+ 缺口/长腿标；叠加当日空间龙头辅助判断。',
+      '每只个股标注涨停形态（六色徽标：一字/地天/赚钱/普通/长腿/低开，赚T已并入赚钱）+ 缺口/长腿标。'+
+      '「空间龙头」与「昨日赚钱效应股今表现」已移至<b style="color:#ffe29a">今日复盘</b>顶部模块，按回看截止日联动。',
       '模块介绍');
     intro.dataset.done = '1';
   }
@@ -5006,30 +5053,11 @@ function renderHist(){
   let h = '';
   ds.forEach(d=>{
     const y = days[d] || {};
-    /* v147：昨日(t-1)赚钱效应个股在今日 d 的表现（逐日，非历史全量）。
-       口径=今日复盘「赚钱效应在哪」个股（连板 b≥2 + 缺口 + 非一字），非赚钱龙头。
-       数据 earnToday[d] 由后端按全量日K预计算，近25日与前端 dayZT+gapMap 完全同源。 */
-    const PE = (R.earnToday||{})[d];
-    const peHtml = PE && PE.n
-      ? '<span class="hr-prevearn" data-pe="1" data-d="'+d+'" data-prev="'+(PE.prev||'')+'" '+
-        'title="点击查看明细：昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
-        ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(d)+'）个股·题材·涨跌幅，按题材分组（组内个股多者优先）、同题材按昨日连板高度降序">'+
-        '昨日赚钱效应股今表现 红盘率 <b class="'+((PE.redPct!=null?PE.redPct:0)>=50?'up':'dn')+'">'+
-        (PE.redPct!=null?PE.redPct:'—')+'%</b> · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
-        (PE.avg>0?'+':'')+PE.avg+'%</b> <i style="font-style:normal;opacity:.72;font-size:9.5px">▸明细</i></span>'
-      : '';
+    /* v168：空间龙头 / 昨日赚钱效应股今表现已移至今日复盘顶部独立模块，历史复盘不再显示 */
     const stg = y.stage
       ? '<span class="hr-stg" style="background:'+(STAGE_SOLID[y.stage]||'#78849a')+'22;'+
         'border:1px solid '+(STAGE_SOLID[y.stage]||'#78849a')+'66;color:'+(STAGE_SOLID[y.stage]||'#78849a')+
         '" title="当日市场阶段（空间龙头四阶段）· 点击跳空间情绪明细表">'+y.stage+'</span>' : '';
-    const ld = y.leader
-      ? '<span class="hr-ld" data-c="'+y.leader.code+'" data-n="'+y.leader.name+'" data-d="'+d+'" '+
-        'title="当日空间龙头 · 点看日K">空间龙头 <b>'+leadName(y.leader.name, y.leader.code, d)+'</b> '+y.leader.boards+
-        '板 '+shapeTag(d, y.leader.code)+
-        (y.leader.gap!=null? (y.leader.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+'</span>'
-      : '<span class="hr-top">当日无空间龙头</span>';
-    /* v89：不再展示断板情况——移除「上断板空间龙头」栏 */
-    const pb = '';
     /* v112：股池与今日复盘同源（eventsAll）；题材归属仍以题材炒作数据为准——themeOf() 三级反查
        （themeDetail 当日个股 → ladderFull 梯队 → 全局 stockTheme），与该页题材/梯队完全对齐。
        不再设「题材须入链」门槛（今日复盘 paintEarn 对 eventsAll 无此门槛，须保持一致）。
@@ -5067,18 +5095,15 @@ function renderHist(){
     const ths = thRows.length ? thRows.join('') : '<div class="hr-trow"><span class="hr-th" style="border-style:dashed">—</span>'+
         '<span style="color:'+C.dim2+';font-size:11px;padding:3px 0">无有题材效应的赚钱效应股</span></div>';
     h += '<div class="hr-day" data-d="'+d+'"><div class="hr-hd"><span class="hr-date">'+fmtDate(d)+'</span>'+stg+
-      '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span>'+ld+peHtml+'</div>'+
+      '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span></div>'+
       '<div class="hr-ths">'+ths+'</div></div>';
   });
   root.innerHTML = h;
-  root.querySelectorAll('.hr-stk,.hr-ld').forEach(el=>{
+  root.querySelectorAll('.hr-stk').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation();
       if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d); };
   });
-  /* v155：昨日赚钱效应股今表现 → 点击查看个股明细浮层 */
-  root.querySelectorAll('.hr-prevearn[data-pe]').forEach(el=>{
-    el.onclick = ev=>{ ev.stopPropagation(); openPrevEarnDetail(el.dataset.d, ev); };
-  });
+  /* v168：昨日赚钱效应股今表现浮层已移至今日复盘顶部模块，历史复盘不再绑定 */
   root.querySelectorAll('.hr-th').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); openLadPop(el.dataset.th, el.dataset.d, ev); };
   });
