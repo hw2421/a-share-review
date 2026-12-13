@@ -3681,7 +3681,7 @@ function initModuleDates(){ MODS.forEach(buildDPick); }
 /* v99：模块介绍文字折叠——给标题加 has-intro，插 i 图标，点击展开/收起。
    幂等：innerHTML 被重绘覆盖掉 i 按钮后，重调用本函数会补回；open 状态保留在标题 class 上。 */
 function initInfoFolds(){
-  const sels='#page-market h3, #page-theme h3, #page-ladder h3, #page-decision h3, #page-decision h4.ep-h, #dec-hist-pane h3';
+  const sels='#page-market h3, #page-theme h3, #page-decision h3, #page-decision h4.ep-h, #dec-ladder-pane h3, #dec-hist-pane h3';
   document.querySelectorAll(sels).forEach(h=>{
     const sub = Array.prototype.find.call(h.children, c=>c.classList && c.classList.contains('sub'));
     if(!sub) return;
@@ -5653,9 +5653,10 @@ document.querySelector('#specpop .popx').onclick=()=>{ document.getElementById('
 
 /* ================= tabs ================= */
 function switchTab(t){
-  /* v171：投机总览已删；历史复盘已并入今日复盘子面板；今日复盘为首页 */
+  /* v171/v172：投机总览已删；历史复盘、连板梯队已并入今日复盘子面板；今日复盘为首页 */
   if(t==='spec') t='decision';
   if(t==='hist'){ if(window.__decShowHist) window.__decShowHist(); t='decision'; }
+  if(t==='ladder'){ if(window.__decShowLadder) window.__decShowLadder(); t='decision'; }
   if(!document.getElementById('page-'+t)) t='decision';   // v63/v171：已删页签兜底到今日复盘
   try{ sessionStorage.setItem('sd_tab', t); }catch(e){}   // v30：刷新重载后回到原页签
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -5677,43 +5678,72 @@ function switchTab(t){
   document.body.scrollTop = 0;
   const tlist = document.getElementById('theme-list');
   if(tlist) tlist.scrollTop = 0;              // 题材按时间降序，最新在最上
-  if(t==='ladder') renderLadder(LADDER_DATE);
   if(t==='decision') paintEarn();
   if(t==='market' && mktChart) setTimeout(()=>mktChart.resize(), 30);
 }
-/* v171：历史复盘作为今日复盘子模块，入口在标题栏 i 感叹号右侧 */
+/* v172：历史复盘 + 连板梯队作为今日复盘子模块，入口在标题栏 i 感叹号右侧（连板梯队在前） */
 function initDecisionHist(){
-  const pane = document.getElementById('dec-hist-pane');
   const stagePane = document.getElementById('dec-stage-pane');
-  const sec = document.getElementById('page-hist');
-  if(pane && sec){
-    const card = sec.querySelector('.card');
-    if(card){ pane.appendChild(card); sec.parentNode.removeChild(sec); }
+  const histPane = document.getElementById('dec-hist-pane');
+  const ladPane = document.getElementById('dec-ladder-pane');
+  /* 迁移历史复盘 card */
+  const histSec = document.getElementById('page-hist');
+  if(histPane && histSec){
+    const card = histSec.querySelector('.card');
+    if(card){ histPane.appendChild(card); histSec.parentNode.removeChild(histSec); }
   }
-  const toggle = document.getElementById('hist-toggle');
-  /* i 信息按钮由 initInfoFolds 稍后动态插入，故重排延后到 initInfoFolds 之后调用 */
+  /* 迁移连板梯队 card（保留 ld-* 日期控件 id 与已绑定事件） */
+  const ladSec = document.getElementById('page-ladder');
+  if(ladPane && ladSec){
+    const card = ladSec.querySelector('.card');
+    if(card){ ladPane.appendChild(card); ladSec.parentNode.removeChild(ladSec); }
+  }
+  const histToggle = document.getElementById('hist-toggle');
+  const ladToggle = document.getElementById('ladder-toggle');
+  /* i 信息按钮由 initInfoFolds 稍后动态插入，重排延后：i → 连板梯队 → 历史复盘 */
   window.__decReorderToggle = function(){
-    const h3 = toggle ? toggle.closest('h3') : null;
-    if(h3){
-      const info = h3.querySelector(':scope > .info-i');
-      if(info && info.nextSibling !== toggle) h3.insertBefore(toggle, info.nextSibling);
+    const h3 = histToggle ? histToggle.closest('h3') : null;
+    if(!h3) return;
+    const info = h3.querySelector(':scope > .info-i');
+    const anchor = info ? info.nextSibling : null;
+    if(anchor){
+      /* 按 i → 连板梯队 → 历史复盘 顺序插入 */
+      if(ladToggle && ladToggle !== anchor) h3.insertBefore(ladToggle, anchor);
+      if(histToggle){
+        const ref = ladToggle ? ladToggle.nextSibling : anchor;
+        if(histToggle !== ref) h3.insertBefore(histToggle, ref);
+      }
     }
   };
-  function show(hist){
-    if(toggle){
-      toggle.classList.toggle('on', hist);
-      toggle.innerHTML = hist ? '◂ 今日复盘' : '历史复盘 ▸';
-      toggle.title = hist ? '返回今日复盘' : '切换到历史复盘（赚钱效应股逐日归档）';
+  /* 三态切换：stage（今日复盘主体） / ladder（连板梯队） / hist（历史复盘） */
+  let cur = 'stage';
+  function show(sub){
+    cur = sub;
+    const isHist = sub==='hist', isLad = sub==='ladder';
+    if(histToggle){
+      histToggle.classList.toggle('on', isHist);
+      histToggle.innerHTML = isHist ? '◂ 今日复盘' : '历史复盘 ▸';
+      histToggle.title = isHist ? '返回今日复盘' : '切换到历史复盘（赚钱效应股逐日归档）';
     }
-    if(stagePane) stagePane.style.display = hist ? 'none' : '';
-    if(pane) pane.style.display = hist ? '' : 'none';
-    if(hist){ try{ renderHist(); }catch(e){} try{ renderHistStat && renderHistStat(); }catch(e){} }
+    if(ladToggle){
+      ladToggle.classList.toggle('on', isLad);
+      ladToggle.innerHTML = isLad ? '◂ 今日复盘' : '连板梯队 ▸';
+      ladToggle.title = isLad ? '返回今日复盘' : '切换到连板梯队（当日连板个股 + 题材穿透）';
+    }
+    if(stagePane) stagePane.style.display = (sub==='stage') ? '' : 'none';
+    if(ladPane) ladPane.style.display = isLad ? '' : 'none';
+    if(histPane) histPane.style.display = isHist ? '' : 'none';
+    if(isHist){ try{ renderHist(); }catch(e){} try{ renderHistStat && renderHistStat(); }catch(e){} }
+    else if(isLad){ try{ renderLadder(LADDER_DATE); }catch(e){} }
     else { try{ paintEarn(); }catch(e){} }
     window.scrollTo(0,0);
   }
-  if(toggle) toggle.onclick = ()=>show(pane && pane.style.display!=='none' ? false : true);
-  window.__decShowHist = ()=>show(true);
-  window.__decSetSub = (s)=>show(s==='hist');
+  function toggleTo(sub){ show(cur===sub ? 'stage' : sub); }
+  if(histToggle) histToggle.onclick = ()=>toggleTo('hist');
+  if(ladToggle) ladToggle.onclick = ()=>toggleTo('ladder');
+  window.__decShowHist = ()=>show('hist');
+  window.__decShowLadder = ()=>show('ladder');
+  window.__decSetSub = (s)=>show(s);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
@@ -5735,7 +5765,7 @@ window.__renderAll = function(){
   try{ nrInit(); }catch(e){ document.title='NRERR:'+e.message; }
   let p = new URLSearchParams(location.search).get('tab');
   if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
-  if(p==='spec' || p==='hist') p='decision';   // v171：已删/已并入页签兜底
+  if(p==='spec' || p==='hist' || p==='ladder') p='decision';   // v171/v172：已删/已并入页签兜底
   if(!p) p='decision';                          // v171：今日复盘为首页
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
