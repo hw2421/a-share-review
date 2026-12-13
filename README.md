@@ -4223,3 +4223,11 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
 - **做法**：从 v168 最终状态 commit `754f75d1c8db9a9dcdd7a73a9f92377fea6c737d` 精确恢复 `app.js`（blob `d6ea2816`）、`index.html`（blob `43136cbf`）原字节，git hash 校验一致。功能恢复为：6 项顶级导航（空间情绪/题材炒作/连板梯队/今日复盘/投机总览/历史复盘）、首页=空间情绪、历史复盘与连板梯队为独立页、无今日复盘子标签、无市场空间压制；今日复盘顶部保留「当日空间龙头+昨日赚钱效应今表现」模块（v168 能力）。
 - **版本戳**：`168→170`（内容即 v168，bump 到 170 仅为强制失效 CDN 上残留的 v169 文件，避免抢跑）。APIN 更新为含恢复版 app.js 的新 commit。数据指纹未变 `bc5b3e65c38b`。
 - **验证**：本地 PASS——6 项导航、首页空间情绪、历史复盘/连板梯队独立页可切换、无 dec-subtabs/hr-suppress、顶部模块两项与日期联动、明细浮层、0 功能性 JS 错误；app.js/index.html blob sha 与 v168 commit 完全一致。
+
+## v171（2026-12-13）今日复盘为首页 + 删投机总览 + 历史复盘作为子模块移入
+- **需求**：用户「今日复盘作为首页，投机总览模块删掉，历史复盘作为子模块移动到今日复盘模块里（把导航条的历史复盘移进去保留功能），放在市场阶段旁的感叹号右边」。「感叹号」确认为标题栏 `i` 信息按钮。
+- **前端改造**：
+  - `index.html`：导航删除「投机总览」「历史复盘」两项，保留空间情绪/题材炒作/连板梯队/今日复盘（今日复盘 on）；删除整个 `#page-spec` section；`#page-market` 去 on、`#page-decision` 加 on（首页）；标题栏 `#dp-stg-decision` 后加 `<button id="hist-toggle">历史复盘▸</button>`；今日复盘主体包进 `#dec-stage-pane`，其后加 `#dec-hist-pane`（默认隐藏）；新增 `.hist-toggle` 样式。版本戳 `170→171`（兜底171b）。
+  - `app.js`：新增 `initDecisionHist()`——把 `#page-hist .card` 整体移入 `#dec-hist-pane` 并删除原 section（保留 `#hist-list` 等全部 id 与绑定），绑定标题栏切换按钮（显示时文字变「◂ 今日复盘」），切换时调 renderHist/renderHistStat 或 paintEarn；`__decReorderToggle()` 在 initInfoFolds 之后把切换按钮移到 i 感叹号右侧。`switchTab` 把 spec/hist 映射到 decision、兜底改 decision；`__renderAll` 移除 renderSpec 调用、先调 initDecisionHist 再 initInfoFolds、默认 `switchTab('decision')`；`initInfoFolds` 选择器 `#page-hist h3`→`#dec-hist-pane h3`。
+  - renderSpec/drawSpec 等投机总览函数定义保留（不再调用，无副作用）。数据指纹未变 `bc5b3e65c38b`。
+- **验证**：本地 PASS 20 项——导航4项无spec/hist、首页=page-decision、page-spec已删、历史复盘card迁入子面板且page-hist移除、切换按钮在i感叹号右边(i@1<t@2)、默认显示今日复盘主体、点击切历史复盘显示1401条日期卡片且保留全部功能、再点返回、市场阶段跳空间情绪、0功能性JS错误。截图确认两状态视觉正确。
