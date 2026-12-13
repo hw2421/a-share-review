@@ -144,8 +144,16 @@
   .mtable td.sup-cell:hover{background:rgba(240,185,11,.10)}
   /* ===== v162 投机总览·市场线路图 ===== */
   #page-spec{padding:0 4px}
-  /* v165 口径说明折叠：默认收起，只占一行 */
-  .sp-help{margin:2px 2px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card2)}
+  /* v166 顶部内容全部折叠：说明/图例/筛选/统计/色带一键收起，明细表顶到最上 */
+  .sp-topfold{margin:2px 2px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card2)}
+  .sp-topfold summary{cursor:pointer;list-style:none;padding:5px 10px;color:#ffb3d9;
+            font-size:10.5px;font-weight:700;line-height:1.4;user-select:none}
+  .sp-topfold summary::-webkit-details-marker{display:none}
+  .sp-topfold summary:before{content:'▸ ';color:#ff6eb4;font-weight:800}
+  .sp-topfold[open] summary:before{content:'▾ '}
+  .sp-topfold summary:hover{color:var(--text)}
+  .sp-topbody{padding:2px 8px 7px}
+  .sp-help{margin:2px 0 7px;border:1px solid var(--line);border-radius:7px;background:var(--card2)}
   .sp-help summary{cursor:pointer;list-style:none;padding:4px 10px;color:var(--dim);
             font-size:10.5px;line-height:1.4;user-select:none}
   .sp-help summary::-webkit-details-marker{display:none}
@@ -173,20 +181,20 @@
   .sp-band i{flex:1 1 0;min-width:1px;cursor:pointer;transition:transform .1s}
   .sp-band i:hover{transform:scaleY(1.6);z-index:2;position:relative}
   .sp-band-lb{display:flex;justify-content:space-between;color:var(--dim2);font-size:9.5px;
-              margin:0 2px 12px}
-  /* v165 紧凑横向表格：小字体 + 窄行高 + 允许换行，一屏显示更多交易日 */
-  .sp-wrap{margin:0 2px;overflow-x:auto;border:1px solid var(--line);border-radius:6px}
-  .sp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;min-width:900px}
-  .sp-tbl th,.sp-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 6px;vertical-align:top;line-height:1.35}
+              margin:0 2px 4px}
+  /* v166 一屏表格：无固定最小宽度、不横向拖动；每格内条目自动换行 */
+  .sp-wrap{margin:0 2px;border:1px solid var(--line);border-radius:6px}
+  .sp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .sp-tbl th,.sp-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 5px;vertical-align:top;line-height:1.4}
   .sp-tbl th:last-child,.sp-tbl td:last-child{border-right:none}
   .sp-tbl thead th{position:sticky;top:0;z-index:3;background:#1b2437;color:var(--text);
           font-size:10px;font-weight:800;text-align:left;white-space:nowrap;
           box-shadow:0 2px 6px rgba(0,0,0,.3)}
-  .sp-tbl thead th.c1{width:132px}
-  .sp-tbl thead th.c2{width:32%}
-  .sp-tbl thead th.c3{width:23%}
-  .sp-tbl thead th.c4{width:18%}
-  .sp-tbl thead th.c5{width:19%}
+  .sp-tbl thead th.c1{width:10%}
+  .sp-tbl thead th.c2{width:27%}
+  .sp-tbl thead th.c3{width:22%}
+  .sp-tbl thead th.c4{width:19%}
+  .sp-tbl thead th.c5{width:22%}
   .sp-tbl tbody tr{background:var(--card);transition:background .12s;cursor:pointer}
   .sp-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
   .sp-tbl tbody tr:hover{background:rgba(255,110,180,.08)}
@@ -195,22 +203,26 @@
   .sp-dcell .wk{color:var(--dim2);font-size:9px;margin-left:2px}
   .sp-dcell .stg{padding:0 5px;border-radius:8px;font-size:9px;font-weight:800;white-space:nowrap;margin-left:3px}
   .sp-dcell .sp-top{color:var(--gold);font-size:9px;font-weight:700}
-  .sp-dcell .meta{color:var(--dim2);font-size:9px;margin-top:2px;white-space:nowrap}
+  .sp-dcell .meta{color:var(--dim2);font-size:9px;margin-top:2px}
   .sp-dcell .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dotc,#888);
           box-shadow:0 0 0 1px var(--dotc,#888);margin-right:3px;vertical-align:middle}
   .sp-cell .chips{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
   .sp-empty{color:var(--dim2);font-size:9.5px}
-  .sp-th{font-size:9.5px;border:1px solid;border-radius:3px;padding:0 4px;background:rgba(255,255,255,.03);
-         font-weight:700;white-space:nowrap}
-  .sp-th i{font-style:normal;font-size:8px;opacity:.85}
-  .sp-earn{font-size:9.5px;border:1px solid rgba(240,185,11,.4);border-radius:3px;padding:0 4px;
-           color:#ffd24a;background:rgba(240,185,11,.08);white-space:nowrap}
+  /* 题材名按题材炒作同题材底色着色：同题材同色，整块可换行 */
+  .sp-th{font-size:9.5px;border:1px solid var(--tc,#78849a);border-left-width:3px;border-radius:3px;
+         padding:1px 4px;background:rgba(255,255,255,.03);max-width:100%;white-space:normal;line-height:1.35}
+  .sp-th b{font-weight:800;color:var(--tc,#9aa6b8)}
+  .sp-th em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums;margin-left:3px}
+  .sp-th i{font-style:normal;font-size:8px;opacity:.9;margin-left:3px}
+  .sp-earn{font-size:9.5px;border:1px solid var(--tc,rgba(240,185,11,.4));border-radius:3px;padding:0 4px;
+           color:var(--tc,#ffd24a);background:rgba(240,185,11,.06);white-space:normal;max-width:100%}
   .sp-earn b{font-variant-numeric:tabular-nums;margin-left:1px}
+  .sp-earn i{font-style:normal;color:var(--dim2);font-size:8px;margin-left:2px}
   .sp-lead{font-size:9.5px;border:1px solid rgba(245,69,92,.45);border-radius:3px;padding:0 4px;
-           color:#ff8fa8;background:rgba(245,69,92,.10);white-space:nowrap}
-  .sp-lead i{font-style:normal;font-size:8px;color:#ffb0c0;margin-left:2px}
-  .sp-aid{font-size:9.5px;border:1px solid rgba(255,110,180,.45);border-radius:3px;padding:0 4px;
-          color:#ffb3d9;background:rgba(255,110,180,.10);white-space:nowrap}
+           color:var(--tc,#ff8fa8);background:rgba(245,69,92,.10);white-space:normal;max-width:100%}
+  .sp-lead i{font-style:normal;font-size:8px;opacity:.9;margin-left:2px}
+  .sp-aid{font-size:9.5px;border:1px solid var(--tc,rgba(255,110,180,.45));border-radius:3px;padding:0 4px;
+          color:var(--tc,#ffb3d9);background:rgba(255,110,180,.08);white-space:normal;max-width:100%}
   .sp-aid i{font-style:normal;font-size:8px;opacity:.85;margin-left:2px}
   /* 当日事件明细浮层 */
   #specpop{position:fixed;z-index:96;background:#141c2e;border:1px solid #ff6eb4;
@@ -1686,36 +1698,41 @@
   </div>
 </section>
 
-<!-- ============ 投机总览（v164：横向表格——四列标题 + 每交易日一行横排内容） ============ -->
+<!-- ============ 投机总览（v166：顶部全折叠 + 一屏无横向拖动表格 + 题材统一配色） ============ -->
 <section class="page" id="page-spec">
   <div class="card">
-    <h3>投机总览 <span class="sub">横向表格：每个交易日一行 · 顶部四列标题（题材板块 / 赚钱效应股 / 赚钱助攻 / 领涨股）· 市场情绪阶段着色（2025—2026）· 点行看明细</span></h3>
-    <details class="sp-help">
-      <summary>口径说明（市场情绪四阶段 · 题材板块阶段 · 赚钱效应股/助攻/领涨）—— 点击展开</summary>
-      <div class="sp-intro">
-        每个交易日显示一张「投机横截面」快照，同一行横向展示题材板块、赚钱效应股、赚钱助攻、领涨股。<br>
-        <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
-        <b>题材板块阶段</b>（同题材炒作页）：启动 / 加强 / 转弱 / 反复。<br>
-        <b>赚钱效应股</b>＝连续两日换手涨停且跳空高开（≥3板），按题材归类；<b>赚钱助攻</b>＝同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；<b>领涨股</b>＝连板段率先封板带动板块者（2026秒级首封、2025分钟级近似）。
+    <h3>投机总览 <span class="sub">每交易日一行 · 题材/赚钱效应股/助攻/领涨股同格内自动换行，一屏看完 · 题材按炒作页同题材底色着色 · 点行看明细</span></h3>
+    <details class="sp-topfold" id="sp-topfold">
+      <summary>筛选 / 图例 / 统计 / 情绪色带 / 口径说明 —— 点击展开</summary>
+      <div class="sp-topbody">
+        <details class="sp-help">
+          <summary>口径说明（市场情绪四阶段 · 题材板块阶段 · 赚钱效应股/助攻/领涨）—— 点击展开</summary>
+          <div class="sp-intro">
+            每个交易日显示一张「投机横截面」快照，同一行横向展示题材板块、赚钱效应股、赚钱助攻、领涨股。<br>
+            <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
+            <b>题材板块阶段</b>（同题材炒作页）：启动 / 加强 / 转弱 / 反复。<br>
+            <b>赚钱效应股</b>＝连续两日换手涨停且跳空高开（≥3板），按题材归类；<b>赚钱助攻</b>＝同题材≥2只赚钱效应股（最高板为龙头，其余助攻）；<b>领涨股</b>＝连板段率先封板带动板块者（2026秒级首封、2025分钟级近似）。
+          </div>
+        </details>
+        <div class="sp-legend" id="sp-legend"></div>
+        <div class="sp-tools">
+          <span style="color:var(--dim);font-size:11px">年份</span>
+          <select id="sp-year"><option value="all">全部</option><option value="2026">2026</option><option value="2025">2025</option></select>
+          <span style="color:var(--dim);font-size:11px">阶段</span>
+          <select id="sp-stage"><option value="all">全部</option><option value="节点">节点</option><option value="补涨">补涨</option><option value="突破">突破</option><option value="主升">主升</option></select>
+          <span style="color:var(--dim);font-size:11px">含内容</span>
+          <select id="sp-ev">
+            <option value="all">全部交易日</option><option value="theme">有题材板块</option><option value="earn">有赚钱效应股</option>
+            <option value="aid">有赚钱助攻</option><option value="lead">有领涨股</option>
+          </select>
+          <button id="sp-reset">清除筛选</button>
+          <span id="sp-cnt" style="color:var(--dim);font-size:11px;margin-left:auto"></span>
+        </div>
+        <div class="sp-stat" id="sp-stat"></div>
+        <div class="sp-band" id="sp-band" title="顶部色带：每个交易日的市场情绪阶段，点击定位"></div>
+        <div class="sp-band-lb"><span id="sp-band-a">2025-01</span><span id="sp-band-b">2026-12</span></div>
       </div>
     </details>
-    <div class="sp-legend" id="sp-legend"></div>
-    <div class="sp-tools">
-      <span style="color:var(--dim);font-size:11px">年份</span>
-      <select id="sp-year"><option value="all">全部</option><option value="2026">2026</option><option value="2025">2025</option></select>
-      <span style="color:var(--dim);font-size:11px">阶段</span>
-      <select id="sp-stage"><option value="all">全部</option><option value="节点">节点</option><option value="补涨">补涨</option><option value="突破">突破</option><option value="主升">主升</option></select>
-      <span style="color:var(--dim);font-size:11px">含内容</span>
-      <select id="sp-ev">
-        <option value="all">全部交易日</option><option value="theme">有题材板块</option><option value="earn">有赚钱效应股</option>
-        <option value="aid">有赚钱助攻</option><option value="lead">有领涨股</option>
-      </select>
-      <button id="sp-reset">清除筛选</button>
-      <span id="sp-cnt" style="color:var(--dim);font-size:11px;margin-left:auto"></span>
-    </div>
-    <div class="sp-stat" id="sp-stat"></div>
-    <div class="sp-band" id="sp-band" title="顶部色带：每个交易日的市场情绪阶段，点击定位"></div>
-    <div class="sp-band-lb"><span id="sp-band-a">2025-01</span><span id="sp-band-b">2026-12</span></div>
     <div class="sp-line" id="sp-line"></div>
   </div>
 </section>
@@ -2055,16 +2072,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=165';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=166';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='9956a7509c0fc7cb4ce810ecbb011636c5e0a077';
+    var APIN='450643284207b22744c1a8599ba5386be1c2dd5e';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=165b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=166b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
