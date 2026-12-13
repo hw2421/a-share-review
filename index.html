@@ -182,19 +182,20 @@
   .sp-band i:hover{transform:scaleY(1.6);z-index:2;position:relative}
   .sp-band-lb{display:flex;justify-content:space-between;color:var(--dim2);font-size:9.5px;
               margin:0 2px 4px}
-  /* v166 一屏表格：无固定最小宽度、不横向拖动；每格内条目自动换行 */
+  /* v167 一屏表格：无固定最小宽度、不横向拖动；每格内条目自动换行 */
   .sp-wrap{margin:0 2px;border:1px solid var(--line);border-radius:6px}
   .sp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
   .sp-tbl th,.sp-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:3px 5px;vertical-align:top;line-height:1.4}
   .sp-tbl th:last-child,.sp-tbl td:last-child{border-right:none}
-  .sp-tbl thead th{position:sticky;top:0;z-index:3;background:#1b2437;color:var(--text);
+  /* v167 表头固定：贴在站点 header 下沿（--hdr 由运行时测量写入） */
+  .sp-tbl thead th{position:sticky;top:var(--hdr,58px);z-index:40;background:#1b2437;color:var(--text);
           font-size:10px;font-weight:800;text-align:left;white-space:nowrap;
-          box-shadow:0 2px 6px rgba(0,0,0,.3)}
-  .sp-tbl thead th.c1{width:10%}
-  .sp-tbl thead th.c2{width:27%}
-  .sp-tbl thead th.c3{width:22%}
-  .sp-tbl thead th.c4{width:19%}
-  .sp-tbl thead th.c5{width:22%}
+          box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .sp-tbl thead th.c1{width:15%}
+  .sp-tbl thead th.c2{width:26%}
+  .sp-tbl thead th.c3{width:21%}
+  .sp-tbl thead th.c4{width:18%}
+  .sp-tbl thead th.c5{width:20%}
   .sp-tbl tbody tr{background:var(--card);transition:background .12s;cursor:pointer}
   .sp-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
   .sp-tbl tbody tr:hover{background:rgba(255,110,180,.08)}
@@ -208,12 +209,15 @@
           box-shadow:0 0 0 1px var(--dotc,#888);margin-right:3px;vertical-align:middle}
   .sp-cell .chips{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
   .sp-empty{color:var(--dim2);font-size:9.5px}
-  /* 题材名按题材炒作同题材底色着色：同题材同色，整块可换行 */
-  .sp-th{font-size:9.5px;border:1px solid var(--tc,#78849a);border-left-width:3px;border-radius:3px;
+  /* 题材名按题材炒作同题材底色着色：同题材同色；题材-涨停数-阶段一行，梯队换行 */
+  .sp-th{display:inline-flex;flex-direction:column;gap:1px;font-size:9.5px;
+         border:1px solid var(--tc,#78849a);border-left-width:3px;border-radius:3px;
          padding:1px 4px;background:rgba(255,255,255,.03);max-width:100%;white-space:normal;line-height:1.35}
+  .sp-th .l1{white-space:nowrap}
   .sp-th b{font-weight:800;color:var(--tc,#9aa6b8)}
   .sp-th em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums;margin-left:3px}
   .sp-th i{font-style:normal;font-size:8px;opacity:.9;margin-left:3px}
+  .sp-th .sp-ladder{font-size:8px;opacity:.9;letter-spacing:.3px}
   .sp-earn{font-size:9.5px;border:1px solid var(--tc,rgba(240,185,11,.4));border-radius:3px;padding:0 4px;
            color:var(--tc,#ffd24a);background:rgba(240,185,11,.06);white-space:normal;max-width:100%}
   .sp-earn b{font-variant-numeric:tabular-nums;margin-left:1px}
@@ -2072,16 +2076,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=166';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=167';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='450643284207b22744c1a8599ba5386be1c2dd5e';
+    var APIN='356b81a512e53afc5b08416d2e6ca65d803f0e35';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=166b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=167b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
