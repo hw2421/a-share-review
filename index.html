@@ -167,38 +167,32 @@
   .sp-band i:hover{transform:scaleY(1.6);z-index:2;position:relative}
   .sp-band-lb{display:flex;justify-content:space-between;color:var(--dim2);font-size:9.5px;
               margin:0 2px 12px}
-  /* 线路图主线：每日一个节点 */
-  .sp-line{position:relative;padding-left:16px;margin:0 2px}
-  .sp-line:before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;
-                  background:linear-gradient(180deg,#ff6eb4,#3d8bff,#2ebd85);border-radius:2px;opacity:.5}
-  .sp-day{position:relative;margin-bottom:7px;background:var(--card);border:1px solid var(--line);
-          border-radius:8px;padding:6px 10px;cursor:pointer;transition:border-color .12s}
-  .sp-day:hover{border-color:#ff6eb4}
-  .sp-day:before{content:'';position:absolute;left:-14px;top:13px;width:9px;height:9px;border-radius:50%;
-                 background:var(--dotc,#888);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--dotc,#888)}
-  .sp-day-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .sp-day-hd .dt{color:var(--text);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .sp-day-hd .wk{color:var(--dim2);font-size:10px}
-  .sp-day-hd .stg{padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:800;white-space:nowrap}
-  .sp-day-hd .sp-top{color:var(--gold);font-size:10.5px;font-weight:700}
-  .sp-day-hd .ztc{color:var(--dim);font-size:10px;margin-left:auto}
-  .sp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-  .sp-tag{font-size:10.5px;border-radius:5px;padding:1px 7px;border:1px solid;font-weight:700;
-          white-space:nowrap;cursor:default}
-  .sp-tag.start {color:#dfe7ff;border-color:#3d6fd0;background:rgba(61,111,208,.16)}
-  .sp-tag.lead  {color:#ff8fa8;border-color:#f5455c;background:rgba(245,69,92,.14)}
-  .sp-tag.assist{color:#7fd4ff;border-color:#3d8bff;background:rgba(61,139,255,.13)}
-  .sp-tag.earn  {color:#ffd24a;border-color:#f0b90b;background:rgba(240,185,11,.13)}
-  .sp-tag.cut   {color:#d6a2ff;border-color:#a55af0;background:rgba(165,90,240,.14)}
-  .sp-tag.loss  {color:#5fe0a8;border-color:#2ebd85;background:rgba(46,189,133,.14)}
-  .sp-tag .n{opacity:.85;font-variant-numeric:tabular-nums}
-  .sp-empty{color:var(--dim2);font-size:10.5px;margin-top:4px}
-  /* v163 每日横截面：四段信息 */
-  .sp-day-full{padding:7px 11px}
-  .sp-sec{display:flex;align-items:flex-start;gap:7px;margin-top:5px;line-height:1.5}
-  .sp-sec .sp-lb{flex:0 0 66px;color:var(--dim2);font-size:10px;text-align:right;padding-top:2px;white-space:nowrap}
-  .sp-sec .sp-chips{flex:1 1 auto;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-  .sp-sec .sp-empty{margin-top:0}
+  /* v164 横向表格：顶部列标题 + 每交易日一行，四类内容横向排列 */
+  .sp-wrap{margin:0 2px;overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+  .sp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;min-width:960px}
+  .sp-tbl th,.sp-tbl td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 9px;vertical-align:top}
+  .sp-tbl th:last-child,.sp-tbl td:last-child{border-right:none}
+  .sp-tbl thead th{position:sticky;top:0;z-index:3;background:#1b2437;color:var(--text);
+          font-size:11px;font-weight:800;text-align:left;white-space:nowrap;
+          box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .sp-tbl thead th.c1{width:150px}
+  .sp-tbl thead th.c2{width:32%}
+  .sp-tbl thead th.c3{width:23%}
+  .sp-tbl thead th.c4{width:18%}
+  .sp-tbl thead th.c5{width:19%}
+  .sp-tbl tbody tr{background:var(--card);transition:background .12s;cursor:pointer}
+  .sp-tbl tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
+  .sp-tbl tbody tr:hover{background:rgba(255,110,180,.08)}
+  /* 日期列 */
+  .sp-dcell .dt{color:var(--text);font-weight:800;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sp-dcell .wk{color:var(--dim2);font-size:9.5px;margin-left:3px}
+  .sp-dcell .stg{padding:1px 7px;border-radius:10px;font-size:10px;font-weight:800;white-space:nowrap;margin-top:3px;display:inline-block}
+  .sp-dcell .sp-top{color:var(--gold);font-size:10px;font-weight:700}
+  .sp-dcell .meta{color:var(--dim2);font-size:9.5px;margin-top:3px}
+  .sp-dcell .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dotc,#888);
+          box-shadow:0 0 0 1px var(--dotc,#888);margin-right:5px;vertical-align:middle}
+  .sp-cell .chips{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+  .sp-empty{color:var(--dim2);font-size:10.5px}
   .sp-th{font-size:10.5px;border:1px solid;border-radius:4px;padding:0 6px;background:rgba(255,255,255,.03);
          font-weight:700;white-space:nowrap}
   .sp-th i{font-style:normal;font-size:9px;opacity:.85}
@@ -1685,10 +1679,10 @@
   </div>
 </section>
 
-<!-- ============ 投机总览（v163：每日横截面——情绪阶段+题材阶段+赚钱效应股+助攻+领涨） ============ -->
+<!-- ============ 投机总览（v164：横向表格——四列标题 + 每交易日一行横排内容） ============ -->
 <section class="page" id="page-spec">
   <div class="card">
-    <h3>投机总览 <span class="sub">每个交易日横截面：市场情绪阶段 → 题材板块阶段 → 赚钱效应股（按题材归类）→ 赚钱助攻 → 领涨股（2025—2026）· 点节点看明细</span></h3>
+    <h3>投机总览 <span class="sub">横向表格：每个交易日一行 · 顶部四列标题（题材板块 / 赚钱效应股 / 赚钱助攻 / 领涨股）· 市场情绪阶段着色（2025—2026）· 点行看明细</span></h3>
     <div class="sp-intro">
       每个交易日显示一张「投机横截面」快照，沿时间轴串成线路图。<br>
       <b>市场情绪</b>（空间情绪四阶段）：<b>节点</b>＝空间龙头断板；<b>补涨</b>＝次高龙头接棒；<b>突破</b>＝新高板打开空间；<b>主升</b>＝空间持续拓展。<br>
@@ -2051,16 +2045,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=163';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=164';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='c25c6bb6a09fb8bc520a152ace502e4eba600000';
+    var APIN='fd2a7bfa3450a0b489376e46ebfd3d229d9533c3';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=163b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=164b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
