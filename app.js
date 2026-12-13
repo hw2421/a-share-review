@@ -5534,13 +5534,13 @@ function drawSpec(){
     const o=S[d], st=o.stage||'', dotc=STAGE_SOLID[st]||'#2a3242';
     const stbg=STAGE_BG[st]||STAGE_BG[null], stfg=STAGE_TXT[st]||'#c7d0e0';
     const wk=WK[new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8)).getDay()];
-    // 题材板块：题材名=统一题材色；阶段字色仍按启动/加强/转弱/反复；显示涨停只数+梯队
+    // 题材板块：题材名 - 涨停个数 - 阶段（第一行），梯队换行（第二行）
     const thTags=(o.themes||[]).map(g=>{
       const tc=specThCol(g.name), sc=SPEC_TH_STAGE_COL[g.stage]||'#78849a';
       const cnt=(g.count!=null? g.count+'只':'—');
-      const lad=g.ladder? '<i style="color:'+sc+'">'+escHtml(g.ladder)+'</i>':'';
-      return '<span class="sp-th" style="--tc:'+tc+'"><b>'+escHtml(g.name)+'</b>'+
-        '<em>'+cnt+'</em>'+lad+'<i style="color:'+sc+'">'+escHtml(g.stage||'—')+'</i></span>';
+      const lad=g.ladder? '<span class="sp-ladder" style="color:'+sc+'">'+escHtml(g.ladder)+'</span>':'';
+      return '<span class="sp-th" style="--tc:'+tc+'"><span class="l1"><b>'+escHtml(g.name)+'</b>'+
+        '<em>'+cnt+'</em><i style="color:'+sc+'">'+escHtml(g.stage||'—')+'</i></span>'+lad+'</span>';
     }).join('');
     // 赚钱效应股（按题材归类，题材名=统一题材色 + 只数）
     const earnCnt={}; (o.earns||[]).forEach(p=>{ earnCnt[p.theme]=(earnCnt[p.theme]||0)+1; });
