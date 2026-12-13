@@ -1549,10 +1549,9 @@
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
+      <button data-t="decision" class="on">今日复盘</button>
       <button data-t="market">空间情绪</button>
       <button data-t="theme">题材炒作</button>
-      <button data-t="ladder">连板梯队</button>
-      <button data-t="decision" class="on">今日复盘</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -1627,7 +1626,7 @@
 
 <section class="page on" id="page-decision">
   <div class="card">
-    <h3>赚钱效应 <span id="dp-stg-decision"></span><button class="hist-toggle" id="hist-toggle" type="button" title="切换到历史复盘（赚钱效应股逐日归档）">历史复盘 ▸</button><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
+    <h3>赚钱效应 <span id="dp-stg-decision"></span><button class="hist-toggle" id="ladder-toggle" type="button" title="切换到连板梯队（当日连板个股 + 题材穿透）">连板梯队 ▸</button><button class="hist-toggle" id="hist-toggle" type="button" title="切换到历史复盘（赚钱效应股逐日归档）">历史复盘 ▸</button><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
     <div id="dec-stage-pane">
     <div class="ep-bar dbar">
       <div class="dbar-r">
@@ -1716,6 +1715,7 @@
       </div>
     </div>
     </div><!-- /#dec-stage-pane 今日复盘主体 -->
+    <div id="dec-ladder-pane" style="display:none"></div>
     <div id="dec-hist-pane" style="display:none"></div>
   </div>
 </section>
@@ -2057,16 +2057,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=171';  // 构建戳：今日复盘为首页 + 删投机总览 + 历史复盘作为子模块移入标题栏
+    var v='?v=172';  // 构建戳：今日复盘导航置顶 + 连板梯队作为子模块（在历史复盘前）
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='2fef354aeb73f763373a4abe8ea5cad573a1def6';
+    var APIN='316d5a626369a30287a698df0f5b0d4c62ef6975';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=171b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=172b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
