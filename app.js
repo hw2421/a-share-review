@@ -5544,9 +5544,9 @@ function drawSpec(){
       '<span class="sp-aid">'+escHtml(a.theme)+' <i>+'+a.n+'</i></span>').join('');
     const dash='<span class="sp-empty">—</span>';
     const cell=html=>'<td class="sp-cell"><div class="chips">'+(html||dash)+'</div></td>';
-    const dcell='<td class="sp-dcell" style="--dotc:'+dotc+'">'+
-      '<span class="dot"></span><span class="dt">'+d.slice(0,4)+'-'+fmtDate(d)+'</span><span class="wk">周'+wk+'</span>'+
-      '<div><span class="stg" style="background:'+stbg+';color:'+stfg+'">'+(st||'—')+'</span></div>'+
+    const dcell='<td class="sp-dcell" style="--dotc:'+dotc+'" title="'+d.slice(0,4)+'-'+fmtDate(d)+'">'+
+      '<span class="dot"></span><span class="dt">'+d.slice(2,4)+'-'+fmtDate(d)+'</span><span class="wk">'+wk+'</span>'+
+      '<span class="stg" style="background:'+stbg+';color:'+stfg+'">'+(st||'—')+'</span>'+
       '<div class="meta">'+(o.spaceTop?'<span class="sp-top">空间 '+o.spaceTop+'板</span> · ':'')+
       '涨停 '+(o.ztCount||'—')+'</div></td>';
     return '<tr class="sp-row" data-d="'+d+'">'+dcell+cell(thTags)+cell(earnHtml)+cell(aidHtml)+cell(leadHtml)+'</tr>';
