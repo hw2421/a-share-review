@@ -4209,3 +4209,11 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   - `app.js`：新增 `paintDTop(end)`——按「回看截止日」从 `histReview.days[end].leader` 渲染空间龙头（点看日K）、从 `earnToday[end]` 渲染昨日赚钱效应股今表现红盘率/均涨（点开 `openPrevEarnDetail` 明细浮层）；在 `paintEarn()` 中 `paintDpStage` 之后调用，随日期切换联动。`renderHist()` 删除每日 header 的 `ld`/`peHtml` 及其点击绑定，只保留日期/阶段/空间高度/题材股明细；模块介绍文案同步更新。
 - **数据**：结构未变，指纹 `bc5b3e65c38b`。APIN 更新为含新 app.js 的 commit。
 - **验证**：本地 PASS——顶部模块存在且在赚钱效应区之前、空间龙头「西安饮食5板」与昨日今表现红盘率50%/均涨+2.13%显示、hint日期跟随回看截止日（12-11→12-10联动）、明细浮层标题正确、龙头日K浮层可开、历史复盘无 hr-ld/hr-prevearn 但仍有日期卡片与题材股、0 功能性 JS 错误。
+
+## v169（2026-12-13）导航重组：今日复盘为首页 + 子标签（市场阶段/历史复盘）+ 连板梯队移入 + 市场空间压制
+- **需求**：用户要「今日复盘增加市场空间压制在当日空间龙头模块；历史复盘导航条作为今日复盘的子模块放在市场阶段右边（子标签切换）；连板梯队取消导航条、每日内容移到今日复盘的昨日推荐股今日表现模块下；空间情绪取消导航条、点击市场阶段显示（跳转独立页）；今日复盘作为首页；导航条移到顶端最左、与品牌同一行靠左」。
+- **前端改造**：
+  - `index.html`：header 合并为一行——nav（题材炒作/今日复盘/投机总览三项，今日复盘默认 on）在最左、品牌标题居中、工具按钮靠右，`.brand` 去独占行改 `flex:1`，h1 21→18px。今日复盘 `#page-decision` 加 `class="page on"`（首页）；新增 `#dec-subtabs`【市场阶段｜历史复盘】子标签栏 + `#dec-stage-pane` 包住原今日复盘全部模块 + `#dec-hist-pane` 承接历史复盘。连板梯队每日内容（dbar/ld-*/lb-legend/#ladder-list）作为 `#smod-ladder` 插在 `#smod-yrec`（昨日推荐股）之后，删除原 `#page-ladder` section。空间情绪页标题加 `#mkt-back-decision` 返回按钮。新增 `.hr-suppress/.dec-subtabs/.smod-ladder` 等样式。版本戳 `168→169`（兜底169b）。
+  - `app.js`：新增 `initDecisionSubtabs()`——初始化时把 `#page-hist .card` 整体移入 `#dec-hist-pane`（保留 `#hist-list` 等全部 id 与绑定）并删除原 section，子标签点击切换 stage/hist 面板（hist 时 renderHist、stage 时 paintEarn），绑定空间情绪返回按钮。`gotoMarket()` 改为直接 `switchTab('market')`（原依赖已删的 nav market 按钮）。`switchTab()` 把 hist/ladder 映射到 decision、兜底页改 decision。`paintDTop()` 增加市场空间压制（取 `stages[end].suppress`，点击查看 `showSupPop`）。`initInfoFolds` 选择器更新。`__renderAll` 无历史页签时默认 `switchTab('decision')`（确保首页 paintEarn 渲染）。
+- **数据**：结构未变，指纹 `bc5b3e65c38b`。APIN 更新为含新 app.js 的 commit。
+- **验证**：本地 PASS——首页=今日复盘、导航三项靠最左且与品牌同行、【市场阶段｜历史复盘】子标签切换正常、历史复盘 1401 条内容移入子面板、连板梯队位于昨日推荐股之后且有内容、市场空间压制「4板」显示且浮层可开、点市场阶段徽标跳空间情绪独立页、返回按钮回今日复盘、首页各模块内容正常渲染、0 功能性 JS 错误。
