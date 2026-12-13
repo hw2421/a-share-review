@@ -1423,6 +1423,11 @@
   /* 今日复盘子模块配色（底色 + 标题字体色） */
   .smod{border-radius:10px;padding:8px 11px;margin:10px 0;border:1px solid var(--line)}
   .smod .ep-h{margin-top:0}
+  .smod-top{background:rgba(255,210,74,.05);border-color:rgba(255,210,74,.26)}
+  .smod-top .ep-h{color:#ffe29a}
+  .dtop-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;padding:2px 0 4px}
+  .dtop-sep{color:var(--line);font-size:14px}
+  .dtop-none{color:var(--dim2);font-size:10.5px}
   .smod-1{background:rgba(240,185,11,.05);border-color:rgba(240,185,11,.24)}
   .smod-1 .ep-h{color:#ffd24a}
   .smod-2{background:rgba(38,198,218,.05);border-color:rgba(38,198,218,.24)}
@@ -1640,6 +1645,11 @@
         <button id="ep-next" class="dbtn" title="往后一个交易日">下一个交易日 ▶</button>
       </div>
     </div>
+    <!-- v168 顶部独立模块：当日空间龙头 + 昨日赚钱效应股今表现（跟随回看截止日，从历史复盘移入） -->
+    <div class="smod smod-top" id="smod-dtop">
+      <h4 class="ep-h">当日空间龙头 · 昨日赚钱效应股今表现 <span class="sub" id="dtop-hint">跟随上方回看截止日 · 点龙头看日K、点红盘率看个股明细</span></h4>
+      <div id="dtop-root"></div>
+    </div>
     <div class="smod smod-1" id="smod-earn"><div id="es-root"></div></div>
     <!-- v102 赚钱效应在哪：从上传复盘页移植（身份分类/证据分/入选依据/风险提示/次日确认），深色样式 -->
     <div class="smod smod-where" id="smod-where">
@@ -1744,7 +1754,7 @@
 <!-- ============ 历史复盘（v73：赚钱效应股断板跟踪 + 空间龙头叠加） ============ -->
 <section class="page" id="page-hist">
   <div class="card">
-    <h3>历史复盘 <span class="sub">赚钱效应股逐日跟踪 · 断板起展示 3 日 · 点题材看当日梯队 · 点个股看日K</span></h3>
+    <h3>历史复盘 <span class="sub">赚钱效应股逐日归档 · 同日按题材分组 · 点题材看当日梯队 · 点个股看日K（空间龙头 / 昨日赚钱效应今表现已移至「今日复盘」顶部）</span></h3>
     <div id="hist-intro"></div>
     <!-- v114 数据统计（折叠）：选定时间区间内历史复盘涨停效应股的涨停价买入持仓模拟 -->
     <details class="sys" id="hist-stat">
@@ -2076,16 +2086,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=167';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
+    var v='?v=168';  // 构建戳：app.js 内容变更时 bump，配合 purge 失效 CDN
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='356b81a512e53afc5b08416d2e6ca65d803f0e35';
+    var APIN='d0ad105ee61bd8ea42f72e34b76fa7f4b2ae4b02';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=167b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=168b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
