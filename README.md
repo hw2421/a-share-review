@@ -4217,3 +4217,9 @@ v79 初版搜索定位只查 data-c，空间情绪明细表个股单元格用 da
   - `app.js`：新增 `initDecisionSubtabs()`——初始化时把 `#page-hist .card` 整体移入 `#dec-hist-pane`（保留 `#hist-list` 等全部 id 与绑定）并删除原 section，子标签点击切换 stage/hist 面板（hist 时 renderHist、stage 时 paintEarn），绑定空间情绪返回按钮。`gotoMarket()` 改为直接 `switchTab('market')`（原依赖已删的 nav market 按钮）。`switchTab()` 把 hist/ladder 映射到 decision、兜底页改 decision。`paintDTop()` 增加市场空间压制（取 `stages[end].suppress`，点击查看 `showSupPop`）。`initInfoFolds` 选择器更新。`__renderAll` 无历史页签时默认 `switchTab('decision')`（确保首页 paintEarn 渲染）。
 - **数据**：结构未变，指纹 `bc5b3e65c38b`。APIN 更新为含新 app.js 的 commit。
 - **验证**：本地 PASS——首页=今日复盘、导航三项靠最左且与品牌同行、【市场阶段｜历史复盘】子标签切换正常、历史复盘 1401 条内容移入子面板、连板梯队位于昨日推荐股之后且有内容、市场空间压制「4板」显示且浮层可开、点市场阶段徽标跳空间情绪独立页、返回按钮回今日复盘、首页各模块内容正常渲染、0 功能性 JS 错误。
+
+## v170（2026-12-13）回退：撤销 v169 导航重组，恢复 v168 状态
+- **需求**：用户「返回上一版」。即撤销 v169 的全部 6 项导航/模块重组，功能回到 v168。
+- **做法**：从 v168 最终状态 commit `754f75d1c8db9a9dcdd7a73a9f92377fea6c737d` 精确恢复 `app.js`（blob `d6ea2816`）、`index.html`（blob `43136cbf`）原字节，git hash 校验一致。功能恢复为：6 项顶级导航（空间情绪/题材炒作/连板梯队/今日复盘/投机总览/历史复盘）、首页=空间情绪、历史复盘与连板梯队为独立页、无今日复盘子标签、无市场空间压制；今日复盘顶部保留「当日空间龙头+昨日赚钱效应今表现」模块（v168 能力）。
+- **版本戳**：`168→170`（内容即 v168，bump 到 170 仅为强制失效 CDN 上残留的 v169 文件，避免抢跑）。APIN 更新为含恢复版 app.js 的新 commit。数据指纹未变 `bc5b3e65c38b`。
+- **验证**：本地 PASS——6 项导航、首页空间情绪、历史复盘/连板梯队独立页可切换、无 dec-subtabs/hr-suppress、顶部模块两项与日期联动、明细浮层、0 功能性 JS 错误；app.js/index.html blob sha 与 v168 commit 完全一致。
