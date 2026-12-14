@@ -282,12 +282,14 @@ for d, ts in theme_detail.items():
         e[d] = {"count": t["count"], "maxB": t["maxB"],
                 "amount": t.get("amount", 0)}
 matrix = fd.merge_theme_names(matrix)
+# v182：题材名归一改为「确定性后缀裁剪」+ theme_alias 白名单，严禁编辑距离模糊
+# 合并（曾把 55 天的「电力」并成 198 天的「算力」、军工并成化工、家电并成风电）。
+_known_t = set(t["name"] for ts in theme_detail.values() for t in ts)
 for d, ts in theme_detail.items():
     for t in ts:
-        for r, series in matrix.items():
-            if d in series and t["name"] != r and fd._edit_dist(t["name"], r) <= 1:
-                t["name"] = r
-                break
+        _nn = fd.canon_theme_name(t["name"], _known_t)
+        if _nn != t["name"]:
+            t["name"] = _nn
 
 # ---- 3.2 个股题材映射（当日文章块优先，缺失则沿用最近一次） ----
 # 湖南人尚未发布复盘的交易日：用同花顺「涨停原因」给无归属个股补题材。

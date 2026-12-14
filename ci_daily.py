@@ -163,6 +163,16 @@ def main():
             write_status(state="verify_failed", ok=False, today=today,
                          got_today=got_today, themes=themes)
             return 1
+        # v182：题材名安全校验（防止 电力→算力 类「模糊归并」错名复发）：
+        # 逐日比对原始来源题材名与 themeDetail，缺名/多出疑名一律判失败。
+        rv = subprocess.run([sys.executable, os.path.join(BASE, "validate_themes.py")],
+                            capture_output=True, text=True, timeout=600, cwd=BASE)
+        log("题材校验：%s" % ((rv.stdout or rv.stderr or "").strip().splitlines() or ["无输出"])[-1])
+        if rv.returncode != 0:
+            log("题材校验未通过：\n%s" % ((rv.stdout or "")[:800]))
+            write_status(state="verify_failed", ok=False, today=today,
+                         step="theme_validate", detail=(rv.stdout or "")[:500])
+            return 1
     except Exception as e:
         log("校验异常：%s" % e)
         write_state_err("verify", str(e))

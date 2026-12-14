@@ -793,35 +793,44 @@ def _edit_dist(a, b):
     return dp[n]
 
 
+# v182 题材名安全归一：只裁掉「概念/相关/产业链/板块/题材/方向/概念股」等后缀，
+# 且基名必须已存在；其余同义写法一律走 theme_alias.ALIAS 显式白名单。
+_THEME_SUFFIX = re.compile(r"(?:产业链|概念股|概念|相关|板块|题材|方向)$")
+
+
+def canon_theme_name(name, known):
+    """确定性题材名归一（不按字形猜）。
+    历史事故：旧实现对编辑距离≤1 的题材名做并查集合并并按天数多者吞并，
+    「电力(55天)」被并成「算力(198天)」、「军工」并成「化工」、「家电」并成
+    「风电」、「光刻胶」并成「光刻机」……中文两字题材只差一字往往是完全不同
+    的题材，按字形模糊归并必然误伤。故彻底取消编辑距离合并。"""
+    base = name
+    for _ in range(3):
+        m = _THEME_SUFFIX.search(base)
+        if not m:
+            break
+        head = base[:m.start()]
+        if len(head) >= 2 and head in known:
+            base = head
+        else:
+            break
+    return base
+
+
 def merge_theme_names(matrix):
-    """OCR 题材名容错归并：编辑距离<=1 的名字合并到出现天数更多的写法"""
-    names = list(matrix.keys())
-    parent = {n: n for n in names}
-
-    def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            # 编辑距离<=1（OCR 单字错），或短名包含于长名（分类口径差异）
-            if _edit_dist(a, b) <= 1 or (len(a) >= 3 and a in b) \
-                    or (len(b) >= 3 and b in a):
-                ra, rb = find(a), find(b)
-                if ra != rb:
-                    wa = len(matrix[ra])
-                    wb = len(matrix[rb])
-                    keep, drop = (ra, rb) if wa >= wb else (rb, ra)
-                    parent[find(drop)] = keep
+    """题材矩阵归一（v182 安全版）：仅做确定性的后缀裁剪，不做任何模糊合并。
+    返回 {规范名: {日期: 指标}}；同日多个写法合并时取家数/高度/金额更大者。"""
+    known = set(matrix.keys())
     merged = {}
-    for n in names:
-        r = find(n)
+    for n in sorted(known):
+        r = canon_theme_name(n, known)
         tgt = merged.setdefault(r, {})
         for d, v in matrix[n].items():
-            tgt.setdefault(d, v)
-    return {r: v for r, v in merged.items()}
+            old = tgt.get(d)
+            if old is None or (v.get("count", 0), v.get("maxB", 0), v.get("amount", 0)) > \
+                    (old.get("count", 0), old.get("maxB", 0), old.get("amount", 0)):
+                tgt[d] = v
+    return merged
 
 
 def hunan_boards_of(cell):
@@ -1511,16 +1520,13 @@ def main(n_days=45, start=None):
             e = matrix.setdefault(t["name"], {})
             e[d] = {"count": t["count"], "maxB": t["maxB"], "amount": t["amount"]}
     matrix = merge_theme_names(matrix)
-    # 重写 themeDetail 里的题材名与归并一致
-    renames = {}
-    for r, series in matrix.items():
-        renames[r] = r
+    # 重写 themeDetail 里的题材名与归并一致（仅确定性后缀裁剪，不做编辑距离合并）
+    _known = set(t["name"] for ts in theme_detail.values() for t in ts)
     for d, ts in theme_detail.items():
         for t in ts:
-            for r, series in matrix.items():
-                if d in series and t["name"] != r and _edit_dist(t["name"], r) <= 1:
-                    t["name"] = r
-                    break
+            _nn = canon_theme_name(t["name"], _known)
+            if _nn != t["name"]:
+                t["name"] = _nn
 
     log("[4/5] 赚钱效应（昨日连板 -> 今日红盘/连板 + 板块统计 + 悬停日K）...")
     klines = {}

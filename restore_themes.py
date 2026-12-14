@@ -119,12 +119,12 @@ for d, ts in theme_detail.items():
         e[d] = {"count": t["count"], "maxB": t["maxB"],
                 "amount": t.get("amount", 0)}
 matrix = fd.merge_theme_names(matrix)
+_known_t = set(t["name"] for ts in theme_detail.values() for t in ts)
 for d, ts in theme_detail.items():
     for t in ts:
-        for r, series in matrix.items():
-            if d in series and t["name"] != r and fd._edit_dist(t["name"], r) <= 1:
-                t["name"] = r
-                break
+        _nn = fd.canon_theme_name(t["name"], _known_t)
+        if _nn != t["name"]:
+            t["name"] = _nn
 
 # 瘦身（与主流程一致）
 def _slim(stocks):
