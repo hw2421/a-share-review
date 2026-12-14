@@ -1535,6 +1535,41 @@
   .ep-ch.nx-sm .th{font-size:9.5px}
   .ew-note{margin-top:7px;color:var(--dim2);font-size:9.5px;line-height:1.6}
   .ew-empty{padding:10px 2px;color:var(--dim2);font-size:11px}
+  /* v176 赚钱效应三档：强/一般/弱，按T+1分时相对成本位置分类 */
+  .gcards{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 6px}
+  .gcard{flex:1 1 190px;min-width:180px;border:1px solid #2b3a56;border-radius:8px;padding:8px 11px;background:#121b2e;position:relative;overflow:hidden}
+  .gcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gc)}
+  .gcard.g1{--gc:#ff6b7a}.gcard.g2{--gc:#ffd24a}.gcard.g3{--gc:#8fa3bf}
+  .gc-h{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .gc-h b{font-size:12px;font-weight:900;color:var(--gc)}
+  .gc-h span{font-size:9.5px;color:#c7d4ea;background:rgba(0,0,0,.22);border-radius:9px;padding:1px 7px}
+  .gc-d{font-size:9.5px;color:var(--dim);margin:4px 0;line-height:1.5}
+  .gc-win{font-size:9px;color:var(--dim2)}
+  .gc-win b{color:var(--gc);font-weight:800}
+  .ew-flt-tip{font-size:10px;color:#e0c3ff;background:rgba(176,106,244,.08);border:1px solid rgba(176,106,244,.2);
+    border-radius:6px;padding:5px 9px;margin:2px 0 4px}
+  /* 三档区块 */
+  .gblock{border:1px solid #2b3a56;border-left-width:4px;border-radius:8px;margin:9px 0;padding:6px 10px;background:rgba(20,29,47,.6)}
+  /* v177：高开涨停/平开冲高→红系，低开水下的弱档→绿（A股涨红跌绿） */
+  .gblock.g1{border-left-color:#ff4757;background:rgba(255,71,87,.05)}
+  .gblock.g2{border-left-color:#ff7f50;background:rgba(255,127,80,.05)}
+  .gblock.g3{border-left-color:#2ed573;background:rgba(46,213,115,.05)}
+  .gb-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .gb-tag{font-size:11.5px;font-weight:900;padding:1px 9px;border-radius:5px}
+  .gblock.g1 .gb-tag{color:#ff4757;background:rgba(255,71,87,.14)}
+  .gblock.g2 .gb-tag{color:#ff7f50;background:rgba(255,127,80,.14)}
+  .gblock.g3 .gb-tag{color:#2ed573;background:rgba(46,213,115,.14)}
+  .gb-desc{font-size:9.5px;color:var(--dim)}
+  .gb-cnt{margin-left:auto;font-size:9.5px;color:#c7d4ea;background:rgba(0,0,0,.22);border-radius:9px;padding:1px 8px}
+  .gb-body{display:flex;flex-direction:column;gap:5px}
+  .gb-theme{display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap;padding:3px 0;border-top:1px dashed rgba(255,255,255,.07)}
+  .gb-theme:first-child{border-top:none}
+  .gb-th{font-size:10px;font-weight:700;color:#dbe6f7;white-space:nowrap;min-width:66px}
+  .gb-th i{font-style:normal;font-size:9px;color:var(--dim2);font-weight:400}
+  .ep-ch .gbchip{font-style:normal;font-size:8.5px;color:var(--dim2);font-weight:400}
+  .ep-ch .gbchip.gb-up{color:#ff6b7a}  /* 高开/平开/冲高(强·一般档) 红字 */
+  .ep-ch .gbchip.gb-dn{color:#2ed573}  /* 低开水下(弱档) 绿字 */
+  .ew-empty2{font-size:10px;color:var(--dim2);padding:3px 0}
   /* v135 骨架屏：数据加载期间先显示，避免慢网下纯白屏 / 一直转圈看不到内容 */
   #boot-splash{position:fixed;inset:0;z-index:99999;background:var(--bg);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
@@ -1662,7 +1697,7 @@
     <div class="smod smod-1" id="smod-earn"><div id="es-root"></div></div>
     <!-- v102 赚钱效应在哪：从上传复盘页移植（身份分类/证据分/入选依据/风险提示/次日确认），深色样式 -->
     <div class="smod smod-where" id="smod-where">
-      <h4 class="ep-h">赚钱效应在哪 <span class="sub">按题材整理当日「有缺口的连板股」（≥2板、今低＞昨涨停价）· 点个股看日K，点题材看当日梯队</span><button class="ew-export-btn" id="ew-export" title="按题材分类导出今日赚钱效应个股图片（名称+代码）">⬇ 导出图片</button></h4>
+      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日「有缺口的连板股」按 T+1 分时强弱分三档（强/一般/弱）· 点个股看日K</span><button class="ew-export-btn" id="ew-export" title="按题材分类导出今日赚钱效应个股图片（名称+代码）">⬇ 导出图片</button></h4>
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
@@ -2061,16 +2096,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=174';  // 构建戳：补西安饮食12-10漏抓→12-11改补涨+压制电科网安5板 + 压制徽标加显眼
+    var v='?v=177';  // 构建戳：赚钱效应三档分类(强/一般/弱,真实T+1分时) + 高开/冲高红字·低开绿字
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='d7d91c32f4358c2216805722489c2f80bab5ce3c';
+    var APIN='a16615fec2add12bcd049ff9f4ab66f1a9181ed7';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=174b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=177b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
