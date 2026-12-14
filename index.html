@@ -1599,6 +1599,27 @@
   .ep-ch .eg-tag.eg-m{background:rgba(255,159,67,.13)}
   .ep-ch .eg-tag.eg-w{background:rgba(46,213,115,.13)}
   .ep-ch .eg-tag.eg-y{background:rgba(154,167,189,.13)}
+  .ep-ch .eg-tag[data-egc]{cursor:pointer}
+  .ep-ch .eg-tag[data-egc]:hover{filter:brightness(1.25)}
+  /* v180 强/中/差标签 → 判档依据浮层（带 × 关闭） */
+  #egpop{position:fixed;z-index:98;background:#141c2e;border:1px solid #3a4d6e;
+         border-radius:8px;padding:9px 12px 10px;width:min(300px,calc(100vw - 16px));display:none;
+         box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:11.5px}
+  #egpop h4{color:var(--gold);font-size:12.5px;margin:0 22px 8px 0;display:flex;align-items:center;gap:6px}
+  #egpop .popx{position:absolute;top:6px;right:9px;cursor:pointer;color:var(--dim);font-size:14px;line-height:1}
+  #egpop .popx:hover{color:var(--text)}
+  #egpop .egr-g{font-style:normal;font-size:10px;font-weight:800;border:1px solid;border-radius:4px;padding:0 5px;line-height:1.5}
+  #egpop .egr-rows{border-top:1px dashed rgba(255,255,255,.1);border-bottom:1px dashed rgba(255,255,255,.1);padding:5px 0}
+  #egpop .egr-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;line-height:1.6}
+  #egpop .egr-row span{color:var(--dim);flex:0 0 auto}
+  #egpop .egr-row b{color:var(--text);font-weight:600;text-align:right}
+  #egpop .egr-row b i{font-style:normal;color:var(--dim2);font-weight:400;font-size:10.5px}
+  #egpop .egr-row em{font-style:normal;font-weight:700}
+  #egpop .egr-row em.ok{color:#ff4757}
+  #egpop .egr-row em.no{color:#2ed573}
+  #egpop .egr-why{margin-top:7px;line-height:1.65;color:#cfd9ea}
+  #egpop .egr-why b{color:var(--gold)}
+  #egpop .egr-empty{padding:8px 2px;color:var(--dim2)}
   /* v135 骨架屏：数据加载期间先显示，避免慢网下纯白屏 / 一直转圈看不到内容 */
   #boot-splash{position:fixed;inset:0;z-index:99999;background:var(--bg);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
@@ -1726,7 +1747,7 @@
     <div class="smod smod-1" id="smod-earn"><div id="es-root"></div></div>
     <!-- v102 赚钱效应在哪：从上传复盘页移植（身份分类/证据分/入选依据/风险提示/次日确认），深色样式 -->
     <div class="smod smod-where" id="smod-where">
-      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注强弱档位（强红/中橙/差绿/一字灰）· 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="按题材分类导出今日赚钱效应个股图片（名称+代码+档位）">⬇ 导出图片</button></h4>
+      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注强弱档位（强红/中橙/差绿/一字灰）· 点档位看判档依据 · 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="按题材分类导出今日赚钱效应个股图片（名称+代码+档位）">⬇ 导出图片</button></h4>
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
@@ -2018,6 +2039,7 @@
 <div id="sup-pop"></div>
 <div id="thpop"></div>
 <div id="ladpop"></div>
+<div id="egpop"></div>
 <div id="specpop"><span class="popx">✕</span><div id="specpop-body"></div></div>
 <div id="bwpop"></div>
 <div id="bwsel"></div>
@@ -2125,16 +2147,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=179';  // 构建戳：赚钱效应在哪改为按题材分组展示、个股只标强弱档位(强红/中橙/差绿/一字灰)，去掉开/水上/首封细节
+    var v='?v=180';  // 构建戳：点击强/中/差标签看判档依据(浮层带×)；新增高开涨停且全天最低≥昨日最高价→强
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='5f8a88b1b6cbdbd0031067f788efc3a727486721';
+    var APIN='9321917e834786b96e69ea7683aba1972f321cbb';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=179b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=180b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
