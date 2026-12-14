@@ -13327,5 +13327,211 @@
   "via": "tgb",
   "postTime": "12.11湖南人消息汇总+晚间消息汇总",
   "boards": 73
+ },
+ "20261214": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 11,
+    "amount": 59.0,
+    "stocks": [
+     {
+      "code": "603370",
+      "name": "华新精科",
+      "time": "09:30",
+      "boards": 4,
+      "reason": "机器人关节电机"
+     },
+     {
+      "code": "001230",
+      "name": "劲旅环境",
+      "time": "09:33",
+      "boards": 2,
+      "reason": "机器人"
+     },
+     {
+      "code": "600376",
+      "name": "首开股份",
+      "time": "09:31",
+      "boards": 1,
+      "reason": "间接投资宇树"
+     },
+     {
+      "code": "603667",
+      "name": "五洲新春",
+      "time": "10:18",
+      "boards": 1,
+      "reason": "机器人零部件"
+     },
+     {
+      "code": "603915",
+      "name": "国茂股份",
+      "time": "11:02",
+      "boards": 1,
+      "reason": "供货云深处（机器狗）"
+     },
+     {
+      "code": "605068",
+      "name": "明新旭腾",
+      "time": "11:12",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "600173",
+      "name": "卧龙新能",
+      "time": "13:02",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "002838",
+      "name": "道恩股份",
+      "time": "13:08",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "002010",
+      "name": "传化智联",
+      "time": "13:36",
+      "boards": 1,
+      "reason": "物流数采"
+     },
+     {
+      "code": "300258",
+      "name": "精锻科技",
+      "time": "14:16",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "603448",
+      "name": "天博智能",
+      "time": "14:25",
+      "boards": 1,
+      "reason": "机器人"
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "大消费",
+    "count": 7,
+    "amount": 79.0,
+    "stocks": [
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "time": "14:45",
+      "boards": 6,
+      "reason": "中餐申遗"
+     },
+     {
+      "code": "605179",
+      "name": "一鸣食品",
+      "time": "14:55",
+      "boards": 3,
+      "reason": "乳品连锁"
+     },
+     {
+      "code": "001201",
+      "name": "东瑞股份",
+      "time": "09:37",
+      "boards": 1,
+      "reason": "猪肉"
+     },
+     {
+      "code": "600223",
+      "name": "福瑞达",
+      "time": "10:47",
+      "boards": 1,
+      "reason": "麦角硫因"
+     },
+     {
+      "code": "603307",
+      "name": "扬州金泉",
+      "time": "13:04",
+      "boards": 1,
+      "reason": "户外用品"
+     },
+     {
+      "code": "600576",
+      "name": "祥源文旅",
+      "time": "14:34",
+      "boards": 1,
+      "reason": "旅游"
+     },
+     {
+      "code": "002086",
+      "name": "东方海洋",
+      "time": "14:51",
+      "boards": 1,
+      "reason": "海洋生态养殖"
+     }
+    ],
+    "maxB": 6
+   },
+   {
+    "name": "电力",
+    "count": 7,
+    "amount": 48.0,
+    "stocks": [
+     {
+      "code": "600719",
+      "name": "大连热电",
+      "time": "09:25",
+      "boards": 2,
+      "reason": "热电联产"
+     },
+     {
+      "code": "600396",
+      "name": "华电辽能",
+      "time": "09:46",
+      "boards": 2,
+      "reason": "热电"
+     },
+     {
+      "code": "605011",
+      "name": "杭州热电",
+      "time": "10:03",
+      "boards": 2,
+      "reason": "热电联产"
+     },
+     {
+      "code": "001896",
+      "name": "豫能控股",
+      "time": "10:02",
+      "boards": 1,
+      "reason": "参股算力"
+     },
+     {
+      "code": "600726",
+      "name": "华电能源",
+      "time": "10:17",
+      "boards": 1,
+      "reason": "绿色电力"
+     },
+     {
+      "code": "000533",
+      "name": "顺钠股份",
+      "time": "10:40",
+      "boards": 1,
+      "reason": "变压器"
+     },
+     {
+      "code": "000993",
+      "name": "闽东电力",
+      "time": "13:12",
+      "boards": 1,
+      "reason": "绿色电力"
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://sina.cn/news/detail/5376071849476607.html",
+  "via": "weibo",
+  "postTime": "2026-12-14 17:01"
  }
 }
