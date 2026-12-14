@@ -4338,85 +4338,74 @@ function ewRenderWhere(end){
   const ctx='<div class="ew-ctx"><span>赚钱效应状态 <b style="color:'+statColor+'">'+status+'</b></span>'+
     '<span>市场阶段 <b>'+escHtml(d.stage)+'</b></span><span>空间高度 <b>'+count2(d.height)+' 板</b></span>'+
     '<span>涨停 <b>'+count2(d.zt)+'</b> 只</span><span>昨涨停今红盘 <b>'+(d.sentiment.r2b==null?'—':Math.round(d.sentiment.r2b*100)+'%')+'</b></span></div>';
-  /* v178：赚钱效应股＝当日涨停的连板股(≥2板)，全部纳入（含一字）。
-     三档按「涨停当天」真实分时判定，0轴=昨收：
-       1强=高开≥2%非一字涨停(不分时间) / 2中=低开高走+大部分水上+上午涨停 / 3弱=水下为主或下午涨停 / 0一字单独组。 */
-  const {picks}=ewPicks(end);
+  /* v179：赚钱效应股＝当日涨停连板股(≥2板)，按题材分组展示（题材名在上、个股在下）。
+     个股只标一档：强(1)/中(2)/差(3)/一字(0)，依据涨停当天真实分时(0轴=昨收)。
+     不再分四档展示、不再显示开盘涨幅/水上占比/首封时刻。 */
+  const {picks,groups,themeKeys}=ewPicks(end);
   const sigOf=code=> (typeof TODAY_SIG!=='undefined') ? (TODAY_SIG[end+'_'+String(code)]||null) : null;
-  // 档位定义（顺序：强→中→弱→一字）
+  // 档位：1强 红 / 2中 橙 / 3差 绿 / 0一字 灰
   const GDEF={
-    1:{key:'1',name:'强',cls:'g1',col:'#ff4757',desc:'高开≥2%的非一字涨停，不区分涨停时间——开盘就强势、全天水上'},
-    2:{key:'2',name:'中',cls:'g2',col:'#ff9f43',desc:'平开/低开后低开高走，全天大部分时间在水上(0轴)且上午涨停'},
-    3:{key:'3',name:'弱',cls:'g3',col:'#2ed573',desc:'低开/小高开但全天大部分在水下，或下午才涨停'},
-    0:{key:'0',name:'一字',cls:'g0',col:'#9aa7bd',desc:'一字涨停全天封死买不进，单独列出、不计入强弱'}
+    1:{name:'强',cls:'eg-s',col:'#ff4757'},
+    2:{name:'中',cls:'eg-m',col:'#ff9f43'},
+    3:{name:'差',cls:'eg-w',col:'#2ed573'},
+    0:{name:'一字',cls:'eg-y',col:'#9aa7bd'}
   };
-  const byGrade={1:[],2:[],3:[],0:[]};
-  picks.forEach(p=>{ const s=sigOf(p.code); byGrade[s?s[0]:3].push({p,s}); });
-  // 四档汇总卡片
-  const cardHtml=['1','2','3','0'].map(g=>{
-    const def=GDEF[g], cnt=byGrade[g].length;
-    return '<div class="gcard '+def.cls+'" style="--gc:'+def.col+'"><div class="gc-h"><b>'+def.name+'</b><span>'+cnt+' 只</span></div>'+
-      '<div class="gc-d">'+def.desc+'</div></div>';
+  const cnt={1:0,2:0,3:0,0:0};
+  picks.forEach(p=>{ const s=sigOf(p.code); const g=s?(Number(s[0])||0):3; cnt[g]=(cnt[g]||0)+1; });
+  const sumHtml='<div class="ew-base">当日涨停连板股 <b>'+picks.length+'</b> 只 · '+
+    '强 <b style="color:#ff4757">'+cnt[1]+'</b> · '+
+    '中 <b style="color:#ff9f43">'+cnt[2]+'</b> · '+
+    '差 <b style="color:#2ed573">'+cnt[3]+'</b> · '+
+    '一字 <b style="color:#9aa7bd">'+cnt[0]+'</b></div>';
+  // 按题材分组：题材间按强度(涨停家数×100+最高板×10)降序；组内按板数降序→首封早优先
+  const groupsHtml=themeKeys.map((th,idx)=>{
+    const list=groups.get(th).slice().sort((x,y)=>(y.b||0)-(x.b||0)||String(x.t).localeCompare(String(y.t))||String(x.code).localeCompare(String(y.code)));
+    const hue=(205+idx*137.508)%360;
+    const fg='hsl('+hue.toFixed(0)+',62%,58%,.95)';
+    const isNone=(th==='未归类');
+    const ztN=((R.ladders||{})[end]||{})[th]||{};
+    const head=isNone
+      ? '<div class="eg-gh"><span class="eg-gt" style="color:var(--dim)">未归类</span></div>'
+      : '<div class="eg-gh"><span class="eg-gt" data-th="'+escHtml(th)+'" data-d="'+end+'" style="color:'+fg+'" '+
+        'title="点看 '+fmtDate(end)+'「'+th+'」当日梯队">'+escHtml(th)+'</span>'+
+        '<i class="eg-cnt">'+(ztN.count?'板块涨停 '+ztN.count+' 家 · ':'')+list.length+' 只</i></div>';
+    const chips=list.map(p=>{
+      const s=sigOf(p.code);
+      const g=s?(Number(s[0])||0):3;
+      const def=GDEF[g]||GDEF[3];
+      const hi=p.b>=3?' hi3':'';
+      return '<span class="ep-ch nx nx-sm'+hi+'" data-c="'+escHtml(p.code)+'" data-n="'+escHtml(p.name)+'" data-d="'+end+'" '+
+        'title="'+escHtml(p.name)+' · '+p.b+'板 · 形态 '+shapeName(p.shape)+' · 首封 '+escHtml(p.t)+'｜点看分时+日K">'+
+        '<b>'+leadName(p.name,p.code,end)+'</b><em class="b">'+p.b+'板</em>'+
+        '<i class="eg-tag '+def.cls+'" style="--egc:'+def.col+'">'+def.name+'</i></span>';
+    }).join('');
+    return '<div class="eg-group" style="--egc:'+fg+'"><div class="eg-list">'+head+
+      '<div class="eg-body">'+chips+'</div></div></div>';
   }).join('');
-  const sumHtml='<div class="gcards">'+cardHtml+'</div>'+
-    '<div class="ew-base">当日涨停连板股 <b>'+picks.length+'</b> 只 · '+
-      '强 <b style="color:#ff4757">'+byGrade[1].length+'</b> · '+
-      '中 <b style="color:#ff9f43">'+byGrade[2].length+'</b> · '+
-      '弱 <b style="color:#2ed573">'+byGrade[3].length+'</b> · '+
-      '一字 <b style="color:#9aa7bd">'+byGrade[0].length+'</b></div>';
-  // 按四档分组，每档内按题材归集（题材按最高板降序，组内按板数降序→首封早优先）
-  let gradeHtml='';
-  ['1','2','3','0'].forEach(g=>{
-    const def=GDEF[g], arr=byGrade[g];
-    const tmap=new Map();
-    arr.forEach(it=>{ const th=it.p.theme||'未归类'; if(!tmap.has(th)) tmap.set(th,[]); tmap.get(th).push(it); });
-    const tkeys=[...tmap.keys()].sort((a,b)=>{
-      if(a==='未归类') return 1; if(b==='未归类') return -1;
-      const mb=Math.max(...tmap.get(b).map(x=>x.p.b||0)), ma=Math.max(...tmap.get(a).map(x=>x.p.b||0));
-      return mb-ma || a.localeCompare(b,'zh-CN');
-    });
-    let inner;
-    if(!arr.length){ inner='<div class="ew-empty2">当日无此档个股</div>'; }
-    else{
-      inner=tkeys.map(th=>{
-        const list=tmap.get(th).slice().sort((x,y)=>(y.p.b||0)-(x.p.b||0)||String(x.p.t).localeCompare(String(y.p.t)));
-        const chips=list.map(({p,s})=>{
-          const hi=p.b>=3?' hi3':'';
-          // 数据按档位着色：强/中红系，弱绿，一字灰
-          const bcls=(g==='3')?'gb-dn':(g==='0'?'gb-neu':'gb-up');
-          const meta=s?('<i class="gbchip '+bcls+'">开'+(s[1]>=0?'+':'')+s[1]+'%·水上'+s[2]+'%·'+s[3]+'封</i>'):'';
-          return '<span class="ep-ch nx nx-sm'+hi+'" data-c="'+escHtml(p.code)+'" data-n="'+escHtml(p.name)+'" data-d="'+end+'" '+
-            'title="'+escHtml(p.name)+' · '+p.b+'板 · 形态 '+shapeName(p.shape)+' · 首封 '+escHtml(p.t)+
-            (s?' · 开盘'+(s[1]>=0?'+':'')+s[1]+'% · 水上时间'+s[2]+'% · '+(s[4]?'上午':'下午')+'涨停':'')+
-            '｜点看分时+日K">'+
-            '<b>'+leadName(p.name,p.code,end)+'</b><em class="b">'+p.b+'板</em>'+meta+'</span>';
-        }).join('');
-        return '<div class="gb-theme"><span class="gb-th">'+escHtml(th)+' <i>'+list.length+'</i></span>'+
-          '<div class="thgrp-body">'+chips+'</div></div>';
-      }).join('');
-    }
-    gradeHtml+='<div class="gblock '+def.cls+'" style="--gc:'+def.col+'"><div class="gb-h"><b class="gb-tag">'+def.name+'</b>'+
-      '<span class="gb-desc">'+def.desc+'</span><span class="gb-cnt">'+arr.length+' 只</span></div>'+
-      '<div class="gb-body">'+inner+'</div></div>';
-  });
-  const note='<div class="ew-note">按题材展示当日<b style="color:var(--gold)">涨停的连板股</b>（≥2板，全部纳入、含一字）。'+
-    '<b style="color:#9dc6ff">分档口径（涨停当天真实分时，0轴＝昨收）</b>：'+
+  const note='<div class="ew-note">按题材展示当日<b style="color:var(--gold)">涨停的连板股</b>（≥2板，含一字），个股只标强弱档位。'+
     '<b style="color:#ff4757">强</b>＝高开≥2%的非一字涨停（不分几点封板）；'+
     '<b style="color:#ff9f43">中</b>＝平/低开后低开高走、全天大部分在水上且上午涨停；'+
-    '<b style="color:#2ed573">弱</b>＝低开/小高开但大部分在水下，或下午才涨停；'+
-    '<b style="color:#9aa7bd">一字</b>＝全天封死买不进，单独列出。'+
-    'chip 标注开盘涨幅·水上时间·首封时刻（<b style="color:#ff6b7a">强/中红字</b>、<b style="color:#2ed573">弱绿字</b>）。点个股看分时+日K。</div>';
-  host.innerHTML=ctx+sumHtml+gradeHtml+note;
+    '<b style="color:#2ed573">差</b>＝低开/小高开但大部分在水下，或下午才涨停；'+
+    '<b style="color:#9aa7bd">一字</b>＝全天封死买不进。题材名可点看当日梯队、个股可点看分时+日K。</div>';
+  host.innerHTML=ctx+sumHtml+groupsHtml+note;
   host.querySelectorAll('.ep-ch').forEach(el=>{
     el.onclick=ev=>{ ev.stopPropagation(); showK(el.dataset.c, el.dataset.n, ev, el.dataset.d); };
   });
+  host.querySelectorAll('.eg-gt[data-th]').forEach(el=>{
+    el.onclick=ev=>{ ev.stopPropagation(); if(!el.dataset.th) return; openLadPop(el.dataset.th, el.dataset.d, ev); };
+  });
 }
+
 /* v117：一键导出「赚钱效应在哪」个股图片（按题材分类，含名称+代码）
    口径与展示完全一致（复用 ewPicks）；Canvas 绘制为浅色图片便于保存/分享。 */
 function ewExportPng(end){
   end=end||((window.REVIEW||{}).today||'');
   const {picks,groups,themeKeys}=ewPicks(end);
   if(!picks.length){ toast('该交易日无「涨停连板股」可导出'); return; }
+  // v179：档位色（强红/中橙/差绿/一字灰），与页面展示同口径
+  const sigOf=code=> (typeof TODAY_SIG!=='undefined') ? (TODAY_SIG[end+'_'+String(code)]||null) : null;
+  const GCOL={1:'#ff4757',2:'#ff9f43',3:'#2ed573',0:'#9aa7bd'};
+  const GNAME={1:'强',2:'中',3:'差',0:'一字'};
   const R=window.REVIEW||{};
   if(!EW_SNAP) EW_SNAP=ewMakeSnapshot(R);   // 未渲染模块时也能带出状态徽标
   const d=EW_SNAP?EW_SNAP.days.find(x=>x.d===end):null;
@@ -4480,15 +4469,16 @@ function ewExportPng(end){
       ctx.textAlign='right';
       ctx.fillStyle=hi3?'#b8860b':'#c8912a'; ctx.font=(hi3?'bold 16px':'bold 14px')+' '+FONT;
       ctx.fillText((p.b||0)+'板',x+cw-12,cy+8);
-      ctx.fillStyle='#5b6573'; ctx.font='12px '+FONT;
-      const shp=shapeName(p.shape);
-      ctx.fillText((shp&&shp!=='普通'?shp+' · ':'')+(p.t||''),x+cw-12,cy+30);
+      // v179：个股只标档位（强/中/差/一字），不再显示首封时刻
+      const s=sigOf(p.code); const g=s?(Number(s[0])||0):3;
+      ctx.fillStyle=GCOL[g]; ctx.font='bold 13px '+FONT;
+      ctx.fillText('档位 '+GNAME[g],x+cw-12,cy+30);
       ctx.textAlign='left';
     });
     y+=c.h+CARD_GAP;
   });
   ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT; ctx.textBaseline='top';
-  ctx.fillText('口径：当日涨停连板股 ≥2 板（全部纳入含一字）· 强弱按涨停当天分时(0轴=昨收) · 按题材分类',PAD,y-2);
+  ctx.fillText('口径：当日涨停连板股 ≥2 板（含一字）· 个股标强弱档位(强红/中橙/差绿/一字灰) · 按题材分类',PAD,y-2);
   ctx.fillText('生成时间：'+new Date().toLocaleString('zh-CN')+' · 数据来源：本地复盘',PAD,y+20);
   try{
     canvas.toBlob(blob=>{
