@@ -343,10 +343,16 @@
   #thpop .ld em{font-style:normal;color:var(--up);font-size:10.5px;margin-left:2px}
   /* 题材卡「点梯队」浮层：当日板块梯队（各板数横条 + 完整涨停个股，可点日K） */
   #ladpop{position:fixed;z-index:97;background:#141c2e;border:1px solid var(--gold);
-          border-radius:8px;padding:8px 12px;width:min(440px,calc(100vw - 16px));display:none;
+          border-radius:8px;padding:8px 12px;width:min(560px,calc(100vw - 16px));display:none;
           box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:11.5px;
-          max-height:min(480px,62vh);overflow-y:auto}
+          max-height:min(600px,76vh);overflow-y:auto}
   #ladpop h4{color:var(--gold);font-size:13px;margin-bottom:8px;padding-right:22px}
+  /* v185：梯队弹窗顶部当日情绪分时缩略图 */
+  .ladfear{border:1px solid var(--line);border-radius:7px;background:#0e1420;padding:6px 8px 4px;margin:2px 0 10px}
+  .ladfear .lf-t{font-size:11px;font-weight:800;color:var(--gold);margin-bottom:2px}
+  .ladfear .lf-t span{font-weight:400;color:var(--dim);font-size:10.5px;margin-left:6px}
+  .ladfear svg{width:100%;height:auto;display:block}
+  .ladfear .lf-lg{font-size:9.5px;color:var(--dim);margin-top:1px}
   #ladpop .lrow{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
   #ladpop .lbd{flex:0 0 40px;font-weight:800;font-size:11.5px;color:var(--gold);
                text-align:right;padding-top:1px;white-space:nowrap}
@@ -1679,9 +1685,8 @@
   <div class="hrow htop">
     <nav id="nav">
       <button data-t="decision" class="on">今日复盘</button>
-      <button data-t="market">空间情绪</button>
       <button data-t="theme">题材炒作</button>
-      <button data-t="relay" id="nav-relay" title="山顶洞人复盘子模块 · 龙头捕手：今日复盘 → 买入·止盈止损 → 回测验证（仓位模拟 / 逐笔回测）">龙头捕手</button>
+      <a id="nav-fear" href="fear.html" title="盘中情绪温度：三日情绪分时 + 历史情绪分时（跌幅家数 + 昨日涨停股盘中表现）" style="border:1px solid rgba(240,185,11,.45);background:rgba(240,185,11,.14);color:#ffe08a;padding:3px 9px;border-radius:6px;font-size:11.5px;font-weight:700;white-space:nowrap;text-decoration:none;line-height:1.35">情绪温度</a>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -1785,7 +1790,6 @@
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
-      <div id="ep-lr"></div>
       <h4 class="ep-h" id="ep-nx-h">明日赚钱效应候选 <span class="sub" id="ep-nx-sub"></span></h4>
       <div id="ep-nx"></div>
     </div>
@@ -1845,11 +1849,6 @@
 </section>
 
 <!-- 投机总览已删除（v171） -->
-
-<!-- ============ 龙头捕手（山顶洞人复盘子模块，v184） ============ -->
-<section class="page" id="page-relay">
-  <iframe id="relay-frame" title="龙头捕手" data-src="relay.html?v=16" loading="lazy"></iframe>
-</section>
 
 <!-- ============ 历史复盘（v73：赚钱效应股断板跟踪 + 空间龙头叠加） ============ -->
 <section class="page" id="page-hist">
@@ -2174,6 +2173,7 @@
   };
 })();
 </script>
+<script src="fear_data.js?v=185"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2193,7 +2193,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='a20e25e5c06c829450fa9d2530e69113a131d1e4';
+    var APIN='c9c4f1ec1c908a62bb98b9634d204925f3e4dc6a';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=184b')); },6000);
