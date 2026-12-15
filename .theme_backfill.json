@@ -13533,5 +13533,175 @@
   "src": "https://sina.cn/news/detail/5376071849476607.html",
   "via": "weibo",
   "postTime": "2026-12-14 17:01"
+ },
+ "20261215": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 14,
+    "amount": 107.0,
+    "stocks": [
+     {
+      "code": "600376",
+      "name": "首开股份",
+      "time": "9:30",
+      "boards": 2,
+      "reason": "间接投资宇树"
+     },
+     {
+      "code": "003021",
+      "name": "兆威机电",
+      "time": "9:44",
+      "boards": 1,
+      "reason": "机器人灵巧手"
+     },
+     {
+      "code": "603400",
+      "name": "华之杰",
+      "time": "10:01",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "300278",
+      "name": "华昌达",
+      "time": "10:13",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "002031",
+      "name": "巨轮智能",
+      "time": "10:20",
+      "boards": 1,
+      "reason": "人形机器人减速器"
+     },
+     {
+      "code": "000559",
+      "name": "万向钱潮",
+      "time": "10:25",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "603135",
+      "name": "中重科技",
+      "time": "10:43",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "603926",
+      "name": "铁流股份",
+      "time": "10:54",
+      "boards": 1,
+      "reason": "机器人（特斯拉）"
+     },
+     {
+      "code": "002576",
+      "name": "通达动力",
+      "time": "10:55",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "002133",
+      "name": "广宇集团",
+      "time": "13:00",
+      "boards": 1,
+      "reason": "康养机器人"
+     },
+     {
+      "code": "301502",
+      "name": "华阳智能",
+      "time": "13:06",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "605488",
+      "name": "福莱新材",
+      "time": "13:07",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "605555",
+      "name": "德昌股份",
+      "time": "13:12",
+      "boards": 1,
+      "reason": "机器人电机"
+     },
+     {
+      "code": "601127",
+      "name": "赛力斯",
+      "time": "13:37",
+      "boards": 1,
+      "reason": "机器人"
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "半导体",
+    "count": 7,
+    "amount": 77.0,
+    "stocks": [
+     {
+      "code": "001212",
+      "name": "中旗新材",
+      "time": "13:21",
+      "boards": 2,
+      "reason": "卫星芯片"
+     },
+     {
+      "code": "600877",
+      "name": "电科芯片",
+      "time": "9:31",
+      "boards": 1,
+      "reason": "模拟芯片"
+     },
+     {
+      "code": "600171",
+      "name": "上海贝岭",
+      "time": "10:09",
+      "boards": 1,
+      "reason": "扩产先进测试产能"
+     },
+     {
+      "code": "002077",
+      "name": "大港股份",
+      "time": "10:27",
+      "boards": 1,
+      "reason": "TCB热压键合"
+     },
+     {
+      "code": "603203",
+      "name": "快克智能",
+      "time": "11:22",
+      "boards": 1,
+      "reason": "光刻机"
+     },
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "time": "13:45",
+      "boards": 1,
+      "reason": "存储芯片"
+     },
+     {
+      "code": "600641",
+      "name": "先导基电",
+      "time": "14:11",
+      "boards": 1,
+      "reason": "半导体+SOFC"
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://sina.cn/news/detail/5376427742727332.html",
+  "via": "weibo",
+  "postTime": "2026-12-15 16:35"
  }
 }
