@@ -5,7 +5,7 @@
 'use strict';
 var $=function(id){return document.getElementById(id);};
 var MF={days:{},meta:{},slots:[]},ZT={days:{}},LIVE={};
-var DAYS=[],SLOTS=[],NS=0,close5=[],loaded=false;
+var DAYS=[],SLOTS=[],NS=0,close5=[],neutral={},loaded=false;
 var curTh='5',nDays=2,anchorIdx=0,LO=0,HI=0,showZt=true;
 var LINE_DN='#2ebd85',LINE_ZT='#f5455c',LINE_ZERO='#f0b90b';
 var LVCOL=['#2ebd85','#5fd0a8','#f0b90b','#ff7a45','#f5455c'];
@@ -31,6 +31,12 @@ function applyData(j){
   MF=j.mf;ZT=j.zt||{days:{}};LIVE=j.live||{};
   DAYS=Object.keys(MF.days).sort();SLOTS=MF.slots||[];NS=SLOTS.length;
   close5=DAYS.map(function(d){return MF.days[d].dn['5'][NS-1];});
+  /* 情绪中性线：各阈值口径下「全历史收盘家数」的中位数(p=0.5)，与 levelOf 分档的 0.5 边界一致 */
+  neutral={};
+  ['3','5','7','9'].forEach(function(t){
+    var a=DAYS.map(function(d){return MF.days[d].dn[t][NS-1];}).sort(function(x,y){return x-y;});
+    neutral[t]=a.length?a[Math.floor(a.length/2)]:0;
+  });
   LO=minAnchor();HI=DAYS.length-1;
   if(!loaded||anchorIdx>HI||anchorIdx<LO)anchorIdx=HI;
   loaded=true;
@@ -72,6 +78,12 @@ function drawChart(days){
        (dailyOnly?'<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9a227">收盘口径</text>':'');});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
+  /* 情绪中性线：当前阈值口径的历史收盘家数中位数（p=0.5），白色，左轴家数坐标。线上=偏恐慌、线下=偏乐观 */
+  var nv=neutral[curTh]||0, yNeu=yL(nv);
+  if(nv>0&&yNeu>=mt&&yNeu<=mt+ih){
+    g+='<line x1="'+ml+'" y1="'+yNeu+'" x2="'+(W-mr)+'" y2="'+yNeu+'" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="8 5" opacity=".78"/>';
+    g+='<text x="'+(ml+6)+'" y="'+(yNeu-5)+'" font-size="11" fill="#ffffff" font-weight="700" opacity=".9">情绪中性线 '+nv+'</text>';
+  }
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
   g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="11" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
