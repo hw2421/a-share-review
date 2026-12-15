@@ -99,6 +99,18 @@
   .fearth .gauge{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:9px;background:var(--card2);border:1px solid var(--line);margin:8px 0;flex-wrap:wrap}
   .fearth .gauge .badge{font-size:19px;font-weight:900;padding:5px 14px;border-radius:9px;color:#fff;white-space:nowrap}
   .fearth .gauge .txt{font-size:12.5px}.fearth .gauge .small{font-size:11.5px;color:var(--dim)}
+  /* 顶端·昨日市场阶段 + 空间压制 提示条 */
+  .fearth .prevbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 12px;margin:8px 0 4px;border-radius:9px;background:linear-gradient(90deg,rgba(61,139,255,.10),rgba(240,185,11,.06));border:1px solid rgba(61,139,255,.32)}
+  .fearth .prevbar .ptitle{font-size:12px;font-weight:900;color:#9fe8f2;white-space:nowrap}
+  .fearth .prevbar .pdate{font-size:11.5px;color:var(--dim);white-space:nowrap}
+  .fearth .prevbar .psep{width:1px;height:16px;background:var(--line);margin:0 2px}
+  .fearth .prevbar .pstagelbl,.fearth .prevbar .psuplbl{font-size:11px;color:var(--dim2)}
+  .fearth .prevbar .pstage{font-weight:900;font-size:12.5px;padding:2px 11px;border-radius:10px;white-space:nowrap}
+  .fearth .prevbar .psup{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#ffd24a;background:rgba(240,185,11,.14);border:1px solid rgba(240,185,11,.55);border-radius:6px;padding:2px 9px;white-space:nowrap}
+  .fearth .prevbar .psup b{font-size:14px}
+  .fearth .prevbar .psup.free{color:#8ce3bf;background:rgba(46,189,133,.12);border-color:rgba(46,189,133,.45)}
+  .fearth .prevbar .plead{font-size:11.5px;color:var(--dim);white-space:nowrap}
+  .fearth .prevbar .plead b{color:#ffd24a}
   .fearth .chart{width:100%;overflow-x:auto} .fearth svg{display:block}
   .fearth .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:7px}
   .fearth .legend i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:5px;vertical-align:3px}
@@ -1805,6 +1817,7 @@
       <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
     </div>
     <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
+    <div id="prevMarket"></div>
     <div id="gauge"></div>
     <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
     <div class="legend">
@@ -2285,8 +2298,8 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=193"></script>
-<script src="fear_ui.js?v=193"></script>
+<script src="fear_data.js?v=194"></script>
+<script src="fear_ui.js?v=194"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2306,7 +2319,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='434db88e7b5371afe8c3c1594c074db1a1b006ca';
+    var APIN='6a3bb752a131c24174e305900243ca4e9c6b0529';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
