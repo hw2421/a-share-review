@@ -51,7 +51,7 @@ function loadData(){
 
 /* ---------------- 主分时图（N日横向拼接，双轴） ---------------- */
 function drawChart(days){
-  var W=1240,H=520,ml=60,mr=74,mt=54,mb=52;
+  var W=1240,H=520,ml=60,mr=74,mt=64,mb=52;
   var iw=W-ml-mr,ih=H-mt-mb,n=days.length,gap=20,dayW=(iw-gap*(n-1))/n;
   var LABELS=DAYLAB[n]||DAYLAB[3],COLORS=DAYCOL[n]||DAYCOL[3];
   var x=function(k,i){return ml+k*(dayW+gap)+(i/(NS-1))*dayW;};
@@ -68,7 +68,8 @@ function drawChart(days){
   days.forEach(function(d,k){var bx=ml+k*(dayW+gap);
     g+='<rect x="'+bx+'" y="'+mt+'" width="'+dayW+'" height="'+ih+'" fill="'+(k===n-1?'#161f30':'#141b2b')+'"/>';
     var dailyOnly=!!MF.days[d].daily;
-    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-14)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+(dailyOnly?'　<收盘口径>':'')+'</text>';});
+    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+
+       (dailyOnly?'<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9a227">收盘口径</text>':'');});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
   var yZero=yR(0);
@@ -221,5 +222,23 @@ function fearBrief(d){
   var lv=levelOf(d),nn=vlen(d),v=MF.days[d].dn['5'][nn-1],z=ZT.days[d],zv=z?z.avg[nn-1]:null,zw=z?z.win[nn-1]:null;
   return {name:lv.name,color:lv.color,close:v,p:lv.p,zt:zv,win:zw,act:lv.act};
 }
-window.FearUI={init:function(){loadData();bind();},brief:fearBrief,ready:function(){return loaded;}};
+/* 对外暴露：以 d 为「今日」的昨/今/明三日情绪分时数据，供题材梯队浮层拼接三日图。
+   返回 [昨日,今日,明日]，每项 {day,label,dn,avg,win,daily,valid,close,level,color}；缺失为 null。 */
+function fearTriple(d){
+  if(!loaded){if(window.FEAR)applyData(window.FEAR);else return null;}
+  var i=DAYS.indexOf(d);if(i<0)return null;
+  var out=[],lbl=['昨日','今日','明日'],off=[-1,0,1];
+  for(var k=0;k<3;k++){
+    var day=DAYS[i+off[k]];
+    if(!day||!MF.days[day]){out.push(null);continue;}
+    var rec=MF.days[day],nn=vlen(day),z=ZT.days[day];
+    var dn=rec.dn['5'].slice(0,nn);
+    var lv=levelOf(day);
+    out.push({day:day,label:lbl[k],dn:dn,
+      avg:z?z.avg.slice(0,nn):null,win:z?z.win.slice(0,nn):null,
+      daily:!!rec.daily,valid:nn,close:dn[nn-1],level:lv.name,color:lv.color});
+  }
+  return {slots:SLOTS.slice(),NS:NS,days:out};
+}
+window.FearUI={init:function(){loadData();bind();},brief:fearBrief,triple:fearTriple,ready:function(){return loaded;}};
 })();

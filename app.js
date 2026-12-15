@@ -997,48 +997,80 @@ function brkIndex(){
 }
 function brkOf(d, nm){ return ((brkIndex()[d]||{})[tName(nm)]) || []; }
 
-/* v185：梯队弹窗顶部「当日情绪分时」缩略图——跌超5%家数(左轴绿线) + 昨涨停股当日均涨(右轴红线,0%零轴) */
+/* v189：梯队弹窗顶部「昨/今/明三日情绪分时」——每日绿线(跌幅家数·左轴) + 红虚线(昨涨停股均涨·右轴) + 0%零轴。
+   数据来自 window.FearUI.triple(d)（情绪数据仅覆盖 2026，历史日期优雅降级）。 */
 function ladFearChartHtml(d){
-  const F=window.FEAR;
-  if(!F||!F.mf||!F.mf.days||!F.mf.days[d]) return '';
-  const mf=F.mf, zt=(F.zt&&F.zt.days&&F.zt.days[d])||null;
-  const slots=mf.slots||[], NS=slots.length||48;
-  const dn=mf.days[d].dn['5']||[]; if(!dn.length) return '';
-  const W=516,H=118,ml=34,mr=40,mt=20,mb=22, iw=W-ml-mr, ih=H-mt-mb;
-  const x=i=>ml+(i/(NS-1))*iw;
-  let maxDn=Math.max(10, ...dn)*1.12;
-  const yDn=v=>mt+ih-(v/maxDn)*ih;
-  let zmin=0,zmax=0;
-  if(zt){(zt.avg||[]).forEach(v=>{if(v<zmin)zmin=v;if(v>zmax)zmax=v;});}
+  const T=(window.FearUI&&window.FearUI.triple)?window.FearUI.triple(d):null;
+  if(!T||!T.days||!T.days.some(Boolean))
+    return '<div class="ladfear"><div class="lf-t">情绪分时 <span>'+fmtDate(d)+' 早于情绪数据覆盖范围（2026年起），无分时数据</span></div></div>';
+  const NS=T.NS||48, slots=T.slots||[];
+  const days=T.days, n=3;
+  const W=516,H=150, padL=6,padR=6,gap=8, mt=40,mb=26;
+  const colW=(W-padL-padR-gap*(n-1))/n, ih=H-mt-mb;
+  // 统一量程：三日一起定 家数上限 与 昨涨停均涨范围，保证跨日可比
+  let maxDn=10, zmin=0,zmax=0, hasZt=false;
+  days.forEach(day=>{ if(!day)return;
+    day.dn.forEach(v=>{if(v>maxDn)maxDn=v;});
+    (day.avg||[]).forEach(v=>{if(v<zmin)zmin=v;if(v>zmax)zmax=v;if(v!=null)hasZt=true;});
+  });
+  maxDn=Math.ceil(maxDn*1.12/50)*50;
   zmin=Math.floor(Math.min(zmin,-2));zmax=Math.ceil(Math.max(zmax,3));if(zmax-zmin<5)zmax=zmin+5;
+  const x0=k=>padL+k*(colW+gap);
+  const xIn=(k,i)=>x0(k)+(i/(NS-1))*colW;
+  const yDn=v=>mt+ih-(v/maxDn)*ih;
   const yZt=v=>mt+ih-(v-zmin)/(zmax-zmin)*ih;
   let g='';
-  // 左轴刻度
-  for(let k=0;k<=2;k++){const v=maxDn*k/2;g+='<line x1="'+ml+'" y1="'+yDn(v)+'" x2="'+(W-mr)+'" y2="'+yDn(v)+'" stroke="#1f2937"/>'+
-    '<text x="'+(ml-4)+'" y="'+(yDn(v)+3)+'" text-anchor="end" font-size="9" fill="#78849a">'+Math.round(v)+'</text>';}
-  // 右轴刻度
-  for(let k=0;k<=2;k++){const v=zmax-(zmax-zmin)*k/2;g+='<text x="'+(W-mr+4)+'" y="'+(mt+ih*k/2+3)+'" text-anchor="start" font-size="9" fill="#f5455c">'+v.toFixed(0)+'%</text>';}
-  // 0%零轴
-  const yz=yZt(0);
-  g+='<line x1="'+ml+'" y1="'+yz+'" x2="'+(W-mr)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="5 3" opacity=".8"/>'+
-     '<text x="'+(W-mr+3)+'" y="'+(yz-3)+'" text-anchor="start" font-size="9" fill="#f0b90b" font-weight="800">0%</text>';
-  // 跌幅家数绿线
-  let p='';const n=Math.min(dn.length,NS);
-  for(let i=0;i<n;i++)p+=(i?'L':'M')+x(i).toFixed(1)+' '+yDn(dn[i]).toFixed(1)+' ';
-  g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
-  // 昨涨停均涨红线
-  if(zt){let q='';const zn=Math.min(n,(zt.avg||[]).length);
-    for(let i=0;i<zn;i++)q+=(i?'L':'M')+x(i).toFixed(1)+' '+yZt(zt.avg[i]).toFixed(1)+' ';
-    g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
-  // 时间轴
-  [['09:35',0],['10:30',10],['11:30',23],['14:00',32],['15:00',47]].forEach(([t,i])=>{
-    if(i>=NS)return;g+='<text x="'+x(i)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="#78849a">'+t+'</text>';});
-  const close=dn[n-1];
-  const zclose=zt&&zt.avg?zt.avg[Math.min(n-1,zt.avg.length-1)]:null;
-  return '<div class="ladfear"><div class="lf-t">当日情绪分时 <span>'+fmtDate(d)+' · 收盘跌超5% '+close+' 只'+
-    (zclose!=null?' · 昨涨停股收盘均涨 '+(zclose>0?'+':'')+zclose+'%（胜率'+(zt.win[Math.min(n-1,zt.win.length-1)])+'%）':'')+
-    '</span></div><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
-    '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span></div></div>';
+  days.forEach((day,k)=>{
+    const bx=x0(k);
+    g+='<rect x="'+bx+'" y="'+mt+'" width="'+colW+'" height="'+ih+'" fill="'+(k===1?'#162034':'#111a2b')+'" stroke="#22304a" stroke-width="1"/>';
+    if(!day){g+='<text x="'+(bx+colW/2)+'" y="'+(mt+ih/2)+'" text-anchor="middle" font-size="10" fill="#5b6880">无数据</text>';return;}
+    // 顶部：标签 + 日期 + 情绪档色块
+    g+='<text x="'+(bx+colW/2)+'" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="'+(k===1?'#9fe8f2':'#aebbd0')+'">'+day.label+' '+fmtDate(day.day)+'</text>';
+    g+='<rect x="'+(bx+colW/2-24)+'" y="20" width="48" height="15" rx="3" fill="'+day.color+'"/>'+
+       '<text x="'+(bx+colW/2)+'" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0e1420">'+day.level+'</text>';
+    // 0%零轴（右轴）
+    const yz=yZt(0);
+    g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
+    // 跌幅家数绿线
+    let p='',n2=day.dn.length;
+    for(let i=0;i<n2;i++)p+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(day.dn[i]).toFixed(1)+' ';
+    g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
+    // 昨涨停股均涨红线
+    if(day.avg&&day.avg.length){let q='',zn=day.avg.length;
+      for(let i=0;i<zn;i++)q+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yZt(day.avg[i]).toFixed(1)+' ';
+      g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
+    // 收盘数值
+    const zc=day.avg&&day.avg.length?day.avg[day.avg.length-1]:null;
+    g+='<text x="'+(bx+3)+'" y="'+(mt+11)+'" font-size="8.5" fill="#7fe0ba">跌超5% '+day.close+'</text>'+
+       (zc!=null?'<text x="'+(bx+colW-3)+'" y="'+(mt+11)+'" text-anchor="end" font-size="8.5" fill="#ff8696">昨涨停 '+(zc>0?'+':'')+zc+'%</text>':'');
+    // 时间刻度（每日首尾）
+    [[0,'09:35'],[NS-1,'15:00']].forEach(pair=>{
+      g+='<text x="'+xIn(k,pair[0])+'" y="'+(H-7)+'" text-anchor="'+(pair[0]===0?'start':'end')+'" font-size="8.5" fill="#66748c">'+pair[1]+'</text>';});
+  });
+  const mid=days[1];
+  const sub=mid?('· 今日(梯队日) 收盘跌超5% '+mid.close+' 只 · 情绪 '+mid.level):'';
+  return '<div class="ladfear"><div class="lf-t">昨 / 今 / 明 三日情绪分时 <span>'+fmtDate(d)+' '+sub+'</span></div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
+    '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span> · 色块＝当日情绪档</div></div>';
+}
+
+/* 梯队个股「次日收盘涨幅」：当日 d 收盘 → 次日(REVIEW.dates 下一交易日)收盘。红涨绿跌。 */
+function ladNextChg(code, d){
+  const R=window.REVIEW||{}, kl=(R.klines||{})[code], dates=R.dates||[];
+  if(!kl||!kl.length) return null;
+  let i=dates.indexOf(d); if(i<0||i>=dates.length-1) return null;
+  const nd=dates[i+1];
+  let cur=null,nxt=null;
+  for(const k of kl){ if(k[0]===d) cur=k[2]; else if(k[0]===nd) nxt=k[2]; }
+  if(cur==null||nxt==null||!cur||!nxt) return null;
+  return (nxt/cur-1)*100;
+}
+function ladNextTag(code, d){
+  const v=ladNextChg(code,d);
+  if(v==null) return '<em class="nxflat" title="次日收盘涨幅：无行情数据">次日—</em>';
+  const cls=v>=0?'nxup':'nxdn';
+  return '<em class="'+cls+'" title="次日('+fmtDate((window.REVIEW.dates[window.REVIEW.dates.indexOf(d)+1])||'')+')收盘涨幅：个股次日收盘 vs 梯队日收盘">'+
+    '次'+(v>0?'+':'')+v.toFixed(1)+'%</em>';
 }
 function openLadPop(nm, d, ev){
   const R = window.REVIEW;
@@ -1087,6 +1119,7 @@ function openLadPop(nm, d, ev){
         ' · 涨停时间 '+(tm||'—')+' ｜ 点击查看日K（箭头指 '+fmtDate(d)+'）">'+
         '<b>'+leadName(s.name, (s.code||''), d)+'</b>'+shapeTag(d, (s.code||''), sp)+
         (tm? '<em class="st'+(lateSeal(tm)?' late':'')+'">'+tm+'</em>':'')+
+        ladNextTag((s.code||''), d)+
         '</span>';
       }).join('')+'</span></div>';
   }).join('');
@@ -1204,6 +1237,11 @@ function ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st){
       ctx.fillStyle='#5b6573'; ctx.font='11px '+FONT;
       const tm=sealOf(s);
       ctx.fillText((sp&&sp!=='普通'?sp+' · ':'')+(tm||''),x+cw-10,cy+9);
+      // v189：次日收盘涨幅（红涨绿跌）
+      const nx=ladNextChg(s.code,d);
+      ctx.fillStyle=nx==null?'#9aa6b8':(nx>=0?'#c0392b':'#1e8449');
+      ctx.font='bold 11px '+FONT;
+      ctx.fillText(nx==null?'次日—':('次'+(nx>0?'+':'')+nx.toFixed(1)+'%'),x+cw-10,cy+29);
       ctx.textAlign='left';
     });
   };
