@@ -1637,6 +1637,34 @@
     border-top-color:var(--gold);border-radius:50%;animation:bs-spin .9s linear infinite}
   #boot-splash .bhint{font-size:11px;color:var(--dim2);max-width:340px;line-height:1.7}
   @keyframes bs-spin{to{transform:rotate(360deg)}}
+  /* v184：明日龙头预推荐（从龙头捕手移入，置于明日赚钱效应候选顶端） */
+  #ep-lr{margin:6px 0 8px}
+  .ep-lr-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--gold);margin:2px 0 4px}
+  .lrl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px}
+  .lrl-grp{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--gold);padding:5px 2px 1px;border-bottom:1px solid var(--line)}
+  .lrl-card{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:10px 12px;border-top:3px solid var(--gold)}
+  .lrl-card.space{border-top-color:#ff6b7f;background:linear-gradient(180deg,rgba(245,69,92,.06),transparent)}
+  .lrl-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lrl-name{font-size:15px;font-weight:800}
+  .lrl-card.space .lrl-name{color:#ff6b7f}
+  .lrl-boards{font-size:13px;font-weight:800;color:var(--gold)}
+  .lrl-tag{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:700;border:1px solid var(--line)}
+  .lrl-g-S{background:rgba(245,69,92,.18);color:#ff6b7f;border-color:rgba(245,69,92,.4)}
+  .lrl-g-A{background:rgba(240,185,11,.15);color:var(--gold);border-color:rgba(240,185,11,.35)}
+  .lrl-g-B{background:rgba(61,139,255,.13);color:#6aa5ff;border-color:rgba(61,139,255,.3)}
+  .lrl-g-C{background:rgba(120,130,150,.14);color:var(--dim);border-color:var(--line)}
+  .lrl-lead{background:rgba(240,185,11,.12);color:var(--gold);border-color:rgba(240,185,11,.35)}
+  .lrl-st{background:rgba(240,185,11,.12);color:var(--gold);border-color:rgba(240,185,11,.35)}
+  .lrl-prob{background:rgba(120,130,150,.12);color:var(--dim);border-color:var(--line);font-weight:400}
+  .lrl-meta{margin-top:6px;font-size:11px;color:var(--dim);line-height:1.55}
+  .lrl-odds{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;padding-top:6px;border-top:1px dashed var(--line)}
+  .lrl-odds .o{font-size:11px;color:var(--dim)}
+  .lrl-odds .o b{font-size:13px}
+  .lrl-vf{margin-top:6px;font-size:11px;padding:5px 8px;border-radius:6px}
+  .lrl-vf.hit{background:rgba(245,69,92,.1);color:#ff8a9c}
+  .lrl-vf.miss{background:rgba(120,130,150,.1);color:var(--dim)}
+  .lrl-empty{padding:12px;text-align:center;color:var(--dim);font-size:11.5px}
+  .lrl-note{margin-top:8px;font-size:10.5px;color:var(--dim2);line-height:1.6}
 </style>
 </head>
 <body>
@@ -1653,7 +1681,7 @@
       <button data-t="decision" class="on">今日复盘</button>
       <button data-t="market">空间情绪</button>
       <button data-t="theme">题材炒作</button>
-      <button data-t="relay" id="nav-relay" title="山顶洞人复盘子模块 · 涨停接力交易系统 v15：明日龙头 → 择时配仓 → 买入·止盈止损 → 回测验证 → 逐笔回测">接力系统</button>
+      <button data-t="relay" id="nav-relay" title="山顶洞人复盘子模块 · 龙头捕手：今日复盘 → 买入·止盈止损 → 回测验证（仓位模拟 / 逐笔回测）">龙头捕手</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -1757,6 +1785,7 @@
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
+      <div id="ep-lr"></div>
       <h4 class="ep-h" id="ep-nx-h">明日赚钱效应候选 <span class="sub" id="ep-nx-sub"></span></h4>
       <div id="ep-nx"></div>
     </div>
@@ -1817,9 +1846,9 @@
 
 <!-- 投机总览已删除（v171） -->
 
-<!-- ============ 接力系统（山顶洞人复盘子模块，v183） ============ -->
+<!-- ============ 龙头捕手（山顶洞人复盘子模块，v184） ============ -->
 <section class="page" id="page-relay">
-  <iframe id="relay-frame" title="涨停接力交易系统 v15" data-src="relay.html?v=15" loading="lazy"></iframe>
+  <iframe id="relay-frame" title="龙头捕手" data-src="relay.html?v=16" loading="lazy"></iframe>
 </section>
 
 <!-- ============ 历史复盘（v73：赚钱效应股断板跟踪 + 空间龙头叠加） ============ -->
@@ -2158,16 +2187,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=183';  // 构建戳：点击强/中/差标签看判档依据(浮层带×)；新增高开涨停且全天最低≥昨日最高价→强
+    var v='?v=184';  // 构建戳：点击强/中/差标签看判档依据(浮层带×)；新增高开涨停且全天最低≥昨日最高价→强
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='6d4ea9e61e4c294f90cf3498496e679755966dbe';
+    var APIN='a20e25e5c06c829450fa9d2530e69113a131d1e4';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=183b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=184b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
