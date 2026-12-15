@@ -8,6 +8,10 @@ var MF={days:{},meta:{},slots:[]},ZT={days:{}},LIVE={};
 var DAYS=[],SLOTS=[],NS=0,close5=[],neutral={},loaded=false;
 var curTh='5',nDays=2,anchorIdx=0,LO=0,HI=0,showZt=true;
 var LINE_DN='#2ebd85',LINE_ZT='#f5455c',LINE_ZERO='#f0b90b';
+/* 市场阶段配色，与空间情绪模块一致（突破红/主升紫/补涨黄/节点青） */
+var STAGE_SOLID={'节点':'#9fe3e0','补涨':'#ffd24a','突破':'#f5455c','主升':'#a55eea'};
+var STAGE_TXT={'节点':'#1f4f4c','补涨':'#5a4300','突破':'#fff','主升':'#fff'};
+var STAGE_IDX={};   // date -> stage 记录（来自 window.REVIEW.stages）
 var LVCOL=['#2ebd85','#5fd0a8','#f0b90b','#ff7a45','#f5455c'];
 var LVNAME=['乐观','中性偏暖','中性偏冷','悲观','恐慌'];
 var DAYLAB={2:['昨日','今日'],3:['前日','昨日','今日'],5:['前4日','前3日','前日','昨日','今日']};
@@ -40,9 +44,45 @@ function applyData(j){
   LO=minAnchor();HI=DAYS.length-1;
   if(!loaded||anchorIdx>HI||anchorIdx<LO)anchorIdx=HI;
   loaded=true;
+  buildStageIdx();
   renderAnchorOptions();
   if($('liveTag'))$('liveTag').textContent='数据截至 '+(MF.meta&&MF.meta.last?fmt(MF.meta.last):'-')+' · 共 '+DAYS.length+' 个交易日';
   render();
+}
+/* 构建 date->市场阶段记录索引；REVIEW 可能比 fear_data 晚就绪，故 render 时也会重试 */
+function buildStageIdx(){
+  var R=window.REVIEW;
+  if(R&&R.stages&&R.stages.length){
+    STAGE_IDX={};
+    for(var i=0;i<R.stages.length;i++){var s=R.stages[i];if(s&&s.date)STAGE_IDX[s.date]=s;}
+  }
+}
+/* 顶端·昨日市场阶段 + 空间压制 提示条。昨日 = 当前选中「今日」的前一交易日 */
+function prevDayOf(d){
+  var i=DAYS.indexOf(d);
+  for(i=i-1;i>=0;i--)if(DAYS[i])return DAYS[i];
+  return null;
+}
+function renderPrevMarket(today){
+  var el=$('prevMarket');if(!el)return;
+  if(!Object.keys(STAGE_IDX).length){
+    buildStageIdx();
+    // REVIEW 可能晚于 fear_data 就绪：短暂延时重试一次，不反复轮询
+    if(!Object.keys(STAGE_IDX).length&&window.REVIEW)setTimeout(function(){buildStageIdx();if(loaded)renderPrevMarket(today);},400);
+  }
+  var pd=prevDayOf(today),rec=pd?STAGE_IDX[pd]:null;
+  if(!rec){el.innerHTML='';return;}
+  var st=rec.stage||'',col=STAGE_SOLID[st]||'#5b7aa6',txt=STAGE_TXT[st]||'#fff';
+  var sup=rec.suppress;
+  var supHtml=sup!=null
+    ? '<span class="psup">空间压制 <b>'+sup+'</b> 板</span>'
+    : '<span class="psup free">无空间压制 · 已突破至 '+rec.spaceTop+' 板</span>';
+  var lead=(rec.spaceStocks&&rec.spaceStocks.length)
+    ? '<span class="plead">空间龙头 <b>'+rec.spaceStocks.join('、')+'</b>（'+rec.spaceTop+'板）</span>' : '';
+  el.innerHTML='<div class="prevbar"><span class="ptitle">昨日市场</span><span class="pdate">'+fmt(pd)+'</span>'+
+    '<span class="psep"></span><span class="psuplbl">市场阶段</span>'+
+    '<span class="pstage" style="background:'+col+';color:'+txt+'">'+st+'</span>'+
+    '<span class="psep"></span>'+supHtml+lead+'</div>';
 }
 function renderAnchorOptions(){
   var sel=$('selAnchor');if(!sel)return;
@@ -126,6 +166,7 @@ function renderTable(days){
 function render(){
   if(!loaded)return;
   var days=windowDays(),today=days[days.length-1],lv=levelOf(today);
+  renderPrevMarket(today);
   var tv=vlen(today),tclose=MF.days[today].dn['5'][tv-1];
   if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="lvbadge" style="font-size:19px;padding:5px 14px;background:'+lv.color+'">今日 '+lv.name+'</div><div class="txt"><b>'+fmt(today)+'</b> · '+lv.desc+'。<br><span class="small">收盘跌超5%家数 '+tclose+' 只，历史 '+(lv.p*100).toFixed(0)+'% 分位。</span></div></div>';
   if($('adviceBox'))$('adviceBox').innerHTML='<b class="k">次日操作建议：</b>'+lv.act+'　<span class="info">（依据今日情绪档位「'+lv.name+'」，历史 '+(lv.p*100).toFixed(0)+'% 分位）</span>';
