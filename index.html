@@ -127,6 +127,14 @@
   .fearth .anchor.wait .sig{background:#c9960b}
   .fearth .anchor.off{opacity:.85}
   .fearth .anchor.off .sig{background:#5b7aa6}
+  /* 锚点触发日涨停股打板明细表（复盘用：逐只次日溢价） */
+  .fearth .anchor .atbl{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:9px;border-top:1px dashed var(--line)}
+  .fearth .anchor .atbl th,.fearth .anchor .atbl td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+  .fearth .anchor .atbl th{color:var(--dim);font-weight:700;background:rgba(0,0,0,.12)}
+  .fearth .anchor .atbl td.nm{text-align:left;font-weight:700}
+  .fearth .anchor .atbl .up{color:var(--up);font-weight:800}.fearth .anchor .atbl .dn{color:var(--down);font-weight:800}
+  .fearth .anchor .atbl tr.sum td{background:rgba(245,69,92,.10);font-weight:800;color:#fff}
+  .fearth .anchor .atip{font-size:11px;color:var(--dim);margin-top:6px}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,69,92,.45)}70%{box-shadow:0 0 0 9px rgba(245,69,92,0)}100%{box-shadow:0 0 0 0 rgba(245,69,92,0)}}
   /* 次日操作建议（移到分时图下） */
   .fearth .advice{background:rgba(46,189,133,.08);border:1px solid rgba(46,189,133,.35);border-radius:8px;padding:8px 12px;margin-top:9px;font-size:12.5px;line-height:1.7}
@@ -1795,7 +1803,7 @@
         <b style="color:#fff">白色虚线＝情绪中性线</b>：当前阈值口径下，全历史收盘家数的中位数（历史 50% 分位）。绿线在白线<b>上方</b>＝下跌家数偏多、情绪偏恐慌侧；<b>下方</b>＝偏乐观侧。<br>
         <b>情绪档判断</b>：取「当日收盘跌超 5% 家数」在近 229 个交易日中的分位 p，五档为——<span style="color:#2ebd85">乐观(p&lt;25%)</span> / <span style="color:#5fd0a8">中性偏暖(25–50%)</span> / <span style="color:#f0b90b">中性偏冷(50–75%)</span> / <span style="color:#ff7a45">悲观(75–90%)</span> / <span style="color:#f5455c">恐慌(≥90%)</span>；家数越多越恐慌。p=50% 正是白色中性线所在。<br>
         <b>用法</b>：横向看跌幅家数扩张还是收敛、看红虚线走强还是走弱，判断情绪延续或衰减，管理次日预期（令胡冲式预期管理）。<br>
-        <b style="color:var(--gold)">恐慌缓解锚点（打板窗口）</b>：固定用「跌超5%」口径回测——盘中跌超5%家数冲高 <b>≥200 只</b>后回落 <b>≥20%</b>（恐慌见顶缓解）即触发；此时打板买入当日全部涨停股，次日按开/高/低/收中位价卖出。历史 24 个触发日、261 笔涨停股，次日上涨占比 <b style="color:var(--up)">70.5%</b>、平均溢价 <b style="color:var(--up)">+3.62%</b>，高于「天天打板」基准 64.6%。信号条随实时刷新更新。
+        <b style="color:var(--gold)">恐慌缓解锚点（打板窗口）</b>：固定用「跌超5%」口径回测——取<b>近期峰值＝昨日与今日盘中峰值的高者</b>，今日当前家数相对该峰值回落 <b>≥20%</b>（且峰值 <b>≥200 只</b>）即触发，不局限今日自己见顶（昨日恐慌、今日回落也能捕捉）。触发时打板买入当日全部涨停股，次日按开/高/低/收中位价卖出。历史 <b>49</b> 个触发日、<b>587</b> 笔涨停股，次日上涨占比 <b style="color:var(--up)">67.6%</b>、平均溢价 <b style="color:var(--up)">+3.27%</b>，高于「天天打板」基准 64.6%。触发日信号条下方列出当日涨停股逐只次日溢价明细（复盘用）。信号随实时刷新更新。
       </div>
     </details>
     <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
@@ -2302,8 +2310,9 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=191"></script>
-<script src="fear_ui.js?v=191"></script>
+<script src="fear_data.js?v=192"></script>
+<script src="anchor_stocks.js?v=192"></script>
+<script src="fear_ui.js?v=192"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2323,7 +2332,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='9a4d7bc4af739ab610a57f1381e39a6feca74c62';
+    var APIN='41e2804602c2fcbd76c562006cf659937e9e800d';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
