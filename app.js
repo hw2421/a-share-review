@@ -986,6 +986,49 @@ function brkIndex(){
 }
 function brkOf(d, nm){ return ((brkIndex()[d]||{})[tName(nm)]) || []; }
 
+/* v185：梯队弹窗顶部「当日情绪分时」缩略图——跌超5%家数(左轴绿线) + 昨涨停股当日均涨(右轴红线,0%零轴) */
+function ladFearChartHtml(d){
+  const F=window.FEAR;
+  if(!F||!F.mf||!F.mf.days||!F.mf.days[d]) return '';
+  const mf=F.mf, zt=(F.zt&&F.zt.days&&F.zt.days[d])||null;
+  const slots=mf.slots||[], NS=slots.length||48;
+  const dn=mf.days[d].dn['5']||[]; if(!dn.length) return '';
+  const W=516,H=118,ml=34,mr=40,mt=20,mb=22, iw=W-ml-mr, ih=H-mt-mb;
+  const x=i=>ml+(i/(NS-1))*iw;
+  let maxDn=Math.max(10, ...dn)*1.12;
+  const yDn=v=>mt+ih-(v/maxDn)*ih;
+  let zmin=0,zmax=0;
+  if(zt){(zt.avg||[]).forEach(v=>{if(v<zmin)zmin=v;if(v>zmax)zmax=v;});}
+  zmin=Math.floor(Math.min(zmin,-2));zmax=Math.ceil(Math.max(zmax,3));if(zmax-zmin<5)zmax=zmin+5;
+  const yZt=v=>mt+ih-(v-zmin)/(zmax-zmin)*ih;
+  let g='';
+  // 左轴刻度
+  for(let k=0;k<=2;k++){const v=maxDn*k/2;g+='<line x1="'+ml+'" y1="'+yDn(v)+'" x2="'+(W-mr)+'" y2="'+yDn(v)+'" stroke="#1f2937"/>'+
+    '<text x="'+(ml-4)+'" y="'+(yDn(v)+3)+'" text-anchor="end" font-size="9" fill="#78849a">'+Math.round(v)+'</text>';}
+  // 右轴刻度
+  for(let k=0;k<=2;k++){const v=zmax-(zmax-zmin)*k/2;g+='<text x="'+(W-mr+4)+'" y="'+(mt+ih*k/2+3)+'" text-anchor="start" font-size="9" fill="#f5455c">'+v.toFixed(0)+'%</text>';}
+  // 0%零轴
+  const yz=yZt(0);
+  g+='<line x1="'+ml+'" y1="'+yz+'" x2="'+(W-mr)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="5 3" opacity=".8"/>'+
+     '<text x="'+(W-mr+3)+'" y="'+(yz-3)+'" text-anchor="start" font-size="9" fill="#f0b90b" font-weight="800">0%</text>';
+  // 跌幅家数绿线
+  let p='';const n=Math.min(dn.length,NS);
+  for(let i=0;i<n;i++)p+=(i?'L':'M')+x(i).toFixed(1)+' '+yDn(dn[i]).toFixed(1)+' ';
+  g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
+  // 昨涨停均涨红线
+  if(zt){let q='';const zn=Math.min(n,(zt.avg||[]).length);
+    for(let i=0;i<zn;i++)q+=(i?'L':'M')+x(i).toFixed(1)+' '+yZt(zt.avg[i]).toFixed(1)+' ';
+    g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
+  // 时间轴
+  [['09:35',0],['10:30',10],['11:30',23],['14:00',32],['15:00',47]].forEach(([t,i])=>{
+    if(i>=NS)return;g+='<text x="'+x(i)+'" y="'+(H-5)+'" text-anchor="middle" font-size="9" fill="#78849a">'+t+'</text>';});
+  const close=dn[n-1];
+  const zclose=zt&&zt.avg?zt.avg[Math.min(n-1,zt.avg.length-1)]:null;
+  return '<div class="ladfear"><div class="lf-t">当日情绪分时 <span>'+fmtDate(d)+' · 收盘跌超5% '+close+' 只'+
+    (zclose!=null?' · 昨涨停股收盘均涨 '+(zclose>0?'+':'')+zclose+'%（胜率'+(zt.win[Math.min(n-1,zt.win.length-1)])+'%）':'')+
+    '</span></div><svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
+    '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span></div></div>';
+}
 function openLadPop(nm, d, ev){
   const R = window.REVIEW;
   const LD = (R.ladders||{})[d] || {};
@@ -1000,6 +1043,7 @@ function openLadPop(nm, d, ev){
     const p0=document.getElementById('ladpop');
     if(p0){
       p0.innerHTML='<span class="popx">✕</span><h4>'+fmtDate(d)+' · '+nm+' · 当日梯队</h4>'+
+        ladFearChartHtml(d)+
         '<div style="color:'+C.dim+';font-size:12px;padding:10px 2px;line-height:1.7">'+
         '当日复盘清单中该题材无收盘涨停梯队记录'+
         '<br><span style="color:'+C.dim2+';font-size:11px">'+
@@ -1058,6 +1102,7 @@ function openLadPop(nm, d, ev){
   pop.innerHTML = '<span class="popx">✕</span>'+
     '<h4>'+fmtDate(d)+' · '+nm+' · 当日板块梯队 '+
       (e ? e.ladder : (boards.length ? boards.join('-') : '无'))+'</h4>'+
+    ladFearChartHtml(d)+
     (rows || '<div style="color:'+C.dim+'">'+
       (brk.length? '当日无涨停梯队（仅高位断板跟踪）' : '当日无梯队个股')+'</div>')+
     brkRow+
@@ -3555,8 +3600,8 @@ function dragScrollX(el){ if(window._dsxBind) window._dsxBind(el); }
 /* v74：点市场阶段徽标 → 跳空间情绪页明细表对应日期 */
 function gotoMarket(date){
   if(!date) return;
-  const btn = document.querySelector('nav button[data-t=market]');
-  if(btn && !btn.classList.contains('on')) btn.click();
+  /* v185：空间情绪已从导航条移除，点"市场阶段"徽标直接切到空间情绪页展示 */
+  switchTab('market');
   setTimeout(()=>{ focusMarket(date); highlightDate(date); }, 30);
 }
 /* 明细表跳转后高亮（保留：点空间情绪明细表行时仍用） */
@@ -4821,7 +4866,6 @@ function renderEpLeadRec(d){
 /* v82 明日赚钱效应候选：今日换手涨停≥2板，明日高开涨停（换手+跳空+晋级≥3板）即兑现 */
 function paintNextEarn(d){
   const host = document.getElementById('ep-nx');
-  renderEpLeadRec(d);   // v184：明日龙头预推荐置于「明日赚钱效应候选」顶端
   if(!host) return;
   const N = ((window.REVIEW||{}).nextEarn)||{};
   const head = document.getElementById('ep-nx-h'), sub = document.getElementById('ep-nx-sub');
