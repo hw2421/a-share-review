@@ -444,6 +444,12 @@
   #ladpop .s em.st{font-style:normal;font-size:9px;margin-left:3px;
         font-variant-numeric:tabular-nums;color:var(--gold)}
   #ladpop .s em.st.late{color:var(--dim2)}
+  /* v189：梯队个股次日收盘涨幅（红涨绿跌） */
+  #ladpop .s em.nxup,#ladpop .s em.nxdn,#ladpop .s em.nxflat{font-style:normal;font-size:9px;
+        margin-left:4px;font-weight:800;font-variant-numeric:tabular-nums;border-radius:2px;padding:0 3px}
+  #ladpop .s em.nxup{color:#ff8a9a;background:rgba(245,69,92,.18)}
+  #ladpop .s em.nxdn{color:#6fe0ad;background:rgba(46,189,133,.18)}
+  #ladpop .s em.nxflat{color:var(--dim2);background:rgba(120,132,154,.12)}
   .lbstk .stime{font-size:9px;color:var(--gold);font-variant-numeric:tabular-nums;
         flex:0 0 auto;margin-left:2px}
   .lbstk .stime.late{color:var(--dim2)}
@@ -2276,8 +2282,8 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=188"></script>
-<script src="fear_ui.js?v=188"></script>
+<script src="fear_data.js?v=189"></script>
+<script src="fear_ui.js?v=189"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2291,16 +2297,16 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=184';  // 构建戳：点击强/中/差标签看判档依据(浮层带×)；新增高开涨停且全天最低≥昨日最高价→强
+    var v='?v=189';  // 构建戳：点击强/中/差标签看判档依据(浮层带×)；新增高开涨停且全天最低≥昨日最高价→强
     if(LOCAL){ load('app.js'+v); return; }
     /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='7459022945b3b03d659872df00f931544b0faf13';
+    var APIN='b1bef26f4093f93b56713deabd0b5c13de5b70ea';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=184b')); },6000);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=189b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
