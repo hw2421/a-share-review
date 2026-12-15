@@ -27,22 +27,49 @@ function vlen(d){var rec=MF.days[d];return Math.max(1,Math.min(NS,rec.valid||NS)
 function windowDays(){var out=[],i;for(i=anchorIdx-nDays+1;i<=anchorIdx;i++)if(DAYS[i])out.push(DAYS[i]);return out;}
 function minAnchor(){return Math.max(0,nDays-1);}
 
-/* ---------------- 恐慌缓解锚点（打板窗口）----------------
-   固定用跌超5%口径回测结论（见 find_panic_anchor.py / panic_anchor_result.json）：
-     触发 = 盘中峰值≥200只 且 当前相对峰值回落≥20%（恐慌见顶缓解）
-     历史触发 24 天 / 261 笔涨停股，次日上涨占比 70.5%，平均溢价 +3.62%（基准 64.6%）
-   返回 {state:'on'|'wait'|'off',peak,cur,drop,pi,ci}。收盘口径日(全天平值)不会触发。 */
+/* ---------------- 恐慌缓解锚点（打板窗口）v2 ----------------
+   跌超5%口径回测（见 recalc_anchor_v2.py / build_anchor_stocks.py）：
+     近期峰值 = max(当日峰值, 昨日峰值)；今日当前值相对该峰值回落≥20% 即触发。
+     不局限"今日自己见顶"——昨日恐慌、今日回落的情形也能捕捉。
+     历史触发 49 天 / 587 笔，次日上涨占比 67.6%，平均溢价 +3.27%（基准 64.6%）。
+   返回 {state:'on'|'wait'|'off',peak,cur,drop,pi,ci,fromPrev,prev,daily}。 */
 var AN_PEAK=200, AN_DROP=20;
 function anchorOf(d){
   var rec=MF.days[d];if(!rec)return null;
   var nn=vlen(d),a=rec.dn['5'].slice(0,nn);
-  var peak=Math.max.apply(null,a),pi=a.indexOf(peak),cur=a[nn-1];
+  var pt=Math.max.apply(null,a),pti=a.indexOf(pt),cur=a[nn-1];
+  var i=DAYS.indexOf(d),pk=0,pki=-1,prev=null;
+  if(i>0){prev=DAYS[i-1];var py=MF.days[prev].dn['5'];pk=Math.max.apply(null,py);pki=py.indexOf(pk);}
+  var peak=Math.max(pt,pk),fromPrev=pk>pt,pi=fromPrev?pki:pti;
   var drop=peak>0?(peak-cur)/peak*100:0;
   var state='off';
   if(peak>=AN_PEAK){
     state=(cur<peak&&drop>=AN_DROP)?'on':'wait';
   }
-  return {state:state,peak:peak,cur:cur,drop:drop,pi:pi,ci:nn-1,daily:!!rec.daily};
+  return {state:state,peak:peak,cur:cur,drop:drop,pi:pi,ci:nn-1,
+          fromPrev:fromPrev,prev:prev,peakToday:pt,peakPrev:pk,daily:!!rec.daily};
+}
+function anchorStocksTable(d){
+  var A=window.ANCHOR_STOCKS;if(!A||!A[d])return '';
+  var v=A[d],h='';
+  h+='<table class="atbl"><thead><tr><th>股票</th><th>代码</th><th>打板成本</th><th>次日开</th><th>次日高</th><th>次日低</th><th>次日收</th><th>卖出中位</th><th>次日溢价</th><th>结果</th></tr></thead><tbody>';
+  v.stocks.forEach(function(s){
+    var cls=s.up?'up':'dn';
+    h+='<tr><td class="nm">'+s.name+'</td><td>'+s.code+'</td><td>'+s.cost+'</td><td>'+s.o+'</td><td>'+s.h+'</td><td>'+s.l+'</td><td>'+s.c+'</td><td>'+s.med+'</td>'+
+       '<td class="'+cls+'">'+(s.prem>0?'+':'')+s.prem+'%</td><td class="'+cls+'">'+(s.up?'涨':'跌')+'</td></tr>';
+  });
+  h+='<tr class="sum"><td colspan="2">当日打板汇总</td><td colspan="5">'+v.up+' / '+v.n+' 只上涨</td><td>上涨占比</td><td class="up">'+v.ratio+'%</td><td>均溢 +'+v.avg+'%</td></tr>';
+  h+='</tbody></table>';
+  h+='<div class="atip">口径：打板成本=当日封板收盘价，次日卖出价=开/高/低/收四价取中位，溢价=(卖出中位/成本−1)。次日='+fmt(v.next)+'。此为复盘记录，非预测。</div>';
+  return h;
+}
+function anchorStatLine(){
+  var T=window.ANCHOR_STATS;
+  if(!T)return '历史回测数据加载中…';
+  return '历史回测：该锚点 '+T.days+' 天 / '+T.n+' 笔涨停股，次日上涨占比 <b>'+T.ratio+'%</b>（'+T.up+'/'+T.n+'）、平均溢价 <b>+'+T.avg+'%</b>，高于「天天打板」基准 '+T.base_ratio+'%。卖出价取次日开/高/低/收中位。';
+}
+function peakSrc(s){
+  return s.fromPrev?('昨日峰值 '+s.peakPrev+' 只（'+fmt(s.prev)+'）'):('今日盘中峰值 '+s.peakToday+' 只'+(s.pi>=0&&SLOTS[s.pi]?'（'+SLOTS[s.pi]+'）':''));
 }
 function renderAnchor(d){
   var el=$('anchorBox');if(!el)return;
@@ -50,15 +77,15 @@ function renderAnchor(d){
   var h='';
   if(s.state==='on'){
     h='<div class="anchor on"><div class="ah"><span class="sig">● 打板窗口开启</span><span class="ab">'+
-      '盘中跌超5%家数冲高 <b>'+s.peak+'</b> 只（'+SLOTS[s.pi]+'）后回落至 <b>'+s.cur+'</b> 只，回落 <b>'+s.drop.toFixed(0)+'%</b>，恐慌缓解 → <b>此刻打板当日涨停股</b></span></div>'+
-      '<div class="ad">历史回测：该锚点 24 天 / 261 笔涨停股，次日上涨占比 <b>70.5%</b>（184/261）、平均溢价 <b>+3.62%</b>，高于「天天打板」基准 64.6%。卖出价取次日开/高/低/收中位。</div></div>';
+      peakSrc(s)+'，今日回落至 <b>'+s.cur+'</b> 只，相对近期峰值回落 <b>'+s.drop.toFixed(0)+'%</b>，恐慌缓解 → <b>此刻打板当日涨停股</b></span></div>'+
+      '<div class="ad">'+anchorStatLine()+'</div>'+anchorStocksTable(d)+'</div>';
   }else if(s.state==='wait'){
     h='<div class="anchor wait"><div class="ah"><span class="sig">◐ 恐慌待缓解</span><span class="ab">'+
-      '盘中峰值已达 <b>'+s.peak+'</b> 只（'+SLOTS[s.pi]+'），当前 <b>'+s.cur+'</b> 只，回落 <b>'+s.drop.toFixed(0)+'%</b>（需 ≥'+AN_DROP+'%）→ 继续观察，暂不打板</span></div>'+
-      '<div class="ad">触发条件：跌超5%家数冲高 ≥'+AN_PEAK+' 只后回落 ≥'+AN_DROP+'%。'+(s.daily?'<b>收盘口径日</b>（全天平值）不参与实时锚点。':'')+'</div></div>';
+      peakSrc(s)+'，当前 <b>'+s.cur+'</b> 只，回落 <b>'+s.drop.toFixed(0)+'%</b>（需 ≥'+AN_DROP+'%）→ 继续观察，暂不打板</span></div>'+
+      '<div class="ad">触发条件：近期峰值（昨日或今日取高者）≥'+AN_PEAK+' 只，今日相对该峰值回落 ≥'+AN_DROP+'%。'+(s.daily?'<b>收盘口径日</b>（全天平值）不参与实时锚点。':'')+'</div></div>';
   }else{
     h='<div class="anchor off"><div class="ah"><span class="sig">○ 无打板信号</span><span class="ab">'+
-      '盘中跌超5%家数峰值 '+s.peak+' 只，当前 '+s.cur+' 只，回落 '+s.drop.toFixed(0)+'%，未达恐慌缓解锚点（峰值≥'+AN_PEAK+' 且回落≥'+AN_DROP+'%）</span></div></div>';
+      peakSrc(s)+'，今日当前 '+s.cur+' 只，回落 '+s.drop.toFixed(0)+'%，未达恐慌缓解锚点（近期峰值≥'+AN_PEAK+' 且回落≥'+AN_DROP+'%）</span></div></div>';
   }
   el.innerHTML=h;
 }
@@ -139,13 +166,22 @@ function drawChart(days){
     var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n跌超'+curTh+'%：'+dn+'只';
     if(z)tip+='\n昨涨停股均涨：'+z.avg[i]+'%（胜率'+z.win[i]+'%）';
     g+='<rect x="'+(x(k,i)-step/2)+'" y="'+mt+'" width="'+step+'" height="'+ih+'" fill="transparent"><title>'+tip+'</title></rect>';}});
-  /* 恐慌缓解锚点标记：仅跌超5%口径、仅"今日"，峰值点(金) + 触发时当前点(红) */
+  /* 恐慌缓解锚点标记：仅跌超5%口径、仅"今日"。峰值来自今日→画金色峰值点；来自昨日→画金色水平参考线。触发时当前点画红 */
   if(curTh==='5'){
     var ld=days[n-1],sa=anchorOf(ld);
-    if(sa&&sa.pi>=0){
-      var px=x(n-1,sa.pi),py=yL(sa.peak);
-      g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="5.5" fill="#f0b90b" stroke="#0b1220" stroke-width="1.5"/>';
-      g+='<text x="'+px.toFixed(1)+'" y="'+(py-10).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#f0b90b" font-weight="800">峰值'+sa.peak+'</text>';
+    if(sa){
+      var bx0=ml+(n-1)*(dayW+gap),bx1=bx0+dayW;
+      var py=yL(sa.peak);
+      if(py>=mt&&py<=mt+ih){
+        if(sa.fromPrev){
+          g+='<line x1="'+bx0+'" y1="'+py.toFixed(1)+'" x2="'+bx1+'" y2="'+py.toFixed(1)+'" stroke="#f0b90b" stroke-width="1.6" stroke-dasharray="6 4" opacity=".9"/>';
+          g+='<text x="'+(bx1-4)+'" y="'+(py-6).toFixed(1)+'" text-anchor="end" font-size="10.5" fill="#f0b90b" font-weight="800">昨峰'+sa.peak+'</text>';
+        }else if(sa.pi>=0){
+          var px=x(n-1,sa.pi);
+          g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="5.5" fill="#f0b90b" stroke="#0b1220" stroke-width="1.5"/>';
+          g+='<text x="'+px.toFixed(1)+'" y="'+(py-10).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#f0b90b" font-weight="800">峰值'+sa.peak+'</text>';
+        }
+      }
       if(sa.state==='on'){
         var cx2=x(n-1,sa.ci),cy2=yL(sa.cur);
         g+='<circle cx="'+cx2.toFixed(1)+'" cy="'+cy2.toFixed(1)+'" r="5.5" fill="#f5455c" stroke="#fff" stroke-width="1.5"/>';
