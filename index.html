@@ -83,10 +83,16 @@
   .fearth details.fold .fb{color:var(--dim);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
   .fearth .ctrl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:8px}
   .fearth .ctrl .lb{font-weight:700;font-size:12.5px;color:var(--dim)}
-  .fearth select,.fearth button.th,.fearth button.navb,.fearth button.nday,.fearth button.landb{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .fearth select,.fearth button.th,.fearth button.navb,.fearth button.nday,.fearth button.rfbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
   .fearth button.th.on,.fearth button.nday.on{background:#1b4a90;border-color:#78b0ff;color:#fff}
   .fearth button.navb{font-weight:800;color:#9fe8f2;border-color:rgba(38,198,218,.42);background:rgba(38,198,218,.12)}
-  .fearth button.landb{font-weight:800;color:#ffe08a;border-color:rgba(240,185,11,.5);background:rgba(240,185,11,.14)}
+  .fearth button.rfbtn{font-weight:800;color:#ffe08a;border-color:rgba(240,185,11,.5);background:rgba(240,185,11,.14)}
+  .fearth button.rfbtn:disabled{opacity:.55;cursor:wait}
+  /* 单控行：锚点日期(◀ 日期 ▶) 一行、阈值一行，各自不换行 */
+  .fearth .ctrl.row{flex-wrap:nowrap;gap:7px}
+  .fearth .ctrl.row .seg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .fearth .ctrl.row .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+  @media(max-width:640px){.fearth .ctrl.row{flex-wrap:wrap}}
   .fearth .chk{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;user-select:none;color:var(--dim)}
   .fearth .chk input{width:14px;height:14px;cursor:pointer}
   .fearth .info{color:var(--dim2);font-size:11.5px}
@@ -104,17 +110,12 @@
   .fearth tr:hover td{background:rgba(255,255,255,.02)}
   .fearth .ctag{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11px;font-weight:800;color:#fff}
   .fearth .pos{color:var(--up)}.fearth .neg{color:var(--down)}
+  /* 情绪档色块（乐观绿→恐慌红）：gauge 大色块 + 表格小色块 */
+  .fearth .lvbadge{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;letter-spacing:.3px}
+  .fearth table td .lvbadge{font-size:11px;padding:1px 8px}
   /* 次日操作建议（移到分时图下） */
   .fearth .advice{background:rgba(46,189,133,.08);border:1px solid rgba(46,189,133,.35);border-radius:8px;padding:8px 12px;margin-top:9px;font-size:12.5px;line-height:1.7}
   .fearth .advice b.k{color:var(--down)}
-  /* 横屏：卡片铺满 */
-  .fearth .card.landscape{position:fixed;inset:0;z-index:96;border-radius:0;margin:0;overflow:auto;padding:10px 16px;background:var(--bg)}
-  .fearth .card.landscape .chart svg{min-width:0}
-  #fearFull{display:none;position:fixed;inset:0;z-index:95;background:#070b12}
-  #fearFull.on{display:flex;align-items:center;justify-content:center}
-  #fearFull svg{max-width:100vw;max-height:100vh}
-  #exitLand{display:none;position:fixed;right:14px;top:12px;z-index:9999;background:rgba(10,14,22,.96);border:1px solid var(--gold);color:#ffe08a;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-  body.fear-land-on #exitLand{display:block}
   /* 题材明细表：市场阶段下的情绪温度徽标 */
   .tdate .dfear{display:block;font-size:8px;line-height:1.2;margin-top:1px;font-weight:800;white-space:nowrap}
   .tdate .dfear:hover{text-decoration:underline}
@@ -1759,10 +1760,11 @@
 
 <!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
 <section class="page on fearth" id="page-fear">
-  <button id="exitLand" title="退出横屏，返回竖屏">↩ 返回竖屏</button>
   <div class="card" id="fearCard">
-    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">当日市场情绪 · 跌幅超阈值家数 + 昨日涨停股盘中承接</span></h2>
-    <details class="fold" open>
+    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">当日市场情绪 · 跌幅超阈值家数 + 昨日涨停股盘中承接</span>
+      <button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button>
+    </h2>
+    <details class="fold">
       <summary>口径说明（点击展开/收起）：这张图怎么看</summary>
       <div class="fb">
         同一坐标系横向拼接最近 N 个交易日（默认 2 日，可切换 3 日 / 5 日）分时。<br>
@@ -1772,26 +1774,29 @@
         <b>用法</b>：横向看跌幅家数扩张还是收敛、看红虚线走强还是走弱，判断情绪延续或衰减，管理次日预期（令胡冲式预期管理）。
       </div>
     </details>
-    <div class="ctrl">
-      <span class="lb">锚点日期</span>
-      <button class="navb" id="prev" title="往前一个交易日">◀</button>
-      <select id="selAnchor" title="选择「今日」锚点日期"></select>
-      <button class="navb" id="next" title="往后一个交易日">▶</button>
-      <span class="lb" style="margin-left:10px">显示天数</span>
-      <button class="nday on" data-n="2" title="显示昨日+今日">2日</button>
-      <button class="nday" data-n="3" title="显示前日/昨日/今日">3日</button>
-      <button class="nday" data-n="5" title="显示最近5个交易日">5日</button>
-      <button class="landb" id="landBtn" title="横屏全屏显示分时图（手机上请横屏）" style="margin-left:10px">⛶ 横屏看盘</button>
+    <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
+    <div class="ctrl row">
+      <span class="seg"><span class="lb">锚点日期</span>
+        <button class="navb" id="prev" title="往前一个交易日">◀</button>
+        <select id="selAnchor" title="选择「今日」锚点日期"></select>
+        <button class="navb" id="next" title="往后一个交易日">▶</button></span>
+      <span class="sep"></span>
+      <span class="seg"><span class="lb">显示天数</span>
+        <button class="nday on" data-n="2" title="显示昨日+今日">2日</button>
+        <button class="nday" data-n="3" title="显示前日/昨日/今日">3日</button>
+        <button class="nday" data-n="5" title="显示最近5个交易日">5日</button></span>
     </div>
-    <div class="ctrl">
-      <span class="lb">阈值</span>
-      <button class="th" data-th="3">跌超3%</button>
-      <button class="th on" data-th="5">跌超5%</button>
-      <button class="th" data-th="7">跌超7%</button>
-      <button class="th" data-th="9">近跌停9%</button>
-      <label class="chk" style="margin-left:10px"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
+    <!-- 行2：阈值筛选项 -->
+    <div class="ctrl row">
+      <span class="seg"><span class="lb">阈值</span>
+        <button class="th" data-th="3">跌超3%</button>
+        <button class="th on" data-th="5">跌超5%</button>
+        <button class="th" data-th="7">跌超7%</button>
+        <button class="th" data-th="9">近跌停9%</button></span>
+      <span class="sep"></span>
+      <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
     </div>
-    <div class="ctrl"><span class="info" id="anchorInfo"></span><span class="info" id="liveTag" style="margin-left:auto"></span></div>
+    <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
     <div id="gauge"></div>
     <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
     <div class="legend">
@@ -1804,7 +1809,6 @@
     <table id="sumTbl"></table>
   </div>
 </section>
-<div id="fearFull"><svg id="fearChartFull"></svg></div>
 
 <!-- ============ 空间情绪图 ============ -->
 <section class="page" id="page-market">
@@ -2272,8 +2276,8 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=185"></script>
-<script src="fear_ui.js?v=186"></script>
+<script src="fear_data.js?v=187"></script>
+<script src="fear_ui.js?v=187"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2293,7 +2297,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='799cf76bc202e7393ea89fd928c0227ce5926c42';
+    var APIN='bb461995d6c3c48a151c5645c43f007f3517d269';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=184b')); },6000);
