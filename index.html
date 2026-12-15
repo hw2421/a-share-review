@@ -2276,8 +2276,8 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=187"></script>
-<script src="fear_ui.js?v=187"></script>
+<script src="fear_data.js?v=188"></script>
+<script src="fear_ui.js?v=188"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2297,7 +2297,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='bb461995d6c3c48a151c5645c43f007f3517d269';
+    var APIN='7459022945b3b03d659872df00f931544b0faf13';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=184b')); },6000);
