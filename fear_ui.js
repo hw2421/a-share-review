@@ -27,6 +27,42 @@ function vlen(d){var rec=MF.days[d];return Math.max(1,Math.min(NS,rec.valid||NS)
 function windowDays(){var out=[],i;for(i=anchorIdx-nDays+1;i<=anchorIdx;i++)if(DAYS[i])out.push(DAYS[i]);return out;}
 function minAnchor(){return Math.max(0,nDays-1);}
 
+/* ---------------- 恐慌缓解锚点（打板窗口）----------------
+   固定用跌超5%口径回测结论（见 find_panic_anchor.py / panic_anchor_result.json）：
+     触发 = 盘中峰值≥200只 且 当前相对峰值回落≥20%（恐慌见顶缓解）
+     历史触发 24 天 / 261 笔涨停股，次日上涨占比 70.5%，平均溢价 +3.62%（基准 64.6%）
+   返回 {state:'on'|'wait'|'off',peak,cur,drop,pi,ci}。收盘口径日(全天平值)不会触发。 */
+var AN_PEAK=200, AN_DROP=20;
+function anchorOf(d){
+  var rec=MF.days[d];if(!rec)return null;
+  var nn=vlen(d),a=rec.dn['5'].slice(0,nn);
+  var peak=Math.max.apply(null,a),pi=a.indexOf(peak),cur=a[nn-1];
+  var drop=peak>0?(peak-cur)/peak*100:0;
+  var state='off';
+  if(peak>=AN_PEAK){
+    state=(cur<peak&&drop>=AN_DROP)?'on':'wait';
+  }
+  return {state:state,peak:peak,cur:cur,drop:drop,pi:pi,ci:nn-1,daily:!!rec.daily};
+}
+function renderAnchor(d){
+  var el=$('anchorBox');if(!el)return;
+  var s=anchorOf(d);if(!s){el.innerHTML='';return;}
+  var h='';
+  if(s.state==='on'){
+    h='<div class="anchor on"><div class="ah"><span class="sig">● 打板窗口开启</span><span class="ab">'+
+      '盘中跌超5%家数冲高 <b>'+s.peak+'</b> 只（'+SLOTS[s.pi]+'）后回落至 <b>'+s.cur+'</b> 只，回落 <b>'+s.drop.toFixed(0)+'%</b>，恐慌缓解 → <b>此刻打板当日涨停股</b></span></div>'+
+      '<div class="ad">历史回测：该锚点 24 天 / 261 笔涨停股，次日上涨占比 <b>70.5%</b>（184/261）、平均溢价 <b>+3.62%</b>，高于「天天打板」基准 64.6%。卖出价取次日开/高/低/收中位。</div></div>';
+  }else if(s.state==='wait'){
+    h='<div class="anchor wait"><div class="ah"><span class="sig">◐ 恐慌待缓解</span><span class="ab">'+
+      '盘中峰值已达 <b>'+s.peak+'</b> 只（'+SLOTS[s.pi]+'），当前 <b>'+s.cur+'</b> 只，回落 <b>'+s.drop.toFixed(0)+'%</b>（需 ≥'+AN_DROP+'%）→ 继续观察，暂不打板</span></div>'+
+      '<div class="ad">触发条件：跌超5%家数冲高 ≥'+AN_PEAK+' 只后回落 ≥'+AN_DROP+'%。'+(s.daily?'<b>收盘口径日</b>（全天平值）不参与实时锚点。':'')+'</div></div>';
+  }else{
+    h='<div class="anchor off"><div class="ah"><span class="sig">○ 无打板信号</span><span class="ab">'+
+      '盘中跌超5%家数峰值 '+s.peak+' 只，当前 '+s.cur+' 只，回落 '+s.drop.toFixed(0)+'%，未达恐慌缓解锚点（峰值≥'+AN_PEAK+' 且回落≥'+AN_DROP+'%）</span></div></div>';
+  }
+  el.innerHTML=h;
+}
+
 function applyData(j){
   MF=j.mf;ZT=j.zt||{days:{}};LIVE=j.live||{};
   DAYS=Object.keys(MF.days).sort();SLOTS=MF.slots||[];NS=SLOTS.length;
@@ -103,6 +139,20 @@ function drawChart(days){
     var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n跌超'+curTh+'%：'+dn+'只';
     if(z)tip+='\n昨涨停股均涨：'+z.avg[i]+'%（胜率'+z.win[i]+'%）';
     g+='<rect x="'+(x(k,i)-step/2)+'" y="'+mt+'" width="'+step+'" height="'+ih+'" fill="transparent"><title>'+tip+'</title></rect>';}});
+  /* 恐慌缓解锚点标记：仅跌超5%口径、仅"今日"，峰值点(金) + 触发时当前点(红) */
+  if(curTh==='5'){
+    var ld=days[n-1],sa=anchorOf(ld);
+    if(sa&&sa.pi>=0){
+      var px=x(n-1,sa.pi),py=yL(sa.peak);
+      g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="5.5" fill="#f0b90b" stroke="#0b1220" stroke-width="1.5"/>';
+      g+='<text x="'+px.toFixed(1)+'" y="'+(py-10).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#f0b90b" font-weight="800">峰值'+sa.peak+'</text>';
+      if(sa.state==='on'){
+        var cx2=x(n-1,sa.ci),cy2=yL(sa.cur);
+        g+='<circle cx="'+cx2.toFixed(1)+'" cy="'+cy2.toFixed(1)+'" r="5.5" fill="#f5455c" stroke="#fff" stroke-width="1.5"/>';
+        g+='<text x="'+cx2.toFixed(1)+'" y="'+(cy2-10).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#f5455c" font-weight="800">缓解 '+sa.drop.toFixed(0)+'%</text>';
+      }
+    }
+  }
   g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_DN+'" font-weight="700">跌幅家数(只)</text>';
   g+='<text x="'+(W-mr+8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
   var svg=$('fearChart');if(!svg)return;
@@ -129,6 +179,7 @@ function render(){
   var tv=vlen(today),tclose=MF.days[today].dn['5'][tv-1];
   if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="lvbadge" style="font-size:19px;padding:5px 14px;background:'+lv.color+'">今日 '+lv.name+'</div><div class="txt"><b>'+fmt(today)+'</b> · '+lv.desc+'。<br><span class="small">收盘跌超5%家数 '+tclose+' 只，历史 '+(lv.p*100).toFixed(0)+'% 分位。</span></div></div>';
   if($('adviceBox'))$('adviceBox').innerHTML='<b class="k">次日操作建议：</b>'+lv.act+'　<span class="info">（依据今日情绪档位「'+lv.name+'」，历史 '+(lv.p*100).toFixed(0)+'% 分位）</span>';
+  renderAnchor(today);
   drawChart(days);renderTable(days);
 }
 
