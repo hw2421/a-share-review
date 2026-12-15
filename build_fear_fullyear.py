@@ -140,8 +140,9 @@ json.dump(newZT, open(os.path.join(BASE, 'zt_intraday_data.json'), 'w', encoding
           ensure_ascii=False, separators=(',', ':'))
 mfjs = json.dumps(newMF, ensure_ascii=False, separators=(',', ':'))
 ztjs = json.dumps(newZT, ensure_ascii=False, separators=(',', ':'))
+codejs = json.dumps(CODES, ensure_ascii=False, separators=(',', ':'))
 open(os.path.join(BASE, 'fear_data.js'), 'w', encoding='utf-8').write(
-    'window.FEAR={"mf":' + mfjs + ',"zt":' + ztjs + '};')
+    'window.FEAR={"mf":' + mfjs + ',"zt":' + ztjs + ',"codes":' + codejs + '};')
 print('输出完成: MF %d 天(其中分时 %d), ZT %d 天; fear_data.js %.2fMB' %
       (len(newMF['days']), len(intraday_days), len(newZT['days']),
        os.path.getsize(os.path.join(BASE, 'fear_data.js')) / 1e6), flush=True)

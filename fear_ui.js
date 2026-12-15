@@ -138,28 +138,80 @@ function bind(){
   var rf=$('refreshBtn');if(rf)rf.onclick=refreshFear;
 }
 
-/* 仅刷新「情绪温度」数据：带时间戳重新拉取 fear_data.js（破 CDN/浏览器缓存），
-   成功后重算档位并原地重绘，不触碰复盘站其它模块。 */
+/* ============ 真·实时刷新：浏览器直连腾讯行情(JSONP式<script>) ============
+   腾讯 qt.gtimg.cn 无 Referer 限制，返回 v_代码="字段~..." 全局变量，
+   可用<script charset=GBK>跨域加载，绕开 CORS。抓全市场现价涨跌幅 → 实时统计
+   跌超阈值家数 + 昨涨停股盘中均涨/胜率，覆盖"今日"最新时点后原地重绘。
+   仅更新情绪温度模块，不触碰复盘站其它模块。 */
+function symOf(c){return (c.charAt(0)==='6'?'sh':(c.charAt(0)==='0'||c.charAt(0)==='3'||c.charAt(0)==='1'?'sz':'bj'))+c;}
+function slotOfNow(){
+  // A股交易时段映射到 48 个 5 分钟时点索引；非交易时段返回 -1（用最后有效时点）
+  var d=new Date(),hm=d.getHours()*60+d.getMinutes(),mins=hm;
+  if(mins<9*60+35||mins>15*60) return -1;
+  if(mins>11*60+30&&mins<13*60+5) return SLOTS.length-2; // 午休：停在上半天末
+  var idx=-1;
+  for(var i=0;i<SLOTS.length;i++){var p=SLOTS[i].split(':'),m=(+p[0])*60+(+p[1]);if(m<=mins)idx=i;}
+  return idx;
+}
 function refreshFear(){
   var rf=$('refreshBtn'),old=rf?rf.textContent:'';
-  if(rf){rf.disabled=true;rf.textContent='刷新中…';}
-  var ts=Date.now();
-  var sc=document.createElement('script');
-  sc.src='fear_data.js?ts='+ts;
-  sc.onload=function(){
-    try{
-      if(window.FEAR)applyData(window.FEAR);   // applyData 会重写 liveTag 基准文本
-      if($('liveTag'))$('liveTag').textContent='已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+' · '+$('liveTag').textContent;
-    }catch(e){if($('liveTag'))$('liveTag').textContent='刷新失败：'+e.message;}
-    finally{if(rf){rf.disabled=false;rf.textContent=old;}}
-    if(sc.parentNode)sc.parentNode.removeChild(sc);
-  };
-  sc.onerror=function(){
-    if($('liveTag'))$('liveTag').textContent='刷新失败：数据文件未载入';
+  if(rf){rf.disabled=true;rf.textContent='抓取中…';}
+  if($('liveTag'))$('liveTag').textContent='正在抓取全市场实时行情…';
+  var codes=(window.FEAR&&window.FEAR.codes)||[];
+  if(!codes.length){if(rf){rf.disabled=false;rf.textContent=old;}if($('liveTag'))$('liveTag').textContent='实时抓取失败：本地无代码表';return;}
+  var vals={},BATCH=120,groups=[],i;
+  for(i=0;i<codes.length;i+=BATCH)groups.push(codes.slice(i,i+BATCH));
+  var left=groups.length,done=0,failed=0,finished=false;
+  function finish(){
+    if(finished)return; finished=true;
+    var n=Object.keys(vals).length;
+    if(n<3000){ // 覆盖不足视为失败，不污染数据
+      if(rf){rf.disabled=false;rf.textContent=old;}
+      if($('liveTag'))$('liveTag').textContent='实时抓取失败：仅取到 '+n+' 只行情';
+      return;
+    }
+    // 统计各阈值跌超/涨超家数
+    var dn={},up={},t;
+    [3,5,7,9].forEach(function(t){dn[t]=0;up[t]=0;});
+    for(var c in vals){var v=vals[c];
+      [3,5,7,9].forEach(function(t){if(v<=-t)dn[t]++;if(v>=t)up[t]++;});
+    }
+    // 定位"今日"（最新交易日）并写入最新时点
+    var today=DAYS[DAYS.length-1],idx=slotOfNow(),slot=(idx>=0?idx:(MF.days[today].valid||NS)-1);
+    if(slot<0)slot=NS-1;
+    var rec=MF.days[today];
+    [3,5,7,9].forEach(function(t){rec.dn[String(t)][slot]=dn[t];rec.up[String(t)][slot]=up[t];});
+    rec.valid=slot+1;
+    // 昨涨停股盘中表现：从涨停池取前一日名单算实时均涨/胜率
+    var pool=window.FEAR.ztpool||{},pd=DAYS[DAYS.length-2],pl=pool[pd]||[],pv=[];
+    for(var k=0;k<pl.length;k++)if(vals[pl[k]]!=null)pv.push(vals[pl[k]]);
+    if(pv.length&&ZT.days[today]){
+      var avg=pv.reduce(function(a,b){return a+b;},0)/pv.length;
+      var win=pv.filter(function(v){return v>0;}).length/pv.length*100;
+      ZT.days[today].avg[slot]=+avg.toFixed(2);
+      ZT.days[today].win[slot]=+win.toFixed(1);
+      ZT.days[today].valid=slot+1;
+    }
+    loaded=true;
+    render(); // 原地重绘，不影响其它模块
+    var tm=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 全市场'+n+'只 · 今日最新时点已更新';
     if(rf){rf.disabled=false;rf.textContent=old;}
-    if(sc.parentNode)sc.parentNode.removeChild(sc);
-  };
-  (document.head||document.body).appendChild(sc);
+  }
+  function one(grp){
+    var s=document.createElement('script');
+    s.charset='gbk';
+    s.src='https://qt.gtimg.cn/q='+grp.map(symOf).join(',')+'&_='+Date.now();
+    s.onload=function(){
+      for(var j=0;j<grp.length;j++){var g=window['v_'+symOf(grp[j])];
+        if(g){var f=g.split('~');if(f.length>32){var v=parseFloat(f[32]);if(!isNaN(v))vals[grp[j]]=v;}}}
+      cleanup();};
+    s.onerror=function(){failed++;cleanup();};
+    function cleanup(){if(s.parentNode)s.parentNode.removeChild(s);done++;if(done>=left)finish();}
+    (document.head||document.body).appendChild(s);
+  }
+  groups.forEach(one);
+  setTimeout(finish,12000); // 超时兜底
 }
 
 /* 对外暴露：题材明细表市场阶段下叠加当日情绪温度 */
