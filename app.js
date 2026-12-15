@@ -4775,9 +4775,53 @@ function paintYesterdayRec(d){
     el.onclick=ev=>{ ev.stopPropagation(); showK(el.dataset.c, el.dataset.n, ev, el.dataset.d); };
   });
 }
+/* v184 明日龙头预推荐（从龙头捕手移入，置于「明日赚钱效应候选」顶端）：启动/加强期题材最高标 */
+function renderEpLeadRec(d){
+  const host=document.getElementById('ep-lr'); if(!host) return;
+  const LR=((window.REVIEW||{}).LEADREC)||{};
+  const o=LR[d]||{recs:[],spaceTop:0};
+  const recs=o.recs||[];
+  let h='<div class="ep-lr-h">♛ 明日龙头预推荐 <span class="sub">（'+fmtDate(d)+(recs.length?' · '+recs.length+'只候选':'')+'）</span><span class="lrl-tag lrl-prob">概率候选 · 未必成功</span></div>';
+  h+='<div class="sub" style="margin:0 0 6px;line-height:1.6">从<b style="color:var(--gold)">启动/加强期题材</b>里挑各题材<b>最高标龙头</b>（连板≥2，1板不算连板）；历史回测该组合次日涨停率约 <b class="c-up">42.5%</b>，高于全体基线 <b>36.1%</b>。仅为概率推荐，不构成投资建议。</div>';
+  if(!recs.length){
+    h+='<div class="lrl-empty">'+fmtDate(d)+' 该交易日无处于启动/加强期的明确题材龙头 → 无预推荐（赚钱效应弱，空仓等待）</div>';
+    host.innerHTML=h; return;
+  }
+  const GDESC={S:'S档·重点(≥55分)',A:'A档·关注(44-54)',B:'B档·观察(33-43)',C:'C档·回避(<33)'};
+  let lastG=null, cards='';
+  recs.forEach(r=>{
+    if(r.grade!==lastG){cards+='<div class="lrl-grp">◆ '+(GDESC[r.grade]||r.grade+'档')+'</div>';lastG=r.grade;}
+    const nx=r.nx;
+    let vf='<div class="lrl-vf miss">次日验证：待确认（末日或无后续K线）</div>';
+    if(nx){
+      vf=nx.zt
+        ? '<div class="lrl-vf hit">次日验证 <b>'+fmtDate(nx.d)+'</b>：✅ 涨停晋级成功 <b class="c-up">'+(nx.chg>0?'+':'')+(nx.chg??0)+'%</b> · 真连板 '+(nx.streak||0)+'板'+(nx.sh?' · 一字':'')+'</div>'
+        : '<div class="lrl-vf miss">次日验证 <b>'+fmtDate(nx.d)+'</b>：❌ 未晋级（<b class="'+((nx.chg||0)>0?'c-up':'c-down')+'">'+((nx.chg||0)>0?'+':'')+(nx.chg??0)+'%</b>）· 真连板 '+(nx.streak||0)+'板</div>';
+    }
+    cards+='<div class="lrl-card'+(r.isSpace?' space':'')+'">'+
+      '<div class="lrl-top"><span class="lrl-name">'+escHtml(r.name||'')+'</span>'+
+      '<span class="lrl-tag lrl-g-'+r.grade+'">'+r.grade+'档 '+(r.score??'')+'分</span>'+
+      '<span class="lrl-boards">'+r.boards+'板</span>'+
+      (r.isSpace?'<span class="lrl-tag lrl-lead">空间龙头</span>':'')+
+      '<span class="lrl-tag lrl-st">'+r.stage+'期题材</span></div>'+
+      '<div class="lrl-meta">题材 <b>'+escHtml(r.theme||'')+'</b>（涨停 '+(r.count??'—')+' 家 · 梯队 '+(r.ladder||'—')+'）· 代码 '+(r.code||'—')+'<br>'+
+      '定位：<b>'+(r.isSpace?'全市场空间龙头':'题材内最高标')+'</b> · 连板高度 <b>'+r.boards+'板</b>（≥2板才算连板）</div>'+
+      '<div class="lrl-odds">'+
+      '<div class="o">历史同类次日涨停率 <b class="c-up">'+(r.histZt??'—')+'%</b></div>'+
+      '<div class="o">次日红盘率 <b class="c-up">'+(r.histRed??'—')+'%</b></div>'+
+      '<div class="o">全体基线 <b>'+(r.baseZt??'—')+'%</b></div></div>'+vf+'</div>';
+  });
+  const hits=recs.filter(r=>r.nx&&r.nx.zt).length, verified=recs.filter(r=>r.nx).length;
+  h+='<div class="lrl-grid">'+cards+'</div>';
+  h+='<div class="lrl-note">📌 预推荐仅取"启动/加强期题材的最高标龙头"（连板≥2）；'+
+     (verified?'本日候选次日晋级验证：<b class="c-up">'+hits+'/'+verified+'</b> 只涨停晋级':'本日尚无次日验证数据')+
+     '。历史回测该组合次日涨停率约 42%，高于基线 36%，但<b>明日能否真正成为龙头取决于开盘与盘中反应</b>——高开&gt;7%多为兑现盘、低开需看日内反抽，务必结合下方决策卡的买入/卖出条件执行。仅为概率推荐，不构成投资建议。</div>';
+  host.innerHTML=h;
+}
 /* v82 明日赚钱效应候选：今日换手涨停≥2板，明日高开涨停（换手+跳空+晋级≥3板）即兑现 */
 function paintNextEarn(d){
   const host = document.getElementById('ep-nx');
+  renderEpLeadRec(d);   // v184：明日龙头预推荐置于「明日赚钱效应候选」顶端
   if(!host) return;
   const N = ((window.REVIEW||{}).nextEarn)||{};
   const head = document.getElementById('ep-nx-h'), sub = document.getElementById('ep-nx-sub');

@@ -1648,6 +1648,12 @@ data["todayStocks"] = [
                  fd.all_yizi_run(s["code"], s["boards"], _ti, dates, _yz_all)) else 0,
      "chg": s.get("chg"), "reason": s.get("reason", "")}
     for s in pools[_td]]
+# v184：龙头捕手「明日龙头预推荐」移至复盘站今日复盘「明日赚钱效应候选」顶端，
+# 复盘站需要 LEADREC（v13_leader_rec.json，由 build_v12/v13_leader 生成并落盘）。
+try:
+    data["LEADREC"] = json.load(open(os.path.join(OUT, "v13_leader_rec.json"), encoding="utf-8"))
+except Exception:
+    data["LEADREC"] = {}
 import datajs
 _JS = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 # datajs.write_data 同时写 data.json / data.js / version.js（指纹唯一来源）
