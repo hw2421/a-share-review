@@ -67,7 +67,8 @@ function drawChart(days){
   var g='',k,j;
   days.forEach(function(d,k){var bx=ml+k*(dayW+gap);
     g+='<rect x="'+bx+'" y="'+mt+'" width="'+dayW+'" height="'+ih+'" fill="'+(k===n-1?'#161f30':'#141b2b')+'"/>';
-    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-14)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>';});
+    var dailyOnly=!!MF.days[d].daily;
+    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-14)+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+(dailyOnly?'　<收盘口径>':'')+'</text>';});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
   var yZero=yR(0);
@@ -86,7 +87,7 @@ function drawChart(days){
   var step=dayW/(NS-1);
   days.forEach(function(d,k){var nn=vlen(d),i;for(i=0;i<nn;i++){
     var dn=MF.days[d].dn[curTh][i],z=ZT.days[d];
-    var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+'\n跌超'+curTh+'%：'+dn+'只';
+    var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n跌超'+curTh+'%：'+dn+'只';
     if(z)tip+='\n昨涨停股均涨：'+z.avg[i]+'%（胜率'+z.win[i]+'%）';
     g+='<rect x="'+(x(k,i)-step/2)+'" y="'+mt+'" width="'+step+'" height="'+ih+'" fill="transparent"><title>'+tip+'</title></rect>';}});
   g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_DN+'" font-weight="700">跌幅家数(只)</text>';
@@ -95,22 +96,25 @@ function drawChart(days){
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g;
 }
 
+function lvBadge(d){
+  var lv=levelOf(d);
+  return '<span class="lvbadge" style="background:'+lv.color+'" title="历史 '+(lv.p*100).toFixed(0)+'% 分位">'+lv.name+'</span>';
+}
 function renderTable(days){
   var LABELS=DAYLAB[days.length]||DAYLAB[3];
   var h='<thead><tr><th>位置</th><th>日期</th><th>收盘跌超'+curTh+'%</th><th>盘中峰值</th><th>情绪档</th><th>昨涨停收盘均涨</th><th>昨涨停收盘胜率</th></tr></thead><tbody>';
   days.forEach(function(d,k){var rec=MF.days[d],nn=vlen(d),dn=rec.dn[curTh].slice(0,nn);
     var close=dn[nn-1],peak=Math.max.apply(null,dn),z=ZT.days[d],zv=z?z.avg[nn-1]:null,zw=z?z.win[nn-1]:null;
     var cls=zv==null?'':(zv>0?'pos':'neg');
-    h+='<tr><td><span class="ctag" style="background:'+DAYCOL[days.length][k]+'">'+LABELS[k]+'</span></td><td>'+fmt(d)+'</td><td><b>'+close+'</b></td><td>'+peak+'</td><td>'+levelOf(d).name+'</td><td class="'+cls+'">'+(zv==null?'—':zv+'%')+'</td><td>'+(zw==null?'—':zw+'%')+'</td></tr>';});
+    h+='<tr><td><span class="ctag" style="background:'+DAYCOL[days.length][k]+'">'+LABELS[k]+'</span></td><td>'+fmt(d)+'</td><td><b>'+close+'</b></td><td>'+peak+'</td><td>'+lvBadge(d)+'</td><td class="'+cls+'">'+(zv==null?'—':zv+'%')+'</td><td>'+(zw==null?'—':zw+'%')+'</td></tr>';});
   h+='</tbody>';if($('sumTbl'))$('sumTbl').innerHTML=h;
 }
 
 function render(){
   if(!loaded)return;
   var days=windowDays(),today=days[days.length-1],lv=levelOf(today);
-  if($('anchorInfo'))$('anchorInfo').textContent='窗口：'+days.map(function(d,i){return (DAYLAB[days.length]||DAYLAB[3])[i]+' '+fmt(d);}).join('　|　');
   var tv=vlen(today),tclose=MF.days[today].dn['5'][tv-1];
-  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="badge" style="background:'+lv.color+'">今日 '+lv.name+'</div><div class="txt"><b>'+fmt(today)+'</b> · '+lv.desc+'。<br><span class="small">收盘跌超5%家数 '+tclose+' 只，历史 '+(lv.p*100).toFixed(0)+'% 分位。</span></div></div>';
+  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="lvbadge" style="font-size:19px;padding:5px 14px;background:'+lv.color+'">今日 '+lv.name+'</div><div class="txt"><b>'+fmt(today)+'</b> · '+lv.desc+'。<br><span class="small">收盘跌超5%家数 '+tclose+' 只，历史 '+(lv.p*100).toFixed(0)+'% 分位。</span></div></div>';
   if($('adviceBox'))$('adviceBox').innerHTML='<b class="k">次日操作建议：</b>'+lv.act+'　<span class="info">（依据今日情绪档位「'+lv.name+'」，历史 '+(lv.p*100).toFixed(0)+'% 分位）</span>';
   drawChart(days);renderTable(days);
 }
@@ -131,30 +135,31 @@ function bind(){
     document.querySelectorAll('.fearth .nday').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
     nDays=+b.dataset.n;LO=minAnchor();anchorIdx=Math.max(LO,Math.min(HI,anchorIdx));renderAnchorOptions();if(loaded)render();};});
   var showZtEl=$('showZt');if(showZtEl)showZtEl.onchange=function(){showZt=showZtEl.checked;if(loaded)render();};
-  var rf=$('refreshBtn');if(rf)rf.onclick=function(){rf.disabled=true;var t=rf.textContent;rf.textContent='刷新中…';loadData();rf.disabled=false;rf.textContent=t;};
-  var land=$('landBtn'),exit=$('exitLand');
-  if(land)land.onclick=function(){
-    var card=$('fearCard');if(card)card.classList.add('landscape');
-    if(document.body)document.body.classList.add('fear-land-on');
-    /* 请求浏览器全屏（手机横屏看盘）；失败也不影响 CSS 铺满方案 */
-    var host=card||document.documentElement;
-    if(host&&host.requestFullscreen){try{host.requestFullscreen().catch(function(){});}catch(e){}}
-    setTimeout(function(){if(loaded)drawChart(windowDays());},80);
-  };
-  if(exit)exit.onclick=function(){exitLandscape();};
-  if(document.addEventListener)document.addEventListener('fullscreenchange',function(){
-    if(!document.fullscreenElement){
-      var card=$('fearCard');if(card)card.classList.remove('landscape');
-      if(document.body)document.body.classList.remove('fear-land-on');
-      if(loaded)drawChart(windowDays());
-    }
-  });
+  var rf=$('refreshBtn');if(rf)rf.onclick=refreshFear;
 }
-function exitLandscape(){
-  var card=$('fearCard');if(card)card.classList.remove('landscape');
-  if(document.body)document.body.classList.remove('fear-land-on');
-  if(document.exitFullscreen&&document.fullscreenElement){try{document.exitFullscreen().catch(function(){});}catch(e){}}
-  if(loaded)drawChart(windowDays());
+
+/* 仅刷新「情绪温度」数据：带时间戳重新拉取 fear_data.js（破 CDN/浏览器缓存），
+   成功后重算档位并原地重绘，不触碰复盘站其它模块。 */
+function refreshFear(){
+  var rf=$('refreshBtn'),old=rf?rf.textContent:'';
+  if(rf){rf.disabled=true;rf.textContent='刷新中…';}
+  var ts=Date.now();
+  var sc=document.createElement('script');
+  sc.src='fear_data.js?ts='+ts;
+  sc.onload=function(){
+    try{
+      if(window.FEAR)applyData(window.FEAR);   // applyData 会重写 liveTag 基准文本
+      if($('liveTag'))$('liveTag').textContent='已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+' · '+$('liveTag').textContent;
+    }catch(e){if($('liveTag'))$('liveTag').textContent='刷新失败：'+e.message;}
+    finally{if(rf){rf.disabled=false;rf.textContent=old;}}
+    if(sc.parentNode)sc.parentNode.removeChild(sc);
+  };
+  sc.onerror=function(){
+    if($('liveTag'))$('liveTag').textContent='刷新失败：数据文件未载入';
+    if(rf){rf.disabled=false;rf.textContent=old;}
+    if(sc.parentNode)sc.parentNode.removeChild(sc);
+  };
+  (document.head||document.body).appendChild(sc);
 }
 
 /* 对外暴露：题材明细表市场阶段下叠加当日情绪温度 */
