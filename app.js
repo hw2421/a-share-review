@@ -817,6 +817,16 @@ function buildThemeColors(){
   order.forEach((n,i)=>{ T_COLOR[n] = themeColor(i); });
   return order.map(n=>n);
 }
+/* v186：题材炒作明细表——每日「市场阶段」徽标下叠加当日情绪温度（档位色 + 收盘跌超5%家数） */
+function fearDayTag(d){
+  try{
+    if(!window.FearUI) return '';
+    var b=window.FearUI.brief(d); if(!b) return '';
+    var short={'乐观':'乐观','中性偏暖':'偏暖','中性偏冷':'偏冷','悲观':'悲观','恐慌':'恐慌'}[b.name]||b.name;
+    var zt=(b.zt==null?'':(' · 昨涨停'+(b.zt>0?'+':'')+b.zt+'%'));
+    return '<span class="dfear" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘跌超5% '+b.close+' 只'+zt+' · 次日：'+b.act+'">情绪 '+short+' '+b.close+'</span>';
+  }catch(e){ return ''; }
+}
 function renderTheme(){
   const R = window.REVIEW;
   const TD = R.themeDetail;
@@ -866,6 +876,7 @@ function renderTheme(){
     html += '<div class="trow" data-d="'+d+'"><div class="tdate num">'+fmtDate(d)+
       (STG[d]? '<span class="dstg" style="color:'+STAGE_SOLID[STG[d]]+
         '" title="当日市场阶段（空间龙头四阶段）">'+STG[d]+'</span>':'')+
+      fearDayTag(d)+
       (srcMap[d]==='ths'?'<span class="src-ths">※同花顺</span>':'')+'</div><div class="tcards">';
     if(!themes.length){
       // v70：用户口径「没有符合的题材，显示一个『无』字就行」
@@ -5939,6 +5950,7 @@ window.__renderAll = function(){
   renderHeader();
   try{ initDecisionHist(); }catch(e){ document.title='HISTDOMERR:'+e.message; }  // v171：历史复盘并入今日复盘子面板
   try{ renderMarket(); }catch(e){ document.title='MKTERR:'+e.message; }
+  try{ if(window.FearUI&&window.FearUI.init) window.FearUI.init(); }catch(e){ document.title='FEARERR:'+e.message; }  // v186：首页情绪温度（先于 renderTheme，供题材表叠加当日温度）
   try{ renderTheme(); }catch(e){ document.title='THMERR:'+e.message; }
   try{ renderLadder(); }catch(e){ document.title='LADERR:'+e.message; }
   try{ initModuleDates(); }catch(e){ document.title='DPERR:'+e.message; }   // v71：各模块独立日期控件
@@ -5951,7 +5963,7 @@ window.__renderAll = function(){
   let p = new URLSearchParams(location.search).get('tab');
   if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
   if(p==='spec' || p==='hist' || p==='ladder') p='decision';   // v171/v172：已删/已并入页签兜底
-  if(!p) p='decision';                          // v171：今日复盘为首页
+  if(!p) p='fear';                              // v186：情绪温度为首页
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
   window.__RENDERED = true;
@@ -6131,7 +6143,7 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
   }
   function reloadWithVersion(ver){
     try{ sessionStorage.setItem('sd_tab',
-          (document.querySelector('nav button.on')||{}).dataset.t || 'market'); }catch(e){}
+          (document.querySelector('nav button.on')||{}).dataset.t || 'fear'); }catch(e){}
     try{
       const u = new URL(location.href);
       u.searchParams.set('v', ver || String(Date.now()));   // 换 URL 强制重新下载 data.js
