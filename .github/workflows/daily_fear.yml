@@ -1,14 +1,22 @@
-# 每个交易日收盘后自动抓取当日情绪温度数据并推送（GitHub Pages 从 main 分支部署，push 即自动上线）
-# - 北京 15:35（UTC 07:35）首跑；北京 16:30（UTC 08:30）兜底重跑（脚本幂等，覆盖当日）
+# 每个交易日自动抓取当日情绪温度数据并推送（GitHub Pages 从 main 分支部署，push 即自动上线）
+# - 盘中每5分钟（北京 09:00-15:35）增量回填当日分时；脚本幂等，每次全量重建当日记录
+#   （UTC 1-6 点 = 北京 09:00-14:55；UTC 7 点 0-35 分 = 北京 15:00-15:35 收盘段）
+# - 北京 16:30（UTC 08:30）兜底重跑
+# - 某次运行延迟/跳过也不丢数据：下一次运行会补齐缺失时点
 # - 节假日/周末：脚本预检行情日期不匹配时 exit 0，不会产生提交
 # - 也可在 Actions 页面手动触发（workflow_dispatch）
 name: daily-fear-update
 
 on:
   schedule:
-    - cron: '35 7 * * 1-5'
+    - cron: '*/5 1-6 * * 1-5'
+    - cron: '0-35/5 7 * * 1-5'
     - cron: '30 8 * * 1-5'
   workflow_dispatch: {}
+
+concurrency:
+  group: daily-fear
+  cancel-in-progress: true
 
 permissions:
   contents: write
