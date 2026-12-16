@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """增量更新"今天"的5分钟情绪数据到 fear_data.js（口径与历史完全一致）：
-  - 新浪5分钟K线，昨收=最近交易日最后一根bar收盘
+  - 主路径：新浪5分钟K线全量重建当日（昨收=最近交易日最后一根bar收盘），回填所有时点
+  - 回退路径：新浪盘中被限流（样本<500）时，改用腾讯实时行情快照，只写"当前时点"一个
+    真实点（合并进已有记录，不动其他时点）；收盘后新浪恢复再用K线全量重建为权威
   - 统计今日各时点 跌超/涨超 3/5/7/9% 家数 → mf.days[今天]
   - 昨涨停股(数据里最近交易日的涨停池)今日分时均涨/胜率/涨超5% → zt.days[今天]
   - 今日涨停股名单 → ztpool[今天]（供明日叠加线用）
-  - 盘中未到的时点留0，用 valid 标记有效时点数
+  - 盘中未到的时点留0，用 valid 标记有效时点数；最大时点钳制不超过当前北京时间（防占位假数据）
 """
-import json, requests, time, os, datetime, threading
+import json, requests, time, os, re, datetime, threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +43,16 @@ if not _ok:
     print('今日 %s 非交易日/行情日期=%s，跳过更新（exit 0）' % (TODAY, _qday), flush=True)
     raise SystemExit(0)
 print('目标日', TODAY, '| 昨交易日', PREV, '| 昨涨停池', len(ZPOOL_PREV), '只', flush=True)
+
+# ---- 当前北京时间对应的可信槽位（防未来/占位假数据）----
+def cap_slot():
+    _bj2 = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
+    _m = _bj2.hour * 60 + _bj2.minute
+    if _m < 9 * 60 + 35: return -1                       # 盘前
+    if _m <= 11 * 60 + 30: return (_m - (9 * 60 + 35)) // 5   # 上午
+    if _m < 13 * 60 + 5: return 23                       # 午休：停在上半天末
+    if _m <= 15 * 60: return 24 + (_m - (13 * 60 + 5)) // 5   # 下午（13:05=槽位24）
+    return NS - 1                                        # 收盘后：全天
 
 _tls = threading.local()
 def sess():
@@ -90,7 +102,6 @@ today_dn = {t: [0] * NS for t in TH}
 today_up = {t: [0] * NS for t in TH}
 daychg = {}            # code -> {slot_idx: pct}
 n = 0
-ztset = set(ZPOOL_PREV)
 lock = threading.Lock()
 
 def work(code):
@@ -131,28 +142,117 @@ with ThreadPoolExecutor(max_workers=20) as ex:
             print('  抓取 %d/%d' % (done, len(CODES)), flush=True)
 
 print('抓取完成，今日有效股票', n, '只', flush=True)
-if n < 500:
-    print('!! 今日样本不足500，中止写入', flush=True)
-    raise SystemExit(1)
 
-# 有效时点 = 出现最大 slot 索引 +1；钳制不超过当前北京时间所在槽位（防午休/盘前占位K线造出未来假数据）
-from datetime import datetime, timezone, timedelta as _td
-_bj = datetime.now(timezone(_td(hours=8)))
-_m = _bj.hour * 60 + _bj.minute
-if _m < 9 * 60 + 35:
-    _cap = -1                    # 盘前：无可信时点
-elif _m <= 11 * 60 + 30:
-    _cap = (_m - (9 * 60 + 35)) // 5          # 上午
-elif _m < 13 * 60 + 5:
-    _cap = 23                   # 午休：停在上半天末
-elif _m <= 15 * 60:
-    _cap = 24 + (_m - (13 * 60 + 5)) // 5     # 下午（13:05 起为槽位 24）
-else:
-    _cap = NS - 1               # 收盘后：全天
+def _pfx(code):
+    return 'sh' if code[0] == '6' else ('sz' if code[0] in '013' else 'bj')
+
+def tx_snapshot():
+    """腾讯实时行情全市场快照（与前端同源）→ ({code: pct}, qday)"""
+    out = {}
+    qday = ''
+    lk = threading.Lock()
+    groups = [CODES[i:i + 120] for i in range(0, len(CODES), 120)]
+    def tx_work(grp):
+        nonlocal qday
+        url = 'https://qt.gtimg.cn/q=' + ','.join(_pfx(c) for c in grp)
+        try:
+            r = sess().get(url, timeout=15)
+            r.encoding = 'gbk'
+        except Exception:
+            return
+        loc_day = ''
+        loc = {}
+        for m in re.finditer(r'v_(?:sh|sz|bj)(\d{6})="([^"]*)"', r.text):
+            f = m.group(2).split('~')
+            if len(f) > 32:
+                try:
+                    v = float(f[32])
+                except Exception:
+                    continue
+                loc[m.group(1)] = v
+                if not loc_day and len(f) > 30:
+                    loc_day = f[30][:8]
+        with lk:
+            out.update(loc)
+            if not qday and loc_day:
+                qday = loc_day
+    with ThreadPoolExecutor(max_workers=8) as ex2:
+        list(ex2.map(tx_work, groups))
+    return out, qday
+
+def write_out(zt_today, n_used, avg, lastslot_idx):
+    MF['days'][TODAY] = dict(n=n_used,
+        dn={str(t): today_dn[t] for t in TH}, up={str(t): today_up[t] for t in TH},
+        valid=lastslot_idx + 1)
+    ZT['days'][TODAY] = dict(n=len(ZPOOL_PREV), avg=avg[:NS], win=win[:NS], up5=up5[:NS],
+        valid=lastslot_idx + 1)
+    F['ztpool'][TODAY] = zt_today
+    MF['meta'].update(last=TODAY, days=len(MF['days']))
+    ZT['meta'].update(last=TODAY, days=len(ZT['days']))
+    out = ('window.FEAR={"mf":' + json.dumps(MF, ensure_ascii=False, separators=(',', ':')) +
+           ',"zt":' + json.dumps(ZT, ensure_ascii=False, separators=(',', ':')) +
+           ',"codes":' + json.dumps(CODES, ensure_ascii=False, separators=(',', ':')) +
+           ',"ztpool":' + json.dumps(F['ztpool'], ensure_ascii=False, separators=(',', ':')) + '};')
+    open(BASE + '/fear_data.js', 'w', encoding='utf-8').write(out)
+    print('写入完成:', TODAY, '| mf.days', len(MF['days']), '| 跌超5%截至', today_dn[5][lastslot_idx],
+          '| 昨涨停均涨(最新)', avg[lastslot_idx], '% | 今日涨停池', len(zt_today), '只', flush=True)
+    print('fear_data.js %.2fMB' % (os.path.getsize(BASE + '/fear_data.js') / 1e6), flush=True)
+
+if n < 500:
+    # ---- 回退路径：腾讯实时快照，只写当前时点（合并已有记录，其他时点不动）----
+    print('新浪K线样本不足(%d只，疑似盘中限流)，回退腾讯实时快照' % n, flush=True)
+    _cap = cap_slot()
+    if _cap < 0:
+        print('!! 盘前无可信时点，中止写入', flush=True)
+        raise SystemExit(1)
+    snap, qday2 = tx_snapshot()
+    print('腾讯快照 %d 只，行情日期 %s' % (len(snap), qday2), flush=True)
+    if len(snap) < 3000:
+        print('!! 腾讯快照样本不足，中止写入', flush=True)
+        raise SystemExit(1)
+    if qday2 != TODAY:
+        print('!! 腾讯行情日期 %s != 今天，中止写入' % qday2, flush=True)
+        raise SystemExit(1)
+    slot = min(_cap, NS - 1)
+    # 当日家数（快照口径）写入当前槽位，其他槽位沿用已有记录
+    dnS = {t: 0 for t in TH}; upS = {t: 0 for t in TH}
+    for c2, v in snap.items():
+        for th in TH:
+            if v <= -th: dnS[th] += 1
+            if v >= th: upS[th] += 1
+    old = MF['days'].get(TODAY) or {}
+    for t in TH:
+        a = list((old.get('dn') or {}).get(str(t)) or [0] * NS)
+        b = list((old.get('up') or {}).get(str(t)) or [0] * NS)
+        while len(a) < NS: a.append(0)
+        while len(b) < NS: b.append(0)
+        a[slot] = dnS[t]; b[slot] = upS[t]
+        today_dn[t] = a; today_up[t] = b
+    n_used = old.get('n') or len(snap)
+    # 昨涨停股实时表现（当前槽位）
+    pv = [snap[c] for c in ZPOOL_PREV if c in snap]
+    zold = ZT['days'].get(TODAY) or {}
+    avg = list(zold.get('avg') or [0.0] * NS)
+    win = list(zold.get('win') or [0.0] * NS)
+    up5 = list(zold.get('up5') or [0.0] * NS)
+    while len(avg) < NS: avg.append(0.0)
+    while len(win) < NS: win.append(0.0)
+    while len(up5) < NS: up5.append(0.0)
+    if pv:
+        avg[slot] = round(sum(pv) / len(pv), 3)
+        win[slot] = round(sum(1 for x in pv if x > 0) / len(pv) * 100, 1)
+        up5[slot] = round(sum(1 for x in pv if x >= 5) / len(pv) * 100, 1)
+    zt_today = [c for c, v in snap.items() if v >= 9.8]
+    write_out(zt_today, n_used, avg, slot)
+    print('快照模式：已写入时点 %s（其余时点沿用已有记录/留空）' % SLOTS[slot], flush=True)
+    raise SystemExit(0)
+
+# ---- 主路径：新浪K线全量重建 ----
+_cap = cap_slot()
 lastslot = max((max(m.keys()) for m in daychg.values()), default=0)
 if lastslot > _cap:
     print('!! K线最大时点 %s 超过当前北京时间可信槽位 %s，钳制（防占位假数据）' % (SLOTS[lastslot], SLOTS[max(_cap, 0)]), flush=True)
-    lastslot = _cap
+    lastslot = max(_cap, 0)
 valid = lastslot + 1
 print('今日有效时点', valid, '（至', SLOTS[lastslot], '）', flush=True)
 
@@ -174,20 +274,4 @@ for i in range(valid):
 # 今日涨停股名单：任一有效时点涨幅≥9.8%（近似，明日作昨涨停池用）
 zt_today = [c for c, m in daychg.items() if any(v >= 9.8 for v in m.values())]
 
-# 写入
-MF['days'][TODAY] = dict(n=n,
-    dn={str(t): today_dn[t] for t in TH}, up={str(t): today_up[t] for t in TH}, valid=valid)
-ZT['days'][TODAY] = dict(n=len(ZPOOL_PREV), avg=avg, win=win, up5=up5, valid=valid)
-F['ztpool'][TODAY] = zt_today
-MF['meta'].update(last=TODAY, days=len(MF['days']))
-ZT['meta'].update(last=TODAY, days=len(ZT['days']))
-
-out = ('window.FEAR={"mf":' + json.dumps(MF, ensure_ascii=False, separators=(',', ':')) +
-       ',"zt":' + json.dumps(ZT, ensure_ascii=False, separators=(',', ':')) +
-       ',"codes":' + json.dumps(CODES, ensure_ascii=False, separators=(',', ':')) +
-       ',"ztpool":' + json.dumps(F['ztpool'], ensure_ascii=False, separators=(',', ':')) + '};')
-open(BASE + '/fear_data.js', 'w', encoding='utf-8').write(out)
-
-print('写入完成:', TODAY, '| mf.days', len(MF['days']), '| 跌超5%截至', today_dn[5][lastslot],
-      '| 昨涨停均涨(最新)', avg[lastslot], '% | 今日涨停池', len(zt_today), '只', flush=True)
-print('fear_data.js %.2fMB' % (os.path.getsize(BASE + '/fear_data.js') / 1e6), flush=True)
+write_out(zt_today, n, avg, lastslot)
