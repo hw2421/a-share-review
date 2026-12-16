@@ -270,7 +270,10 @@ function slotOfNow(){
   // A股交易时段映射到 48 个 5 分钟时点索引；非交易时段返回 -1（用最后有效时点）
   var d=new Date(),hm=d.getHours()*60+d.getMinutes(),mins=hm;
   if(mins<9*60+35||mins>15*60) return -1;
-  if(mins>11*60+30&&mins<13*60+5) return SLOTS.length-2; // 午休：停在上半天末
+  if(mins>11*60+30&&mins<13*60+5){ // 午休：停在上半天末（11:30 时点），不能指向尾盘槽位
+    for(var i2=0;i2<SLOTS.length;i2++)if(SLOTS[i2]==='11:30')return i2;
+    return Math.floor(SLOTS.length/2)-1;
+  }
   var idx=-1;
   for(var i=0;i<SLOTS.length;i++){var p=SLOTS[i].split(':'),m=(+p[0])*60+(+p[1]);if(m<=mins)idx=i;}
   return idx;
@@ -320,11 +323,12 @@ function refreshFear(){
       renderAnchorOptions();
       if($('liveTag'))$('liveTag').textContent='已新建交易日 '+fmt(todayStr)+'，写入实时数据…';
     }
-    // 定位"今日"（最新交易日）并写入最新时点
+    // 定位"今日"（最新交易日）并写入最新时点；若与已有 valid 之间有空洞，用当前读数补齐（Actions 每5分钟会用K线数据覆盖为准）
     var today=DAYS[DAYS.length-1],idx=slotOfNow(),slot=(idx>=0?idx:(MF.days[today].valid||NS)-1);
     if(slot<0)slot=NS-1;
-    var rec=MF.days[today];
-    [3,5,7,9].forEach(function(t){rec.dn[String(t)][slot]=dn[t];rec.up[String(t)][slot]=up[t];});
+    var rec=MF.days[today],v0=Math.min(rec.valid||0,slot);
+    [3,5,7,9].forEach(function(t){var a=rec.dn[String(t)],b=rec.up[String(t)];
+      for(var s2=v0;s2<=slot;s2++){a[s2]=dn[t];b[s2]=up[t];}});
     rec.valid=slot+1;
     // 昨涨停股盘中表现：从涨停池取前一日名单算实时均涨/胜率
     var pool=window.FEAR.ztpool||{},pd=DAYS[DAYS.length-2],pl=pool[pd]||[],pv=[];
@@ -332,9 +336,9 @@ function refreshFear(){
     if(pv.length&&ZT.days[today]){
       var avg=pv.reduce(function(a,b){return a+b;},0)/pv.length;
       var win=pv.filter(function(v){return v>0;}).length/pv.length*100;
-      ZT.days[today].avg[slot]=+avg.toFixed(2);
-      ZT.days[today].win[slot]=+win.toFixed(1);
-      ZT.days[today].valid=slot+1;
+      var zr=ZT.days[today],zv0=Math.min(zr.valid||0,slot);
+      for(var s2=zv0;s2<=slot;s2++){zr.avg[s2]=+avg.toFixed(2);zr.win[s2]=+win.toFixed(1);}
+      zr.valid=slot+1;
     }
     loaded=true;
     render(); // 原地重绘，不影响其它模块
