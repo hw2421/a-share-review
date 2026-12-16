@@ -340,3 +340,21 @@ for i in range(valid):
 zt_today = [c for c, m in daychg.items() if any(v >= 9.8 for v in m.values())]
 
 write_out(zt_today, n, avg, lastslot)
+
+# ---- 盘中循环模式：--loop 时每5分钟抓一次直到收盘（绕开 GitHub 高频 cron 不可靠问题）----
+import sys
+if '--loop' in sys.argv:
+    import subprocess
+    while True:
+        _bj3 = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
+        _m3 = _bj3.hour * 60 + _bj3.minute
+        if _m3 >= 15 * 60 + 6:
+            print('盘中循环结束（已过15:06，收盘段由15:35全量重建收尾）', flush=True)
+            break
+        _nxt = ((_m3 // 5) + 1) * 5
+        _wait = (_nxt - _m3) * 60 + 15
+        print('休眠 %d 秒至下一时点…' % _wait, flush=True)
+        time.sleep(_wait)
+        _r = subprocess.run([sys.executable, os.path.abspath(__file__)])
+        print('子进程退出码', _r.returncode, flush=True)
+    raise SystemExit(0)

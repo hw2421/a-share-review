@@ -1,17 +1,17 @@
 # 每个交易日自动抓取当日情绪温度数据并推送（GitHub Pages 从 main 分支部署，push 即自动上线）
-# - 盘中每5分钟（北京 09:00-15:35）自动回填当日分时，保证曲线连续；脚本幂等全量重建当日记录
-#   （UTC 1-6 点 = 北京 09:00-14:55；UTC 7 点 0-35 分 = 北京 15:00-15:35 收盘段）
-# - 北京 16:30（UTC 08:30）兜底重跑
-# - 某次运行延迟/跳过不丢数据：下一次会补齐缺失时点
+# - 北京 09:32 触发"盘中循环"：runner 内每5分钟抓一次实时快照写当前时点，直到 15:06
+#   （GitHub 高频 */5 cron 延迟可达10-30分钟不可靠，改为单次触发内部循环，job 上限6小时）
+# - 北京 15:35 收盘全量重建（新浪K线回填全天，权威数据）；16:30 兜底重跑（脚本幂等）
+# - 回退链：新浪K线失败→腾讯快照→东财快照→新浪实时行情（只写当前时点，合并已有记录）
 # - 盘中手动 ⟳ / 加载自动抓实时行情仍可用（写浏览器本地，服务端数据优先）
 # - 节假日/周末：脚本预检行情日期不匹配时 exit 0，不会产生提交
-# - 也可在 Actions 页面手动触发（workflow_dispatch）
+# - 也可在 Actions 页面手动触发（workflow_dispatch，单次抓取）
 name: daily-fear-update
 
 on:
   schedule:
-    - cron: '*/5 1-6 * * 1-5'
-    - cron: '0-35/5 7 * * 1-5'
+    - cron: '32 1 * * 1-5'
+    - cron: '35 7 * * 1-5'
     - cron: '30 8 * * 1-5'
   workflow_dispatch: {}
 
@@ -25,6 +25,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
 
@@ -36,7 +37,12 @@ jobs:
         run: pip install requests
 
       - name: Fetch today's fear data
-        run: python update_fear_today.py
+        run: |
+          if [ "${{ github.event.schedule }}" = "32 1 * * 1-5" ]; then
+            python update_fear_today.py --loop
+          else
+            python update_fear_today.py
+          fi
 
       - name: Commit and push
         run: |
