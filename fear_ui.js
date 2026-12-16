@@ -152,8 +152,8 @@ function loadData(){
   var j=window.FEAR;
   if(j){
     applyData(j);
-    /* 打开/刷新页面后：立即抓一次，并在盘中每5分钟自动抓取+本地保存（避免数据缺失） */
-    startAutoRefresh();
+    /* 情绪温度改为盘后统一重建（统计昨日涨停股跌幅家数），不再做浏览器端实时抓取 */
+    if($('refreshBtn')){$('refreshBtn').title='数据于每个交易日盘后自动更新';$('refreshBtn').textContent='↻ 刷新';}
   }
   else if($('liveTag')){$('liveTag').textContent='数据加载失败：fear_data.js 未载入';}
 }
@@ -182,18 +182,6 @@ function drawChart(days){
     g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
-  /* 情绪中性线：固定家数 50，白色，左轴家数坐标。线上=偏恐慌、线下=偏乐观 */
-  var nv=neutral[curTh]||0, yNeu=yL(nv);
-  if(nv>0&&yNeu>=mt&&yNeu<=mt+ih){
-    g+='<line x1="'+ml+'" y1="'+yNeu+'" x2="'+(W-mr)+'" y2="'+yNeu+'" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="8 5" opacity=".78"/>';
-    g+='<text x="'+(ml+6)+'" y="'+(yNeu-5)+'" font-size="11" fill="#ffffff" font-weight="700" opacity=".9">情绪中性线 '+nv+'</text>';
-  }
-  /* 情绪好线：固定家数 30，红色实线（右轴涨停线为红虚线，故用实线区分）。线下=情绪好 */
-  var gv=30, yGood=yL(gv);
-  if(gv>0&&yGood>=mt&&yGood<=mt+ih){
-    g+='<line x1="'+ml+'" y1="'+yGood+'" x2="'+(W-mr)+'" y2="'+yGood+'" stroke="#f5455c" stroke-width="1.6" opacity=".9"/>';
-    g+='<text x="'+(ml+6)+'" y="'+(yGood-5)+'" font-size="11" fill="#f5455c" font-weight="700" opacity=".95">情绪好线 '+gv+'</text>';
-  }
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
   g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="11" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
@@ -225,21 +213,20 @@ function lvBadge(d){
 }
 function renderTable(days){
   var LABELS=DAYLAB[days.length]||DAYLAB[3];
-  var h='<thead><tr><th>位置</th><th>日期</th><th>收盘跌超'+curTh+'%</th><th>盘中峰值</th><th>情绪档</th><th>昨涨停收盘均涨</th><th>昨涨停收盘胜率</th></tr></thead><tbody>';
+  var h='<thead><tr><th>位置</th><th>日期</th><th>收盘跌超'+curTh+'%</th><th>盘中峰值</th><th>昨涨停收盘均涨</th><th>昨涨停收盘胜率</th></tr></thead><tbody>';
   days.forEach(function(d,k){var rec=MF.days[d],nn=vlen(d),dn=rec.dn[curTh].slice(0,nn);
     var close=dn[nn-1],peak=Math.max.apply(null,dn),z=ZT.days[d],zv=z?z.avg[nn-1]:null,zw=z?z.win[nn-1]:null;
     var cls=zv==null?'':(zv>0?'pos':'neg');
-    h+='<tr><td><span class="ctag" style="background:'+DAYCOL[days.length][k]+'">'+LABELS[k]+'</span></td><td>'+fmt(d)+'</td><td><b>'+close+'</b></td><td>'+peak+'</td><td>'+lvBadge(d)+'</td><td class="'+cls+'">'+(zv==null?'—':zv+'%')+'</td><td>'+(zw==null?'—':zw+'%')+'</td></tr>';});
+    h+='<tr><td><span class="ctag" style="background:'+DAYCOL[days.length][k]+'">'+LABELS[k]+'</span></td><td>'+fmt(d)+'</td><td><b>'+close+'</b></td><td>'+peak+'</td><td class="'+cls+'">'+(zv==null?'—':zv+'%')+'</td><td>'+(zw==null?'—':zw+'%')+'</td></tr>';});
   h+='</tbody>';if($('sumTbl'))$('sumTbl').innerHTML=h;
 }
 
 function render(){
   if(!loaded)return;
-  var days=windowDays(),today=days[days.length-1],lv=levelOf(today);
+  var days=windowDays(),today=days[days.length-1];
   renderPrevMarket(today);
-  var tv=vlen(today),tclose=MF.days[today].dn['5'][tv-1];
-  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="lvbadge" style="font-size:19px;padding:5px 14px;background:'+lv.color+'">今日 '+lv.name+'</div><div class="txt"><b>'+fmt(today)+'</b> · '+lv.desc+'。<br><span class="small">收盘跌超5%家数 '+tclose+' 只，历史 '+(lv.p*100).toFixed(0)+'% 分位。</span></div></div>';
-  if($('adviceBox'))$('adviceBox').innerHTML='<b class="k">次日操作建议：</b>'+lv.act+'　<span class="info">（依据今日情绪档位「'+lv.name+'」，历史 '+(lv.p*100).toFixed(0)+'% 分位）</span>';
+  var tv=vlen(today),tclose=MF.days[today].dn['5'][tv-1],tpeak=Math.max.apply(null,MF.days[today].dn['5'].slice(0,tv));
+  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="txt"><b>今日 '+fmt(today)+'</b> · 昨日涨停股中收盘跌超5% <b>'+tclose+'</b> 只 · 盘中峰值 '+tpeak+' 只。</div></div>';
   drawChart(days);renderTable(days);
 }
 
@@ -259,7 +246,7 @@ function bind(){
     document.querySelectorAll('.fearth .nday').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
     nDays=+b.dataset.n;LO=minAnchor();anchorIdx=Math.max(LO,Math.min(HI,anchorIdx));renderAnchorOptions();if(loaded)render();};});
   var showZtEl=$('showZt');if(showZtEl)showZtEl.onchange=function(){showZt=showZtEl.checked;if(loaded)render();};
-  var rf=$('refreshBtn');if(rf)rf.onclick=refreshFear;
+  var rf=$('refreshBtn');if(rf)rf.onclick=function(){location.reload();};
 }
 
 /* ============ 真·实时刷新：浏览器直连腾讯行情(JSONP式<script>) ============

@@ -1,0 +1,120 @@
+# -*- coding: utf-8 -*-
+"""盘后补充：复盘出现个股的「次日开盘涨幅 / 次日收盘涨幅 / 延续标记」。
+数据源：腾讯日K(ifzq.gtimg.cn, 前复权, 末bar含最新交易日)。bar=[日期,开,收,高,低,量]。
+次日定义：个股出现日 d 的下一个交易日(全市场交易日序列 dates)。
+ - open  = (次日开盘 / 当日收盘 - 1) * 100
+ - close = (次日收盘 / 当日收盘 - 1) * 100
+ - ext(延续) = 次日高开(open>0) 且 非一字涨停
+   一字涨停 = 次日 开==高==低==收 且 收盘涨幅>=9.8%（主板10%）
+提取范围：ladderFull / themeDetail / dayZT / recentPools 中最近 LOOKBACK 个交易日出现的个股。
+输出 next_day.js: window.NEXTDAY = { code: { date: [openPct, closePct, extFlag] } }
+"""
+import json, requests, os, time, threading
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+O = json.load(open(BASE + '/data.json', encoding='utf-8'))
+DATES = [str(x) for x in O.get('dates', [])]
+LOOKBACK = 120
+recent = DATES[-LOOKBACK:] if len(DATES) > LOOKBACK else DATES
+recent_set = set(recent)
+print('复盘交易日', len(DATES), '| 提取最近', len(recent), '天', recent[0] if recent else '-', '~', recent[-1] if recent else '-', flush=True)
+
+# ---- 提取 (date, code) ----
+occur = defaultdict(set)   # code -> set(date)
+def add(d, c):
+    c = str(c).zfill(6)
+    if d in recent_set and c.isdigit(): occur[c].add(d)
+
+for d in recent:
+    # ladderFull[theme] -> list of {code}
+    lf = O.get('ladderFull', {}).get(d) or {}
+    if isinstance(lf, dict):
+        for theme, lst in lf.items():
+            if isinstance(lst, list):
+                for s in lst:
+                    if isinstance(s, dict): add(d, s.get('code', ''))
+    # themeDetail -> list of {stocks:[{code}]}
+    td = O.get('themeDetail', {}).get(d) or []
+    if isinstance(td, list):
+        for t in td:
+            if isinstance(t, dict):
+                for s in (t.get('stocks') or []):
+                    if isinstance(s, dict): add(d, s.get('code', ''))
+    # dayZT -> dict code
+    dz = O.get('dayZT', {}).get(d) or {}
+    if isinstance(dz, dict):
+        for c in dz: add(d, c)
+    # recentPools -> list of {code}
+    rp = O.get('recentPools', {}).get(d) or []
+    if isinstance(rp, list):
+        for s in rp:
+            if isinstance(s, dict): add(d, s.get('code', ''))
+
+print('涉及个股', len(occur), '只 | (个股,日期) 对', sum(len(v) for v in occur.values()), flush=True)
+
+_tls = threading.local()
+def sess():
+    s = getattr(_tls, 's', None)
+    if s is None:
+        s = requests.Session(); s.headers.update({'User-Agent': 'Mozilla/5.0'}); _tls.s = s
+    return s
+def sym(c): return ('sh' if c[0] == '6' else ('sz' if c[0] in '013' else 'bj')) + c
+
+def fetch_kline(c):
+    u = 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,,,700,qfq' % sym(c)
+    for a in range(3):
+        try:
+            d = sess().get(u, timeout=20).json()
+            dat = (d.get('data') or {}).get(sym(c), {})
+            k = dat.get('qfqday') or dat.get('day') or []
+            if k: return c, k
+        except Exception: pass
+        time.sleep(0.3 * (a + 1))
+    return c, None
+
+NEXT = {}   # code -> {date: [openPct, closePct, ext]}
+lock = threading.Lock(); done = 0
+def work(c):
+    global done
+    _, k = fetch_kline(c)
+    if k:
+        # 建 date->bar 映射 & 有序日期
+        bmap = {}
+        for bar in k:
+            try:
+                day = str(bar[0]).replace('-', '')
+                op, cl, hi, lo = float(bar[1]), float(bar[2]), float(bar[3]), float(bar[4])
+                bmap[day] = (op, cl, hi, lo)
+            except Exception: pass
+        ds = sorted(bmap)
+        idx = {d: i for i, d in enumerate(ds)}
+        out = {}
+        for d in occur.get(c, ()):
+            if d not in idx: continue
+            i = idx[d]
+            if i + 1 >= len(ds): continue   # 无次日
+            cur = bmap[d]; nd = ds[i+1]; nb = bmap[nd]
+            closep, nopen, nhigh, nlow, nclose = cur[1], nb[0], nb[2], nb[3], nb[1]
+            if closep <= 0: continue
+            opct = round((nopen/closep - 1)*100, 2)
+            cpct = round((nclose/closep - 1)*100, 2)
+            is_yizi = (abs(nopen-nhigh)<1e-6 and abs(nhigh-nlow)<1e-6 and abs(nlow-nclose)<1e-6 and cpct>=9.8)
+            ext = 1 if (opct > 0 and not is_yizi) else 0
+            out[d] = [opct, cpct, ext]
+        if out:
+            with lock: NEXT[c] = out
+    with lock:
+        done += 1
+        if done % 300 == 0: print('  抓取 %d/%d' % (done, len(occur)), flush=True)
+
+with ThreadPoolExecutor(max_workers=14) as ex:
+    for f in as_completed([ex.submit(work, c) for c in occur]):
+        f.result()
+print('完成，有效个股', len(NEXT), flush=True)
+
+js = 'window.NEXTDAY=' + json.dumps(NEXT, ensure_ascii=False, separators=(',', ':')) + ';'
+open(BASE + '/next_day.js', 'w', encoding='utf-8').write(js)
+pairs = sum(len(v) for v in NEXT.values())
+print('输出 next_day.js %.2fMB | %d 只 / %d 对' % (os.path.getsize(BASE+'/next_day.js')/1e6, len(NEXT), pairs), flush=True)

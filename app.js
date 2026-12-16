@@ -822,9 +822,8 @@ function fearDayTag(d){
   try{
     if(!window.FearUI) return '';
     var b=window.FearUI.brief(d); if(!b) return '';
-    var short={'乐观':'乐观','中性偏暖':'偏暖','中性偏冷':'偏冷','悲观':'悲观','恐慌':'恐慌'}[b.name]||b.name;
     var zt=(b.zt==null?'':(' · 昨涨停'+(b.zt>0?'+':'')+b.zt+'%'));
-    return '<span class="dfear" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘跌超5% '+b.close+' 只'+zt+' · 次日：'+b.act+'">情绪 '+short+' '+b.close+'</span>';
+    return '<span class="dfear" title="'+fmtDate(d)+' 昨日涨停股中收盘跌超5% '+b.close+' 只'+zt+'">昨涨停跌超5% '+b.close+'</span>';
   }catch(e){ return ''; }
 }
 function renderTheme(){
@@ -1024,10 +1023,8 @@ function ladFearChartHtml(d){
     const bx=x0(k);
     g+='<rect x="'+bx+'" y="'+mt+'" width="'+colW+'" height="'+ih+'" fill="'+(k===1?'#162034':'#111a2b')+'" stroke="#22304a" stroke-width="1"/>';
     if(!day){g+='<text x="'+(bx+colW/2)+'" y="'+(mt+ih/2)+'" text-anchor="middle" font-size="10" fill="#5b6880">无数据</text>';return;}
-    // 顶部：标签 + 日期 + 情绪档色块
+    // 顶部：标签 + 日期（已去掉情绪档色块）
     g+='<text x="'+(bx+colW/2)+'" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="'+(k===1?'#9fe8f2':'#aebbd0')+'">'+day.label+' '+fmtDate(day.day)+'</text>';
-    g+='<rect x="'+(bx+colW/2-24)+'" y="20" width="48" height="15" rx="3" fill="'+day.color+'"/>'+
-       '<text x="'+(bx+colW/2)+'" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0e1420">'+day.level+'</text>';
     // 0%零轴（右轴）
     const yz=yZt(0);
     g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
@@ -1048,29 +1045,34 @@ function ladFearChartHtml(d){
       g+='<text x="'+xIn(k,pair[0])+'" y="'+(H-7)+'" text-anchor="'+(pair[0]===0?'start':'end')+'" font-size="8.5" fill="#66748c">'+pair[1]+'</text>';});
   });
   const mid=days[1];
-  const sub=mid?('· 今日(梯队日) 收盘跌超5% '+mid.close+' 只 · 情绪 '+mid.level):'';
+  const sub=mid?('· 今日(梯队日) 昨涨停股跌超5% '+mid.close+' 只'):'';
   return '<div class="ladfear"><div class="lf-t">昨 / 今 / 明 三日情绪分时 <span>'+fmtDate(d)+' '+sub+'</span></div>'+
     '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
-    '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span> · 色块＝当日情绪档</div></div>';
+    '<div class="lf-lg"><span style="color:#2ebd85">━ 昨涨停股跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span></div></div>';
 }
 
 /* 梯队个股「次日收盘涨幅」：当日 d 收盘 → 次日(REVIEW.dates 下一交易日)收盘。红涨绿跌。 */
-function ladNextChg(code, d){
-  const R=window.REVIEW||{}, kl=(R.klines||{})[code], dates=R.dates||[];
-  if(!kl||!kl.length) return null;
-  let i=dates.indexOf(d); if(i<0||i>=dates.length-1) return null;
-  const nd=dates[i+1];
-  let cur=null,nxt=null;
-  for(const k of kl){ if(k[0]===d) cur=k[2]; else if(k[0]===nd) nxt=k[2]; }
-  if(cur==null||nxt==null||!cur||!nxt) return null;
-  return (nxt/cur-1)*100;
+/* 次日表现数据：window.NEXTDAY[code][d] = [开盘涨幅%, 收盘涨幅%, 延续标记]
+   由 build_next_day.py 盘后生成（腾讯日K，前复权）。返回 {o,c,ext} 或 null。 */
+function nextDayInfo(code, d){
+  const N=window.NEXTDAY||{};
+  const v=N[String(code)] && N[String(code)][d];
+  return v ? {o:v[0], c:v[1], ext:v[2]} : null;
 }
+function ladNextChg(code, d){
+  const n=nextDayInfo(code,d); return n? n.c : null;
+}
+/* 个股次日标签：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 高开非一字「延续」金标 */
 function ladNextTag(code, d){
-  const v=ladNextChg(code,d);
-  if(v==null) return '<em class="nxflat" title="次日收盘涨幅：无行情数据">次日—</em>';
-  const cls=v>=0?'nxup':'nxdn';
-  return '<em class="'+cls+'" title="次日('+fmtDate((window.REVIEW.dates[window.REVIEW.dates.indexOf(d)+1])||'')+')收盘涨幅：个股次日收盘 vs 梯队日收盘">'+
-    '次'+(v>0?'+':'')+v.toFixed(1)+'%</em>';
+  const n=nextDayInfo(code,d);
+  if(!n) return '<em class="nxflat" title="次日行情：无数据">次日—</em>';
+  const R=window.REVIEW||{}, dates=R.dates||[], di=dates.indexOf(d);
+  const nd=di>=0&&di<dates.length-1 ? fmtDate(dates[di+1]) : '次日';
+  const fmtv=v=>(v>0?'+':'')+v.toFixed(1);
+  const oCls=n.o>=0?'nxup':'nxdn', cCls=n.c>=0?'nxup':'nxdn';
+  return '<em class="nxday" title="'+nd+' 次日：开盘 '+(n.o>0?'+':'')+n.o+'% · 收盘 '+(n.c>0?'+':'')+n.c+'%'+(n.ext?' · 高开非一字涨停(延续)':'')+'">'+
+    '开<span class="'+oCls+'">'+fmtv(n.o)+'</span> 收<span class="'+cCls+'">'+fmtv(n.c)+'</span>'+
+    (n.ext?'<span class="nxext" title="次日高开且非一字涨停＝延续">延续</span>':'')+'</em>';
 }
 function openLadPop(nm, d, ev){
   const R = window.REVIEW;
@@ -1457,7 +1459,7 @@ async function openBoardLive(nm, d, stocks, ev){
         '<span class="bw-tm'+(late?' late':'')+'">'+(tm||'—')+'</span></div>'+
         '<canvas class="bw-cv"></canvas>'+
         '<div class="bw-foot"><span class="bw-chg" style="color:var(--dim2)">加载中…</span>'+
-        shapeTag(d, s.code, s.s)+'</div></div>';
+        shapeTag(d, s.code, s.s)+ladNextTag(s.code, d)+'</div></div>';
     });
     grid += '</div></div>';
   });
@@ -1948,7 +1950,7 @@ function renderLadder(date){
           '<span class="th" data-th="'+th+'" data-d="'+date+'" title="'+
           (th? '点击 → 题材炒作页「'+th+'」'+fmtDate(date)+'（闪动提示）' : '当日无题材归属')+
           '" style="color:'+(th? col : C.dim2)+';'+(th?'border-color:'+col+'55':'')+'">'+
-          (th||'—')+'</span></span></span>';
+          (th||'—')+'</span>'+ladNextTag(code, date)+'</span></span>';
       }).join('')+'</div></div>';
   });
   // 当日题材分布（v102：只有首板的题材不显示，仅保留当日有连板 maxB≥2 的题材；点标签 → 题材炒作页闪动定位）
