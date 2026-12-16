@@ -120,7 +120,9 @@ def work(c):
             cpct = round((nclose/closep - 1)*100, 2)
             lim = limit_pct(c)
             is_zt = cpct >= lim   # 次日收盘必须涨停（主板≈10% / 创业科创≈20% / 北交≈30%）
-            is_yizi = (abs(nopen-nhigh)<1e-6 and abs(nhigh-nlow)<1e-6 and abs(nlow-nclose)<1e-6 and is_zt)
+            # v213 一字修正：开=收=高=低（前复权/接口价有舍入误差，容差放宽），一字买不进不算延续
+            tol = max(0.02, closep*0.001)
+            is_yizi = is_zt and (abs(nopen-nclose)<=tol and abs(nhigh-nlow)<=tol and abs(nopen-nhigh)<=tol)
             ext = 1 if (opct > 0 and is_zt and not is_yizi) else 0
             out[d] = [opct, cpct, ext]
         if out:

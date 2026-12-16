@@ -131,8 +131,12 @@ def calc(code, bars):
         opct = round((nopen / closep - 1) * 100, 2)
         cpct = round((nclose / closep - 1) * 100, 2)
         is_zt = cpct >= limit_pct(code)
-        is_yizi = (abs(nopen - nhigh) < 1e-6 and abs(nhigh - nlow) < 1e-6
-                   and abs(nlow - nclose) < 1e-6 and is_zt)
+        # 一字涨停（买不进，不算延续）：开=收=高=低（前复权价有舍入误差，容差按价格比例放宽）
+        # 或 最低价贴近涨停价（全天封死未开板）。v212 修正：原来 abs<1e-6 太严，漏判25个一字。
+        tol = max(0.02, closep * 0.001)   # 价格容差：0.02元或昨收0.1%
+        is_yizi = is_zt and (
+            (abs(nopen - nclose) <= tol and abs(nhigh - nlow) <= tol and abs(nopen - nhigh) <= tol)
+        )
         ext = 1 if (opct > 0 and is_zt and not is_yizi) else 0
         out[key] = [opct, cpct, ext]
     return out
