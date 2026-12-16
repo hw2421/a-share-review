@@ -1762,8 +1762,8 @@
         <b style="color:var(--down)">绿实线＝当日跌幅超阈值个股家数（左轴·只）</b>：越高越恐慌；可切换跌超 3% / 5% / 7% / 近跌停 9%。<br>
         <b style="color:var(--up)">红虚线＝该日「昨日涨停股」当日盘中平均涨跌幅（右轴·%）</b>：反映人气股被资金承接强弱。<br>
         <b style="color:var(--gold)">金色虚线＝0% 零轴</b>：红虚线在上方＝昨涨停股整体红盘、承接强；下方＝整体翻绿、承接弱。<br>
-        <b style="color:#fff">白色虚线＝情绪中性线</b>：当前阈值口径下，全历史收盘家数的中位数（历史 50% 分位）。绿线在白线<b>上方</b>＝下跌家数偏多、情绪偏恐慌侧；<b>下方</b>＝偏乐观侧。<br>
-        <b>情绪档判断</b>：取「当日收盘跌超 5% 家数」在近 229 个交易日中的分位 p，五档为——<span style="color:#2ebd85">乐观(p&lt;25%)</span> / <span style="color:#5fd0a8">中性偏暖(25–50%)</span> / <span style="color:#f0b90b">中性偏冷(50–75%)</span> / <span style="color:#ff7a45">悲观(75–90%)</span> / <span style="color:#f5455c">恐慌(≥90%)</span>；家数越多越恐慌。p=50% 正是白色中性线所在。<br>
+        <b style="color:#fff">白色虚线＝情绪中性线</b>：固定在<b>跌幅家数 50 只</b>。绿线在白线<b>上方</b>＝下跌家数偏多、情绪偏恐慌侧；<b>下方</b>＝偏乐观侧。<br>
+        <b>情绪档判断</b>：取「当日收盘跌超 5% 家数」在近 229 个交易日中的分位 p，五档为——<span style="color:#2ebd85">乐观(p&lt;25%)</span> / <span style="color:#5fd0a8">中性偏暖(25–50%)</span> / <span style="color:#f0b90b">中性偏冷(50–75%)</span> / <span style="color:#ff7a45">悲观(75–90%)</span> / <span style="color:#f5455c">恐慌(≥90%)</span>；家数越多越恐慌。<br>
         <b>用法</b>：横向看跌幅家数扩张还是收敛、看红虚线走强还是走弱，判断情绪延续或衰减，管理次日预期（令胡冲式预期管理）。
       </div>
     </details>
@@ -1797,7 +1797,7 @@
       <span><i style="border-color:#2ebd85"></i>跌幅超阈值家数（左轴·只）</span>
       <span><i style="border-color:#f5455c;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
       <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
-      <span><i style="border-color:#ffffff;border-top-style:dashed"></i>情绪中性线（历史家数中位数，线上偏恐慌/线下偏乐观）</span>
+      <span><i style="border-color:#ffffff;border-top-style:dashed"></i>情绪中性线（固定家数50，线上偏恐慌/线下偏乐观）</span>
       <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
     </div>
     <div class="advice" id="adviceBox"></div>
@@ -2291,7 +2291,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='121c240c5cc5d7fee7cadf2a74539269b15a14ba';
+    var APIN='edb0ad53521860db07d7c6be19fff25f70909846';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
