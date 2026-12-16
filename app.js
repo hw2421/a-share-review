@@ -818,14 +818,7 @@ function buildThemeColors(){
   return order.map(n=>n);
 }
 /* v186：题材炒作明细表——每日「市场阶段」徽标下叠加当日情绪温度（档位色 + 收盘跌超5%家数） */
-function fearDayTag(d){
-  try{
-    if(!window.FearUI) return '';
-    var b=window.FearUI.brief(d); if(!b) return '';
-    var zt=(b.zt==null?'':(' · 昨涨停'+(b.zt>0?'+':'')+b.zt+'%'));
-    return '<span class="dfear" title="'+fmtDate(d)+' 昨日涨停股中收盘跌超5% '+b.close+' 只'+zt+'">昨涨停跌超5% '+b.close+'</span>';
-  }catch(e){ return ''; }
-}
+function fearDayTag(d){ return ''; }  /* v210：情绪温度模块已删除，题材表不再叠加温度 */
 function renderTheme(){
   const R = window.REVIEW;
   const TD = R.themeDetail;
@@ -998,62 +991,7 @@ function brkOf(d, nm){ return ((brkIndex()[d]||{})[tName(nm)]) || []; }
 
 /* v189：梯队弹窗顶部「昨/今/明三日情绪分时」——每日绿线(跌幅家数·左轴) + 红虚线(昨涨停股均涨·右轴) + 0%零轴。
    数据来自 window.FearUI.triple(d)（情绪数据仅覆盖 2026，历史日期优雅降级）。 */
-function ladFearChartHtml(d){
-  const T=(window.FearUI&&window.FearUI.triple)?window.FearUI.triple(d):null;
-  if(!T||!T.days||!T.days.some(Boolean))
-    return '<div class="ladfear"><div class="lf-t">情绪分时 <span>'+fmtDate(d)+' 早于情绪数据覆盖范围（2026年起），无分时数据</span></div></div>';
-  const NS=T.NS||48, slots=T.slots||[];
-  const days=T.days, n=3;
-  const W=516,H=150, padL=6,padR=6,gap=8, mt=40,mb=26;
-  const colW=(W-padL-padR-gap*(n-1))/n, ih=H-mt-mb;
-  // 统一量程：三日一起定 家数上限 与 昨涨停均涨范围，保证跨日可比
-  let maxDn=10, zmin=0,zmax=0, hasZt=false;
-  days.forEach(day=>{ if(!day)return;
-    day.dn.forEach(v=>{if(v>maxDn)maxDn=v;});
-    (day.avg||[]).forEach(v=>{if(v<zmin)zmin=v;if(v>zmax)zmax=v;if(v!=null)hasZt=true;});
-  });
-  maxDn=Math.ceil(maxDn*1.12/50)*50;
-  zmin=Math.floor(Math.min(zmin,-2));zmax=Math.ceil(Math.max(zmax,3));if(zmax-zmin<5)zmax=zmin+5;
-  const x0=k=>padL+k*(colW+gap);
-  const xIn=(k,i)=>x0(k)+(i/(NS-1))*colW;
-  const yDn=v=>mt+ih-(v/maxDn)*ih;
-  const yZt=v=>mt+ih-(v-zmin)/(zmax-zmin)*ih;
-  let g='';
-  days.forEach((day,k)=>{
-    const bx=x0(k);
-    g+='<rect x="'+bx+'" y="'+mt+'" width="'+colW+'" height="'+ih+'" fill="'+(k===1?'#162034':'#111a2b')+'" stroke="#22304a" stroke-width="1"/>';
-    if(!day){g+='<text x="'+(bx+colW/2)+'" y="'+(mt+ih/2)+'" text-anchor="middle" font-size="10" fill="#5b6880">无数据</text>';return;}
-    // 顶部：标签 + 日期（已去掉情绪档色块）
-    g+='<text x="'+(bx+colW/2)+'" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="'+(k===1?'#9fe8f2':'#aebbd0')+'">'+day.label+' '+fmtDate(day.day)+'</text>';
-    // 0%零轴（右轴）
-    const yz=yZt(0);
-    g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
-    // 跌幅家数绿线
-    let p='',n2=day.dn.length;
-    for(let i=0;i<n2;i++)p+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(day.dn[i]).toFixed(1)+' ';
-    g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
-    // 昨涨停股均涨红线
-    if(day.avg&&day.avg.length){let q='',zn=day.avg.length;
-      for(let i=0;i<zn;i++)q+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yZt(day.avg[i]).toFixed(1)+' ';
-      g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
-    // 收盘数值
-    const zc=day.avg&&day.avg.length?day.avg[day.avg.length-1]:null;
-    g+='<text x="'+(bx+3)+'" y="'+(mt+11)+'" font-size="8.5" fill="#7fe0ba">跌超5% '+day.close+'</text>'+
-       (zc!=null?'<text x="'+(bx+colW-3)+'" y="'+(mt+11)+'" text-anchor="end" font-size="8.5" fill="#ff8696">昨涨停 '+(zc>0?'+':'')+zc+'%</text>':'');
-    // 时间刻度（每日首尾）
-    [[0,'09:35'],[NS-1,'15:00']].forEach(pair=>{
-      g+='<text x="'+xIn(k,pair[0])+'" y="'+(H-7)+'" text-anchor="'+(pair[0]===0?'start':'end')+'" font-size="8.5" fill="#66748c">'+pair[1]+'</text>';});
-  });
-  const mid=days[1];
-  const sub=mid?('· 今日(梯队日) 昨涨停股跌超5% '+mid.close+' 只'):'';
-  return '<div class="ladfear"><div class="lf-t">昨 / 今 / 明 三日情绪分时 <span>'+fmtDate(d)+' '+sub+'</span></div>'+
-    '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
-    '<div class="lf-lg"><span style="color:#2ebd85">━ 昨涨停股跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span></div></div>';
-}
-
-/* 梯队个股「次日收盘涨幅」：当日 d 收盘 → 次日(REVIEW.dates 下一交易日)收盘。红涨绿跌。 */
-/* 次日表现数据：window.NEXTDAY[code][d] = [开盘涨幅%, 收盘涨幅%, 延续标记]
-   由 build_next_day.py 盘后生成（腾讯日K，前复权）。返回 {o,c,ext} 或 null。 */
+function ladFearChartHtml(d){ return ''; }  /* v210：情绪温度模块已删除，梯队浮层不再嵌入情绪分时 */
 function nextDayInfo(code, d){
   const N=window.NEXTDAY||{};
   const v=N[String(code)] && N[String(code)][d];
@@ -2226,7 +2164,7 @@ function renderReview(){
       '<td class="l rv-fz rv-fz2"><span class="rv-stk" data-i="'+i+
         '" title="点击查看日K及模拟买卖点（B 买 / S 卖）'+
         (t.why? '&#10;买入理由：'+t.why : '')+'" style="cursor:pointer;color:'+C.blue+'">'+t.name+'</span>'+
-        shapeTag(t.d, t.code)+
+        shapeTag(t.d, t.code)+ladNextTag(t.code, t.d)+
         (String(t.why||'').includes('近100日最大量') ?
           '<span class="rv-vmax" title="买入当日成交量为近 100 个交易日最大量（放量最佳形态）">量</span>' : '')+
         (burst ? '<span class="rv-burst" title="买入当日炸板，仍按涨停价模拟买入">炸</span>' : '')+'</td>'+
@@ -2438,7 +2376,7 @@ function renderNextRecsBt(){
     html+='<tr><td class="l wn-date">'+fmtDate(x.d)+'</td>'+
       '<td class="l wn-stk"><b data-c="'+x.code+'" data-n="'+x.name+'" data-d="'+x.B+'" '+
       'data-tr="'+encodeURIComponent(JSON.stringify(trade))+'" '+
-      'style="cursor:pointer;color:'+C.blue+'" title="点看日K（标注模拟 B/S）">'+x.name+'</b>'+shapeTag(x.B, x.code)+'</td>'+
+      'style="cursor:pointer;color:'+C.blue+'" title="点看日K（标注模拟 B/S）">'+x.name+'</b>'+shapeTag(x.B, x.code)+ladNextTag(x.code, x.B)+'</td>'+
       '<td class="l">'+(x.theme||'—')+'</td>'+
       '<td>'+x.boards+'板</td>'+
       '<td class="l" style="font-size:10.5px">'+(x.level||'—')+'</td>'+
@@ -4466,7 +4404,7 @@ function ewRenderWhere(end){
       return '<span class="ep-ch nx nx-sm'+hi+'" data-c="'+escHtml(p.code)+'" data-n="'+escHtml(p.name)+'" data-d="'+end+'" '+
         'title="'+escHtml(p.name)+' · '+p.b+'板 · 形态 '+shapeName(sp)+' · 首封 '+escHtml(p.t)+'｜点看分时+日K">'+
         '<b>'+leadName(p.name,p.code,end)+'</b><em class="b">'+p.b+'板</em>'+
-        timeHtml+shapeTagHtml+'</span>';
+        timeHtml+shapeTagHtml+ladNextTag(p.code, end)+'</span>';
     }).join('');
     return '<div class="eg-group" style="--egc:'+fg+'"><div class="eg-list">'+head+
       '<div class="eg-body">'+chips+'</div></div></div>';
@@ -4614,7 +4552,7 @@ function paintDTop(end){
   if(y.leader){
     h += '<span class="hr-ld" data-c="'+y.leader.code+'" data-n="'+y.leader.name+'" data-d="'+end+'" '+
       'title="当日空间龙头 · 点看日K">空间龙头 <b>'+leadName(y.leader.name, y.leader.code, end)+'</b> '+
-      y.leader.boards+'板 '+shapeTag(end, y.leader.code)+
+      y.leader.boards+'板 '+shapeTag(end, y.leader.code)+ladNextTag(y.leader.code, end)+
       (y.leader.gap!=null? (y.leader.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+'</span>';
   } else {
     h += '<span class="dtop-none">当日无空间龙头</span>';
@@ -4703,7 +4641,7 @@ function paintEarn(){
           const tier = e.theme ? tierOf(e.d, e.theme) : '';
           return '<span class="ep-ch" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+e.d+'" '+
             'title="'+e.name+' '+e.b+'板'+(e.s? ' · 形态 '+shapeName(e.s):'')+' · 点看日K（箭头指 '+fmtDate(e.d)+'）">'+
-            '<b>'+leadName(e.name, e.code, e.d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(e.d, e.code, e.s)+g+stateTag(e.d, e.code)+
+            '<b>'+leadName(e.name, e.code, e.d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(e.d, e.code, e.s)+ladNextTag(e.code, e.d)+g+stateTag(e.d, e.code)+
             '<span class="th" data-th="'+(e.theme||'')+'" data-d="'+e.d+'"'+
             (e.theme? ' title="点看 '+fmtDate(e.d)+'「'+e.theme+'」当日梯队"':' title="当日无复盘题材归类"')+'>'+
             (e.theme||'—')+(tier? '<em class="tier">'+tier+'</em>':'')+'</span></span>';
@@ -4792,7 +4730,7 @@ function paintYesterdayRec(d){
         (nx?(fmtDate(d)+' 开盘 '+fnum(nx.op)+' / 最高 '+fnum(nx.high)+' / 最低 '+fnum(nx.low)+' / 收盘 '+fnum(nx.chg)+(nx.zt?' 收涨停':(nx.sh?' 盘中触板后炸板未封':''))):'今日无行情数据')+
         (e.ok===1?' · 兑现赚钱效应股':(e.ok===0?' · 未兑现':''))+' ｜点看日K';
       return '<span class="yr-card'+cls+'" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+d+'" title="'+tip+'">'+
-        '<b>'+leadName(e.name,e.code,dp)+'</b><span class="yr-c">'+bTag+'</span>'+shapeTag(dp,e.code,e.s)+
+        '<b>'+leadName(e.name,e.code,dp)+'</b><span class="yr-c">'+bTag+'</span>'+shapeTag(dp,e.code,e.s)+ladNextTag(e.code, dp)+
         '<span class="yr-chg" style="color:'+col(nx&&nx.chg)+'">'+fnum(nx&&nx.chg)+'</span>'+ztTag+mk+'</span>';
     }).join('');
     return '<div class="yr-group" style="--ygc:'+fg+'"><div class="yr-list">'+head+cards+'</div></div>';
@@ -4942,7 +4880,7 @@ function paintNextEarn(d){
       return '<span class="ep-ch nx nx-sm'+cls+'" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+d+'" '+
         'title="'+e.name+' 今日 '+e.b+'板'+(e.s? ' · 形态 '+shapeName(e.s):'')+' · 明日最低需＞今涨停价 '+(e.hi?e.hi.toFixed(2):'—')+
         ' 元且换手涨停晋级≥3板 → 兑现赚钱效应 ｜点看日K">'+
-        '<b>'+leadName(e.name, e.code, d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(d, e.code, e.s)+g+
+        '<b>'+leadName(e.name, e.code, d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(d, e.code, e.s)+ladNextTag(e.code, d)+g+
         (e.t?'<i class="hi2">'+e.t+'</i>':'')+mk+'</span>';
     }).join('');
     return '<div class="thgrp" style="background:'+bg+';border-color:'+bd+'">'+
@@ -4978,7 +4916,7 @@ function relayFoldHtml(d, theme){
       const col = x[3]==null ? C.dim2 : (x[3]>=0 ? C.up : C.down);
       return '<span class="fbst" data-c="'+x[1]+'" data-n="'+x[0]+'" data-d="'+d+'" '+
         'title="'+x[0]+'：昨日 '+x[2]+' 板 → 今日 '+EP_NUM(x[3])+'（'+(x[4]===1?'晋级':(x[4]===0?'未晋级':'无数据'))+'）｜点看日K">'+
-        leadName(x[0], x[1], d)+'<em class="y">'+x[2]+'板</em>'+shapeTag(d, x[1])+
+        leadName(x[0], x[1], d)+'<em class="y">'+x[2]+'板</em>'+shapeTag(d, x[1])+ladNextTag(x[1], d)+
         '<em class="c" style="color:'+col+'">'+EP_NUM(x[3])+'</em>'+mark+stateTag(d, x[1])+'</span>';
     }).join('');
     return '<div class="fbl"><span class="fbrole" style="background:'+rc+';color:'+roleTxt(l.role)+'">'+l.role+'</span>'+
@@ -4998,7 +4936,7 @@ function relayFoldHtml(d, theme){
       byB[bd].map(s=>'<span class="fbst" data-c="'+(s.code||'')+'" data-n="'+(s.name||'')+'" data-d="'+d+'" '+
         'title="'+(s.name||'')+'：今日 '+bd+'板（'+role+'）'+(s.t? ' · 首封 '+s.t:'')+
         (s.s? ' · '+s.s:'')+' ｜点看日K">'+leadName(s.name||'', (s.code||''), d)+
-        '<em class="y">'+bd+'板</em>'+shapeTag(d, s.code, s.s)+gapTag(d, s.code)+stateTag(d, s.code)+'</span>').join('')+
+        '<em class="y">'+bd+'板</em>'+shapeTag(d, s.code, s.s)+ladNextTag(s.code, d)+gapTag(d, s.code)+stateTag(d, s.code)+'</span>').join('')+
       '</span></div>';
   }).join('') : '<span class="sub" style="padding:4px 0">今日该题材无梯队</span>';
   const body = '<div class="fbcard"><div class="fbhd"><b>'+r.th+'</b>'+
@@ -5041,7 +4979,7 @@ function paintNewLad(d){
         byB[bd].map(s=>'<span class="fbst" data-c="'+(s.code||'')+'" data-n="'+(s.name||'')+'" data-d="'+d+'" '+
           'title="'+(s.name||'')+'：今日 '+bd+'板（'+role+'）'+(s.t? ' · 首封 '+s.t:'')+
           (s.s? ' · '+s.s:'')+' ｜点看日K">'+leadName(s.name||'', (s.code||''), d)+
-          '<em class="y">'+bd+'板</em>'+shapeTag(d, s.code, s.s)+gapTag(d, s.code)+stateTag(d, s.code)+'</span>').join('')+
+          '<em class="y">'+bd+'板</em>'+shapeTag(d, s.code, s.s)+ladNextTag(s.code, d)+gapTag(d, s.code)+stateTag(d, s.code)+'</span>').join('')+
         '</span></div>';
     }).join('') : '<span class="sub" style="padding:4px 0">无梯队明细</span>';
     const col = T_COLOR[tName(nm)] || C.blue;
@@ -5260,7 +5198,7 @@ function renderHist(){
           (y.spaceTop==null?'—':y.spaceTop)+' · '+s.state+(s.s? ' · 形态 '+shapeName(s.s):'')+' ｜点看日K"><b>'+leadName(s.name, s.code, d)+'</b>'+
           '<em>'+s.boards+'板</em>'+shapeTag(d, s.code, s.s)+
           (s.gap!=null? (s.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+
-          stateTag(d, s.code)+srcTag+'</span>';
+          stateTag(d, s.code)+srcTag+hnBadge(d, s.code, s.name)+'</span>';
       }).join('');
       const tier = tierOf(d, g.name);
       thRows.push('<div class="hr-trow"><span class="hr-th" data-th="'+g.name+'" data-d="'+d+'" '+
@@ -5292,6 +5230,150 @@ function renderHist(){
   fillHistDPick();
   /* v114：数据统计模块（折叠）——首次进入时初始化区间选择并渲染 */
   initHistStat();
+  /* v210：历史复盘参与笔记——绑定个股「记」按钮 + 刷新汇总 */
+  hnBindStks(root);
+  hnRenderList();
+}
+
+/* ============ v210 历史复盘参与笔记（localStorage，仅存本机浏览器） ============
+   记录每只历史复盘个股「有无参与 + 参与逻辑」。
+   数据结构 HN_DB = { "date|code": {d, c, n, yn:'yes|no|watch', txt, ts} } */
+const HN_KEY = 'hist_review_notes_v1';
+function hnDB(){
+  try{ return JSON.parse(localStorage.getItem(HN_KEY)||'{}'); }catch(e){ return {}; }
+}
+function hnSaveDB(db){
+  try{ localStorage.setItem(HN_KEY, JSON.stringify(db)); return true; }catch(e){ return false; }
+}
+function hnKey(d, c){ return d+'|'+c; }
+const HN_YN = {
+  yes:   {t:'参与了', cls:'yes'},
+  no:    {t:'没参与', cls:'no'},
+  watch: {t:'仅观察', cls:'watch'}
+};
+/* 个股旁的「记」徽标：有记录时按参与状态着色 */
+function hnBadge(d, code, name){
+  const r = hnDB()[hnKey(d, code)];
+  const cls = r ? (HN_YN[r.yn]||HN_YN.watch).cls : '';
+  const txt = r ? (HN_YN[r.yn]||HN_YN.watch).t : '记';
+  return '<i class="hn"><button class="hn-edit'+(cls?' '+cls:'')+
+    '" data-d="'+d+'" data-c="'+code+'" data-n="'+(name||'')+'" title="'+
+    (r? '编辑参与笔记（当前：'+txt+'）':'记录是否参与此股及逻辑')+'">'+txt+'</button></i>';
+}
+/* 绑定历史复盘个股「记」按钮（阻止冒泡，避免触发日K浮层） */
+function hnBindStks(root){
+  if(!root) return;
+  root.querySelectorAll('.hn-edit').forEach(btn=>{
+    btn.onclick = ev=>{ ev.stopPropagation(); hnOpenPop(btn.dataset.d, btn.dataset.c, btn.dataset.n, ev); };
+  });
+}
+let HN_CUR = null;  // 当前编辑条目 {d,c,n}
+function hnOpenPop(d, code, name, ev){
+  const pop = document.getElementById('hn-pop');
+  if(!pop) return;
+  HN_CUR = {d:d, c:code, n:name||''};
+  const r = hnDB()[hnKey(d, code)];
+  const yn = r ? r.yn : '';
+  document.getElementById('hn-pop-h').textContent = '参与笔记 · '+name;
+  document.getElementById('hn-pop-meta').textContent = fmtDate(d)+' · '+code+' · 记录你是否参与此股及当时的逻辑';
+  document.getElementById('hn-pop-note').value = r ? (r.txt||'') : '';
+  document.getElementById('hn-pop-saved').textContent = '';
+  pop.querySelectorAll('.hn-yn').forEach(b=>b.classList.toggle('on', b.dataset.v===yn));
+  // 定位：贴近点击处，视口内限位
+  const W=window.innerWidth, H=window.innerHeight;
+  const cx=(ev&&ev.clientX)||W/2, cy=(ev&&ev.clientY)||H/2;
+  pop.style.display='block';
+  const bw=pop.offsetWidth, bh=pop.offsetHeight;
+  pop.style.left=Math.max(8,Math.min(cx+12,W-bw-8))+'px';
+  pop.style.top=Math.max(8,Math.min(cy-40,H-bh-8))+'px';
+}
+function hnClosePop(){ const p=document.getElementById('hn-pop'); if(p) p.style.display='none'; }
+/* 笔记浮层事件绑定（只绑一次） */
+function hnInitPop(){
+  const pop = document.getElementById('hn-pop');
+  if(!pop || pop.dataset.bound) return;
+  pop.dataset.bound='1';
+  pop.querySelector('.popx').onclick = hnClosePop;
+  let sel = '';
+  pop.querySelectorAll('.hn-yn').forEach(b=>{
+    b.onclick = ()=>{ sel=b.dataset.v; pop.querySelectorAll('.hn-yn').forEach(x=>x.classList.toggle('on',x===b)); };
+  });
+  document.getElementById('hn-pop-save').onclick = ()=>{
+    if(!HN_CUR) return;
+    const txt = document.getElementById('hn-pop-note').value.trim();
+    const btnOn = pop.querySelector('.hn-yn.on');
+    const yn = btnOn ? btnOn.dataset.v : '';
+    if(!yn && !txt){ toast('请选择是否参与，或填写逻辑'); return; }
+    const db = hnDB(), k = hnKey(HN_CUR.d, HN_CUR.c);
+    db[k] = {d:HN_CUR.d, c:HN_CUR.c, n:HN_CUR.n, yn:yn, txt:txt, ts:Date.now()};
+    hnSaveDB(db);
+    document.getElementById('hn-pop-saved').textContent='✓ 已保存';
+    hnClosePop();
+    hnRefreshStk(HN_CUR.d, HN_CUR.c);
+    hnRenderList();
+  };
+  document.getElementById('hn-pop-del').onclick = ()=>{
+    if(!HN_CUR) return;
+    const db = hnDB(), k = hnKey(HN_CUR.d, HN_CUR.c);
+    if(!db[k]){ hnClosePop(); return; }
+    if(!confirm('删除 '+HN_CUR.n+'（'+fmtDate(HN_CUR.d)+'）的参与笔记？')) return;
+    delete db[k]; hnSaveDB(db);
+    hnClosePop(); hnRefreshStk(HN_CUR.d, HN_CUR.c); hnRenderList();
+  };
+  const ex = document.getElementById('hn-export');
+  if(ex) ex.onclick = hnExport;
+  const cl = document.getElementById('hn-clear');
+  if(cl) cl.onclick = ()=>{
+    if(!confirm('确认清空全部参与笔记？此操作不可恢复。')) return;
+    hnSaveDB({}); hnRenderList();
+    document.querySelectorAll('#hist-list .hn-edit').forEach(b=>{ b.className='hn-edit'; b.textContent='记'; b.title='记录是否参与此股及逻辑'; });
+  };
+}
+/* 单只个股徽标刷新 */
+function hnRefreshStk(d, code){
+  document.querySelectorAll('#hist-list .hn-edit[data-d="'+d+'"][data-c="'+code+'"]').forEach(btn=>{
+    const r = hnDB()[hnKey(d, code)];
+    const cls = r ? (HN_YN[r.yn]||HN_YN.watch).cls : '';
+    const txt = r ? (HN_YN[r.yn]||HN_YN.watch).t : '记';
+    btn.className='hn-edit'+(cls?' '+cls:'');
+    btn.textContent=txt;
+    btn.title=r? ('编辑参与笔记（当前：'+txt+'）'):'记录是否参与此股及逻辑';
+  });
+}
+/* 汇总列表（按日期降序、同日按代码） */
+function hnRenderList(){
+  const host = document.getElementById('hn-list');
+  const sum = document.getElementById('hn-sum');
+  if(!host) return;
+  const db = hnDB();
+  const arr = Object.values(db).sort((a,b)=> (b.d||'').localeCompare(a.d||'') || String(a.c).localeCompare(String(b.c)));
+  if(sum) sum.textContent = arr.length ? ('（'+arr.length+' 条：参与 '+arr.filter(x=>x.yn==='yes').length+' · 没参与 '+arr.filter(x=>x.yn==='no').length+' · 观察 '+arr.filter(x=>x.yn==='watch').length+'）') : '（暂无记录）';
+  if(!arr.length){ host.innerHTML='<div class="hn-empty">暂无笔记。点历史复盘个股旁的「记」开始记录。</div>'; return; }
+  host.innerHTML = arr.map(r=>{
+    const y = HN_YN[r.yn] || HN_YN.watch;
+    return '<div class="hn-item"><div class="hn-ih">'+
+      '<b>'+(r.n||r.c)+'</b><span class="hn-dt">'+fmtDate(r.d)+' · '+r.c+'</span>'+
+      '<span class="hn-ye '+y.cls+'">'+y.t+'</span>'+
+      '<span class="hn-ed" data-d="'+r.d+'" data-c="'+r.c+'" data-n="'+(r.n||'')+'">编辑 ✎</span></div>'+
+      (r.txt? '<div class="hn-txt">'+escHtml(r.txt)+'</div>':'')+'</div>';
+  }).join('');
+  host.querySelectorAll('.hn-ed').forEach(el=>{
+    el.onclick = ()=>hnOpenPop(el.dataset.d, el.dataset.c, el.dataset.n, null);
+  });
+}
+function hnExport(){
+  const db = hnDB();
+  const arr = Object.values(db).sort((a,b)=> (b.d||'').localeCompare(a.d||'') || String(a.c).localeCompare(String(b.c)));
+  const q = v=> '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows = ['日期,代码,名称,是否参与,参与逻辑,记录时间'].join(',');
+  const body = arr.map(r=>[fmtDate(r.d),r.c,r.n,(HN_YN[r.yn]||HN_YN.watch).t,r.txt,
+    new Date(r.ts||0).toLocaleString('zh-CN')].map(q).join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+rows+'\n'+body], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '历史复盘参与笔记_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
 }
 
 /* v155：昨日赚钱效应股今表现——点击弹出个股明细浮层
@@ -5830,11 +5912,10 @@ document.querySelector('#specpop .popx').onclick=()=>{ document.getElementById('
 
 /* ================= tabs ================= */
 function switchTab(t){
-  /* v171/v172：投机总览已删；历史复盘、连板梯队已并入今日复盘子面板；今日复盘为首页 */
-  if(t==='spec') t='decision';
-  if(t==='hist'){ if(window.__decShowHist) window.__decShowHist(); t='decision'; }
-  if(t==='ladder'){ if(window.__decShowLadder) window.__decShowLadder(); t='decision'; }
-  if(!document.getElementById('page-'+t)) t='decision';   // v63/v171：已删页签兜底到今日复盘
+  /* v210：导航条＝今日复盘(首页)/题材炒作/连板梯队/历史复盘；情绪温度、投机总览已删。
+     连板梯队 page-ladder、历史复盘 page-hist 均为独立页，直接切换。 */
+  if(t==='spec'||t==='fear') t='decision';             // 已删页签兜底到今日复盘
+  if(!document.getElementById('page-'+t)) t='decision';   // 已删页签兜底到今日复盘
   try{ sessionStorage.setItem('sd_tab', t); }catch(e){}   // v30：刷新重载后回到原页签
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+t));
@@ -5860,69 +5941,12 @@ function switchTab(t){
   if(t==='decision') paintEarn();
   if(t==='market' && mktChart) setTimeout(()=>mktChart.resize(), 30);
 }
-/* v172：历史复盘 + 连板梯队作为今日复盘子模块，入口在标题栏 i 感叹号右侧（连板梯队在前） */
+/* v210：连板梯队、历史复盘已从今日复盘子面板移出，成为导航条独立模块（page-ladder / page-hist）。
+   保留全局钩子以兼容其它代码调用（如外部跳转），仅做独立页切换。 */
 function initDecisionHist(){
-  const stagePane = document.getElementById('dec-stage-pane');
-  const histPane = document.getElementById('dec-hist-pane');
-  const ladPane = document.getElementById('dec-ladder-pane');
-  /* 迁移历史复盘 card */
-  const histSec = document.getElementById('page-hist');
-  if(histPane && histSec){
-    const card = histSec.querySelector('.card');
-    if(card){ histPane.appendChild(card); histSec.parentNode.removeChild(histSec); }
-  }
-  /* 迁移连板梯队 card（保留 ld-* 日期控件 id 与已绑定事件） */
-  const ladSec = document.getElementById('page-ladder');
-  if(ladPane && ladSec){
-    const card = ladSec.querySelector('.card');
-    if(card){ ladPane.appendChild(card); ladSec.parentNode.removeChild(ladSec); }
-  }
-  const histToggle = document.getElementById('hist-toggle');
-  const ladToggle = document.getElementById('ladder-toggle');
-  /* i 信息按钮由 initInfoFolds 稍后动态插入，重排延后：i → 连板梯队 → 历史复盘 */
-  window.__decReorderToggle = function(){
-    const h3 = histToggle ? histToggle.closest('h3') : null;
-    if(!h3) return;
-    const info = h3.querySelector(':scope > .info-i');
-    const anchor = info ? info.nextSibling : null;
-    if(anchor){
-      /* 按 i → 连板梯队 → 历史复盘 顺序插入 */
-      if(ladToggle && ladToggle !== anchor) h3.insertBefore(ladToggle, anchor);
-      if(histToggle){
-        const ref = ladToggle ? ladToggle.nextSibling : anchor;
-        if(histToggle !== ref) h3.insertBefore(histToggle, ref);
-      }
-    }
-  };
-  /* 三态切换：stage（今日复盘主体） / ladder（连板梯队） / hist（历史复盘） */
-  let cur = 'stage';
-  function show(sub){
-    cur = sub;
-    const isHist = sub==='hist', isLad = sub==='ladder';
-    if(histToggle){
-      histToggle.classList.toggle('on', isHist);
-      histToggle.innerHTML = isHist ? '◂ 今日复盘' : '历史复盘 ▸';
-      histToggle.title = isHist ? '返回今日复盘' : '切换到历史复盘（赚钱效应股逐日归档）';
-    }
-    if(ladToggle){
-      ladToggle.classList.toggle('on', isLad);
-      ladToggle.innerHTML = isLad ? '◂ 今日复盘' : '连板梯队 ▸';
-      ladToggle.title = isLad ? '返回今日复盘' : '切换到连板梯队（当日连板个股 + 题材穿透）';
-    }
-    if(stagePane) stagePane.style.display = (sub==='stage') ? '' : 'none';
-    if(ladPane) ladPane.style.display = isLad ? '' : 'none';
-    if(histPane) histPane.style.display = isHist ? '' : 'none';
-    if(isHist){ try{ renderHist(); }catch(e){} try{ renderHistStat && renderHistStat(); }catch(e){} }
-    else if(isLad){ try{ renderLadder(LADDER_DATE); }catch(e){} }
-    else { try{ paintEarn(); }catch(e){} }
-    window.scrollTo(0,0);
-  }
-  function toggleTo(sub){ show(cur===sub ? 'stage' : sub); }
-  if(histToggle) histToggle.onclick = ()=>toggleTo('hist');
-  if(ladToggle) ladToggle.onclick = ()=>toggleTo('ladder');
-  window.__decShowHist = ()=>show('hist');
-  window.__decShowLadder = ()=>show('ladder');
-  window.__decSetSub = (s)=>show(s);
+  window.__decShowHist = ()=>switchTab('hist');
+  window.__decShowLadder = ()=>switchTab('ladder');
+  window.__decSetSub = (s)=>switchTab(s==='hist'?'hist':(s==='ladder'?'ladder':'decision'));
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
 
@@ -5933,20 +5957,20 @@ window.__renderAll = function(){
   renderHeader();
   try{ initDecisionHist(); }catch(e){ document.title='HISTDOMERR:'+e.message; }  // v171：历史复盘并入今日复盘子面板
   try{ renderMarket(); }catch(e){ document.title='MKTERR:'+e.message; }
-  try{ if(window.FearUI&&window.FearUI.init) window.FearUI.init(); }catch(e){ document.title='FEARERR:'+e.message; }  // v186：首页情绪温度（先于 renderTheme，供题材表叠加当日温度）
   try{ renderTheme(); }catch(e){ document.title='THMERR:'+e.message; }
   try{ renderLadder(); }catch(e){ document.title='LADERR:'+e.message; }
   try{ initModuleDates(); }catch(e){ document.title='DPERR:'+e.message; }   // v71：各模块独立日期控件
   try{ renderHist(); }catch(e){ document.title='HISTERR:'+e.message; }      // v73：历史复盘
   try{ initInfoFolds(); }catch(e){ document.title='FOLDERR:'+e.message; }   // v99：模块介绍 i 折叠
+  try{ hnInitPop(); }catch(e){ document.title='HNERR:'+e.message; }          // v210：历史复盘参与笔记浮层事件
   try{ window.__decReorderToggle && window.__decReorderToggle(); }catch(e){}  // v171：切换按钮移到 i 右边
   const spHd=document.getElementById('sp-handover');
   if(spHd) spHd.onclick=e=>openHandover('space','全市场',e);
   try{ nrInit(); }catch(e){ document.title='NRERR:'+e.message; }
   let p = new URLSearchParams(location.search).get('tab');
   if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
-  if(p==='spec' || p==='hist' || p==='ladder') p='decision';   // v171/v172：已删/已并入页签兜底
-  if(!p) p='fear';                              // v186：情绪温度为首页
+  if(p==='spec' || p==='fear') p='decision';    // v210：已删页签兜底
+  if(!p) p='decision';                          // v210：今日复盘为首页
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
   window.__RENDERED = true;
@@ -6126,7 +6150,7 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
   }
   function reloadWithVersion(ver){
     try{ sessionStorage.setItem('sd_tab',
-          (document.querySelector('nav button.on')||{}).dataset.t || 'fear'); }catch(e){}
+          (document.querySelector('nav button.on')||{}).dataset.t || 'decision'); }catch(e){}
     try{
       const u = new URL(location.href);
       u.searchParams.set('v', ver || String(Date.now()));   // 换 URL 强制重新下载 data.js
