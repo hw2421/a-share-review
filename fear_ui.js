@@ -262,7 +262,7 @@ function bind(){
 
 /* ============ 真·实时刷新：浏览器直连腾讯行情(JSONP式<script>) ============
    腾讯 qt.gtimg.cn 无 Referer 限制，返回 v_代码="字段~..." 全局变量，
-   可用<script charset=GBK>跨域加载，绕开 CORS。抓全市场现价涨跌幅 → 实时统计
+   可用<script charset=GBK>跨域加载，绕开 CORS。抓沪深主板(剔除ST)现价涨跌幅 → 实时统计
    跌超阈值家数 + 昨涨停股盘中均涨/胜率，覆盖"今日"最新时点后原地重绘。
    仅更新情绪温度模块，不触碰复盘站其它模块。 */
 function symOf(c){return (c.charAt(0)==='6'?'sh':(c.charAt(0)==='0'||c.charAt(0)==='3'||c.charAt(0)==='1'?'sz':'bj'))+c;}
@@ -281,7 +281,7 @@ function slotOfNow(){
 function refreshFear(){
   var rf=$('refreshBtn'),old=rf?rf.textContent:'';
   if(rf){rf.disabled=true;rf.textContent='抓取中…';}
-  if($('liveTag'))$('liveTag').textContent='正在抓取全市场实时行情…';
+  if($('liveTag'))$('liveTag').textContent='正在抓取沪深主板实时行情…';
   var codes=(window.FEAR&&window.FEAR.codes)||[];
   if(!codes.length){if(rf){rf.disabled=false;rf.textContent=old;}if($('liveTag'))$('liveTag').textContent='实时抓取失败：本地无代码表';return;}
   var vals={},BATCH=120,groups=[],i,quoteDay='';
@@ -346,7 +346,7 @@ function refreshFear(){
     render(); // 原地重绘，不影响其它模块
     var tm=new Date().toLocaleTimeString('zh-CN',{hour12:false});
     var lsN=Object.keys((lsGet(today)||{}).slots||{}).length;
-    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 全市场'+n+'只 · 今日已存 '+lsN+' 个时点（刷新不丢）';
+    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 沪深主板'+n+'只 · 今日已存 '+lsN+' 个时点（刷新不丢）';
     if(rf){rf.disabled=false;rf.textContent=old;}
   }
   function one(grp){

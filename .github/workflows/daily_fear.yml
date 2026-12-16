@@ -73,7 +73,7 @@ jobs:
             done
           else
             echo "单次模式：$( [ "$SCHED" = "35 7 * * 1-5" ] && echo '收盘全量重建' || echo '兜底/手动抓取' )"
-            # 收盘重建走腾讯 m5 K线（线路稳定，不受新浪限流），全量回填全天48时点
-            python rebuild_today_tx.py || true
+            # 收盘重建走新浪5分钟K线（与历史同源，沪深主板剔除ST口径），全量回填全天48时点
+            python rebuild_today_sina.py || true
             commit_if_changed
           fi
