@@ -2322,8 +2322,11 @@
     startData();
   } else {
     raceLoad('echarts.min.js', null);
+    /* v216：version.js 只用 Pages 权威源。根因：cdn.jsdelivr.net 对 @main 的 version.js
+       顽固缓存旧指纹（实测浏览器拿到 6916a2b29bcc，而线上真实为 642e2aa23747），
+       与新版 data.js 的 __DATA_FP 校验不符 → REVIEW 不赋值 → 永久卡骨架屏白屏。
+       Pages 源随 push 实时刷新，单源即可保证 DATA_VER 恒为最新指纹。 */
     addScript(GH+'version.js?ts='+Date.now(), onVer);
-    addScript(CDNS[0]+'version.js?ts='+Date.now(), onVer);
     setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 2500);
   }
   window.__bootWhenReady = function(){
