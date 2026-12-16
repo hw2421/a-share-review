@@ -29,6 +29,52 @@ function levelOf(d){
 }
 function fmt(d){return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);}
 function vlen(d){var rec=MF.days[d];return Math.max(1,Math.min(NS,rec.valid||NS));}
+/* ---------------- 情绪双向锚点（口径同 sentiment_anchor.py 回测，229个收盘日） ----------------
+   基于每日收盘跌超5%家数的滚动分位（只用当日之前完整日，无前视），四阶段周期：
+   D1 情绪退潮：跌超5%家数单日骤增（≥昨日1.5倍）且升破75%分位 → 次日76%概率继续恶化（升12/降37），
+                涨停胜率降至53.4%（基准66.3%）→ 收手防守
+   D2 情绪恶劣：家数连续2日上升 且 处于≥75%分位高位 → 恐慌见顶，次日83%概率家数回落（升5/降25），
+                但涨停胜率仍仅54.3% → 不抄底
+   R3 情绪好转：昨日≥75%分位 且 今日回落≥30% → 涨停胜率69.6%、均溢+0.36% → 可试错最强人气板
+   R2 情绪修复：近5日曾≥75%分位 且 今日回落至中位线以下(<50%) → 涨停胜率69.8%，
+                次日80%概率情绪继续好转（升39/降10）→ 恢复仓位
+   周期：退潮 → 恶劣 → 好转 → 修复。仅对「完整收盘日」标记；今日盘中不标（收盘后更新再判定）。 */
+var ANCOL={D1:'#ff8f4d',D2:'#f5455c',R3:'#2ebd85',R2:'#39c5bb'};
+var ANTXT={D1:'情绪退潮',D2:'情绪恶劣',R3:'情绪好转',R2:'情绪修复'};
+var ANMARK={};   // date -> 'D1'|'D2'|'R3'|'R2'
+var anSeqFull=[]; // 完整收盘日序列
+function computeAnchors(){
+  ANMARK={};
+  var full=DAYS.filter(function(d){var r=MF.days[d];return !r.valid||r.valid>=NS;});
+  anSeqFull=full;
+  if(full.length<35)return;
+  var vs=full.map(function(d){return MF.days[d].dn['5'][NS-1];});
+  var ps=[];
+  var i,j;
+  for(i=0;i<full.length;i++){
+    if(i>=30){
+      var h=vs.slice(0,i).sort(function(a,b){return a-b;});
+      var c=0;for(j=0;j<h.length;j++)if(h[j]<=vs[i])c++;
+      ps[i]=c/h.length;
+    }else ps[i]=null;
+  }
+  for(i=2;i<full.length;i++){
+    var v=vs[i];
+    if(ps[i]!=null&&ps[i]>=0.75&&vs[i]>vs[i-1]&&vs[i-1]>vs[i-2]){ANMARK[full[i]]='D2';continue;}
+    if(ps[i]!=null&&ps[i]>=0.75&&vs[i-1]>0&&v>=vs[i-1]*1.5){ANMARK[full[i]]='D1';continue;}
+    if(ps[i-1]!=null&&ps[i-1]>=0.75&&vs[i-1]>0&&v<=vs[i-1]*0.70){ANMARK[full[i]]='R3';continue;}
+    if(ps[i]!=null&&ps[i]<0.50){
+      var hi=false;
+      for(j=Math.max(0,i-4);j<=i;j++)if(ps[j]!=null&&ps[j]>=0.75){hi=true;break;}
+      if(hi)ANMARK[full[i]]='R2';
+    }
+  }
+}
+function anBadge(d){
+  var m=ANMARK[d];
+  if(!m)return '';
+  return '<span class="anbadge" style="color:'+ANCOL[m]+';border-color:'+ANCOL[m]+'" title="情绪锚点：'+ANTXT[m]+'">'+ANTXT[m]+'</span>';
+}
 function windowDays(){var out=[],i;for(i=anchorIdx-nDays+1;i<=anchorIdx;i++)if(DAYS[i])out.push(DAYS[i]);return out;}
 function minAnchor(){return Math.max(0,nDays-1);}
 
@@ -47,6 +93,7 @@ function applyData(j){
   LO=minAnchor();HI=DAYS.length-1;
   if(!loaded||anchorIdx>HI||anchorIdx<LO)anchorIdx=HI;
   loaded=true;
+  computeAnchors();
   buildStageIdx();
   renderAnchorOptions();
   if($('liveTag'))$('liveTag').textContent='数据截至 '+(MF.meta&&MF.meta.last?fmt(MF.meta.last):'-')+' · 共 '+DAYS.length+' 个交易日';
@@ -74,6 +121,9 @@ function renderPrevMarket(today){
     if(!Object.keys(STAGE_IDX).length&&window.REVIEW)setTimeout(function(){buildStageIdx();if(loaded)renderPrevMarket(today);},400);
   }
   var pd=prevDayOf(today),rec=pd?STAGE_IDX[pd]:null;
+  /* stages 可能滞后（如缺最新交易日）：回溯到最近一个有记录的交易日，最多5日 */
+  var back=0;
+  while(pd&&(!rec||!rec.stage)&&back<5){pd=prevDayOf(pd);rec=pd?STAGE_IDX[pd]:null;back++;}
   if(!rec){el.innerHTML='';return;}
   var st=rec.stage||'',col=STAGE_SOLID[st]||'#5b7aa6',txt=STAGE_TXT[st]||'#fff';
   var sup=rec.suppress;
@@ -82,10 +132,18 @@ function renderPrevMarket(today){
     : '<span class="psup free">无空间压制 · 已突破至 '+rec.spaceTop+' 板</span>';
   var lead=(rec.spaceStocks&&rec.spaceStocks.length)
     ? '<span class="plead">空间龙头 <b>'+rec.spaceStocks.join('、')+'</b>（'+rec.spaceTop+'板）</span>' : '';
+  /* 最近情绪锚点：从「今日」往前找最近一个带标记的收盘日 */
+  var anD=null,anM=null,i0=DAYS.indexOf(today),i;
+  for(i=i0;i>=0&&i>i0-8;i--){if(ANMARK[DAYS[i]]){anD=DAYS[i];anM=ANMARK[DAYS[i]];break;}}
+  var anHtml='';
+  if(anD){
+    var fresh=(anD===today)?'今日':'距'+Math.abs(i0-i)+'日';
+    anHtml='<span class="psep"></span><span class="panch" style="color:'+ANCOL[anM]+'">锚点 <b>'+ANTXT[anM]+'</b>（'+fmt(anD)+'·'+fresh+'）</span>';
+  }
   el.innerHTML='<div class="prevbar"><span class="ptitle">昨日市场</span><span class="pdate">'+fmt(pd)+'</span>'+
     '<span class="psep"></span><span class="psuplbl">市场阶段</span>'+
     '<span class="pstage" style="background:'+col+';color:'+txt+'">'+st+'</span>'+
-    '<span class="psep"></span>'+supHtml+lead+'</div>';
+    '<span class="psep"></span>'+supHtml+lead+anHtml+'</div>';
 }
 function renderAnchorOptions(){
   var sel=$('selAnchor');if(!sel)return;
@@ -121,8 +179,11 @@ function drawChart(days){
   days.forEach(function(d,k){var bx=ml+k*(dayW+gap);
     g+='<rect x="'+bx+'" y="'+mt+'" width="'+dayW+'" height="'+ih+'" fill="'+(k===n-1?'#161f30':'#141b2b')+'"/>';
     var dailyOnly=!!MF.days[d].daily;
-    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+
-       (dailyOnly?'<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9a227">收盘口径</text>':'');});
+    var m=ANMARK[d];
+    var sub='';
+    if(dailyOnly)sub+='<text x="'+(bx+dayW/2-(m?34:0))+'" y="'+(mt+7)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9a227">收盘口径</text>';
+    if(m)sub+='<text x="'+(bx+dayW/2+(dailyOnly?34:0))+'" y="'+(mt+7)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="'+ANCOL[m]+'">●'+ANTXT[m]+'</text>';
+    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
   /* 情绪中性线：当前阈值口径的历史收盘家数中位数（p=0.5），白色，左轴家数坐标。线上=偏恐慌、线下=偏乐观 */
