@@ -180,6 +180,64 @@ def tx_snapshot():
         list(ex2.map(tx_work, groups))
     return out, qday
 
+def em_snapshot():
+    """东方财富全市场快照（分页，请求数少）→ ({code: pct}, qday)"""
+    out = {}
+    qday = ''
+    hd = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Referer': 'https://quote.eastmoney.com/'}
+    for pn in range(1, 30):
+        p = {'pn': pn, 'pz': 200, 'po': 1, 'np': 1, 'fltt': 2, 'invt': 2, 'fid': 'f12',
+             'fs': 'm:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23', 'fields': 'f3,f12,f124'}
+        try:
+            r = requests.get('https://push2.eastmoney.com/api/qt/clist/get', params=p, timeout=15, headers=hd)
+            d = r.json()
+        except Exception:
+            break
+        rows = (d.get('data') or {}).get('diff') or []
+        if not rows:
+            break
+        for it in rows:
+            v = it.get('f3'); c = it.get('f12'); ts = it.get('f124')
+            if isinstance(v, (int, float)) and c and ts:
+                out[str(c)] = v
+                if not qday:
+                    try: qday = datetime.datetime.fromtimestamp(int(ts)).strftime('%Y%m%d')
+                    except Exception: pass
+        if len(rows) < 200:
+            break
+    return out, qday
+
+def sina_realtime():
+    """新浪实时行情快照（hq.sinajs.cn，与K线服务独立）→ ({code: pct}, qday)"""
+    out = {}
+    qday = ''
+    lk = threading.Lock()
+    groups = [CODES[i:i + 120] for i in range(0, len(CODES), 120)]
+    def sw(grp):
+        nonlocal qday
+        url = 'https://hq.sinajs.cn/list=' + ','.join(_pfx(c) + c for c in grp)
+        loc = {}; loc_day = ''
+        try:
+            r = sess().get(url, timeout=15)
+            r.encoding = 'gbk'
+            for m in re.finditer(r'hq_str_(?:sh|sz|bj)(\d{6})="([^"]*)"', r.text):
+                f = m.group(2).split(',')
+                if len(f) > 30 and f[3]:
+                    price = float(f[3]); pre = float(f[2])
+                    if pre > 0:
+                        loc[m.group(1)] = round((price / pre - 1) * 100, 2)
+                    if not loc_day:
+                        loc_day = f[30].replace('-', '')[:8]
+        except Exception:
+            return
+        with lk:
+            out.update(loc)
+            if not qday and loc_day:
+                qday = loc_day
+    with ThreadPoolExecutor(max_workers=8) as ex2:
+        list(ex2.map(sw, groups))
+    return out, qday
+
 def write_out(zt_today, n_used, avg, lastslot_idx):
     MF['days'][TODAY] = dict(n=n_used,
         dn={str(t): today_dn[t] for t in TH}, up={str(t): today_up[t] for t in TH},
@@ -206,7 +264,14 @@ if n < 500:
         print('!! 盘前无可信时点，中止写入', flush=True)
         raise SystemExit(1)
     snap, qday2 = tx_snapshot()
-    print('腾讯快照 %d 只，行情日期 %s' % (len(snap), qday2), flush=True)
+    src = '腾讯'
+    if len(snap) < 3000:
+        print('腾讯快照不可用(%d只)，尝试东方财富…' % len(snap), flush=True)
+        snap, qday2 = em_snapshot(); src = '东财'
+    if len(snap) < 3000:
+        print('东财快照不可用(%d只)，尝试新浪实时行情…' % len(snap), flush=True)
+        snap, qday2 = sina_realtime(); src = '新浪实时'
+    print('%s快照 %d 只，行情日期 %s' % (src, len(snap), qday2), flush=True)
     if len(snap) < 3000:
         print('!! 腾讯快照样本不足，中止写入', flush=True)
         raise SystemExit(1)
