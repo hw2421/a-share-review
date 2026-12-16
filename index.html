@@ -1774,6 +1774,7 @@
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
+      <button data-t="fear">情绪温度</button>
       <button data-t="decision" class="on">今日复盘</button>
       <button data-t="theme">题材炒作</button>
       <button data-t="ladder">连板梯队</button>
@@ -1798,6 +1799,48 @@
   <span id="of-tip">Ctrl+F 唤起 · Enter 下一条 · Esc 关闭</span>
 </div>
 
+
+<!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
+<section class="page fearth" id="page-fear">
+  <div class="card" id="fearCard">
+    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">沪深主板非ST · 昨日涨停股当日跌幅超阈值家数 + 盘中承接</span>
+      <button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button>
+    </h2>
+    <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
+    <div class="ctrl row">
+      <span class="seg"><span class="lb">锚点日期</span>
+        <button class="navb" id="prev" title="往前一个交易日">◀</button>
+        <select id="selAnchor" title="选择「今日」锚点日期"></select>
+        <button class="navb" id="next" title="往后一个交易日">▶</button></span>
+      <span class="sep"></span>
+      <span class="seg"><span class="lb">显示天数</span>
+        <button class="nday on" data-n="2" title="显示昨日+今日">2日</button>
+        <button class="nday" data-n="3" title="显示前日/昨日/今日">3日</button>
+        <button class="nday" data-n="5" title="显示最近5个交易日">5日</button></span>
+    </div>
+    <!-- 行2：阈值筛选项 -->
+    <div class="ctrl row">
+      <span class="seg"><span class="lb">阈值</span>
+        <button class="th" data-th="3">跌超3%</button>
+        <button class="th on" data-th="5">跌超5%</button>
+        <button class="th" data-th="7">跌超7%</button>
+        <button class="th" data-th="9">近跌停9%</button></span>
+      <span class="sep"></span>
+      <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
+    </div>
+    <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
+    <div id="prevMarket"></div>
+    <div id="gauge"></div>
+    <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
+    <div class="legend">
+      <span><i style="border-color:#2ebd85"></i>昨涨停股跌超阈值家数（左轴·只）</span>
+      <span><i style="border-color:#f5455c;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
+      <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
+      <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
+    </div>
+    <table id="sumTbl"></table>
+  </div>
+</section>
 
 <!-- ============ 空间情绪图 ============ -->
 <section class="page" id="page-market">
@@ -2291,6 +2334,8 @@
   };
 })();
 </script>
+<script src="fear_data.js?v=214"></script>
+<script src="fear_ui.js?v=214"></script>
 <script src="next_day.js?v=213"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
@@ -2311,7 +2356,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='6bd9e528f064869eeb92ae8a099baff3b6fb639a';
+    var APIN='b6229878e8f607b4c626c1853a10535240ba6c84';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
