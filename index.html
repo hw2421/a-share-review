@@ -1421,6 +1421,11 @@
   .hr-sup.clickable:hover{background:rgba(240,185,11,.24);color:#fff3bf;border-color:rgba(240,185,11,.9)}
   .hr-stg{display:inline-block;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:700}
   .hr-top{color:var(--dim2);font-size:10.5px}
+  /* v212：无赚钱龙头交易日——紧凑占位卡片 */
+  .hr-day-none{background:#0d1424;border-style:dashed;opacity:.82}
+  .hr-day-none .hr-hd{margin-bottom:0;border-bottom:none;padding-bottom:0}
+  .hr-none{margin-left:auto;color:#7a889f;font-size:11px;font-weight:600;letter-spacing:.5px;
+           border:1px dashed #3a4a63;border-radius:10px;padding:1px 9px}
   .hr-ld,.hr-pb{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:1px 7px;
                 font-size:10.5px;white-space:nowrap;cursor:pointer}
   .hr-ld{background:rgba(240,185,11,.12);border:1px solid rgba(240,185,11,.5);color:#ffd24a}
@@ -2286,7 +2291,7 @@
   };
 })();
 </script>
-<script src="next_day.js?v=210"></script>
+<script src="next_day.js?v=212"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2306,7 +2311,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='59761e84047547c79ead25cb8cfba85f824873d0';
+    var APIN='dbb89182ea0b309c1b279de295b339a893424420';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
