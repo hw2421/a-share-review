@@ -1,11 +1,11 @@
 # 每个交易日自动抓取当日情绪温度数据并推送（GitHub Pages 从 main 分支部署，push 即自动上线）
-# - 北京 09:32 触发"盘中循环"：runner 内每5分钟抓一次实时快照写当前时点，直到 15:06
-#   （GitHub 高频 */5 cron 延迟可达10-30分钟不可靠，改为单次触发内部循环，job 上限6小时）
-# - 北京 15:35 收盘全量重建（新浪K线回填全天，权威数据）；16:30 兜底重跑（脚本幂等）
-# - 回退链：新浪K线失败→腾讯快照→东财快照→新浪实时行情（只写当前时点，合并已有记录）
-# - 盘中手动 ⟳ / 加载自动抓实时行情仍可用（写浏览器本地，服务端数据优先）
-# - 节假日/周末：脚本预检行情日期不匹配时 exit 0，不会产生提交
-# - 也可在 Actions 页面手动触发（workflow_dispatch，单次抓取）
+# - 北京 09:32（UTC 01:32）触发盘中循环：runner 内每5分钟抓一次实时快照，
+#   每次抓完立即 commit+push（真正"每5分钟保存一次"，job 中断也不丢已存数据），直到 15:06
+# - 北京 15:35（UTC 07:35）收盘全量重建（新浪K线回填全天，权威数据）；16:30 兜底重跑
+# - 盘中快照用实时行情（新浪实时稳），收盘K线全量重建权威覆盖；均幂等，只写当前/全天真实时点
+# - 不补假平线：没抓到的时点留空，页面端/下次抓取补真实值
+# - 节假日/周末：脚本预检行情日期不匹配时以退出码 2 退出，shell 循环停止，不产生提交
+# - 页面端：打开页面即抓一次 + 盘中每5分钟自动抓（写浏览器本地，服务端数据优先）；手动 ⟳ 也可用
 name: daily-fear-update
 
 on:
@@ -17,7 +17,8 @@ on:
 
 concurrency:
   group: daily-fear
-  cancel-in-progress: true
+  # 关键：不取消正在运行的盘中循环；后续触发排队等待，避免"每5分钟保存"被打断
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -36,22 +37,42 @@ jobs:
       - name: Install deps
         run: pip install requests
 
-      - name: Fetch today's fear data
-        run: |
-          if [ "${{ github.event.schedule }}" = "32 1 * * 1-5" ]; then
-            python update_fear_today.py --loop
-          else
-            python update_fear_today.py
-          fi
-
-      - name: Commit and push
+      - name: Save helper
         run: |
           git config user.name  "fear-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add fear_data.js
-          if git diff --cached --quiet; then
-            echo "无数据变更（非交易日或抓取失败），跳过提交"
+
+      - name: Fetch and save (盘中每5分钟 / 收盘全量)
+        run: |
+          commit_if_changed() {
+            git add fear_data.js
+            if git diff --cached --quiet; then
+              echo "  本次无数据变更，跳过提交"
+            else
+              git commit -m "auto: 情绪温度 $(TZ=Asia/Shanghai date +%F' '%H:%M)"
+              git push
+              echo "  已保存 fear_data.js"
+            fi
+          }
+          SCHED="${{ github.event.schedule }}"
+          if [ "$SCHED" = "32 1 * * 1-5" ]; then
+            echo "盘中循环模式：每5分钟抓取并保存一次"
+            while true; do
+              python update_fear_today.py --snapshot
+              rc=$?
+              if [ "$rc" -eq 2 ]; then echo "非交易日，停止循环"; exit 0; fi
+              commit_if_changed
+              # 北京时间是否已过 15:06
+              hm=$(TZ=Asia/Shanghai date +%H%M)
+              if [ "$hm" -ge 1506 ]; then echo "已过 15:06，循环结束（收盘由15:35全量收尾）"; exit 0; fi
+              # 睡到下一个 5 分钟边界 + 15 秒
+              now=$(date +%s); nxt=$(( (now / 300 + 1) * 300 + 15 )); wait=$(( nxt - now ))
+              [ "$wait" -lt 1 ] && wait=300
+              echo "  休眠 ${wait}s 至下一时点…"
+              sleep "$wait"
+            done
           else
-            git commit -m "auto: 更新$(date -u -d '+8 hours' +%F)情绪温度数据"
-            git push
+            echo "单次模式：$( [ "$SCHED" = "35 7 * * 1-5" ] && echo '收盘全量重建' || echo '兜底/手动抓取' )"
+            python update_fear_today.py || true
+            commit_if_changed
           fi

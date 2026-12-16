@@ -156,8 +156,8 @@ function loadData(){
   var j=window.FEAR;
   if(j){
     applyData(j);
-    /* 打开/刷新页面后自动抓一次实时行情：数据缺"今天"时自动新建今天交易日并写入实时数据 */
-    setTimeout(function(){if(loaded)refreshFear();},2000);
+    /* 打开/刷新页面后：立即抓一次，并在盘中每5分钟自动抓取+本地保存（避免数据缺失） */
+    startAutoRefresh();
   }
   else if($('liveTag')){$('liveTag').textContent='数据加载失败：fear_data.js 未载入';}
 }
@@ -366,6 +366,24 @@ function refreshFear(){
   }
   groups.forEach(one);
   setTimeout(finish,12000); // 超时兜底
+}
+
+/* ============ 盘中定时自动抓取：每5分钟抓一次并本地保存，避免数据缺失 ============
+   浏览器端直连腾讯行情稳定（不受服务端限流），页面打开期间每隔5分钟对齐交易时点自动抓取；
+   refreshFear 内部已 saveLive 持久化到 localStorage（刷新不丢，盘后服务端K线数据优先）。 */
+var AUTO_TIMER=null,LAST_AUTO_SLOT=-2;
+function autoTick(){
+  if(!loaded)return;
+  var rf=$('refreshBtn');if(rf&&rf.disabled)return; // 上一次还在抓，跳过
+  var idx=slotOfNow();
+  if(idx<0||idx===LAST_AUTO_SLOT)return;            // 非盘中 或 该时点已自动抓过
+  LAST_AUTO_SLOT=idx;
+  refreshFear();
+}
+function startAutoRefresh(){
+  refreshFear();                                    // 打开页面立即抓一次
+  if(AUTO_TIMER)clearInterval(AUTO_TIMER);
+  AUTO_TIMER=setInterval(autoTick,60000);           // 每分钟检查，对齐到新的5分钟时点才抓
 }
 
 /* 对外暴露：题材明细表市场阶段下叠加当日情绪温度 */

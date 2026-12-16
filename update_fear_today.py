@@ -8,8 +8,12 @@
   - 今日涨停股名单 → ztpool[今天]（供明日叠加线用）
   - 盘中未到的时点留0，用 valid 标记有效时点数；最大时点钳制不超过当前北京时间（防占位假数据）
 """
-import json, requests, time, os, re, datetime, threading
+import json, requests, time, os, re, datetime, threading, sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# --snapshot 快速模式：盘中每5分钟定时抓取时跳过慢速/易限流的新浪K线全量，
+# 直接用稳定的实时快照只写当前时点（收盘不带此参数仍走K线全量重建，为权威数据）
+SNAP_ONLY = '--snapshot' in sys.argv
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 F = json.loads(open(BASE + '/fear_data.js', encoding='utf-8').read()[len('window.FEAR='):].rstrip(';'))
@@ -40,8 +44,9 @@ def _is_trading_day():
         return False, ''
 _ok, _qday = _is_trading_day()
 if not _ok:
-    print('今日 %s 非交易日/行情日期=%s，跳过更新（exit 0）' % (TODAY, _qday), flush=True)
-    raise SystemExit(0)
+    print('今日 %s 非交易日/行情日期=%s，跳过更新' % (TODAY, _qday), flush=True)
+    # 盘中快速模式用退出码 2 告知 shell 循环「非交易日，停止循环」；其余场景维持 exit 0
+    raise SystemExit(2 if SNAP_ONLY else 0)
 print('目标日', TODAY, '| 昨交易日', PREV, '| 昨涨停池', len(ZPOOL_PREV), '只', flush=True)
 
 # ---- 当前北京时间对应的可信槽位（防未来/占位假数据）----
@@ -133,15 +138,17 @@ def work(code):
                 if chg <= -th: today_dn[th][i] += 1
                 if chg >= th: today_up[th][i] += 1
 
-done = 0
-with ThreadPoolExecutor(max_workers=20) as ex:
-    for fut in as_completed([ex.submit(work, c) for c in CODES]):
-        fut.result()
-        done += 1
-        if done % 800 == 0:
-            print('  抓取 %d/%d' % (done, len(CODES)), flush=True)
-
-print('抓取完成，今日有效股票', n, '只', flush=True)
+if not SNAP_ONLY:
+    done = 0
+    with ThreadPoolExecutor(max_workers=20) as ex:
+        for fut in as_completed([ex.submit(work, c) for c in CODES]):
+            fut.result()
+            done += 1
+            if done % 800 == 0:
+                print('  抓取 %d/%d' % (done, len(CODES)), flush=True)
+    print('抓取完成，今日有效股票', n, '只', flush=True)
+else:
+    print('--snapshot 快速模式：跳过新浪K线，直接走实时快照写当前时点', flush=True)
 
 def _pfx(code):
     return 'sh' if code[0] == '6' else ('sz' if code[0] in '013' else 'bj')
@@ -257,8 +264,11 @@ def write_out(zt_today, n_used, avg, lastslot_idx):
     print('fear_data.js %.2fMB' % (os.path.getsize(BASE + '/fear_data.js') / 1e6), flush=True)
 
 if n < 500:
-    # ---- 回退路径：腾讯实时快照，只写当前时点（合并已有记录，其他时点不动）----
-    print('新浪K线样本不足(%d只，疑似盘中限流)，回退腾讯实时快照' % n, flush=True)
+    # ---- 回退路径：实时快照，只写当前时点（合并已有记录，其他时点不动）----
+    if SNAP_ONLY:
+        print('盘中快速模式：抓取实时快照写当前时点', flush=True)
+    else:
+        print('新浪K线样本不足(%d只，疑似盘中限流)，回退腾讯实时快照' % n, flush=True)
     _cap = cap_slot()
     if _cap < 0:
         print('!! 盘前无可信时点，中止写入', flush=True)
@@ -355,6 +365,8 @@ if '--loop' in sys.argv:
         _wait = (_nxt - _m3) * 60 + 15
         print('休眠 %d 秒至下一时点…' % _wait, flush=True)
         time.sleep(_wait)
-        _r = subprocess.run([sys.executable, os.path.abspath(__file__)])
+        _cmd = [sys.executable, os.path.abspath(__file__)]
+        if SNAP_ONLY: _cmd.append('--snapshot')   # 盘中循环统一用快速快照模式
+        _r = subprocess.run(_cmd)
         print('子进程退出码', _r.returncode, flush=True)
     raise SystemExit(0)
