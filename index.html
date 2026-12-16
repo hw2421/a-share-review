@@ -1803,7 +1803,7 @@
 <!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
 <section class="page fearth" id="page-fear">
   <div class="card" id="fearCard">
-    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">沪深主板非ST · 昨日涨停股当日跌幅超阈值家数 + 盘中承接</span>
+    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">全部沪深主板非ST股 · 当日跌幅超阈值家数 + 昨涨停股承接</span>
       <button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button>
     </h2>
     <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
@@ -1833,7 +1833,7 @@
     <div id="gauge"></div>
     <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
     <div class="legend">
-      <span><i style="border-color:#2ebd85"></i>昨涨停股跌超阈值家数（左轴·只）</span>
+      <span><i style="border-color:#2ebd85"></i>全市场沪深主板非ST股跌超阈值家数（左轴·只）</span>
       <span><i style="border-color:#f5455c;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
       <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
       <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
@@ -2337,8 +2337,8 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=214"></script>
-<script src="fear_ui.js?v=214"></script>
+<script src="fear_data.js?v=217"></script>
+<script src="fear_ui.js?v=217"></script>
 <script src="next_day.js?v=213"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。

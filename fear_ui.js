@@ -150,7 +150,7 @@ function loadData(){
   var j=window.FEAR;
   if(j){
     applyData(j);
-    /* 情绪温度改为盘后统一重建（统计昨日涨停股跌幅家数），不再做浏览器端实时抓取 */
+    /* 情绪温度改为盘后统一重建（统计全部沪深主板非ST股跌幅家数），不再做浏览器端实时抓取 */
     if($('refreshBtn')){$('refreshBtn').title='数据于每个交易日盘后自动更新';$('refreshBtn').textContent='↻ 刷新';}
   }
   else if($('liveTag')){$('liveTag').textContent='数据加载失败：fear_data.js 未载入';}
@@ -199,7 +199,7 @@ function drawChart(days){
     var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n跌超'+curTh+'%：'+dn+'只';
     if(z)tip+='\n昨涨停股均涨：'+z.avg[i]+'%（胜率'+z.win[i]+'%）';
     g+='<rect x="'+(x(k,i)-step/2)+'" y="'+mt+'" width="'+step+'" height="'+ih+'" fill="transparent"><title>'+tip+'</title></rect>';}});
-  g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_DN+'" font-weight="700">跌幅家数(只)</text>';
+  g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_DN+'" font-weight="700">全市场跌幅家数(只)</text>';
   g+='<text x="'+(W-mr+8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
   var svg=$('fearChart');if(!svg)return;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g;
@@ -224,7 +224,7 @@ function render(){
   var days=windowDays(),today=days[days.length-1];
   renderPrevMarket(today);
   var tv=vlen(today),tclose=MF.days[today].dn['5'][tv-1],tpeak=Math.max.apply(null,MF.days[today].dn['5'].slice(0,tv));
-  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="txt"><b>今日 '+fmt(today)+'</b> · 昨日涨停股中收盘跌超5% <b>'+tclose+'</b> 只 · 盘中峰值 '+tpeak+' 只。</div></div>';
+  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="txt"><b>今日 '+fmt(today)+'</b> · 全市场（沪深主板非ST）收盘跌超5% <b>'+tclose+'</b> 只 · 盘中峰值 '+tpeak+' 只。</div></div>';
   drawChart(days);renderTable(days);
 }
 
