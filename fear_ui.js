@@ -78,9 +78,66 @@ function anBadge(d){
 function windowDays(){var out=[],i;for(i=anchorIdx-nDays+1;i<=anchorIdx;i++)if(DAYS[i])out.push(DAYS[i]);return out;}
 function minAnchor(){return Math.max(0,nDays-1);}
 
+/* ---------------- 盘中手动抓取·本地持久化（localStorage，按日期隔离） ----------------
+   每次 ⟳ 抓到的时点存本地，刷新页面后合并回图，使手动抓取的数据累积成连续曲线；
+   盘后 Actions 用K线回填 fear_data.js 为权威：服务端已有值的时点不覆盖。 */
+var LS_PRE='fear_live_';
+function bjToday(){
+  var _bj=new Date(Date.now()+(new Date().getTimezoneOffset()+480)*60000);
+  return _bj.getFullYear()+('0'+(_bj.getMonth()+1)).slice(-2)+('0'+_bj.getDate()).slice(-2);
+}
+function lsGet(d){try{var s=localStorage.getItem(LS_PRE+d);return s?JSON.parse(s):null;}catch(e){return null;}}
+function lsPut(d,o){
+  try{
+    localStorage.setItem(LS_PRE+d,JSON.stringify(o));
+    var ks=[],i;
+    for(i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(LS_PRE)===0)ks.push(k);}
+    ks.sort();for(i=0;i<ks.length-7;i++)localStorage.removeItem(ks[i]); // 只留最近7天
+  }catch(e){}
+}
+/* 把本地已存时点合并进内存今日记录（服务端已有K线值的时点保持权威） */
+function restoreLive(){
+  var d=bjToday(),L=lsGet(d);
+  if(!L||!L.slots||!MF.days[d]||!SLOTS.length)return;
+  var n=SLOTS.length,rec=MF.days[d],zr=ZT.days[d],s,i,mx=-1;
+  for(s in L.slots){
+    if(!L.slots[s])continue;
+    i=+s;if(i<0||i>=n)continue;
+    if(i>mx)mx=i;
+    if(!((rec.dn&&rec.dn['5']&&rec.dn['5'][i])||0)&&L.dn){ // 服务端该点为空才用本地
+      ['3','5','7','9'].forEach(function(t){
+        if(L.dn[t]&&rec.dn[t])rec.dn[t][i]=L.dn[t][i];
+        if(L.up&&L.up[t]&&rec.up[t])rec.up[t][i]=L.up[t][i];
+      });
+    }
+    if(zr&&zr.avg&&L.zt&&!((zr.avg[i])||0)){
+      zr.avg[i]=L.zt.avg[i]||0;zr.win[i]=L.zt.win[i]||0;
+    }
+  }
+  if(mx>=0){
+    rec.valid=Math.max(rec.valid||0,mx+1);
+    if(zr)zr.valid=Math.max(zr.valid||0,mx+1);
+  }
+}
+/* 存一个手动抓取时点 */
+function saveLive(slot,rec,zr){
+  var d=bjToday(),L=lsGet(d)||{slots:{},dn:{},up:{},zt:{}};
+  ['3','5','7','9'].forEach(function(t){
+    if(!L.dn[t])L.dn[t]=[];if(!L.up[t])L.up[t]=[];
+    L.dn[t][slot]=rec.dn[t][slot];L.up[t][slot]=rec.up[t][slot];
+  });
+  L.slots[slot]=true;
+  if(zr){
+    if(!L.zt.avg)L.zt.avg=[];if(!L.zt.win)L.zt.win=[];
+    L.zt.avg[slot]=zr.avg[slot]||0;L.zt.win[slot]=zr.win[slot]||0;
+  }
+  L.saved=Date.now();
+  lsPut(d,L);
+}
 function applyData(j){
   MF=j.mf;ZT=j.zt||{days:{}};LIVE=j.live||{};
   DAYS=Object.keys(MF.days).sort();SLOTS=MF.slots||[];NS=SLOTS.length;
+  restoreLive();  // 合并盘中手动抓取的本地时点（盘后K线数据优先）
   /* 收盘口径基准只取「完整日」：盘中日(valid<NS)不混入分位基准 */
   var fullDays=DAYS.filter(function(d){var r=MF.days[d];return !r.valid||r.valid>=NS;});
   close5=fullDays.map(function(d){return MF.days[d].dn['5'][NS-1];});
@@ -321,6 +378,7 @@ function refreshFear(){
       DAYS=Object.keys(MF.days).sort();
       LO=minAnchor();HI=DAYS.length-1;anchorIdx=HI;
       renderAnchorOptions();
+      restoreLive(); // 新建今天后，先把本地已存时点合并回来
       if($('liveTag'))$('liveTag').textContent='已新建交易日 '+fmt(todayStr)+'，写入实时数据…';
     }
     // 定位"今日"（最新交易日）并写入最新时点；若与已有 valid 之间有空洞，用当前读数补齐（Actions 每5分钟会用K线数据覆盖为准）
@@ -340,10 +398,12 @@ function refreshFear(){
       for(var s2=zv0;s2<=slot;s2++){zr.avg[s2]=+avg.toFixed(2);zr.win[s2]=+win.toFixed(1);}
       zr.valid=slot+1;
     }
+    saveLive(slot,rec,ZT.days[today]); // 持久化本次抓取时点，刷新页面后仍在
     loaded=true;
     render(); // 原地重绘，不影响其它模块
     var tm=new Date().toLocaleTimeString('zh-CN',{hour12:false});
-    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 全市场'+n+'只 · 今日最新时点已更新';
+    var lsN=Object.keys((lsGet(today)||{}).slots||{}).length;
+    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 全市场'+n+'只 · 今日已存 '+lsN+' 个时点（刷新不丢）';
     if(rf){rf.disabled=false;rf.textContent=old;}
   }
   function one(grp){
