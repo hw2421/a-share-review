@@ -135,8 +135,24 @@ if n < 500:
     print('!! 今日样本不足500，中止写入', flush=True)
     raise SystemExit(1)
 
-# 有效时点 = 出现最大 slot 索引 +1
+# 有效时点 = 出现最大 slot 索引 +1；钳制不超过当前北京时间所在槽位（防午休/盘前占位K线造出未来假数据）
+from datetime import datetime, timezone, timedelta as _td
+_bj = datetime.now(timezone(_td(hours=8)))
+_m = _bj.hour * 60 + _bj.minute
+if _m < 9 * 60 + 35:
+    _cap = -1                    # 盘前：无可信时点
+elif _m <= 11 * 60 + 30:
+    _cap = (_m - (9 * 60 + 35)) // 5          # 上午
+elif _m < 13 * 60 + 5:
+    _cap = 23                   # 午休：停在上半天末
+elif _m <= 15 * 60:
+    _cap = 24 + (_m - (13 * 60 + 5)) // 5     # 下午（13:05 起为槽位 24）
+else:
+    _cap = NS - 1               # 收盘后：全天
 lastslot = max((max(m.keys()) for m in daychg.values()), default=0)
+if lastslot > _cap:
+    print('!! K线最大时点 %s 超过当前北京时间可信槽位 %s，钳制（防占位假数据）' % (SLOTS[lastslot], SLOTS[max(_cap, 0)]), flush=True)
+    lastslot = _cap
 valid = lastslot + 1
 print('今日有效时点', valid, '（至', SLOTS[lastslot], '）', flush=True)
 
