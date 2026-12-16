@@ -456,12 +456,16 @@
   #ladpop .s em.st{font-style:normal;font-size:9px;margin-left:3px;
         font-variant-numeric:tabular-nums;color:var(--gold)}
   #ladpop .s em.st.late{color:var(--dim2)}
-  /* v189：梯队个股次日收盘涨幅（红涨绿跌） */
-  #ladpop .s em.nxup,#ladpop .s em.nxdn,#ladpop .s em.nxflat{font-style:normal;font-size:9px;
-        margin-left:4px;font-weight:800;font-variant-numeric:tabular-nums;border-radius:2px;padding:0 3px}
-  #ladpop .s em.nxup{color:#ff8a9a;background:rgba(245,69,92,.18)}
-  #ladpop .s em.nxdn{color:#6fe0ad;background:rgba(46,189,133,.18)}
-  #ladpop .s em.nxflat{color:var(--dim2);background:rgba(120,132,154,.12)}
+  /* 个股次日：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 延续金标（跨模块通用） */
+  em.nxday,em.nxflat{font-style:normal;font-size:9px;font-weight:700;
+        font-variant-numeric:tabular-nums;border-radius:2px;padding:0 3px;white-space:nowrap;
+        color:var(--dim2);background:rgba(120,132,154,.12)}
+  em.nxday{margin-left:4px}
+  em.nxday span.nxup{color:#ff8a9a;font-weight:800}
+  em.nxday span.nxdn{color:#6fe0ad;font-weight:800}
+  em.nxday span.nxext{color:#ffd24a;font-weight:800;margin-left:4px;
+        background:rgba(255,210,74,.16);border-radius:2px;padding:0 3px}
+  .lbstk-r em.nxday{margin-left:auto;font-size:8.5px}
   .lbstk .stime{font-size:9px;color:var(--gold);font-variant-numeric:tabular-nums;
         flex:0 0 auto;margin-left:2px}
   .lbstk .stime.late{color:var(--dim2)}
@@ -1752,22 +1756,9 @@
 <!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
 <section class="page on fearth" id="page-fear">
   <div class="card" id="fearCard">
-    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">当日市场情绪 · 跌幅超阈值家数 + 昨日涨停股盘中承接</span>
+    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">昨日涨停股当日跌幅超阈值家数 + 盘中承接</span>
       <button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button>
     </h2>
-    <details class="fold">
-      <summary>口径说明（点击展开/收起）：这张图怎么看</summary>
-      <div class="fb">
-        同一坐标系横向拼接最近 N 个交易日（默认 2 日，可切换 3 日 / 5 日）分时。<br>
-        <b style="color:var(--down)">绿实线＝当日跌幅超阈值个股家数（左轴·只）</b>：越高越恐慌；可切换跌超 3% / 5% / 7% / 近跌停 9%。<br>
-        <b style="color:var(--up)">红虚线＝该日「昨日涨停股」当日盘中平均涨跌幅（右轴·%）</b>：反映人气股被资金承接强弱。<br>
-        <b style="color:var(--gold)">金色虚线＝0% 零轴</b>：红虚线在上方＝昨涨停股整体红盘、承接强；下方＝整体翻绿、承接弱。<br>
-        <b style="color:#fff">白色虚线＝情绪中性线</b>：固定在<b>跌幅家数 50 只</b>。绿线在白线<b>上方</b>＝下跌家数偏多、情绪偏恐慌侧；<b>下方</b>＝偏乐观侧。<br>
-        <b style="color:#f5455c">红色实线＝情绪好线</b>：固定在<b>跌幅家数 30 只</b>。绿线在该线<b>下方</b>＝下跌家数很少、情绪偏好。（右轴红虚线是昨涨停均涨，与此实线不同）<br>
-        <b>情绪档判断</b>：取「当日收盘跌超 5% 家数」在近 229 个交易日中的分位 p，五档为——<span style="color:#2ebd85">乐观(p&lt;25%)</span> / <span style="color:#5fd0a8">中性偏暖(25–50%)</span> / <span style="color:#f0b90b">中性偏冷(50–75%)</span> / <span style="color:#ff7a45">悲观(75–90%)</span> / <span style="color:#f5455c">恐慌(≥90%)</span>；家数越多越恐慌。<br>
-        <b>用法</b>：横向看跌幅家数扩张还是收敛、看红虚线走强还是走弱，判断情绪延续或衰减，管理次日预期（令胡冲式预期管理）。
-      </div>
-    </details>
     <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
     <div class="ctrl row">
       <span class="seg"><span class="lb">锚点日期</span>
@@ -1795,14 +1786,11 @@
     <div id="gauge"></div>
     <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
     <div class="legend">
-      <span><i style="border-color:#2ebd85"></i>跌幅超阈值家数（左轴·只）</span>
+      <span><i style="border-color:#2ebd85"></i>昨涨停股跌超阈值家数（左轴·只）</span>
       <span><i style="border-color:#f5455c;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
       <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
-      <span><i style="border-color:#ffffff;border-top-style:dashed"></i>情绪中性线（固定家数50，线上偏恐慌/线下偏乐观）</span>
-      <span><i style="border-color:#f5455c"></i>情绪好线（固定家数30，线下情绪好）</span>
       <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
     </div>
-    <div class="advice" id="adviceBox"></div>
     <table id="sumTbl"></table>
   </div>
 </section>
@@ -2272,8 +2260,9 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=207"></script>
-<script src="fear_ui.js?v=207"></script>
+<script src="fear_data.js?v=208"></script>
+<script src="fear_ui.js?v=208"></script>
+<script src="next_day.js?v=208"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2293,7 +2282,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='a9c19a3f29cee5eb13e7573e77b97976f5caf535';
+    var APIN='345b7467f4adc854cd0f013347ead05d91ec7f57';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
