@@ -95,12 +95,8 @@ function applyData(j){
   /* 收盘口径基准只取「完整日」：盘中日(valid<NS)不混入分位基准 */
   var fullDays=DAYS.filter(function(d){var r=MF.days[d];return !r.valid||r.valid>=NS;});
   close5=fullDays.map(function(d){return MF.days[d].dn['5'][NS-1];});
-  /* 情绪中性线：各阈值口径下「全历史收盘家数」的中位数(p=0.5)，与 levelOf 分档的 0.5 边界一致 */
-  neutral={};
-  ['3','5','7','9'].forEach(function(t){
-    var a=fullDays.map(function(d){return MF.days[d].dn[t][NS-1];}).sort(function(x,y){return x-y;});
-    neutral[t]=a.length?a[Math.floor(a.length/2)]:0;
-  });
+  /* 情绪中性线：固定家数 50（不随阈值/历史变动），线上=偏恐慌、线下=偏乐观 */
+  neutral={'3':50,'5':50,'7':50,'9':50};
   LO=minAnchor();HI=DAYS.length-1;
   if(!loaded||anchorIdx>HI||anchorIdx<LO)anchorIdx=HI;
   loaded=true;
@@ -186,7 +182,7 @@ function drawChart(days){
     g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
-  /* 情绪中性线：当前阈值口径的历史收盘家数中位数（p=0.5），白色，左轴家数坐标。线上=偏恐慌、线下=偏乐观 */
+  /* 情绪中性线：固定家数 50，白色，左轴家数坐标。线上=偏恐慌、线下=偏乐观 */
   var nv=neutral[curTh]||0, yNeu=yL(nv);
   if(nv>0&&yNeu>=mt&&yNeu<=mt+ih){
     g+='<line x1="'+ml+'" y1="'+yNeu+'" x2="'+(W-mr)+'" y2="'+yNeu+'" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="8 5" opacity=".78"/>';
