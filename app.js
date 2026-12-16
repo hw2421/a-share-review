@@ -818,7 +818,15 @@ function buildThemeColors(){
   return order.map(n=>n);
 }
 /* v186：题材炒作明细表——每日「市场阶段」徽标下叠加当日情绪温度（档位色 + 收盘跌超5%家数） */
-function fearDayTag(d){ return ''; }  /* v210：情绪温度模块已删除，题材表不再叠加温度 */
+function fearDayTag(d){
+  try{
+    if(!window.FearUI) return '';
+    var b=window.FearUI.brief(d); if(!b) return '';
+    var short={'乐观':'乐观','中性偏暖':'偏暖','中性偏冷':'偏冷','悲观':'悲观','恐慌':'恐慌'}[b.name]||b.name;
+    var zt=(b.zt==null?'':(' · 昨涨停'+(b.zt>0?'+':'')+b.zt+'%'));
+    return '<span class="dfear" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘跌超5% '+b.close+' 只'+zt+' · 次日：'+b.act+'">情绪 '+short+' '+b.close+'</span>';
+  }catch(e){ return ''; }
+}
 function renderTheme(){
   const R = window.REVIEW;
   const TD = R.themeDetail;
@@ -991,7 +999,63 @@ function brkOf(d, nm){ return ((brkIndex()[d]||{})[tName(nm)]) || []; }
 
 /* v189：梯队弹窗顶部「昨/今/明三日情绪分时」——每日绿线(跌幅家数·左轴) + 红虚线(昨涨停股均涨·右轴) + 0%零轴。
    数据来自 window.FearUI.triple(d)（情绪数据仅覆盖 2026，历史日期优雅降级）。 */
-function ladFearChartHtml(d){ return ''; }  /* v210：情绪温度模块已删除，梯队浮层不再嵌入情绪分时 */
+function ladFearChartHtml(d){
+  const T=(window.FearUI&&window.FearUI.triple)?window.FearUI.triple(d):null;
+  if(!T||!T.days||!T.days.some(Boolean))
+    return '<div class="ladfear"><div class="lf-t">情绪分时 <span>'+fmtDate(d)+' 早于情绪数据覆盖范围（2026年起），无分时数据</span></div></div>';
+  const NS=T.NS||48, slots=T.slots||[];
+  const days=T.days, n=3;
+  const W=516,H=150, padL=6,padR=6,gap=8, mt=40,mb=26;
+  const colW=(W-padL-padR-gap*(n-1))/n, ih=H-mt-mb;
+  // 统一量程：三日一起定 家数上限 与 昨涨停均涨范围，保证跨日可比
+  let maxDn=10, zmin=0,zmax=0, hasZt=false;
+  days.forEach(day=>{ if(!day)return;
+    day.dn.forEach(v=>{if(v>maxDn)maxDn=v;});
+    (day.avg||[]).forEach(v=>{if(v<zmin)zmin=v;if(v>zmax)zmax=v;if(v!=null)hasZt=true;});
+  });
+  maxDn=Math.ceil(maxDn*1.12/50)*50;
+  zmin=Math.floor(Math.min(zmin,-2));zmax=Math.ceil(Math.max(zmax,3));if(zmax-zmin<5)zmax=zmin+5;
+  const x0=k=>padL+k*(colW+gap);
+  const xIn=(k,i)=>x0(k)+(i/(NS-1))*colW;
+  const yDn=v=>mt+ih-(v/maxDn)*ih;
+  const yZt=v=>mt+ih-(v-zmin)/(zmax-zmin)*ih;
+  let g='';
+  days.forEach((day,k)=>{
+    const bx=x0(k);
+    g+='<rect x="'+bx+'" y="'+mt+'" width="'+colW+'" height="'+ih+'" fill="'+(k===1?'#162034':'#111a2b')+'" stroke="#22304a" stroke-width="1"/>';
+    if(!day){g+='<text x="'+(bx+colW/2)+'" y="'+(mt+ih/2)+'" text-anchor="middle" font-size="10" fill="#5b6880">无数据</text>';return;}
+    // 顶部：标签 + 日期 + 情绪档色块
+    g+='<text x="'+(bx+colW/2)+'" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="'+(k===1?'#9fe8f2':'#aebbd0')+'">'+day.label+' '+fmtDate(day.day)+'</text>';
+    g+='<rect x="'+(bx+colW/2-24)+'" y="20" width="48" height="15" rx="3" fill="'+day.color+'"/>'+
+       '<text x="'+(bx+colW/2)+'" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0e1420">'+day.level+'</text>';
+    // 0%零轴（右轴）
+    const yz=yZt(0);
+    g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
+    // 跌幅家数绿线
+    let p='',n2=day.dn.length;
+    for(let i=0;i<n2;i++)p+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(day.dn[i]).toFixed(1)+' ';
+    g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
+    // 昨涨停股均涨红线
+    if(day.avg&&day.avg.length){let q='',zn=day.avg.length;
+      for(let i=0;i<zn;i++)q+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yZt(day.avg[i]).toFixed(1)+' ';
+      g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
+    // 收盘数值
+    const zc=day.avg&&day.avg.length?day.avg[day.avg.length-1]:null;
+    g+='<text x="'+(bx+3)+'" y="'+(mt+11)+'" font-size="8.5" fill="#7fe0ba">跌超5% '+day.close+'</text>'+
+       (zc!=null?'<text x="'+(bx+colW-3)+'" y="'+(mt+11)+'" text-anchor="end" font-size="8.5" fill="#ff8696">昨涨停 '+(zc>0?'+':'')+zc+'%</text>':'');
+    // 时间刻度（每日首尾）
+    [[0,'09:35'],[NS-1,'15:00']].forEach(pair=>{
+      g+='<text x="'+xIn(k,pair[0])+'" y="'+(H-7)+'" text-anchor="'+(pair[0]===0?'start':'end')+'" font-size="8.5" fill="#66748c">'+pair[1]+'</text>';});
+  });
+  const mid=days[1];
+  const sub=mid?('· 今日(梯队日) 收盘跌超5% '+mid.close+' 只 · 情绪 '+mid.level):'';
+  return '<div class="ladfear"><div class="lf-t">昨 / 今 / 明 三日情绪分时 <span>'+fmtDate(d)+' '+sub+'</span></div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
+    '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span> · 色块＝当日情绪档</div></div>';
+}
+
+/* 梯队个股「次日收盘涨幅」：当日 d 收盘 → 次日(REVIEW.dates 下一交易日)收盘。红涨绿跌。 */
+
 function nextDayInfo(code, d){
   const N=window.NEXTDAY||{};
   const v=N[String(code)] && N[String(code)][d];
@@ -5925,9 +5989,9 @@ document.querySelector('#specpop .popx').onclick=()=>{ document.getElementById('
 
 /* ================= tabs ================= */
 function switchTab(t){
-  /* v210：导航条＝今日复盘(首页)/题材炒作/连板梯队/历史复盘；情绪温度、投机总览已删。
-     连板梯队 page-ladder、历史复盘 page-hist 均为独立页，直接切换。 */
-  if(t==='spec'||t==='fear') t='decision';             // 已删页签兜底到今日复盘
+  /* 导航条＝今日复盘(首页)/题材炒作/连板梯队/历史复盘/情绪温度；投机总览已删。
+     连板梯队 page-ladder、历史复盘 page-hist、情绪温度 page-fear 均为独立页，直接切换。 */
+  if(t==='spec') t='decision';             // spec 页签兜底到今日复盘
   if(!document.getElementById('page-'+t)) t='decision';   // 已删页签兜底到今日复盘
   try{ sessionStorage.setItem('sd_tab', t); }catch(e){}   // v30：刷新重载后回到原页签
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -5970,6 +6034,7 @@ window.__renderAll = function(){
   renderHeader();
   try{ initDecisionHist(); }catch(e){ document.title='HISTDOMERR:'+e.message; }  // v171：历史复盘并入今日复盘子面板
   try{ renderMarket(); }catch(e){ document.title='MKTERR:'+e.message; }
+  try{ if(window.FearUI&&window.FearUI.init) window.FearUI.init(); }catch(e){ document.title='FEARERR:'+e.message; }  // 情绪温度首页
   try{ renderTheme(); }catch(e){ document.title='THMERR:'+e.message; }
   try{ renderLadder(); }catch(e){ document.title='LADERR:'+e.message; }
   try{ initModuleDates(); }catch(e){ document.title='DPERR:'+e.message; }   // v71：各模块独立日期控件
@@ -5983,7 +6048,7 @@ window.__renderAll = function(){
   let p = new URLSearchParams(location.search).get('tab');
   /* v211：首页恒为「今日复盘」。不再读取 sessionStorage 的 sd_tab——
      老用户残留的旧页签会带偏首页；只有 URL 显式 ?tab=xxx 时才进入指定页（深链仍有效）。 */
-  if(p==='spec' || p==='fear') p='decision';    // 已删页签兜底
+  if(p==='spec') p='decision';    // spec 已删页签兜底
   if(!p) p='decision';                          // 今日复盘为首页
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
