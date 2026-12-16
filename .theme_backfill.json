@@ -13703,5 +13703,97 @@
   "src": "https://sina.cn/news/detail/5376427742727332.html",
   "via": "weibo",
   "postTime": "2026-12-15 16:35"
+ },
+ "20261216": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 11,
+    "amount": 120.0,
+    "stocks": [
+     {
+      "code": "600376",
+      "name": "首开股份",
+      "time": "9:25",
+      "boards": 3,
+      "reason": "间接投资宇树"
+     },
+     {
+      "code": "002133",
+      "name": "广宇集团",
+      "time": "9:30",
+      "boards": 2,
+      "reason": "康养机器人"
+     },
+     {
+      "code": "603926",
+      "name": "铁流股份",
+      "time": "10:47",
+      "boards": 2,
+      "reason": "人形机器人零部件"
+     },
+     {
+      "code": "003021",
+      "name": "兆威机电",
+      "time": "11:16",
+      "boards": 2,
+      "reason": "机器人（特斯拉）"
+     },
+     {
+      "code": "603728",
+      "name": "鸣志电器",
+      "time": "10:47",
+      "boards": 1,
+      "reason": "机器人灵巧手"
+     },
+     {
+      "code": "002641",
+      "name": "公元股份",
+      "time": "13:00",
+      "boards": 1,
+      "reason": "俄乌重建"
+     },
+     {
+      "code": "600592",
+      "name": "龙溪股份",
+      "time": "13:01",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "300508",
+      "name": "维宏股份",
+      "time": "14:04",
+      "boards": 1,
+      "reason": "灵巧手"
+     },
+     {
+      "code": "002979",
+      "name": "雷赛智能",
+      "time": "14:23",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "002472",
+      "name": "双环传动",
+      "time": "14:38",
+      "boards": 1,
+      "reason": "机器人减速器"
+     },
+     {
+      "code": "603040",
+      "name": "新坐标",
+      "time": "14:48",
+      "boards": 1,
+      "reason": "机器人"
+     }
+    ],
+    "maxB": 3
+   }
+  ],
+  "src": "https://sina.cn/news/detail/5376804057252477.html",
+  "via": "weibo",
+  "postTime": "2026-12-16 17:30"
  }
 }
