@@ -5968,9 +5968,10 @@ window.__renderAll = function(){
   if(spHd) spHd.onclick=e=>openHandover('space','全市场',e);
   try{ nrInit(); }catch(e){ document.title='NRERR:'+e.message; }
   let p = new URLSearchParams(location.search).get('tab');
-  if(!p){ try{ p = sessionStorage.getItem('sd_tab'); }catch(e){} }
-  if(p==='spec' || p==='fear') p='decision';    // v210：已删页签兜底
-  if(!p) p='decision';                          // v210：今日复盘为首页
+  /* v211：首页恒为「今日复盘」。不再读取 sessionStorage 的 sd_tab——
+     老用户残留的旧页签会带偏首页；只有 URL 显式 ?tab=xxx 时才进入指定页（深链仍有效）。 */
+  if(p==='spec' || p==='fear') p='decision';    // 已删页签兜底
+  if(!p) p='decision';                          // 今日复盘为首页
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
   window.__RENDERED = true;
