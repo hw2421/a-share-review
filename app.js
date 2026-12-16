@@ -5160,7 +5160,9 @@ function renderHist(){
   const ea = (R.earnStreak||{}).eventsAll || [];
   const byDate = {};
   ea.forEach(e=>{ (byDate[e.d] || (byDate[e.d]=[])).push(e); });
-  const ds = Object.keys(byDate).sort((a,b)=>b.localeCompare(a));
+  /* v212：日期源改为完整交易日序列（R.dates），无赚钱龙头的交易日也要显示「日期 + 无赚钱龙头」占位卡片 */
+  const allDates = (R.dates||[]).map(x=>String(x));
+  const ds = (allDates.length ? allDates : Object.keys(byDate)).sort((a,b)=>b.localeCompare(a));
   if(!ds.length){
     root.innerHTML = '<div class="sub" style="padding:10px 2px">暂无历史复盘数据。</div>';
     return;
@@ -5173,6 +5175,14 @@ function renderHist(){
       ? '<span class="hr-stg" style="background:'+(STAGE_SOLID[y.stage]||'#78849a')+'22;'+
         'border:1px solid '+(STAGE_SOLID[y.stage]||'#78849a')+'66;color:'+(STAGE_SOLID[y.stage]||'#78849a')+
         '" title="当日市场阶段（空间龙头四阶段）· 点击跳空间情绪明细表">'+y.stage+'</span>' : '';
+    /* v212：该交易日无赚钱龙头——渲染紧凑占位卡片：日期 + 阶段 + 空间高度 + 「无赚钱龙头」 */
+    if(!(byDate[d]||[]).length){
+      h += '<div class="hr-day hr-day-none" data-d="'+d+'"><div class="hr-hd">'+
+        '<span class="hr-date">'+fmtDate(d)+'</span>'+stg+
+        '<span class="hr-top">空间高度 '+(y.spaceTop==null?'—':y.spaceTop)+' 板</span>'+
+        '<span class="hr-none">无赚钱龙头</span></div></div>';
+      return;
+    }
     /* v112：股池与今日复盘同源（eventsAll）；题材归属仍以题材炒作数据为准——themeOf() 三级反查
        （themeDetail 当日个股 → ladderFull 梯队 → 全局 stockTheme），与该页题材/梯队完全对齐。
        不再设「题材须入链」门槛（今日复盘 paintEarn 对 eventsAll 无此门槛，须保持一致）。
@@ -5196,7 +5206,7 @@ function renderHist(){
         return '<span class="hr-stk" data-c="'+s.code+'" data-n="'+s.name+'" data-d="'+d+'" '+
           'title="'+s.name+'：'+s.boards+'板 · 题材 '+g.name+'（题材炒作口径 · '+g.src+'）· 市场空间高度 '+
           (y.spaceTop==null?'—':y.spaceTop)+' · '+s.state+(s.s? ' · 形态 '+shapeName(s.s):'')+' ｜点看日K"><b>'+leadName(s.name, s.code, d)+'</b>'+
-          '<em>'+s.boards+'板</em>'+shapeTag(d, s.code, s.s)+
+          '<em>'+s.boards+'板</em>'+shapeTag(d, s.code, s.s)+ladNextTag(s.code, d)+
           (s.gap!=null? (s.gap? '<i class="gp">缺口</i>':'<i class="gp ng">长腿</i>') : '')+
           stateTag(d, s.code)+srcTag+hnBadge(d, s.code, s.name)+'</span>';
       }).join('');
@@ -5579,10 +5589,13 @@ function histJump(date){
 
 /* v75：年/月/日 三级下拉（仅列出有数据的年/月/日），选中即定位 */
 let HIST_CUR = null;                 // 当前定位日期
-/* v114：日期源与 renderHist 统一取 earnStreak.eventsAll（全历史 2017-2026，1514 天），
-   不再用仅覆盖 2026 年 140 天的 histReview.days，否则年/月/日下拉只列 2026 年。 */
+/* v212：日期源与 renderHist 统一取完整交易日 R.dates——含无赚钱龙头的交易日，
+   这样年/月/日下拉可定位到任意交易日（含无龙头日，显示「无赚钱龙头」占位）。 */
 function histDates(){
-  const ea = (((window.REVIEW||{}).earnStreak||{}).eventsAll)||[];
+  const R = window.REVIEW||{};
+  const all = (R.dates||[]).map(x=>String(x));
+  if(all.length) return all.sort((a,b)=>b.localeCompare(a));
+  const ea = (((R).earnStreak||{}).eventsAll)||[];
   const set = {};
   ea.forEach(e=>{ if(e.d) set[e.d]=1; });
   return Object.keys(set).sort((a,b)=>b.localeCompare(a));

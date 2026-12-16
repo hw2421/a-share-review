@@ -22,6 +22,18 @@ recent = DATES[-LOOKBACK:] if len(DATES) > LOOKBACK else DATES
 recent_set = set(recent)
 print('复盘交易日', len(DATES), '| 提取最近', len(recent), '天', recent[0] if recent else '-', '~', recent[-1] if recent else '-', flush=True)
 
+# v212：加载已有 next_day.js（全历史，由 build_next_day_full.py 基于本地K线缓存一次性生成）作为基础，
+#       本脚本每日盘后仅增量覆盖最近 LOOKBACK 天的对，绝不丢失历史数据。
+NEXT = {}
+_prev = os.path.join(BASE, 'next_day.js')
+if os.path.exists(_prev):
+    try:
+        _s = open(_prev, encoding='utf-8').read()
+        NEXT = json.loads(_s[_s.index('=')+1:_s.rindex(';')])
+        print('载入已有 next_day', len(NEXT), '只 /', sum(len(v) for v in NEXT.values()), '对（增量更新最近', len(recent), '天）', flush=True)
+    except Exception as _e:
+        print('载入已有 next_day 失败:', _e, flush=True)
+
 # ---- 提取 (date, code) ----
 occur = defaultdict(set)   # code -> set(date)
 def add(d, c):
@@ -81,7 +93,6 @@ def fetch_kline(c):
         time.sleep(0.3 * (a + 1))
     return c, None
 
-NEXT = {}   # code -> {date: [openPct, closePct, ext]}
 lock = threading.Lock(); done = 0
 def work(c):
     global done
@@ -113,7 +124,7 @@ def work(c):
             ext = 1 if (opct > 0 and is_zt and not is_yizi) else 0
             out[d] = [opct, cpct, ext]
         if out:
-            with lock: NEXT[c] = out
+            with lock: NEXT.setdefault(c, {}).update(out)   # v212：增量并入，保留全历史
     with lock:
         done += 1
         if done % 300 == 0: print('  抓取 %d/%d' % (done, len(occur)), flush=True)
