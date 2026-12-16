@@ -111,6 +111,9 @@
   .fearth .prevbar .psup.free{color:#8ce3bf;background:rgba(46,189,133,.12);border-color:rgba(46,189,133,.45)}
   .fearth .prevbar .plead{font-size:11.5px;color:var(--dim);white-space:nowrap}
   .fearth .prevbar .plead b{color:#ffd24a}
+  .fearth .prevbar .panch{font-size:11.5px;white-space:nowrap}
+  .fearth .prevbar .panch b{font-weight:800}
+  .fearth .anbadge{display:inline-block;font-size:10.5px;font-weight:800;border:1px solid;border-radius:5px;padding:0 5px;line-height:16px;white-space:nowrap;background:rgba(0,0,0,.25)}
   .fearth .chart{width:100%;overflow-x:auto} .fearth svg{display:block}
   .fearth .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:7px}
   .fearth .legend i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:5px;vertical-align:3px}
@@ -1764,7 +1767,13 @@
         <b style="color:var(--gold)">金色虚线＝0% 零轴</b>：红虚线在上方＝昨涨停股整体红盘、承接强；下方＝整体翻绿、承接弱。<br>
         <b style="color:#fff">白色虚线＝情绪中性线</b>：当前阈值口径下，全历史收盘家数的中位数（历史 50% 分位）。绿线在白线<b>上方</b>＝下跌家数偏多、情绪偏恐慌侧；<b>下方</b>＝偏乐观侧。<br>
         <b>情绪档判断</b>：取「当日收盘跌超 5% 家数」在近 229 个交易日中的分位 p，五档为——<span style="color:#2ebd85">乐观(p&lt;25%)</span> / <span style="color:#5fd0a8">中性偏暖(25–50%)</span> / <span style="color:#f0b90b">中性偏冷(50–75%)</span> / <span style="color:#ff7a45">悲观(75–90%)</span> / <span style="color:#f5455c">恐慌(≥90%)</span>；家数越多越恐慌。p=50% 正是白色中性线所在。<br>
-        <b>用法</b>：横向看跌幅家数扩张还是收敛、看红虚线走强还是走弱，判断情绪延续或衰减，管理次日预期（令胡冲式预期管理）。
+        <b>用法</b>：横向看跌幅家数扩张还是收敛、看红虚线走强还是走弱，判断情绪延续或衰减，管理次日预期（令胡冲式预期管理）。<br>
+        <b style="color:var(--gold)">情绪双向锚点</b>（229个交易日回测，滚动分位无前视）——
+        <span style="color:#ff8f4d">情绪退潮</span>＝跌超5%家数单日骤增（≥昨日1.5倍）且升破75%分位：次日76%概率继续恶化，涨停胜率降至53.4%（基准66.3%），应收手防守；
+        <span style="color:#f5455c">情绪恶劣</span>＝家数连续2日上升且处于≥75%分位高位：恐慌见顶，次日83%概率家数回落，但涨停胜率仍仅54.3%，不抄底；
+        <span style="color:#2ebd85">情绪好转</span>＝昨日≥75%分位、今日家数回落≥30%：涨停胜率69.6%、均溢+0.36%，可试错最强人气板；
+        <span style="color:#39c5bb">情绪修复</span>＝近5日曾≥75%分位、今日回落至中位线以下：涨停胜率69.8%，次日80%概率情绪继续好转，恢复仓位。
+        周期：<b>情绪退潮 → 情绪恶劣 → 情绪好转 → 情绪修复</b>。锚点标记显示在每日日期旁，顶端提示条显示最近锚点。
       </div>
     </details>
     <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
@@ -2270,8 +2279,8 @@
   };
 })();
 </script>
-<script src="fear_data.js?v=197"></script>
-<script src="fear_ui.js?v=197"></script>
+<script src="fear_data.js?v=198"></script>
+<script src="fear_ui.js?v=198"></script>
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2291,7 +2300,7 @@
        app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
        须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
        (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
-    var APIN='464f7cc7535f66475c34141778e9f7b2a8d1a459';
+    var APIN='e66fa815c0957bdc868fc5a0cc13f4b4a1ede2d3';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
     var p=load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=190b')); },6000);
