@@ -2293,6 +2293,18 @@
     addScript(GH+file, onload);
     for(var i=0;i<CDNS.length;i++) addScript(CDNS[i]+file, onload);
   }
+  /* v219：fear_data/next_day/fear_ui 等声明脚本也走多源竞速，根治 Pages 单源 40s 卡死移动端。
+     它们都是 window.XXX= 纯赋值 / 纯声明（幂等），谁先到谁生效。只用可 purge 的可信源
+     （GH + cdn.jsdelivr.net），与 data.js 同策略，确保每日更新的数据不会读到旧缓存。 */
+  function raceAux(file){
+    addScript(GH+file+'?ts='+Date.now(), null);
+    addScript(CDNS[0]+file+'?ts='+Date.now(), null);
+  }
+  function loadAux(){
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); return; }
+    raceAux('fear_data.js'); raceAux('fear_ui.js'); raceAux('next_day.js');
+  }
+  loadAux();
   var verGot = false, DATA_VER = '', dataStarted = false;
   function startData(){
     if(dataStarted) return; dataStarted = true;
@@ -2330,16 +2342,16 @@
     setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 2500);
   }
   window.__bootWhenReady = function(){
-    /* 不设超时：只要 REVIEW 到了就渲染；未到则保持骨架屏"正在加载" */
-    if(window.REVIEW && typeof window.__renderAll==='function'){
+    /* v219：等 REVIEW + app.js 渲染函数 + 情绪三件套到位再渲染（辅助脚本已改异步竞速） */
+    if(window.REVIEW && typeof window.__renderAll==='function'
+       && window.FEAR && window.FearUI && window.NEXTDAY){
       try{ window.__renderAll(); }catch(e){ document.title='BOOTERR:'+e.message; }
     }
   };
 })();
 </script>
-<script src="fear_data.js?v=217"></script>
-<script src="fear_ui.js?v=217"></script>
-<script src="next_day.js?v=213"></script>
+<!-- v219：fear_data/fear_ui/next_day 三件套改由上方 loadAux() 多源竞速异步加载，
+     根治同步脚本走 Pages 单源导致 fear_data(42s)/next_day(45s) 拖垮首屏、移动端打不开。-->
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2353,7 +2365,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=216';  // 构建戳：还原情绪分时模块（情绪温度页+温度徽标+梯队三日分时）
+    var v='?v=219';  // 构建戳：15分钟刻度+纵向线，辅助脚本改竞速加载根治移动端白屏
     if(LOCAL){ load('app.js'+v); return; }
     /* v216：app.js 走「可 purge 的 CDN @main + Pages」多源竞速。
        - 不用 commit SHA 源(@APIN)：新 commit 未被 jsDelivr 索引时会被 ORB 拦截。

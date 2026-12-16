@@ -183,10 +183,14 @@ function drawChart(days){
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
   g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="11" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
-  var tm=[['09:35',0],['10:30',10],['11:30',23],['14:00',32],['15:00',47]];
-  days.forEach(function(d,k){tm.forEach(function(pair){var t=pair[0],idx=pair[1];if(idx>=NS)return;
-    g+='<line x1="'+x(k,idx)+'" y1="'+mt+'" x2="'+x(k,idx)+'" y2="'+(mt+ih)+'" stroke="#182133"/>';
-    if((t==='09:35'&&k>0)||(t==='15:00'&&k<n-1))return;
+  /* 每15分钟一个横坐标刻度并画纵向网格线；labelEvery 在多日拼接、刻度过密时自动降频显示文字，避免重叠 */
+  var tm=[];for(var si=0;si<NS;si++){var mm=parseInt(SLOTS[si].split(':')[1],10);if(mm%15===0)tm.push([SLOTS[si],si]);}
+  if(!tm.length)tm=[['09:35',0],['15:00',NS-1]];
+  var labelEvery=Math.max(1,Math.ceil(30/(dayW/(NS-1)*3)));
+  days.forEach(function(d,k){tm.forEach(function(pair,pi){var t=pair[0],idx=pair[1];if(idx>=NS)return;
+    g+='<line x1="'+x(k,idx)+'" y1="'+mt+'" x2="'+x(k,idx)+'" y2="'+(mt+ih)+'" stroke="#263551"/>';
+    if(pi%labelEvery)return;
+    if((pi===0&&k>0)||(pi===tm.length-1&&k<n-1))return;
     g+='<text x="'+x(k,idx)+'" y="'+(H-mb+20)+'" text-anchor="middle" font-size="11" fill="#78849a">'+t+'</text>';});});
   for(k=1;k<n;k++){var sx=ml+k*(dayW+gap)-gap/2;g+='<line x1="'+sx+'" y1="'+mt+'" x2="'+sx+'" y2="'+(mt+ih)+'" stroke="#2b3a54" stroke-width="1.2" stroke-dasharray="4 4"/>';}
   days.forEach(function(d,k){var arr=MF.days[d].dn[curTh],nn=vlen(d),p='',i;

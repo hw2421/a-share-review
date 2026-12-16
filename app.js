@@ -1028,6 +1028,11 @@ function ladFearChartHtml(d){
     g+='<text x="'+(bx+colW/2)+'" y="14" text-anchor="middle" font-size="12" font-weight="800" fill="'+(k===1?'#9fe8f2':'#aebbd0')+'">'+day.label+' '+fmtDate(day.day)+'</text>';
     g+='<rect x="'+(bx+colW/2-24)+'" y="20" width="48" height="15" rx="3" fill="'+day.color+'"/>'+
        '<text x="'+(bx+colW/2)+'" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#0e1420">'+day.level+'</text>';
+    // 每15分钟纵向网格线（沿用与主情绪图一致的15分钟刻度）
+    const tickIdx=[];
+    for(let si=0;si<NS;si++){const mm=parseInt((slots[si]||'').split(':')[1],10);if(mm%15===0)tickIdx.push(si);}
+    if(!tickIdx.length)for(let si=0;si<NS;si+=3)tickIdx.push(si);
+    tickIdx.forEach(si=>{g+='<line x1="'+xIn(k,si)+'" y1="'+mt+'" x2="'+xIn(k,si)+'" y2="'+(mt+ih)+'" stroke="#1c2a42" stroke-width="0.7"/>';});
     // 0%零轴（右轴）
     const yz=yZt(0);
     g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
@@ -6067,19 +6072,31 @@ window.__renderAll = function(){
    不设超时——慢网就保持骨架屏"正在加载"，数据到了自然显示，绝不误判失败。 */
 (function(){
   var booted = false;
+  /* v219：fear_data/fear_ui/next_day 改为异步竞速后，DOMContentLoaded 不再等它们。
+     门闩须等三件套到位再渲染，否则情绪图(FearUI.init 读 FEAR)与次日标记(NEXTDAY)会缺失。 */
+  function auxReady(){ return !!(window.FEAR && window.FearUI && window.NEXTDAY); }
+  function doRender(){
+    if(booted) return;
+    booted = true;
+    try{ window.__renderAll(); }catch(e){ document.title='BOOTERR:'+e.message; }
+  }
   function boot(){
     if(booted) return;
-    if(window.REVIEW && typeof window.__renderAll==='function'){
-      booted = true;
-      try{ window.__renderAll(); }catch(e){ document.title='BOOTERR:'+e.message; }
+    if(window.REVIEW && typeof window.__renderAll==='function' && auxReady()){
+      doRender();
       return true;
     }
     return false;   /* 数据未到：保持骨架屏，继续等 */
   }
   /* 不设时限轮询：慢网就一直显示"正在加载"，数据到了立即渲染，绝不误判失败 */
-  var t = setInterval(function(){ if(boot()) clearInterval(t); }, 150);
+  var t = setInterval(function(){ if(boot()) clearInterval(t); }, 120);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ boot(); });
   boot();  /* 首次立即尝试（缓存场景） */
+  /* 兜底：18s 后辅助数据仍未齐则允许渲染，避免个别辅助源失败导致永久白屏（降级为无情绪图） */
+  setTimeout(function(){
+    if(booted) return;
+    if(window.REVIEW && typeof window.__renderAll==='function') doRender();
+  }, 18000);
 })();
 
   /* 刷新后同步派生数据：当日题材梯队 / 连板梯队 / 题材块（与 build_merged.py 完全同口径：
