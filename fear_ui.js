@@ -19,7 +19,8 @@ var DAYCOL={2:['#5b7aa6','#9fe8f2'],3:['#8fa3bf','#5b7aa6','#9fe8f2'],5:['#6b7c9
 
 function pctRank(val,arr){var c=0;for(var i=0;i<arr.length;i++)if(arr[i]<=val)c++;return c/arr.length;}
 function levelOf(d){
-  var v=MF.days[d].dn['5'][NS-1],p=pctRank(v,close5);
+  /* 取最后「有效」时点：历史收盘日=NS-1，盘中日=valid-1（收盘后 Actions 数据为全48点） */
+  var v=MF.days[d].dn['5'][Math.max(0,Math.min(NS,vlen(d))-1)],p=pctRank(v,close5);
   if(p>=0.90)return {name:'恐慌',color:LVCOL[4],p:p,desc:'大跌家数处于历史最高10%',act:'空仓观望，等次日大跌家数明显回落'};
   if(p>=0.75)return {name:'悲观',color:LVCOL[3],p:p,desc:'市场氛围差，亏钱效应明显',act:'原则不出手；如手痒只打最硬人气板、单票≤20%试错'};
   if(p>=0.50)return {name:'中性偏冷',color:LVCOL[2],p:p,desc:'分歧较大，情绪转弱',act:'降仓30-40%，只做最强主线，避免接力后排'};
@@ -34,11 +35,13 @@ function minAnchor(){return Math.max(0,nDays-1);}
 function applyData(j){
   MF=j.mf;ZT=j.zt||{days:{}};LIVE=j.live||{};
   DAYS=Object.keys(MF.days).sort();SLOTS=MF.slots||[];NS=SLOTS.length;
-  close5=DAYS.map(function(d){return MF.days[d].dn['5'][NS-1];});
+  /* 收盘口径基准只取「完整日」：盘中日(valid<NS)不混入分位基准 */
+  var fullDays=DAYS.filter(function(d){var r=MF.days[d];return !r.valid||r.valid>=NS;});
+  close5=fullDays.map(function(d){return MF.days[d].dn['5'][NS-1];});
   /* 情绪中性线：各阈值口径下「全历史收盘家数」的中位数(p=0.5)，与 levelOf 分档的 0.5 边界一致 */
   neutral={};
   ['3','5','7','9'].forEach(function(t){
-    var a=DAYS.map(function(d){return MF.days[d].dn[t][NS-1];}).sort(function(x,y){return x-y;});
+    var a=fullDays.map(function(d){return MF.days[d].dn[t][NS-1];}).sort(function(x,y){return x-y;});
     neutral[t]=a.length?a[Math.floor(a.length/2)]:0;
   });
   LO=minAnchor();HI=DAYS.length-1;
@@ -91,7 +94,11 @@ function renderAnchorOptions(){
 }
 function loadData(){
   var j=window.FEAR;
-  if(j){applyData(j);}
+  if(j){
+    applyData(j);
+    /* 打开/刷新页面后自动抓一次实时行情：数据缺"今天"时自动新建今天交易日并写入实时数据 */
+    setTimeout(function(){if(loaded)refreshFear();},2000);
+  }
   else if($('liveTag')){$('liveTag').textContent='数据加载失败：fear_data.js 未载入';}
 }
 
@@ -213,7 +220,7 @@ function refreshFear(){
   if($('liveTag'))$('liveTag').textContent='正在抓取全市场实时行情…';
   var codes=(window.FEAR&&window.FEAR.codes)||[];
   if(!codes.length){if(rf){rf.disabled=false;rf.textContent=old;}if($('liveTag'))$('liveTag').textContent='实时抓取失败：本地无代码表';return;}
-  var vals={},BATCH=120,groups=[],i;
+  var vals={},BATCH=120,groups=[],i,quoteDay='';
   for(i=0;i<codes.length;i+=BATCH)groups.push(codes.slice(i,i+BATCH));
   var left=groups.length,done=0,failed=0,finished=false;
   function finish(){
@@ -229,6 +236,28 @@ function refreshFear(){
     [3,5,7,9].forEach(function(t){dn[t]=0;up[t]=0;});
     for(var c in vals){var v=vals[c];
       [3,5,7,9].forEach(function(t){if(v<=-t)dn[t]++;if(v>=t)up[t]++;});
+    }
+    // 「今天」=北京时间；数据最后一天若不是今天且行情日期确为今天 → 自动新建今天交易日
+    var _bj=new Date(Date.now()+(new Date().getTimezoneOffset()+480)*60000);
+    var todayStr=_bj.getFullYear()+('0'+(_bj.getMonth()+1)).slice(-2)+('0'+_bj.getDate()).slice(-2);
+    var lastDay=DAYS[DAYS.length-1];
+    if(lastDay!==todayStr){
+      if(quoteDay!==todayStr){ // 行情非今日（节假日/休市/盘前）：不新建，避免造出假交易日
+        if($('liveTag'))$('liveTag').textContent='实时抓取完成 '+n+' 只 · 行情日期 '+quoteDay+'（今日休市或盘前，不新建交易日）';
+        if(rf){rf.disabled=false;rf.textContent=old;}
+        return;
+      }
+      var zero=[];for(i=0;i<NS;i++)zero.push(0);
+      var rec={n:n,dn:{},up:{}};
+      ['3','5','7','9'].forEach(function(tt){rec.dn[tt]=zero.slice();rec.up[tt]=zero.slice();});
+      MF.days[todayStr]=rec;
+      var pool0=window.FEAR.ztpool||{},pd0=DAYS[DAYS.length-1],pl0=pool0[pd0]||[];
+      var z0=[];for(i=0;i<NS;i++){z0.push(0);}
+      ZT.days[todayStr]={n:pl0.length,avg:z0.slice(),win:z0.slice(),up5:z0.slice(),valid:0};
+      DAYS=Object.keys(MF.days).sort();
+      LO=minAnchor();HI=DAYS.length-1;anchorIdx=HI;
+      renderAnchorOptions();
+      if($('liveTag'))$('liveTag').textContent='已新建交易日 '+fmt(todayStr)+'，写入实时数据…';
     }
     // 定位"今日"（最新交易日）并写入最新时点
     var today=DAYS[DAYS.length-1],idx=slotOfNow(),slot=(idx>=0?idx:(MF.days[today].valid||NS)-1);
@@ -258,7 +287,10 @@ function refreshFear(){
     s.src='https://qt.gtimg.cn/q='+grp.map(symOf).join(',')+'&_='+Date.now();
     s.onload=function(){
       for(var j=0;j<grp.length;j++){var g=window['v_'+symOf(grp[j])];
-        if(g){var f=g.split('~');if(f.length>32){var v=parseFloat(f[32]);if(!isNaN(v))vals[grp[j]]=v;}}}
+        if(g){var f=g.split('~');if(f.length>32){
+          var v=parseFloat(f[32]);if(!isNaN(v))vals[grp[j]]=v;
+          if(!quoteDay&&f.length>30)quoteDay=String(f[30]).slice(0,8); // 行情日期 yyyymmdd
+        }}}
       cleanup();};
     s.onerror=function(){failed++;cleanup();};
     function cleanup(){if(s.parentNode)s.parentNode.removeChild(s);done++;if(done>=left)finish();}

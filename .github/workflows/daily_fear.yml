@@ -1,0 +1,42 @@
+# 每个交易日收盘后自动抓取当日情绪温度数据并推送（GitHub Pages 从 main 分支部署，push 即自动上线）
+# - 北京 15:35（UTC 07:35）首跑；北京 16:30（UTC 08:30）兜底重跑（脚本幂等，覆盖当日）
+# - 节假日/周末：脚本预检行情日期不匹配时 exit 0，不会产生提交
+# - 也可在 Actions 页面手动触发（workflow_dispatch）
+name: daily-fear-update
+
+on:
+  schedule:
+    - cron: '35 7 * * 1-5'
+    - cron: '30 8 * * 1-5'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: Fetch today's fear data
+        run: python update_fear_today.py
+
+      - name: Commit and push
+        run: |
+          git config user.name  "fear-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add fear_data.js
+          if git diff --cached --quiet; then
+            echo "无数据变更（非交易日或抓取失败），跳过提交"
+          else
+            git commit -m "auto: 更新$(date -u -d '+8 hours' +%F)情绪温度数据"
+            git push
+          fi
