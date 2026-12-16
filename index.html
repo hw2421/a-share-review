@@ -2353,11 +2353,15 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=215';  // 构建戳：还原情绪分时模块（情绪温度页+温度徽标+梯队三日分时）
+    var v='?v=216';  // 构建戳：还原情绪分时模块（情绪温度页+温度徽标+梯队三日分时）
     if(LOCAL){ load('app.js'+v); return; }
-    /* v215：app.js 只走 Pages 权威源（GH）。此前 jsDelivr 的 commit SHA 源(@APIN)因新 commit
-       未被 jsDelivr 及时索引而被 ORB 拦截，连带拖垮竞速、页面卡骨架屏。改为单源 Pages + 8s
-       时间戳兜底，彻底避开 jsDelivr 对 app.js 的索引延迟。data.js/version.js 仍走多源竞速。 */
+    /* v216：app.js 走「可 purge 的 CDN @main + Pages」多源竞速。
+       - 不用 commit SHA 源(@APIN)：新 commit 未被 jsDelivr 索引时会被 ORB 拦截。
+       - @main 源内容已是最新版且可 purge（实测 gcore 1.7s / jsdelivr 4.8s，Pages 慢时 18-40s）。
+       - 谁先到谁定义 __renderAll；app.js 纯声明、重复加载幂等，多源安全。
+       - 8s 兜底再从 Pages 拉一次（时间戳破缓存），防止所有 CDN 同时失败。 */
+    load('https://gcore.jsdelivr.net/gh/hw2421/a-share-review@main/app.js'+v);
+    load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/app.js'+v);
     load(GH+'app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },8000);
   }
