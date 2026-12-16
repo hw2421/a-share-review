@@ -188,6 +188,12 @@ function drawChart(days){
     g+='<line x1="'+ml+'" y1="'+yNeu+'" x2="'+(W-mr)+'" y2="'+yNeu+'" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="8 5" opacity=".78"/>';
     g+='<text x="'+(ml+6)+'" y="'+(yNeu-5)+'" font-size="11" fill="#ffffff" font-weight="700" opacity=".9">情绪中性线 '+nv+'</text>';
   }
+  /* 情绪好线：固定家数 30，红色实线（右轴涨停线为红虚线，故用实线区分）。线下=情绪好 */
+  var gv=30, yGood=yL(gv);
+  if(gv>0&&yGood>=mt&&yGood<=mt+ih){
+    g+='<line x1="'+ml+'" y1="'+yGood+'" x2="'+(W-mr)+'" y2="'+yGood+'" stroke="#f5455c" stroke-width="1.6" opacity=".9"/>';
+    g+='<text x="'+(ml+6)+'" y="'+(yGood-5)+'" font-size="11" fill="#f5455c" font-weight="700" opacity=".95">情绪好线 '+gv+'</text>';
+  }
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
   g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="11" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
