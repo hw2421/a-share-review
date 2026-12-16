@@ -95,8 +95,6 @@ function applyData(j){
   /* 收盘口径基准只取「完整日」：盘中日(valid<NS)不混入分位基准 */
   var fullDays=DAYS.filter(function(d){var r=MF.days[d];return !r.valid||r.valid>=NS;});
   close5=fullDays.map(function(d){return MF.days[d].dn['5'][NS-1];});
-  /* 情绪中性线：固定家数 50（不随阈值/历史变动），线上=偏恐慌、线下=偏乐观 */
-  neutral={'3':50,'5':50,'7':50,'9':50};
   LO=minAnchor();HI=DAYS.length-1;
   if(!loaded||anchorIdx>HI||anchorIdx<LO)anchorIdx=HI;
   loaded=true;
