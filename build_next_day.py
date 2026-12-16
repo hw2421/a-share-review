@@ -4,8 +4,9 @@
 次日定义：个股出现日 d 的下一个交易日(全市场交易日序列 dates)。
  - open  = (次日开盘 / 当日收盘 - 1) * 100
  - close = (次日收盘 / 当日收盘 - 1) * 100
- - ext(延续) = 次日高开(open>0) 且 非一字涨停
-   一字涨停 = 次日 开==高==低==收 且 收盘涨幅>=9.8%（主板10%）
+ - ext(延续) = 次日高开(open>0) 且 收盘涨停 且 非一字涨停（三者同时满足才算，没涨停不算）
+   涨停阈值按板块：主板≥9.8%(10%) / 创业·科创≥19.8%(20%) / 北交≥29.8%(30%)
+   一字涨停 = 次日 开==高==低==收 且 收盘涨幅达到对应板块涨停阈值（一字买不进，不算延续）
 提取范围：ladderFull / themeDetail / dayZT / recentPools 中最近 LOOKBACK 个交易日出现的个股。
 输出 next_day.js: window.NEXTDAY = { code: { date: [openPct, closePct, extFlag] } }
 """
@@ -62,6 +63,12 @@ def sess():
     return s
 def sym(c): return ('sh' if c[0] == '6' else ('sz' if c[0] in '013' else 'bj')) + c
 
+def limit_pct(c):
+    """该股涨停幅度阈值（%）：主板10 / 创业·科创20 / 北交30，用略低阈值做容差。"""
+    if c[:2] in ('30', '68'): return 19.8
+    if c[0] in ('4', '8'): return 29.8
+    return 9.8
+
 def fetch_kline(c):
     u = 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,,,700,qfq' % sym(c)
     for a in range(3):
@@ -100,8 +107,10 @@ def work(c):
             if closep <= 0: continue
             opct = round((nopen/closep - 1)*100, 2)
             cpct = round((nclose/closep - 1)*100, 2)
-            is_yizi = (abs(nopen-nhigh)<1e-6 and abs(nhigh-nlow)<1e-6 and abs(nlow-nclose)<1e-6 and cpct>=9.8)
-            ext = 1 if (opct > 0 and not is_yizi) else 0
+            lim = limit_pct(c)
+            is_zt = cpct >= lim   # 次日收盘必须涨停（主板≈10% / 创业科创≈20% / 北交≈30%）
+            is_yizi = (abs(nopen-nhigh)<1e-6 and abs(nhigh-nlow)<1e-6 and abs(nlow-nclose)<1e-6 and is_zt)
+            ext = 1 if (opct > 0 and is_zt and not is_yizi) else 0
             out[d] = [opct, cpct, ext]
         if out:
             with lock: NEXT[c] = out
