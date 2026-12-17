@@ -68,7 +68,12 @@ function restoreLive(){
       zr.avg[i]=L.zt.avg[i]||0;zr.win[i]=L.zt.win[i]||0;
     }
   }
-  if(mx>=0){
+  /* v226关键修复：本地盘中缓存只应「补空洞」，绝不能反过来缩短服务端已完整的日数据。
+     服务端完整日没有 valid 字段（=全48槽权威）；若此处写 rec.valid=mx+1（如盘中11点≈21），
+     会把完整曲线砍到11点——这正是「手机只到11点、网页是全的」的根因（手机 localStorage 
+     存过盘中时点，电脑没存）。故：服务端完整日(!rec.valid)一律不写 valid。 */
+  var serverFull=!rec.valid; // 服务端已完整（无valid字段=48槽满）
+  if(mx>=0 && !serverFull){
     rec.valid=Math.max(rec.valid||0,mx+1);
     if(zr)zr.valid=Math.max(zr.valid||0,mx+1);
   }
