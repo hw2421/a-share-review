@@ -150,8 +150,8 @@ function loadData(){
   var j=window.FEAR;
   if(j){
     applyData(j);
-    /* 情绪温度改为盘后统一重建（统计全部沪深主板非ST股跌幅家数），不再做浏览器端实时抓取 */
-    if($('refreshBtn')){$('refreshBtn').title='数据于每个交易日盘后自动更新';$('refreshBtn').textContent='↻ 刷新';}
+    /* v222b：盘中实时抓取已启用——点「↻ 刷新情绪」或盘中每5分钟自动对齐时点抓取，
+       服务端盘后K线数据为权威，实时仅补当日最新时点，两者不再互相砍断。 */
   }
   else if($('liveTag')){$('liveTag').textContent='数据加载失败：fear_data.js 未载入';}
 }
@@ -313,32 +313,54 @@ function refreshFear(){
       var zero=[];for(i=0;i<NS;i++)zero.push(0);
       var rec={n:n,dn:{},up:{}};
       ['3','5','7','9'].forEach(function(tt){rec.dn[tt]=zero.slice();rec.up[tt]=zero.slice();});
-      MF.days[todayStr]=rec;
+      // v222b修复：昨涨停池必须取"更新DAYS之前"的最后一个交易日(=昨天)，
+      // 否则 DAYS 尚未加入今天时虽恰好是昨天，逻辑也写死明确，避免歧义。
       var pool0=window.FEAR.ztpool||{},pd0=DAYS[DAYS.length-1],pl0=pool0[pd0]||[];
       var z0=[];for(i=0;i<NS;i++){z0.push(0);}
       ZT.days[todayStr]={n:pl0.length,avg:z0.slice(),win:z0.slice(),up5:z0.slice(),valid:0};
+      MF.days[todayStr]=rec;
+      var wasNew=true;
       DAYS=Object.keys(MF.days).sort();
       LO=minAnchor();HI=DAYS.length-1;anchorIdx=HI;
       renderAnchorOptions();
       restoreLive(); // 新建今天后，先把本地已存时点合并回来
       if($('liveTag'))$('liveTag').textContent='已新建交易日 '+fmt(todayStr)+'，写入实时数据…';
     }
-    // 定位"今日"（最新交易日）并写入最新时点；若与已有 valid 之间有空洞，用当前读数补齐（Actions 每5分钟会用K线数据覆盖为准）
+    // 定位"今日"（最新交易日）并写入最新时点。
+    // v222b关键修复：服务端盘后K线数据(valid字段缺失=按NS满槽处理)是权威且完整的，
+    //   盘中实时刷新只应覆盖"最后一个时点"的即时读数，绝不能把 valid 砍短、更不能
+    //   把 0..slot 全部抹成同一个当前值——这正是之前分时曲线"断开/变短"的根因。
+    //   只有当天是"实时新建"(wasNew, 无服务端数据)时，才逐时点累积推进 valid。
     var today=DAYS[DAYS.length-1],idx=slotOfNow(),slot=(idx>=0?idx:(MF.days[today].valid||NS)-1);
     if(slot<0)slot=NS-1;
-    var rec=MF.days[today],v0=Math.min(rec.valid||0,slot);
-    [3,5,7,9].forEach(function(t){var a=rec.dn[String(t)],b=rec.up[String(t)];
-      for(var s2=v0;s2<=slot;s2++){a[s2]=dn[t];b[s2]=up[t];}});
-    rec.valid=slot+1;
+    var rec=MF.days[today],hasServer=(!wasNew && !rec.valid); // 服务端完整日：无valid字段=满槽权威
+    if(hasServer){
+      // 服务端已完整：只覆盖尾点(15:00)为当前读数，valid 保持缺失(=48槽全显)，历史时点一律不动
+      var tail=NS-1;
+      [3,5,7,9].forEach(function(t){var a=rec.dn[String(t)],b=rec.up[String(t)];
+        a[tail]=dn[t];b[tail]=up[t];});
+    }else{
+      // 实时新建日：从已有valid(本地已存)到当前slot补齐空洞，推进valid
+      var v0=Math.min(rec.valid||0,slot);
+      [3,5,7,9].forEach(function(t){var a=rec.dn[String(t)],b=rec.up[String(t)];
+        for(var s2=v0;s2<=slot;s2++){a[s2]=dn[t];b[s2]=up[t];}});
+      rec.valid=slot+1;
+    }
     // 昨涨停股盘中表现：从涨停池取前一日名单算实时均涨/胜率
     var pool=window.FEAR.ztpool||{},pd=DAYS[DAYS.length-2],pl=pool[pd]||[],pv=[];
     for(var k=0;k<pl.length;k++)if(vals[pl[k]]!=null)pv.push(vals[pl[k]]);
     if(pv.length&&ZT.days[today]){
       var avg=pv.reduce(function(a,b){return a+b;},0)/pv.length;
       var win=pv.filter(function(v){return v>0;}).length/pv.length*100;
-      var zr=ZT.days[today],zv0=Math.min(zr.valid||0,slot);
-      for(var s2=zv0;s2<=slot;s2++){zr.avg[s2]=+avg.toFixed(2);zr.win[s2]=+win.toFixed(1);}
-      zr.valid=slot+1;
+      var zr=ZT.days[today];
+      if(hasServer){
+        // 服务端完整日：只更新尾点，不动 valid
+        zr.avg[NS-1]=+avg.toFixed(2);zr.win[NS-1]=+win.toFixed(1);
+      }else{
+        var zv0=Math.min(zr.valid||0,slot);
+        for(var s2=zv0;s2<=slot;s2++){zr.avg[s2]=+avg.toFixed(2);zr.win[s2]=+win.toFixed(1);}
+        zr.valid=slot+1;
+      }
     }
     saveLive(slot,rec,ZT.days[today]); // 持久化本次抓取时点，刷新页面后仍在
     loaded=true;
@@ -380,8 +402,9 @@ function autoTick(){
   refreshFear();
 }
 function startAutoRefresh(){
-  refreshFear();                                    // 打开页面立即抓一次
   if(AUTO_TIMER)clearInterval(AUTO_TIMER);
+  var idx0=slotOfNow();
+  if(idx0>=0){LAST_AUTO_SLOT=idx0;refreshFear();}   // 仅盘中：打开页面立即抓一次
   AUTO_TIMER=setInterval(autoTick,60000);           // 每分钟检查，对齐到新的5分钟时点才抓
 }
 
@@ -410,5 +433,5 @@ function fearTriple(d){
   }
   return {slots:SLOTS.slice(),NS:NS,days:out};
 }
-window.FearUI={init:function(){loadData();bind();},brief:fearBrief,triple:fearTriple,ready:function(){return loaded;}};
+window.FearUI={init:function(){loadData();bind();startAutoRefresh();},brief:fearBrief,triple:fearTriple,ready:function(){return loaded;}};
 })();
