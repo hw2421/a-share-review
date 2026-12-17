@@ -889,7 +889,9 @@ function renderTheme(){
       (STG[d]? '<span class="dstg" style="color:'+STAGE_SOLID[STG[d]]+
         '" title="当日市场阶段（空间龙头四阶段）">'+STG[d]+'</span>':'')+
       fearDayTag(d)+
-      (srcMap[d]==='ths'?'<span class="src-ths">※同花顺</span>':'')+'</div><div class="tcards">';
+      (srcMap[d]==='ths'?'<span class="src-ths">※同花顺</span>':'')+
+      '<button class="th-day-exp" data-d="'+d+'" title="复制当日有连板梯队的题材及个股（题材名-个股，每行一个题材）">导出</button>'+
+      '</div><div class="tcards">';
     if(!themes.length){
       // v70：用户口径「没有符合的题材，显示一个『无』字就行」
       html += '<span style="color:'+C.dim2+';font-size:12px;padding:2px 0">无</span>';
@@ -971,6 +973,15 @@ function renderTheme(){
   /* v74：点日期旁市场阶段徽标 → 跳空间情绪明细表对应日期 */
   list.querySelectorAll('.trow .dstg').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); gotoMarket(el.closest('.trow').dataset.d); };
+  });
+  /* v230：每日日期下「导出」→ 复制当日有连板梯队的题材及个股（题材名-个股，逐行） */
+  list.querySelectorAll('.th-day-exp').forEach(el=>{
+    el.onclick = ev=>{
+      ev.stopPropagation();
+      const lines=themeDayLines(el.dataset.d);
+      if(!lines.length){ toast('当日无可导出的连板梯队题材'); return; }
+      copyNames(lines, '题材梯队', '\n', '个');
+    };
   });
 }
 
@@ -1176,7 +1187,7 @@ function openLadPop(nm, d, ev){
     (st? ' · 阶段 <b style="color:'+STAGE4_COL[st]+'">'+st+'</b>':'')+
     '<br>横条＝该板级个股数 · <b style="color:'+C.gold+'">HH:MM</b>＝首次封板时间 · 点个股名看日K'+
     (brk.length? ' · <b style="color:'+C.down+'">断板</b>行：昨日≥3板当日断板，跟踪3日（「当」＝当日涨跌幅，「累」＝断板以来累计）':'')+
-    ' <button class="lad-exp-btn" id="lad-exp-btn" title="复制该题材当日梯队个股名称（逗号分隔）">⬇ 导出</button>'+
+    ' <button class="lad-exp-btn" id="lad-exp-btn" title="复制该题材当日梯队（题材名-个股A、个股B 格式）">⬇ 导出</button>'+
     ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">题材实况</button>'+
     (((window.REVIEW.transmit||{})[d]||{})[nm] ?
       ' <button class="hd-open" id="lad-tr-btn" title="传导路径图：昨日梯队分层→今日传导效果，看钱到第几层断了">⚡ 传导</button>' : '')+'</div>';
@@ -1191,7 +1202,10 @@ function openLadPop(nm, d, ev){
   if(trb) trb.onclick=e2=>{ e2.stopPropagation(); openTransPop(nm, d, e2); };
   // v118：导出该题材当日梯队图片（闭包携带当前数据）
   const exb=document.getElementById('lad-exp-btn');
-  if(exb) exb.onclick=e2=>{ e2.stopPropagation(); copyNames(copyLadderNames(stocks, brk), nm+' 当日梯队'); };
+  if(exb) exb.onclick=e2=>{ e2.stopPropagation();
+    const line=themeOneLine(d, nm);
+    copyNames(line?[line]:[], '题材梯队', undefined, '个');
+  };
   // v148：题材实况——该题材当日涨停股分时图墙
   const bwb=document.getElementById('bw-open-btn');
   if(bwb) bwb.onclick=e2=>{ e2.stopPropagation(); openBoardLive(nm, d, stocks, e2); };
@@ -1206,11 +1220,12 @@ function openLadPop(nm, d, ev){
 /* ===== v229：导出按钮改为「复制个股名称」——通用剪贴板工具 =====
    两处「导出」按钮（题材梯队 / 赚钱效应）均复制对应个股名称，逗号分隔，
    便于粘贴到微信/笔记/表格。优先异步 Clipboard API，失败降级 execCommand。 */
-function copyNames(names, label){
+function copyNames(names, label, sep, unit){
   const arr=(names||[]).filter(Boolean);
-  if(!arr.length){ toast('无可复制的个股名称'); return; }
-  const text=arr.join('，');
-  const ok=()=>toast('已复制 '+arr.length+' 只'+label+'（'+text.slice(0,40)+(text.length>40?'…':'')+'）');
+  if(!arr.length){ toast('无可复制的内容'); return; }
+  const text=arr.join(sep||'，');
+  const u=unit||'只';
+  const ok=()=>toast('已复制 '+arr.length+' '+u+label+'（'+text.slice(0,40)+(text.length>40?'…':'')+'）');
   try{
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(ok).catch(()=>fallbackCopy(text, ok));
@@ -1246,6 +1261,40 @@ function copyEarnNames(end){
     const {picks}=ewPicks(end);
     return (picks||[]).map(p=>p.name).filter(Boolean);
   }catch(e){ return []; }
+}
+/* ===== v230：题材炒作「题材名-个股」导出格式 =====
+   当日某题材梯队个股名（板位从高到低），口径与 openLadPop 一致：ladderFull 优先，themeDetail 兜底。 */
+function themeDayStockNames(d, nm){
+  const R=window.REVIEW||{};
+  const LF=(R.ladderFull||{})[d]||{};
+  const full=LF[nm]||[];
+  const blk=((R.themeDetail||{})[d]||[]).find(x=>tName(x.name)===tName(nm))||null;
+  const stocks=full.length?full:((blk&&blk.stocks)||[]);
+  const by={}; (stocks||[]).forEach(s=>{ const b=s.boards||1; (by[b]||(by[b]=[])).push(s.name||''); });
+  const out=[];
+  Object.keys(by).map(Number).sort((a,b)=>b-a).forEach(b=>(by[b]||[]).forEach(n=>{ if(n) out.push(n); }));
+  return out;
+}
+/* 单个题材 → 「题材名-个股A、个股B」一行；无个股返回空串 */
+function themeOneLine(d, nm){
+  const names=themeDayStockNames(d, nm);
+  return names.length ? (nm+'-'+names.join('、')) : '';
+}
+/* 某交易日 → 当日「有连板梯队」的题材行数组（口径同题材卡：themeDetail 中当日有该题材，
+   且梯队个股非空）。题材按涨停家数降序，与题材炒作图卡片顺序一致。 */
+function themeDayLines(d){
+  const R=window.REVIEW||{};
+  const TD=(R.themeDetail||{})[d]||[];
+  const arr=TD.slice().sort((a,b)=>(b.count||0)-(a.count||0));
+  const seen={}, lines=[];
+  arr.forEach(b=>{
+    const nm=tName(b.name);
+    if(!nm||seen[nm]) return;
+    seen[nm]=1;
+    const line=themeOneLine(d, nm);
+    if(line) lines.push(line);
+  });
+  return lines;
 }
 
 /* ===== v118：导出题材「当日梯队」图片（文件名以题材命名，含名称+代码） =====
