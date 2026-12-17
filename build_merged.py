@@ -979,8 +979,11 @@ print("v76 个股涨停形式映射（gapMap）：%d 天 / %d 个股票日（缺
       % (len(GAP_MAP), sum(len(v) for v in GAP_MAP.values()),
          sum(1 for v in GAP_MAP.values() for g in v.values() if g)))
 # ---- v147 昨日赚钱效应股今表现（earnToday 近窗增量，口径=前端 ewPicks）----
-# 昨日(dp)「赚钱效应在哪」个股（连板 b≥2 + 缺口 + 非一字）在今日(d)收盘的红绿比例与平均涨幅。
-# 与前端 ewPicks() 完全同源：直接读 DAY_ZT[dp] + GAP_MAP[dp]，不再用 eventsAll 赚钱龙头。
+# v228：口径统一为「昨日全部被列为赚钱效应个股」——当日涨停连板股(≥2板)、剔除一字，
+#       与前端 ewPicks()/v183 完全一致；去掉旧的「有缺口」硬性条件（旧口径只统计了缺口股，
+#       即强势高连板子集，漏掉大量2板股，用户反馈「只统计昨日3板以上」）。
+# 昨日(dp)「赚钱效应在哪」个股（连板 b≥2 + 非一字）在今日(d)收盘的红绿比例与平均涨幅。
+# 与前端 ewPicks() 完全同源：直接读 DAY_ZT[dp]（不再用 GAP_MAP 过滤），不再用 eventsAll 赚钱龙头。
 # 历史部分由 output/custom_fields_base.json 的 earnToday 基线经 restore_custom_fields.py 合并，
 # 这里只产近25日增量，保证 CI 每日重建后新增交易日也有数据且口径一致。
 EARN_TODAY = {}
@@ -1002,7 +1005,10 @@ for _dt in _ZT_DAYS:
             _b = int(_v[3])
         except (ValueError, TypeError):
             _b = 0
-        if _b < 2 or _gm.get(_c) != 1 or _v[2] == "一字":
+        # v228：与前端 ewPicks(v183) 同口径——连板≥2 且非一字即赚钱效应股；
+        # 去掉旧的 _gm.get(_c)!=1（缺口）条件，缺口不是赚钱效应的必要条件，
+        # 旧条件把大量2板非缺口股过滤掉，只剩强势缺口股（≈3板以上子集）。
+        if _b < 2 or _v[2] == "一字":
             continue
         _b0 = (KBARS.get(str(_c)) or {}).get(_dp)
         _b1 = (KBARS.get(str(_c)) or {}).get(_dt)
