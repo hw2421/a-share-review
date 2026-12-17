@@ -2218,14 +2218,15 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=233';  // 构建戳：赚钱效应导出改为纯个股名（不带题材名、不分组），顿号连成一行
+    var v='?v=234';  // 构建戳：修复 app.js 走 @main 被 jsDelivr 多节点缓存污染 → 改用固定 commit hash 源
     if(LOCAL){ load('app.js'+v); return; }
-    /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
-       改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
-       内容新鲜（实测 4.8s），正常单源成功不再重复执行；6s 兜底 Pages 应对挂起/失败。
-       - 不用 commit SHA 源(@APIN)：新 commit 未被索引时 ORB 拦截。
-       - 不用 gcore/b-cdn：无法 purge，app.js 更新后长期返回旧缓存。 */
-    load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/app.js'+v);
+    /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
+       不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
+       - 主源：cdn.jsdelivr.net @87423d8aab3a（含 v233 正确逻辑，已验证）。
+       - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
+       - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
+    var AHASH='87423d8aab3a';
+    load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
