@@ -187,6 +187,26 @@ function enforceFreshData(){
   document.head.appendChild(s);
 }
 
+/* v225：手机端实时行情抓取失败时的兜底——强制换源重载 fear_data.js（带随机参数破缓存），
+   拿到服务端 K 线权威数据后原地重绘。手机网络对 qt.gtimg.cn 的批量 <script> 常失败，
+   这条兜底保证点「刷新情绪」至少能更新到 CI 已回填的最新交易日，而不是卡在旧数据。 */
+var RELOADING=false;
+function forceReloadData(reason){
+  if(RELOADING)return; RELOADING=true;
+  if($('liveTag'))$('liveTag').textContent='实时行情不可用，正在从数据源重载…';
+  var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'':'https://hw2421.github.io/a-share-review/';
+  var s=document.createElement('script');s.charset='utf-8';s.async=true;
+  s.src=base+'fear_data.js?r='+Date.now()+'_'+Math.floor(Math.random()*1000000);
+  s.onload=function(){
+    RELOADING=false;
+    if(window.FEAR){applyData(window.FEAR);
+      if($('liveTag'))$('liveTag').textContent='已从数据源刷新至 '+(MF.meta&&MF.meta.last?fmt(MF.meta.last):'?')+(reason?' · '+reason:'');}
+  };
+  s.onerror=function(){RELOADING=false;if($('liveTag'))$('liveTag').textContent='刷新失败：实时行情与数据源均不可用，请稍后重试';};
+  document.head.appendChild(s);
+  setTimeout(function(){if(RELOADING){RELOADING=false;}},12000);
+}
+
 /* ---------------- 主分时图（N日横向拼接，双轴） ---------------- */
 function drawChart(days){
   var W=1240,H=520,ml=60,mr=74,mt=64,mb=52;
@@ -320,9 +340,10 @@ function refreshFear(){
   function finish(){
     if(finished)return; finished=true;
     var n=Object.keys(vals).length;
-    if(n<3000){ // 覆盖不足视为失败，不污染数据
+    if(n<3000){ // 覆盖不足视为失败，不污染数据；v225：手机端回退强制重载数据源兜底
       if(rf){rf.disabled=false;rf.textContent=old;}
-      if($('liveTag'))$('liveTag').textContent='实时抓取失败：仅取到 '+n+' 只行情';
+      if($('liveTag'))$('liveTag').textContent='实时抓取仅取到 '+n+' 只行情，正在回退数据源…';
+      forceReloadData('实时覆盖不足');
       return;
     }
     // 统计各阈值跌超/涨超家数
@@ -417,7 +438,7 @@ function refreshFear(){
     (document.head||document.body).appendChild(s);
   }
   groups.forEach(one);
-  setTimeout(finish,12000); // 超时兜底
+  setTimeout(finish,18000); // v225：超时兜底延长到18秒，手机慢网给批量请求更多时间
 }
 
 /* ============ 盘中定时自动抓取：每5分钟抓一次并本地保存，避免数据缺失 ============
