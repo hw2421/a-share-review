@@ -596,6 +596,18 @@ function supChg(bars, date){
   if(i < 1 || !bars[i-1][2]) return null;
   return {pct:(bars[i][2]/bars[i-1][2]-1)*100, date:bars[i][0]};
 }
+/* v223：空间压制股「当日开盘涨跌幅 / 收盘涨跌幅」——bars=[日期,开,收,低,高,量]，
+   开盘=今开/昨收-1，收盘=今收/昨收-1；只取 day 当日 K 线，缺失返回 null。 */
+function supDayOpenClose(code, breakDate, day){
+  const SK = (window.REVIEW||{}).supKlines||{};
+  const bars = SK[code+'_'+breakDate]||[];
+  let i = -1;
+  for(let k=0;k<bars.length;k++){ if(bars[k][0] <= day) i = k; else break; }
+  if(i < 1 || bars[i][0] !== day || !bars[i-1][2]) return null;
+  const prev = bars[i-1][2], open = bars[i][1], close = bars[i][2];
+  if(!open || !close) return null;
+  return {open:(open/prev-1)*100, close:(close/prev-1)*100, date:day};
+}
 function chgTag(v){
   if(!v) return '';
   return '<b style="margin-left:4px;color:'+(v.pct>=0?C.up:C.down)+'">'+
@@ -1905,14 +1917,9 @@ function stageChipHtml(st){
 /* ================= 连板梯队（当日 2 板及以上，题材穿透） =================
    v46 恢复：数据仍取 R.lb[日期]（build_merged 生成、刷新 applyDayPool 同源）。 */
 let LADDER_DATE = null;
-function renderLadder(date){
+function renderLadderSingle(date, listEl){
   const R = window.REVIEW, LB = R.lb||{};
-  const all = (R.dates||[]).slice().sort();
-  // v78：日期选择改 年/月/日 三级下拉（仅列有数据日），与历史复盘一致
-  fillLadDPick(date);
-  if(!date || !all.includes(date)) date = LADDER_DATE && all.includes(LADDER_DATE) ? LADDER_DATE : all[all.length-1];
-  LADDER_DATE = date;
-  const list = document.getElementById('ladder-list');
+  const list = listEl || document.getElementById('ladder-list');
   if(!date){
     list.innerHTML = '<div style="color:'+C.dim+'">暂无连板数据</div>';
     return;
@@ -2005,6 +2012,119 @@ function renderLadder(date){
         openLadPop(tg.dataset.th, tg.dataset.d, ev);
         return;
       }
+      if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d);
+    };
+  });
+}
+
+/* v224：单个板位渲染（供三日横向对齐网格复用）；arr 为该板位个股数组。 */
+function ladLevelHtml(date, lv, arr){
+  const R = window.REVIEW;
+  const strength = th=>{
+    const n = th ? tName(th) : '';
+    const e = ((R.ladders||{})[date]||{})[n] || {};
+    return (e.count||0)*100 + (e.maxB||0)*10;
+  };
+  const sorted = arr.slice().sort((x,y)=>
+    (strength(y[2]) - strength(x[2])) ||
+    String(x[4]||'99:99').localeCompare(String(y[4]||'99:99')) ||
+    String(x[3]||'').localeCompare(String(y[3]||'')));
+  const tone = lv>=4 ? C.gold : (lv===3 ? C.up : C.text);
+  let h = '<div class="lblevel"><div class="lv" style="color:'+tone+'">'+lv+'板<small>'+sorted.length+'只</small></div><div class="items">';
+  sorted.forEach(r=>{
+    const nm=r[0], th=r[2]||'', code=r[3]||'', tm=r[4]||'';
+    const col = th ? (T_COLOR[tName(th)]||C.blue) : C.dim2;
+    h += '<span class="lbstk'+(th?'':' noth')+'" data-c="'+code+'" data-n="'+nm+
+      '" data-d="'+date+'" title="'+nm+' · 涨停时间 '+(tm||'—')+' ｜ 点击看日K（箭头指 '+fmtDate(date)+'）">'+
+      '<span class="nm">'+leadName(nm, code, date)+'</span>'+shapeTag(date, code)+
+      '<span class="lbstk-r">'+
+      (tm? '<span class="stime'+(tm>='14:00'?' late':'')+'" title="首次封板 '+tm+'">'+tm+'</span>':'')+
+      '<span class="th" data-th="'+th+'" data-d="'+date+'" title="'+
+      (th? '点击 → 题材炒作页「'+th+'」'+fmtDate(date)+'（闪动提示）' : '当日无题材归属')+
+      '" style="color:'+(th? col : C.dim2)+';'+(th?'border-color:'+col+'55':'')+'">'+
+      (th||'—')+'</span>'+ladNextTag(code, date)+'</span></span>';
+  });
+  h += '</div></div>';
+  return h;
+}
+/* v224：题材分布行（复用 renderLadderSingle 逻辑，供网格每列独立渲染）。 */
+function ladDistHtml(date){
+  const R = window.REVIEW;
+  const lad = (R.ladders||{})[date] || {};
+  const earnGroups = ewPicks(date).groups;
+  const earnCnt = nm => { const g = earnGroups.get(tName(nm)||nm) || earnGroups.get(nm); return g ? g.length : 0; };
+  const tnames = Object.keys(lad).filter(nm=>(lad[nm].maxB||0)>=2)
+    .sort((a,b)=>(lad[b].count-lad[a].count)||(lad[b].maxB-lad[a].maxB));
+  if(!tnames.length) return '';
+  let h = '<div class="lblevel lbdist"><div class="lv">题材<br>分布</div><div class="items">';
+  tnames.forEach(nm=>{
+    const col = T_COLOR[tName(nm)]||C.blue;
+    const lab = lad[nm].maxB>=2 ? lad[nm].ladder+' · '+lad[nm].count+'只' : '首板×'+lad[nm].count;
+    const ec = earnCnt(nm);
+    h += '<span class="lbstk" data-th="'+nm+'" data-d="'+date+'" title="'+nm+'：当日涨停 '+lad[nm].count+' 只，梯队 '+lad[nm].ladder+
+      '，赚钱效应股 '+ec+' 只 ｜ 点击 → 题材炒作页闪动定位" style="border-color:'+col+'66">'+
+      '<span class="nm" style="color:'+col+'">'+nm+'</span>'+
+      '<span class="earn-n'+(ec>0?'':' zero')+'" title="'+nm+'：当日赚钱效应股 '+ec+' 只（≥2板 · 有缺口 · 非一字）">'+ec+'赚</span>'+
+      '<span class="th" style="color:'+col+';border-color:'+col+'66">'+lab+'</span></span>';
+  });
+  h += '</div></div>';
+  return h;
+}
+/* v224：连板梯队 = 板位横向对齐网格。行=板位（高→低，含"题材分布"行），
+   列=前天/昨天/今天；同一板位三列共享一行，某天缺该板位则留空占位，便于横向对比。 */
+function renderLadder(date){
+  const R = window.REVIEW, LB = R.lb||{};
+  const all = (R.dates||[]).slice().sort();
+  fillLadDPick(date);
+  if(!date || !all.includes(date)) date = LADDER_DATE && all.includes(LADDER_DATE) ? LADDER_DATE : all[all.length-1];
+  LADDER_DATE = date;
+  const list = document.getElementById('ladder-list');
+  if(!date || !list){
+    if(list) list.innerHTML = '<div style="color:'+C.dim+'">暂无连板数据</div>';
+    return;
+  }
+  const i = all.indexOf(date);
+  const days = [all[i-2], all[i-1], date].filter(Boolean);   // 前天/昨天/今天（不足则少列）
+  const labels = ['前天','昨天','今天'];
+  const tones  = ['dim','blue','gold'];
+  // 各天「板位 -> 个股数组」映射
+  const byDate = days.map(d=>{ const by={}; (LB[d]||[]).forEach(r=>{ (by[+r[1]]=by[+r[1]]||[]).push(r); }); return by; });
+  // 所有板位并集，从高到低
+  const allLv=[];
+  byDate.forEach(by=>Object.keys(by).forEach(k=>{ const n=+k; if(allLv.indexOf(n)<0) allLv.push(n); }));
+  allLv.sort((a,b)=>b-a);
+  let html = '<div class="ladgrid"><div class="ladgrid-hd"><div class="ladgrid-hdc" style="justify-content:flex-start;background:transparent;border:none;color:var(--dim);font-size:10px">板位</div>';
+  days.forEach((d,k)=>{
+    const st=(R.stages||[]).find(x=>x.date===d)||{};
+    html += '<div class="ladgrid-hdc'+(k===days.length-1?' today':'')+'"><span class="lad3-lab" style="color:var(--'+(tones[k]||'text')+')">'+labels[k]+'</span>'+fmtDate(d)+
+      '<span class="hdstat">涨停 '+(st.ztCount||0)+' · 连板 '+(LB[d]||[]).length+' · 空间 '+(st.spaceTop||0)+'板</span>'+stageChipHtml(st.stage)+'</div>';
+  });
+  html += '</div>';
+  if(!allLv.length) html += '<div style="color:'+C.dim2+';font-size:12px;padding:8px 0">当日无 2 板及以上连板股</div>';
+  allLv.forEach(lv=>{
+    const lvCnt=byDate.reduce((s,by)=>s+(by[lv]?by[lv].length:0),0);
+    html += '<div class="ladgrid-row"><div class="ladgrid-lv">'+lv+'板<small>'+lvCnt+'只</small></div>';
+    days.forEach((d,k)=>{
+      const arr=byDate[k][lv];
+      html += '<div class="ladgrid-cell'+(k===days.length-1?' today':'')+'">'+
+        (arr&&arr.length ? ladLevelHtml(d,lv,arr) : '<div class="ladgrid-empty">—</div>')+'</div>';
+    });
+    html += '</div>';
+  });
+  // 题材分布行（每列各自渲染）
+  html += '<div class="ladgrid-row ladgrid-dist"><div class="ladgrid-lv">题材<br>分布</div>';
+  days.forEach((d,k)=>{
+    html += '<div class="ladgrid-cell'+(k===days.length-1?' today':'')+'">'+ladDistHtml(d)+'</div>';
+  });
+  html += '</div></div>';
+  list.innerHTML = html;
+  list.scrollTop = 0;
+  // 事件绑定（与 renderLadderSingle 一致）
+  list.querySelectorAll('.lbstk').forEach(el=>{
+    el.onclick = ev=>{
+      if(el.dataset.th){ ev.stopPropagation(); openLadPop(el.dataset.th, el.dataset.d, ev); return; }
+      const tg = ev.target.closest ? ev.target.closest('.th') : null;
+      if(tg && tg.dataset.th){ ev.stopPropagation(); openLadPop(tg.dataset.th, tg.dataset.d, ev); return; }
       if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d);
     };
   });
@@ -4632,6 +4752,16 @@ function paintDTop(end){
   const sd = (R.stages||[]).find(x=>x.date===end) || {};
   const hot = sd.stage==='突破' || sd.stage==='主升';
   const broke = sd.suppress!=null && sd.spaceTop>sd.suppress;
+  /* v223：空间压制股当日（回看截止日 end）开盘/收盘涨跌幅——取形成压制的断板空间龙头。
+     静态先用 supKlines 算（历史日），最新交易日再异步抓腾讯实时接口补齐开收。 */
+  const supStocks = sd.suppressStocks||[];
+  const fmtOC = v => v==null ? '<b class="oc-na">—</b>' : '<b class="'+(v>=0?'up':'dn')+'">'+(v>=0?'+':'')+v.toFixed(2)+'%</b>';
+  const supOCHtml = supStocks.length ? '<span class="hr-supoc" title="形成空间压制的断板空间龙头在当日（'+fmtDate(end)+'）的开盘/收盘涨跌幅">'+
+      supStocks.map(s=>{
+        const oc = supDayOpenClose(s.code, s.breakDate, end);
+        return '<span class="hr-supoc-item" data-c="'+s.code+'" data-bd="'+s.breakDate+'" data-d="'+end+'" data-n="'+escHtml(s.name)+'">'+
+          leadName(s.name,s.code,end)+' 开'+fmtOC(oc?oc.open:null)+' 收'+fmtOC(oc?oc.close:null)+'</span>';
+      }).join('；')+'</span>' : '';
   if(hot){
     h += '<span class="hr-sup" style="color:'+(sd.stage==='突破'?C.up:'#b07cf0')+';font-weight:bold">'+
          sd.stage+' '+(sd.spaceTop||0)+'板</span>';
@@ -4643,6 +4773,7 @@ function paintDTop(end){
   } else {
     h += '<span class="hr-sup">空间压制 —</span>';
   }
+  h += supOCHtml;
   h += '<span class="dtop-sep">｜</span>';
   // 昨日赚钱效应股今表现
   const PE = (R.earnToday||{})[end];
@@ -4667,6 +4798,39 @@ function paintDTop(end){
   root.querySelectorAll('.hr-prevearn[data-pe]').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); openPrevEarnDetail(el.dataset.d, ev); };
   });
+  // v223：异步补齐压制股当日开收（静态已有则跳过；最新交易日走腾讯实时接口）
+  hydrateDtopOC(root, end);
+}
+
+/* v223：压制股当日开盘/收盘涨跌幅异步补齐。
+   静态 supKlines 已算出则不动；否则当 d 为最新交易日时用腾讯实时接口(开/昨收/现价)填充。 */
+async function hydrateDtopOC(root, d){
+  try{
+    const items = [...root.querySelectorAll('.hr-supoc-item')].filter(it=>{
+      return it.querySelector('.oc-na');   // 仅补齐仍显示「—」的
+    });
+    if(!items.length) return;
+    const all = (window.REVIEW.dates||[]).slice().sort();
+    if(d !== all[all.length-1]) return;      // 历史日无实时接口，保留「—」
+    const codes = [...new Set(items.map(it=>it.dataset.c))];
+    const syms = codes.map(c=> (/^[689]/.test(c)?'sh':'sz')+c ).join(',');
+    const txt = await fetchT('https://qt.gtimg.cn/q='+syms, 6000).then(r=>r.ok?r.text():'').catch(()=>'');
+    if(!txt) return;
+    const map = {};
+    txt.split(';').forEach(line=>{
+      const m = line.match(/v_(s[hz]\d+)="([^"]*)"/);
+      if(!m) return;
+      const f = m[2].split('~');
+      const last=+f[3], prev=+f[4], open=+f[5];
+      if(prev>0 && open>0 && last>0) map[m[1].slice(2)] = {open:(open/prev-1)*100, close:(last/prev-1)*100};
+    });
+    items.forEach(it=>{
+      const oc = map[it.dataset.c];
+      if(!oc) return;
+      const fmt = v=>'<b class="'+(v>=0?'up':'dn')+'">'+(v>=0?'+':'')+v.toFixed(2)+'%</b>';
+      it.innerHTML = escHtml(it.dataset.n)+' 开'+fmt(oc.open)+' 收'+fmt(oc.close);
+    });
+  }catch(e){}
 }
 
 function paintEarn(){
@@ -5994,13 +6158,16 @@ document.querySelector('#specpop .popx').onclick=()=>{ document.getElementById('
 
 /* ================= tabs ================= */
 function switchTab(t){
-  /* 导航条＝今日复盘(首页)/题材炒作/连板梯队/历史复盘/情绪温度；投机总览已删。
-     连板梯队 page-ladder、历史复盘 page-hist、情绪温度 page-fear 均为独立页，直接切换。 */
+  /* v223：导航条＝情绪温度(首页)/今日复盘/题材炒作/连板梯队；历史复盘已从导航移入今日复盘作子模块。
+     hist 作为 decision 的子页：显示 page-hist，但导航高亮「今日复盘」，子 tab 同步高亮「历史复盘」。 */
   if(t==='spec') t='decision';             // spec 页签兜底到今日复盘
   if(!document.getElementById('page-'+t)) t='decision';   // 已删页签兜底到今日复盘
   try{ sessionStorage.setItem('sd_tab', t); }catch(e){}   // v30：刷新重载后回到原页签
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  const navT = (t==='hist') ? 'decision' : t;             // hist 归入「今日复盘」导航
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===navT));
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+t));
+  /* 同步两个页面的子 tab 高亮：decision→今日复盘，hist→历史复盘 */
+  document.querySelectorAll('.dec-subtabs button').forEach(b=>b.classList.toggle('on', b.dataset.sub===t));
   /* v183：接力系统作为页内子模块，首次切入时才加载 iframe（避免首页多下 24MB） */
   if(t==='relay'){ var rf=document.getElementById('relay-frame'); if(rf && !rf.getAttribute('src')) rf.setAttribute('src', rf.dataset.src||'relay.html?v=15'); }
   hideK();
@@ -6031,6 +6198,8 @@ function initDecisionHist(){
   window.__decSetSub = (s)=>switchTab(s==='hist'?'hist':(s==='ladder'?'ladder':'decision'));
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>switchTab(b.dataset.t));
+/* v223：今日复盘 / 历史复盘 子 tab 点击 → 切换子页（导航仍高亮「今日复盘」） */
+document.querySelectorAll('.dec-subtabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.sub));
 
 /* v136：渲染入口由异步加载器回调。applyDayPool 保持全局（刷新逻辑在 7207 行调用）。 */
 window.__renderAll = function(){
