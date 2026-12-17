@@ -1255,15 +1255,16 @@ function copyLadderNames(stocks, brk){
   return out;
 }
 /* 当日赚钱效应个股：复用 ewPicks 口径（与页面展示完全一致），
-   按题材分组输出「题材名、个股A、个股B」各行；调用处以顿号 join 横向接续成一行。 */
+   v233：只取个股名（不带题材名、不分组标题），按题材分组顺序铺平；调用处以顿号 join 成一行。 */
 function copyEarnNames(end){
   end=end||((window.REVIEW||{}).today||'');
   try{
     const {groups,themeKeys}=ewPicks(end);
-    return themeKeys.map(th=>{
-      const names=(groups.get(th)||[]).map(p=>p.name).filter(Boolean);
-      return names.length ? (th+'、'+names.join('、')) : '';
-    }).filter(Boolean);
+    const out=[];
+    themeKeys.forEach(th=>{
+      (groups.get(th)||[]).forEach(p=>{ if(p.name) out.push(p.name); });
+    });
+    return out;
   }catch(e){ return []; }
 }
 /* ===== v230：题材炒作「题材名-个股」导出格式 =====
@@ -6798,8 +6799,8 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
     if(btn){ ev.preventDefault();
       const lines=copyEarnNames(EW_CUR_END || (window.REVIEW||{}).today || '');
       if(!lines.length){ toast('当日无赚钱效应个股可导出'); return; }
-      // v232：题材横向依次接续成一行——题材A、股…、题材B、股…（顿号相连，不再每行一个题材）
-      copyNames(lines, '赚钱效应', '、', '个题材');
+      // v233：只导出个股名（不带题材名、不分组），顿号连成一行；题材名分组在题材炒作卡片内导出
+      copyNames(lines, '赚钱效应个股', '、', '只');
     }
   });
   /* ---- 历史定位下拉已取消（v70） ---- */
