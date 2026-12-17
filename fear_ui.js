@@ -180,6 +180,12 @@ function drawChart(days){
     g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
+  /* v220：安全线——固定左轴家数 30，白色实线。线下方＝跌幅家数少、情绪安全；线上方＝情绪转差。 */
+  var sv=30, ySafe=yL(sv);
+  if(sv>0&&ySafe>=mt&&ySafe<=mt+ih){
+    g+='<line x1="'+ml+'" y1="'+ySafe+'" x2="'+(W-mr)+'" y2="'+ySafe+'" stroke="#ffffff" stroke-width="1.5" opacity=".9"/>';
+    g+='<text x="'+(ml+6)+'" y="'+(ySafe-5)+'" font-size="11" fill="#ffffff" font-weight="700" opacity=".95">安全线 '+sv+'</text>';
+  }
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
   g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="11" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
@@ -248,7 +254,9 @@ function bind(){
     document.querySelectorAll('.fearth .nday').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
     nDays=+b.dataset.n;LO=minAnchor();anchorIdx=Math.max(LO,Math.min(HI,anchorIdx));renderAnchorOptions();if(loaded)render();};});
   var showZtEl=$('showZt');if(showZtEl)showZtEl.onchange=function(){showZt=showZtEl.checked;if(loaded)render();};
-  var rf=$('refreshBtn');if(rf)rf.onclick=function(){location.reload();};
+  /* v221：刷新按钮只单独刷新情绪分时（浏览器直连腾讯行情 → 原地重绘 + localStorage 持久化），
+     不再整页 reload，避免影响复盘站其它模块、也不丢失其它模块的临时状态。 */
+  var rf=$('refreshBtn');if(rf){rf.title='仅刷新情绪分时（沪深主板实时行情 → 原地重绘，不影响其它模块）';rf.onclick=function(){refreshFear();};}
 }
 
 /* ============ 真·实时刷新：浏览器直连腾讯行情(JSONP式<script>) ============

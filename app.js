@@ -6051,10 +6051,10 @@ window.__renderAll = function(){
   if(spHd) spHd.onclick=e=>openHandover('space','全市场',e);
   try{ nrInit(); }catch(e){ document.title='NRERR:'+e.message; }
   let p = new URLSearchParams(location.search).get('tab');
-  /* v211：首页恒为「今日复盘」。不再读取 sessionStorage 的 sd_tab——
-     老用户残留的旧页签会带偏首页；只有 URL 显式 ?tab=xxx 时才进入指定页（深链仍有效）。 */
+  /* v221：首页改为「情绪温度」——打开即看情绪分时，点页内「↻ 刷新情绪」仅单独刷新分时。
+     不再读取 sessionStorage 的 sd_tab；只有 URL 显式 ?tab=xxx 时才进入指定页（深链仍有效）。 */
   if(p==='spec') p='decision';    // spec 已删页签兜底
-  if(!p) p='decision';                          // 今日复盘为首页
+  if(!p) p='fear';                          // v221：情绪温度为首页
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
   window.__RENDERED = true;
