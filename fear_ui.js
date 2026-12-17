@@ -150,10 +150,41 @@ function loadData(){
   var j=window.FEAR;
   if(j){
     applyData(j);
+    /* v224：数据陈旧自愈——手机/微信浏览器可能缓存了旧的 fear_data.js（本文件无指纹校验），
+       出现「同一链接电脑能更新、手机停在旧日期」。检测到数据最后日期明显落后于北京时间今日，
+       即从权威 Pages 源用全新随机参数强制重载一次，拿到新数据后原地重绘。
+       周末/节假日/CI延迟等误判只是多一次请求，无害。 */
+    enforceFreshData();
     /* v222b：盘中实时抓取已启用——点「↻ 刷新情绪」或盘中每5分钟自动对齐时点抓取，
        服务端盘后K线数据为权威，实时仅补当日最新时点，两者不再互相砍断。 */
   }
   else if($('liveTag')){$('liveTag').textContent='数据加载失败：fear_data.js 未载入';}
+}
+
+/* ============ v224 数据陈旧自愈（根治手机端 fear_data.js 缓存旧数据） ============
+   计算「数据最后交易日」落后北京时间今天多少个自然日；落后≥1 天则用权威源强制重载。 */
+var FEAR_FORCE_RELOADED=false;
+function daysBehindToday(last){
+  if(!/^\d{8}$/.test(last||'')) return -1;
+  var t=bjToday();
+  var a=Date.UTC(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8));
+  var b=Date.UTC(+last.slice(0,4),+last.slice(4,6)-1,+last.slice(6,8));
+  return Math.round((a-b)/86400000);
+}
+function enforceFreshData(){
+  if(FEAR_FORCE_RELOADED) return;
+  var meta=(window.FEAR&&window.FEAR.mf&&window.FEAR.mf.meta)||{};
+  var last=meta.last||'';
+  var behind=daysBehindToday(last);
+  if(behind<1) return; // 数据已是今日或更新，不重载
+  FEAR_FORCE_RELOADED=true;
+  var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)
+    ? '' : 'https://hw2421.github.io/a-share-review/';
+  var s=document.createElement('script');
+  s.charset='utf-8'; s.async=true;
+  s.src=base+'fear_data.js?v='+Date.now()+'_'+Math.floor(Math.random()*1000000);
+  s.onload=function(){ if(window.FEAR) applyData(window.FEAR); };
+  document.head.appendChild(s);
 }
 
 /* ---------------- 主分时图（N日横向拼接，双轴） ---------------- */
