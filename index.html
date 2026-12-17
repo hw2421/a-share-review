@@ -72,6 +72,9 @@
   nav button[data-t="fear"]{background:rgba(240,185,11,.14);border-color:rgba(240,185,11,.42);color:#ffe08a}
   nav button.on[data-t="fear"]{background:#8a6a00;color:#fff;border-color:#ffd24a;box-shadow:0 0 9px rgba(240,185,11,.5)}
   .fearth .card h2{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:3px;letter-spacing:.5px}
+  /* v225：标题行改 flex——修复刷新按钮 float:right 致 h2 塌陷、被下方控件覆盖（手机点不到） */
+  .fearth .card h2.fear-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;overflow:visible;position:relative;z-index:2}
+  .fearth .card h2.fear-hd .rfbtn{float:none;flex:none;position:relative;z-index:3;font-size:12px}
   .fearth .card h2 .idx{display:inline-block;background:rgba(240,185,11,.14);border:1px solid rgba(240,185,11,.35);border-radius:5px;padding:0 7px;margin-right:6px;font-size:12px}
   .fearth .desc{color:var(--dim);font-size:12px;margin-bottom:11px;line-height:1.7}
   .fearth .desc b{color:var(--text)}
@@ -1159,9 +1162,19 @@
   .ladgrid-row>.ladgrid-cell .lblevel .lv{display:none}
   .ladgrid-empty{color:var(--dim2);font-size:11px;text-align:center;padding:10px 0;opacity:.65}
   .ladgrid-dist>.ladgrid-lv{color:var(--dim)}
-  @media(max-width:900px){.ladgrid{grid-template-columns:minmax(38px,1fr) repeat(3,minmax(0,2.6fr))}
-    .ladgrid-row>.ladgrid-cell .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
-    .ladgrid-hd .hdstat{display:none}}
+  /* v225：连板梯队——容器允许横向左右拖动；板位标签列 sticky 固定，不随内容滚走 */
+  #ladder-list{overflow-x:auto!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  #ladder-list::-webkit-scrollbar{height:7px}
+  #ladder-list::-webkit-scrollbar-thumb{background:#3a4a66;border-radius:4px}
+  #ladder-list .ladgrid{min-width:720px}
+  #ladder-list .ladgrid-hd .ladgrid-hdc:first-child{position:sticky;left:0;z-index:3;background:var(--card);margin-right:0;border-radius:7px 0 0 7px}
+  #ladder-list .ladgrid-row>.ladgrid-lv{position:sticky;left:0;z-index:3;margin-right:0;width:100%;border-radius:7px 0 0 7px;box-shadow:3px 0 4px -2px rgba(0,0,0,.55)}
+  /* 手机：不再压缩列宽，改为固定最小宽度 + 横向拖动（板位横向仍对齐） */
+  @media(max-width:900px){
+    #ladder-list .ladgrid{min-width:748px;grid-template-columns:56px repeat(3,minmax(216px,1fr))}
+    .ladgrid-row>.ladgrid-cell .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+    .ladgrid-hd .hdstat{display:none}
+  }
   .lbday{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:5px;margin-bottom:4px;
          background:var(--card2);border:1px solid var(--line);font-size:11px}
   .lbday b{color:var(--text)}
@@ -1230,6 +1243,8 @@
     .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
     .lbstk{padding:2px 4px;font-size:10px}
     .scroll{max-height:none!important;overflow:visible}
+    /* v225：连板梯队独立允许左右拖动，不被 .scroll 的 overflow:visible 覆盖 */
+    #ladder-list{max-height:min(64vh,560px)!important;overflow-x:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
     #kpop{width:96vw;height:min(540px,68vh)}
   }
 
@@ -1846,7 +1861,7 @@
 <!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
 <section class="page fearth" id="page-fear">
   <div class="card" id="fearCard">
-    <h2><button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button></h2>
+    <h2 class="fear-hd"><span>情绪温度分时</span><button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）">↻ 刷新情绪</button></h2>
     <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
     <div class="ctrl row">
       <span class="seg"><span class="lb">锚点日期</span>
@@ -2212,7 +2227,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=224';  // 构建戳：板位横向对齐+删3板块+情绪自愈（强制浏览器拉取新版app.js，破旧缓存）
+    var v='?v=225';  // 构建戳：刷新按钮flex防遮挡+手机刷新兜底+连板梯队横向拖动（破旧缓存）
     if(LOCAL){ load('app.js'+v); return; }
     /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
        改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
