@@ -1144,37 +1144,6 @@
   .lad3-body .lblevel{grid-template-columns:32px minmax(0,1fr)}
   .lad3-body .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
   @media(max-width:900px){.lad3{grid-template-columns:1fr}.lad3-body .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
-  /* v224 连板梯队：板位横向对齐网格——行=板位(高→低)，列=板位标签/前天/昨天/今天；同一板位三列对齐 */
-  .ladgrid{display:grid;grid-template-columns:minmax(44px,1.15fr) repeat(3,minmax(0,3fr));gap:0;align-items:stretch}
-  .ladgrid-hd{display:contents}
-  .ladgrid-hd .ladgrid-hdc{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px;font-weight:700;color:var(--text);
-    padding:6px 8px;background:var(--card2);border:1px solid var(--line);border-radius:7px;margin:0 3px 5px 0}
-  .ladgrid-hd .ladgrid-hdc.today{border-color:rgba(240,185,11,.55);box-shadow:0 0 0 1px rgba(240,185,11,.18)}
-  .ladgrid-hd .hdstat{font-size:9.5px;color:var(--dim);font-weight:400}
-  .ladgrid-row{display:contents}
-  .ladgrid-row>.ladgrid-lv{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
-    color:var(--gold);background:var(--card2);border:1px solid var(--line);border-radius:7px;margin:0 3px 5px 0;padding:4px}
-  .ladgrid-row>.ladgrid-lv small{display:block;color:var(--dim2);font-size:8px;font-weight:400;text-align:center}
-  .ladgrid-row>.ladgrid-cell{min-width:0;margin:0 3px 5px 0;padding:5px 6px;background:var(--card2);border:1px solid var(--line);border-radius:7px}
-  .ladgrid-row>.ladgrid-cell.today{border-color:rgba(240,185,11,.4)}
-  .ladgrid-row>.ladgrid-cell .lblevel{grid-template-columns:1fr;margin:0}
-  .ladgrid-row>.ladgrid-cell .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-  .ladgrid-row>.ladgrid-cell .lblevel .lv{display:none}
-  .ladgrid-empty{color:var(--dim2);font-size:11px;text-align:center;padding:10px 0;opacity:.65}
-  .ladgrid-dist>.ladgrid-lv{color:var(--dim)}
-  /* v225：连板梯队——容器允许横向左右拖动；板位标签列 sticky 固定，不随内容滚走 */
-  #ladder-list{overflow-x:auto!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-  #ladder-list::-webkit-scrollbar{height:7px}
-  #ladder-list::-webkit-scrollbar-thumb{background:#3a4a66;border-radius:4px}
-  #ladder-list .ladgrid{min-width:720px}
-  #ladder-list .ladgrid-hd .ladgrid-hdc:first-child{position:sticky;left:0;z-index:3;background:var(--card);margin-right:0;border-radius:7px 0 0 7px}
-  #ladder-list .ladgrid-row>.ladgrid-lv{position:sticky;left:0;z-index:3;margin-right:0;width:100%;border-radius:7px 0 0 7px;box-shadow:3px 0 4px -2px rgba(0,0,0,.55)}
-  /* 手机：不再压缩列宽，改为固定最小宽度 + 横向拖动（板位横向仍对齐） */
-  @media(max-width:900px){
-    #ladder-list .ladgrid{min-width:748px;grid-template-columns:56px repeat(3,minmax(216px,1fr))}
-    .ladgrid-row>.ladgrid-cell .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
-    .ladgrid-hd .hdstat{display:none}
-  }
   .lbday{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:5px;margin-bottom:4px;
          background:var(--card2);border:1px solid var(--line);font-size:11px}
   .lbday b{color:var(--text)}
@@ -1243,8 +1212,6 @@
     .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
     .lbstk{padding:2px 4px;font-size:10px}
     .scroll{max-height:none!important;overflow:visible}
-    /* v225：连板梯队独立允许左右拖动，不被 .scroll 的 overflow:visible 覆盖 */
-    #ladder-list{max-height:min(64vh,560px)!important;overflow-x:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
     #kpop{width:96vw;height:min(540px,68vh)}
   }
 
@@ -2227,7 +2194,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=225';  // 构建戳：刷新按钮flex防遮挡+手机刷新兜底+连板梯队横向拖动（破旧缓存）
+    var v='?v=226';  // 构建戳：修复手机localStorage砍短全天分时+连板梯队还原单日（破旧缓存）
     if(LOCAL){ load('app.js'+v); return; }
     /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
        改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
