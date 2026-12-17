@@ -138,6 +138,38 @@ def high_break_codes(pool, day):
     return out
 
 
+def prev_earn_codes(data, pool, day):
+    """v229：昨日「赚钱效应股」（前一日涨停池连板≥2、非一字）当日表现所需的今日 bar。
+
+    背景：build_merged 的 earnToday 只纳入「昨日+今日都有完整K线」的股；而
+    「昨日赚钱效应股今表现」要求列出昨日全部赚钱效应股（与前端 ewPicks 同口径）：
+    当日涨停连板≥2、非一字。这类股今日若未涨停，就不在当日涨停池/连板梯队/高位
+    断板（后者仅≥3板）里，旧版补抓漏掉其今日 bar，导致 earnToday 只剩今日仍涨停的
+    少数股（用户反馈「昨日选了3-4只，今表现只显示1只」）。这里在重建前从 data.json
+    的 dayZT[prev]（上一交易日数据，此时尚未被今日重建覆盖）提取全部昨日赚钱效应股，
+    纳入当日 bar 抓取，保证 earnToday 口径与「赚钱效应在哪」一致。
+    字段结构 dayZT[code] = [名称, 首封时间, 形态, 连板数, 题材]。
+    """
+    ds = sorted(d for d in (pool or {}) if d <= day)
+    if len(ds) < 2:
+        return set()
+    prev = ds[-2]
+    dayzt = ((data or {}).get("dayZT") or {}).get(prev) or {}
+    out = set()
+    for code, v in dayzt.items():
+        if not v or len(v) < 4:
+            continue
+        try:
+            b = int(v[3])
+        except (ValueError, TypeError):
+            b = 0
+        shape = v[2] or ""
+        if b >= 2 and shape != "一字":
+            out.add(str(code).zfill(6))
+    out.discard("")
+    return out
+
+
 def main():
     day = sys.argv[1] if len(sys.argv) > 1 else datetime.datetime.now().strftime("%Y%m%d")
     data = jload(DATA_F, None)
@@ -153,8 +185,11 @@ def main():
         need.add(str(row[3] or ""))
     brk = high_break_codes(pool, day)
     need |= brk
+    pec = prev_earn_codes(data, pool, day)   # v229：昨日赚钱效应股（今表现需要其今日bar）
+    need |= pec
     need.discard("")
-    log("目标日 %s，需求个股 %d 只（涨停池+连板梯队+高位断板%d）" % (day, len(need), len(brk)))
+    log("目标日 %s，需求个股 %d 只（涨停池+连板梯队+高位断板%d+昨赚钱效应%d）"
+        % (day, len(need), len(brk), len(pec)))
     if not need:
         log("无需求个股"); return 1
 
