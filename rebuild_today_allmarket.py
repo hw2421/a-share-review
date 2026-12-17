@@ -20,11 +20,28 @@ TH = [3, 5, 7, 9]
 CODES = list(F['codes']); CODESET = set(CODES)
 
 _bj = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
-TODAY = _bj.strftime('%Y%m%d')
+BJ_TODAY = _bj.strftime('%Y%m%d')
+
+# v2 修复：目标日不再用「北京时间今天」猜，而是取腾讯实时接口返回的最新交易日
+# （数据实际归属日）。GitHub Actions cron 高峰期会漂移数小时到次日凌晨才执行，
+# 旧逻辑在凌晨拿 BJ_TODAY(次日) 去比对接口返回的上一交易日，永远不等 → 天天「非交易日跳过」，
+# 盘后数据永远建不出来。改为：目标日 = 接口返回的交易日，与本地时钟无关。
+def _latest_trade_date():
+    try:
+        r = requests.get('https://qt.gtimg.cn/q=sh000001', timeout=10); r.encoding = 'gbk'
+        d = r.text.split('~')[30][:8]
+        return d if len(d) == 8 and d.isdigit() else None
+    except Exception:
+        return None
+
+TODAY = _latest_trade_date()
+if not TODAY:
+    print('!! 无法获取最新交易日（接口失败），中止', flush=True); raise SystemExit(1)
+
 _prevs = [d for d in MF['days'] if d < TODAY]
 PREV = max(_prevs) if _prevs else None
 if not PREV:
-    print('!! 无早于今天的历史日，中止', flush=True); raise SystemExit(1)
+    print('!! 无早于目标日的历史日，中止', flush=True); raise SystemExit(1)
 
 PC = json.load(open(BASE + '/.pool_cache.json'))
 def prev_pool():
@@ -33,14 +50,16 @@ def prev_pool():
     return set(F['ztpool'].get(PREV, []))
 ZPOOL_PREV = prev_pool()   # 红虚线用：昨涨停股
 
-def _is_trading_day():
-    try:
-        r = requests.get('https://qt.gtimg.cn/q=sh000001', timeout=10); r.encoding = 'gbk'
-        return r.text.split('~')[30][:8] == TODAY
-    except Exception:
-        return False
-if not _is_trading_day():
-    print('今日 %s 非交易日，跳过' % TODAY, flush=True); raise SystemExit(0)
+# 幂等：目标日已有完整分时（48 槽中 ≥40 非零）则跳过，避免凌晨重复抓同一日
+_ex = MF['days'].get(TODAY)
+if _ex:
+    _dn5 = (_ex.get('dn') or {}).get('5') or []
+    if sum(1 for x in _dn5 if isinstance(x, (int, float)) and x > 0) >= 40:
+        print('目标日 %s 分时已完整存在，跳过（幂等）' % TODAY, flush=True); raise SystemExit(0)
+
+# 盘中保护：目标日就是北京时间当天、且还没到收盘(15:10) → 抓到的是残缺分时，跳过
+if TODAY == BJ_TODAY and (_bj.hour < 15 or (_bj.hour == 15 and _bj.minute < 10)):
+    print('目标日 %s 尚未收盘(%s)，跳过' % (TODAY, _bj.strftime('%H:%M')), flush=True); raise SystemExit(0)
 print('目标日', TODAY, '| 昨交易日', PREV, '| 全市场', len(CODES), '只 | 昨涨停股', len(ZPOOL_PREV), '只', flush=True)
 
 _tls = threading.local()
