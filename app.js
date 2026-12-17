@@ -4739,7 +4739,7 @@ function paintDTop(end){
   if(PE && PE.n){
     h += '<span class="hr-prevearn" data-pe="1" data-d="'+end+'" '+
       'title="点击查看明细：昨日（'+fmtDate(PE.prev)+'）的 '+PE.n+
-      ' 只赚钱效应个股（连板+缺口+非一字），今日（'+fmtDate(end)+'）个股·题材·涨跌幅，按题材分组">'+
+      ' 只赚钱效应个股（当日涨停连板≥2板、非一字，即全部赚钱效应股），今日（'+fmtDate(end)+'）个股·题材·涨跌幅，按题材分组">'+
       '昨日赚钱效应股今表现 红盘率 <b class="'+((PE.redPct!=null?PE.redPct:0)>=50?'up':'dn')+'">'+
       (PE.redPct!=null?PE.redPct:'—')+'%</b> · 均涨 <b class="'+(PE.avg>0?'up':(PE.avg<0?'dn':''))+'">'+
       (PE.avg>0?'+':'')+PE.avg+'%</b> <i style="font-style:normal;opacity:.72;font-size:9.5px">▸明细</i></span>';
@@ -5595,7 +5595,7 @@ function openPrevEarnDetail(d, ev){
     (n>0?'+':'')+n.toFixed(2)+'%</span>'; };
   let head = '<div class="ped-hd" id="ped-drag" title="按住标题栏可拖动浮层">'+fmtDate(prev)+' 赚钱效应股 → '+fmtDate(d)+' 今日表现</div>'+
     '<button class="bw-close" id="ped-x">✕ 关闭</button>'+
-    '<div class="ped-sub">昨日（'+fmtDate(prev)+'）连板 b≥2、有缺口、非一字的赚钱效应个股，今日收盘表现。'+
+    '<div class="ped-sub">昨日（'+fmtDate(prev)+'）全部赚钱效应个股（当日涨停连板≥2板、非一字），今日收盘表现。'+
     '按题材分组排列，<b style="color:#ffd24a">组内个股多者优先</b>；同题材内按<b style="color:#ffd24a">昨日连板高度降序</b>，同板按今日涨幅降序。</div>';
   const sum = '<div class="ped-sum">'+
     '<span>共 <b>'+(PE.n||0)+'</b> 只</span>'+
@@ -5646,7 +5646,7 @@ function openPrevEarnDetail(d, ev){
       '<tbody>'+blocks+'</tbody></table></div>';
   }
   pop.innerHTML = head + sum + body +
-    '<div class="ped-note">口径：昨日赚钱效应个股＝连板 b≥2 + 有缺口（今低&gt;昨收）+ 非一字；'+
+    '<div class="ped-note">口径：昨日赚钱效应个股＝当日涨停连板 b≥2 且非一字（与「赚钱效应在哪」全部名单一致，不要求跳空缺口）；'+
     '今日涨跌幅＝今日收盘相对昨日收盘。点个股名看日K图。</div>';
   pop.style.display='block';
   const W=window.innerWidth,H=window.innerHeight;
