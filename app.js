@@ -890,7 +890,7 @@ function renderTheme(){
         '" title="当日市场阶段（空间龙头四阶段）">'+STG[d]+'</span>':'')+
       fearDayTag(d)+
       (srcMap[d]==='ths'?'<span class="src-ths">※同花顺</span>':'')+
-      '<button class="th-day-exp" data-d="'+d+'" title="复制当日有连板梯队的题材及个股（题材名-个股，每行一个题材）">导出</button>'+
+      '<button class="th-day-exp" data-d="'+d+'" title="复制当日有连板梯队的题材及个股（题材名、个股1、个股2…，每行一个题材，可直接粘贴到同花顺识别）">导出</button>'+
       '</div><div class="tcards">';
     if(!themes.length){
       // v70：用户口径「没有符合的题材，显示一个『无』字就行」
@@ -1187,7 +1187,7 @@ function openLadPop(nm, d, ev){
     (st? ' · 阶段 <b style="color:'+STAGE4_COL[st]+'">'+st+'</b>':'')+
     '<br>横条＝该板级个股数 · <b style="color:'+C.gold+'">HH:MM</b>＝首次封板时间 · 点个股名看日K'+
     (brk.length? ' · <b style="color:'+C.down+'">断板</b>行：昨日≥3板当日断板，跟踪3日（「当」＝当日涨跌幅，「累」＝断板以来累计）':'')+
-    ' <button class="lad-exp-btn" id="lad-exp-btn" title="复制该题材当日梯队（题材名-个股A、个股B 格式）">⬇ 导出</button>'+
+    ' <button class="lad-exp-btn" id="lad-exp-btn" title="复制该题材当日梯队（题材名、个股A、个股B…，可直接粘贴到同花顺识别）">⬇ 导出</button>'+
     ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">题材实况</button>'+
     (((window.REVIEW.transmit||{})[d]||{})[nm] ?
       ' <button class="hd-open" id="lad-tr-btn" title="传导路径图：昨日梯队分层→今日传导效果，看钱到第几层断了">⚡ 传导</button>' : '')+'</div>';
@@ -1254,12 +1254,16 @@ function copyLadderNames(stocks, brk){
   (brk||[]).forEach(x=>{ if(x.name) out.push(x.name); });
   return out;
 }
-/* 当日赚钱效应个股名称：复用 ewPicks 口径（与页面展示完全一致） */
+/* 当日赚钱效应个股：复用 ewPicks 口径（与页面展示完全一致），
+   按题材分组输出「题材名、个股A、个股B」，每行一个题材（同花顺题材指数+成分股格式）。 */
 function copyEarnNames(end){
   end=end||((window.REVIEW||{}).today||'');
   try{
-    const {picks}=ewPicks(end);
-    return (picks||[]).map(p=>p.name).filter(Boolean);
+    const {groups,themeKeys}=ewPicks(end);
+    return themeKeys.map(th=>{
+      const names=(groups.get(th)||[]).map(p=>p.name).filter(Boolean);
+      return names.length ? (th+'、'+names.join('、')) : '';
+    }).filter(Boolean);
   }catch(e){ return []; }
 }
 /* ===== v230：题材炒作「题材名-个股」导出格式 =====
@@ -1275,10 +1279,10 @@ function themeDayStockNames(d, nm){
   Object.keys(by).map(Number).sort((a,b)=>b-a).forEach(b=>(by[b]||[]).forEach(n=>{ if(n) out.push(n); }));
   return out;
 }
-/* 单个题材 → 「题材名-个股A、个股B」一行；无个股返回空串 */
+/* 单个题材 → 「题材名、个股A、个股B」一行（同花顺题材指数+成分股格式）；无个股返回空串 */
 function themeOneLine(d, nm){
   const names=themeDayStockNames(d, nm);
-  return names.length ? (nm+'-'+names.join('、')) : '';
+  return names.length ? (nm+'、'+names.join('、')) : '';
 }
 /* 某交易日 → 当日「有连板梯队」的题材行数组（口径同题材卡：themeDetail 中当日有该题材，
    且梯队个股非空）。题材按涨停家数降序，与题材炒作图卡片顺序一致。 */
@@ -6791,7 +6795,11 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
   /* ---- v229：赚钱效应在哪「导出」按钮——复制个股名称（事件委托，避免依赖模块渲染时机） ---- */
   document.addEventListener('click', ev=>{
     const btn=ev.target && ev.target.closest && ev.target.closest('#ew-export');
-    if(btn){ ev.preventDefault(); copyNames(copyEarnNames(EW_CUR_END || (window.REVIEW||{}).today || ''), '赚钱效应个股'); }
+    if(btn){ ev.preventDefault();
+      const lines=copyEarnNames(EW_CUR_END || (window.REVIEW||{}).today || '');
+      if(!lines.length){ toast('当日无赚钱效应个股可导出'); return; }
+      copyNames(lines, '题材梯队', '\n', '个题材');
+    }
   });
   /* ---- 历史定位下拉已取消（v70） ---- */
   /* ---- 右下角返回顶端（点击平滑滚回，顶部标题栏/导航固定可见） ---- */

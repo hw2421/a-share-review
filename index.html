@@ -1951,7 +1951,7 @@
     <div class="smod smod-1" id="smod-earn"><div id="es-root"></div></div>
     <!-- v102 赚钱效应在哪：从上传复盘页移植（身份分类/证据分/入选依据/风险提示/次日确认），深色样式 -->
     <div class="smod smod-where" id="smod-where">
-      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注涨停形态与首封时间（一字板买不进，不计入赚钱效应）· 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="复制当日赚钱效应个股名称（按题材分组，逗号分隔）">⬇ 导出</button></h4>
+      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注涨停形态与首封时间（一字板买不进，不计入赚钱效应）· 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="复制当日赚钱效应个股（题材名、个股1、个股2…，按题材分组每行一个，可直接粘贴到同花顺识别）">⬇ 导出</button></h4>
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
@@ -2218,7 +2218,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=230';  // 构建戳：题材炒作图每日日期下新增导出，按题材名-个股格式复制；题材卡导出同格式
+    var v='?v=231';  // 构建戳：导出改为「题材名、个股1、个股2」同花顺题材指数格式；赚钱效应按题材分组同格式
     if(LOCAL){ load('app.js'+v); return; }
     /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
        改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
