@@ -135,6 +135,12 @@
   #relay-frame{width:100%;height:calc(100vh - var(--hdr,58px));border:0;display:block;background:#0b1220}
   .page{display:none;padding:12px 16px}
   .page.on{display:block}
+  /* v223：今日复盘 / 历史复盘 页内子 tab（历史复盘从导航移入今日复盘） */
+  .dec-subtabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+  .dec-subtabs button{background:var(--card2);border:1px solid var(--line);color:var(--dim);
+    padding:5px 16px;border-radius:6px;font-size:12.5px;cursor:pointer;font-weight:600}
+  .dec-subtabs button:hover{color:var(--text);border-color:#3a4a6a}
+  .dec-subtabs button.on{background:rgba(38,198,218,.16);border-color:rgba(38,198,218,.5);color:#9fe8f2}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
   .card h3{font-size:14px;margin-bottom:10px}
   .sub{color:var(--dim);font-weight:400;font-size:12px;margin-left:6px}
@@ -627,7 +633,8 @@
   .tlegend em{font-style:normal;color:var(--dim);font-size:9px;line-height:14px;
               align-self:center;font-variant-numeric:tabular-nums}
   .tlegend .lg-hd{flex:0 0 100%;color:var(--dim2);font-size:10px;padding:1px 2px 3px;
-                  border-bottom:1px solid #1d2a42;margin-bottom:2px}
+                  border-bottom:1px solid #1d2a42;margin-bottom:2px;
+                  white-space:normal;overflow:visible;line-height:1.5;word-break:break-word}
   .tlegend .lg-hd b{color:var(--blue)}
   .trow{display:flex;gap:6px;padding:0;border-bottom:1px solid #151c29;align-items:center}
   .trow:hover{background:rgba(61,139,255,.05)}
@@ -1123,6 +1130,38 @@
   .tcard.full{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold),0 0 8px rgba(240,185,11,.45)}
   .tcard.flash{animation:flashY .75s ease-in-out 3}
   /* ---------- 连板梯队页 ---------- */
+  /* v223：前天/昨天/今天三天并排 */
+  .lad3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
+  .lad3-col{min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px}
+  .lad3-col.today{border-color:rgba(240,185,11,.55);box-shadow:0 0 0 1px rgba(240,185,11,.18)}
+  .lad3-hd{display:flex;align-items:baseline;gap:7px;font-size:11.5px;font-weight:700;color:var(--text);
+           padding:2px 2px 7px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .lad3-hd .lad3-lab{font-size:12.5px;font-weight:900;padding:1px 7px;border-radius:4px;background:rgba(255,255,255,.04)}
+  .lad3-body .lbday{font-size:10px;flex-wrap:wrap}
+  .lad3-body .lblevel{grid-template-columns:32px minmax(0,1fr)}
+  .lad3-body .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  @media(max-width:900px){.lad3{grid-template-columns:1fr}.lad3-body .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
+  /* v224 连板梯队：板位横向对齐网格——行=板位(高→低)，列=板位标签/前天/昨天/今天；同一板位三列对齐 */
+  .ladgrid{display:grid;grid-template-columns:minmax(44px,1.15fr) repeat(3,minmax(0,3fr));gap:0;align-items:stretch}
+  .ladgrid-hd{display:contents}
+  .ladgrid-hd .ladgrid-hdc{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px;font-weight:700;color:var(--text);
+    padding:6px 8px;background:var(--card2);border:1px solid var(--line);border-radius:7px;margin:0 3px 5px 0}
+  .ladgrid-hd .ladgrid-hdc.today{border-color:rgba(240,185,11,.55);box-shadow:0 0 0 1px rgba(240,185,11,.18)}
+  .ladgrid-hd .hdstat{font-size:9.5px;color:var(--dim);font-weight:400}
+  .ladgrid-row{display:contents}
+  .ladgrid-row>.ladgrid-lv{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;
+    color:var(--gold);background:var(--card2);border:1px solid var(--line);border-radius:7px;margin:0 3px 5px 0;padding:4px}
+  .ladgrid-row>.ladgrid-lv small{display:block;color:var(--dim2);font-size:8px;font-weight:400;text-align:center}
+  .ladgrid-row>.ladgrid-cell{min-width:0;margin:0 3px 5px 0;padding:5px 6px;background:var(--card2);border:1px solid var(--line);border-radius:7px}
+  .ladgrid-row>.ladgrid-cell.today{border-color:rgba(240,185,11,.4)}
+  .ladgrid-row>.ladgrid-cell .lblevel{grid-template-columns:1fr;margin:0}
+  .ladgrid-row>.ladgrid-cell .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .ladgrid-row>.ladgrid-cell .lblevel .lv{display:none}
+  .ladgrid-empty{color:var(--dim2);font-size:11px;text-align:center;padding:10px 0;opacity:.65}
+  .ladgrid-dist>.ladgrid-lv{color:var(--dim)}
+  @media(max-width:900px){.ladgrid{grid-template-columns:minmax(38px,1fr) repeat(3,minmax(0,2.6fr))}
+    .ladgrid-row>.ladgrid-cell .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+    .ladgrid-hd .hdstat{display:none}}
   .lbday{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:5px;margin-bottom:4px;
          background:var(--card2);border:1px solid var(--line);font-size:11px}
   .lbday b{color:var(--text)}
@@ -1419,6 +1458,11 @@
   .hr-sup.clickable{cursor:pointer}
   .hr-sup.clickable b{border-bottom:1px dashed rgba(255,229,138,.75)}
   .hr-sup.clickable:hover{background:rgba(240,185,11,.24);color:#fff3bf;border-color:rgba(240,185,11,.9)}
+  /* v223：空间压制股当日开收盘涨跌幅 */
+  .hr-supoc{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);
+            background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:6px;padding:2px 8px}
+  .hr-supoc b{font-weight:800}
+  .hr-supoc b.oc-na{color:var(--dim2);font-weight:400}
   .hr-stg{display:inline-block;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:700}
   .hr-top{color:var(--dim2);font-size:10.5px}
   /* v212：无赚钱龙头交易日——紧凑占位卡片 */
@@ -1778,7 +1822,6 @@
       <button data-t="decision">今日复盘</button>
       <button data-t="theme">题材炒作</button>
       <button data-t="ladder">连板梯队</button>
-      <button data-t="hist">历史复盘</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -1803,9 +1846,7 @@
 <!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
 <section class="page fearth" id="page-fear">
   <div class="card" id="fearCard">
-    <h2><span class="idx">◎</span>情绪温度 <span class="sub" style="color:var(--dim);font-weight:400;font-size:12px;margin-left:6px">全部沪深主板非ST股 · 当日跌幅超阈值家数 + 昨涨停股承接</span>
-      <button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button>
-    </h2>
+    <h2><button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）" style="float:right;font-size:12px">↻ 刷新情绪</button></h2>
     <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
     <div class="ctrl row">
       <span class="seg"><span class="lb">锚点日期</span>
@@ -1829,8 +1870,7 @@
       <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
     </div>
     <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
-    <div id="prevMarket"></div>
-    <div id="gauge"></div>
+    <!-- v223：取消「昨日市场」提示条(prevMarket) 与 gauge 文字块，仅保留分时图与汇总表 -->
     <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
     <div class="legend">
       <span><i style="border-color:#2ebd85"></i>全市场沪深主板非ST股跌超阈值家数（左轴·只）</span>
@@ -1896,6 +1936,10 @@
 
 <section class="page" id="page-decision">
   <div class="card">
+    <div class="dec-subtabs" role="tablist">
+      <button data-sub="decision" class="on">今日复盘</button>
+      <button data-sub="hist">历史复盘</button>
+    </div>
     <h3>今日复盘 <span id="dp-stg-decision"></span><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
     <div id="dec-stage-pane">
     <div class="ep-bar dbar">
@@ -1986,209 +2030,12 @@
 <!-- ============ 历史复盘（v73：赚钱效应股断板跟踪 + 空间龙头叠加） ============ -->
 <section class="page" id="page-hist">
   <div class="card">
+    <div class="dec-subtabs" role="tablist">
+      <button data-sub="decision">今日复盘</button>
+      <button data-sub="hist" class="on">历史复盘</button>
+    </div>
     <h3>历史复盘 <span class="sub">赚钱效应股逐日归档 · 同日按题材分组 · 点题材看当日梯队 · 点个股看日K（空间龙头 / 昨日赚钱效应今表现已移至「今日复盘」顶部）</span></h3>
     <div id="hist-intro"></div>
-    <!-- v114 数据统计（折叠）：选定时间区间内历史复盘涨停效应股的涨停价买入持仓模拟 -->
-    <details class="sys" id="hist-stat">
-      <summary>📊 数据统计 · 涨停价买入持仓模拟（选定时间区间 · 成功率 / 盈亏比 / 平均盈利比例） ▾</summary>
-      <div class="sysb">
-        <div class="hs-bar">
-          <span class="ep-lb">区间</span>
-          <select id="hs-y0" class="ep-sel" title="起始年"></select><span class="ep-lb">年</span>
-          <select id="hs-m0" class="ep-sel" title="起始月"></select><span class="ep-lb">月</span>
-          <span class="ep-lb" style="margin:0 4px">至</span>
-          <select id="hs-y1" class="ep-sel" title="结束年"></select><span class="ep-lb">年</span>
-          <select id="hs-m1" class="ep-sel" title="结束月"></select><span class="ep-lb">月</span>
-          <button id="hs-quick-all" class="dbtn" title="全部历史（2017至今）">全部</button>
-          <button id="hs-quick-3y" class="dbtn" title="近三年">近3年</button>
-          <button id="hs-quick-1y" class="dbtn" title="近一年">近1年</button>
-        </div>
-        <div class="sys-lead" style="margin-top:10px">
-          <b>模拟规则：</b>区间内每一只历史复盘的<b style="color:#ffe29a">涨停效应股</b>（3 板以上 · 连续两日换手涨停 · 当日最低＞昨涨停价）按
-          <span class="sys-k">当日涨停价买入</span> → <span class="sys-k">次日收盘涨停则持仓</span>（连板持有）→
-          <span class="sys-k">断板收盘卖出</span>（含盘中触板收盘炸板）→ 持有期间
-          <span class="sys-k">任一日盘中跌破买入价 −7% 无条件止损</span>（开盘已破按开盘价卖，止损优先）；收益＝卖出价/买入价−1，未计手续费与冲击成本。
-          数据末端仍未断板者剔除。全历史逐笔预计算，切换区间即时汇总。
-        </div>
-        <div id="hs-out"></div>
-        <div class="sys-note" id="hs-note"></div>
-      </div>
-    </details>
-    <!-- v84 赚钱效应系统：择时选股 / 买入 / 卖出 / 逻辑 / 历史数据支撑，折叠显示 -->
-    <details class="sys" id="hist-system">
-      <summary>📘 赚钱效应系统（择时选股 · 买入条件 · 卖出条件 · 底层逻辑 · 历史数据支撑） ▾</summary>
-      <div class="sysb">
-        <div class="sys-lead">
-          <b>核心思想：</b>交易获利＝找到<b style="color:#ffe29a">带领市场/题材拉升的龙头</b>并参与。赚钱效应的本质是
-          <b>昨日买入者全部获利</b>（今日最低价＞昨日涨停价），龙头通过示范效应带动跟风盘赚钱。
-          本系统把这套底层逻辑拆成「择时→选股→买入→卖出」四步，每一步都有全历史 3436 笔赚钱效应股的回测支撑。
-        </div>
-        <div class="sys-grid">
-          <div class="sys-sec">
-            <h5><span class="sn">1</span>择时 · 看市场阶段</h5>
-            <p>四阶段：<span class="sys-k">突破 / 主升 / 补涨 / 节点</span>，在明细表日期与空间情绪表可见。</p>
-            <p><b>突破、主升</b>期进攻（赚钱效应扩散）；<b>补涨</b>期降低预期、快进快出；<b>节点</b>期兑现防守、严控仓位。</p>
-            <p>全历史 3436 笔分布：节点 1217 / 主升 880 / 补涨 809 / 突破 530。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">2</span>选股 · 三层共振</h5>
-            <p><b>个股层</b>：连续两日换手涨停（买得进）、3板以上、当日最低＞昨涨停价（<span class="sys-k">缺口标</span>优选）；看形态（赚钱/长腿/一字等六类）。</p>
-            <p><b>题材层</b>：优先<span class="sys-k">题材龙头</span>（梯队最高板）与助攻多的题材，示范效应才带得动跟风盘。</p>
-            <p><b>空间层</b>：叠加当日空间龙头（最高板）。三层共振为最优买点。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">3</span>买入 · 达标日收盘介入</h5>
-            <p>标的<span class="sys-k">达标当日收盘价</span>买入（换手涨停可成交）；一字板买不进则放弃。</p>
-            <p>今日用「明日赚钱效应候选」环节提前锁定观察名单，次日竞价不弱、题材有助攻再确认。</p>
-            <p>数据：达标日收盘买入成功率 <span class="sys-num">50.7%</span>、均溢价 <span class="sys-num">+5.57%</span>；
-              次日开盘追高降至 39.0%／+0.61%——<b>不追高</b>。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">4</span>卖出 · 涨停持仓 / 断板卖出</h5>
-            <p>买入后每日<b>收盘涨停就继续持有</b>；一旦断板（收盘不涨停，<span class="sys-k">含盘中触板但收盘炸板未封</span>）当日收盘卖出。</p>
-            <p>平均持仓 <span class="sys-num">2.72</span> 日（最长 17 日）；不加止损、靠断板纪律离场。</p>
-            <p>炸板收盘卖成功率 <span class="sys-num">69.7%</span>／均 +10.58%，明显强于普通断板卖 42.1%／+3.32%。</p>
-          </div>
-        </div>
-        <table class="sys-tbl">
-          <thead><tr><th class="l">历史回测口径（全历史 3436 笔赚钱效应股）</th><th>笔数</th><th>赚钱成功率</th><th>平均溢价</th><th>中位溢价</th><th>平均持仓</th></tr></thead>
-          <tbody>
-            <tr><td class="l">主口径 · 达标日收盘买入 → 断板卖出</td><td>3436</td><td class="sys-num">50.7%</td><td class="sys-num">+5.57%</td><td>+0.26%</td><td>2.72日</td></tr>
-            <tr><td class="l">对照 · 次日开盘追高买入（一字豁免732）</td><td>2704</td><td>39.0%</td><td>+0.61%</td><td>-1.83%</td><td>1.52日</td></tr>
-            <tr><td class="l">稳健 · 剔除早年数据噪音（2020起，日K完整）</td><td>3021</td><td class="sys-num">51.2%</td><td class="sys-num">+4.73%</td><td>+0.38%</td><td>2.73日</td></tr>
-            <tr><td class="l">稳健 · 同一波连板去重（2020起）</td><td>2267</td><td class="sys-num">50.4%</td><td class="sys-num">+4.46%</td><td>+0.19%</td><td>2.69日</td></tr>
-          </tbody>
-        </table>
-        <div class="sys-note">
-          底层逻辑（v77）：3板以上 + 连续两日换手涨停（非一字）+ <b>当日最低价＞昨日涨停价</b>＝昨日任意价位买入者今日全部获利。
-          收益分布：≤-7% 占19%、-7~0% 占23%、0~10% 占35%、10~30% 占15%、&gt;30% 占8%——约五成胜率、靠右尾连板盈利，
-          须严格执行断板纪律。数据为历史统计（未计手续费/冲击成本），不构成投资建议。回测明细见 output/earn_hold_*.json，口径记录见 README §85。
-        </div>
-      </div>
-    </details>
-    <!-- v85 赚钱效应股特征与捕捉详解：底层逻辑/特征体系/捕捉流程/六轮买点数据/风险，折叠显示 -->
-    <details class="sys" id="hist-feature">
-      <summary>🔬 赚钱效应股 · 特征与捕捉详解（底层逻辑 · 三层特征 · 捕捉五步 · 六轮买点数据 · 风险说明） ▾</summary>
-      <div class="sysb">
-        <div class="sys-lead">
-          <b>一句话总纲：</b>交易获利的核心是找到<span style="color:#ffe29a">带领市场/题材拉升、通过示范效应带动跟风盘赚钱的龙头</span>并参与。
-          赚钱效应股就是这套"示范效应"最纯粹的载体——它让<b>前一天所有买入者都获利</b>，于是资金愿意一再来、题材得以延续。
-          下面按「它是什么 → 长什么样 → 怎么抓 → 数据验证 → 有什么风险」逐层拆解，每一条结论都标注了逻辑与全历史数据出处。
-        </div>
-
-        <div class="fx-sub">一、底层定义：什么是赚钱效应股（以及为什么这样定义）</div>
-        <div class="sys-sec">
-          <p><b>因果逻辑：</b>涨停只是"果"，<span class="sys-k">接力资金的真实盈亏才是"因"</span>。一只股之所以能连续拉升，是因为前一天买它的人赚到了钱、愿意继续买或推荐，形成正反馈。所以我们不追"涨停"这个表象，而紧盯"买入者是否获利"这个本质。</p>
-          <div class="fx-formula">赚钱效应股 ＝ 3板以上 ∩ 连续两日「换手」涨停 ∩ <b>当日最低价 ＞ 昨日涨停价</b>（真跳空缺口）</div>
-          <p><b>逐条逻辑：</b></p>
-          <p>① <span class="sys-k">连续两日换手涨停（非一字）</span>——"买得进"才有意义。一字板买不到，是纸面机会；换手板说明有真实换手、资金能参与。</p>
-          <p>② <span class="sys-k">当日最低 ＞ 昨日涨停价（缺口）</span>——这是判定"昨日买入者全部获利"的硬标准：昨日无论谁在什么价位买（最高不超过昨涨停价），今日最低价都比它高，<b>昨日买入者无一亏损</b>，示范效应最强。缺口越大，获利越厚、越安全。</p>
-          <p>③ <span class="sys-k">3板以上</span>——走出辨识度，才能吸引市场注意、汇聚接力资金；低板位缺乏号召力。</p>
-          <p>④ 两日都必须换手——排除"昨日一字、今日一字"的锁死状态，保证"昨日买入者"是真实可成交的群体。</p>
-        </div>
-
-        <div class="fx-sub">二、特征体系：三层共振（个股 / 题材 / 空间 × 市场阶段）</div>
-        <div class="sys-grid">
-          <div class="sys-sec">
-            <h5><span class="sn">A</span>个股层特征</h5>
-            <p>· <b>形态</b>：以赚钱板为主（今日最低价＞昨涨停价，含原「赚T」），兼有长腿（下影长、承接强），形态见明细表标记。</p>
-            <p>· <b>缺口</b>：缺口标（当日最低＞昨涨停价）是核心，缺口越厚越优。</p>
-            <p>· <b>板位</b>：板位越高、溢价越高——3板均 +4.28% → 7板 +11.36% → 12板 +20.52%（右尾效应）。</p>
-            <p>· <b>首封时间</b>：早盘快速封板（首封时间早）通常强于尾盘勉强封板。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">B</span>题材层特征</h5>
-            <p>· <b>题材龙头</b>：题材梯队最高板，靠示范效应带跟风盘；有题材归因的 2062 笔中<b>题材龙头 1419 笔（68.8%）</b>。</p>
-            <p>· <b>助攻数</b>：梯队中低于本股板位的助攻个股越多，越可能是"板块行为"而非"个股独舞"，持续性更强。</p>
-            <p>· <b>题材延续</b>：当日该题材有涨停梯队、且龙头晋级，赚钱效应从个股扩散到题材。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">C</span>空间层特征</h5>
-            <p>· <b>空间龙头</b>：当日全市场最高板（且≥3板）。全历史 3436 笔中空间龙头 <span class="sys-num">938</span> 笔（27.3%）。</p>
-            <p>· <b>上一位断板空间龙头</b>的反馈（历史复盘叠加显示）：若前龙头断板后仍正反馈，说明空间未死、情绪健康。</p>
-            <p>· 空间 + 题材 + 个股三层共振＝最优捕捉窗口。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">D</span>市场阶段特征</h5>
-            <p>四阶段：<span class="sys-k">突破 / 主升 / 补涨 / 节点</span>。全历史分布：节点 1217 / 主升 880 / 补涨 809 / 突破 530。</p>
-            <p>· <b>突破、主升</b>：赚钱效应扩散期，积极进攻、可重仓龙头。</p>
-            <p>· <b>补涨</b>：低位轮动、快进快出、降低预期。</p>
-            <p>· <b>节点</b>：高位兑现、情绪退潮，防守为主、严控仓位。</p>
-          </div>
-        </div>
-
-        <div class="fx-sub">三、可量化特征清单（盘后筛选照此逐条打分）</div>
-        <table class="fx-tbl">
-          <thead><tr><th class="l">特征维度</th><th class="l">量化标准</th><th class="l">为什么重要（逻辑）</th><th>数据支撑</th></tr></thead>
-          <tbody>
-            <tr><td class="l">换手涨停</td><td class="l">非一字、当日可成交</td><td class="l">买得进才有意义，排除纸面机会</td><td>入选强制条件</td></tr>
-            <tr><td class="l">真缺口</td><td class="l">今日最低 ＞ 昨日最高</td><td class="l">昨日买入者全部获利的硬标准</td><td>入选强制条件</td></tr>
-            <tr><td class="l">板位≥3</td><td class="l">连续涨停板数</td><td class="l">辨识度、号召力；越高溢价越厚</td><td>12板均+20.52%</td></tr>
-            <tr><td class="l">题材龙头</td><td class="l">梯队最高板</td><td class="l">示范效应带跟风盘</td><td>68.8%</td></tr>
-            <tr><td class="l">助攻数</td><td class="l">梯队内低于本股板位的家数</td><td class="l">板块行为＞个股独舞，持续性更强</td><td>明细可查</td></tr>
-            <tr><td class="l">空间龙头</td><td class="l">全市场最高板且≥3</td><td class="l">市场总龙头、情绪标杆</td><td>27.3%</td></tr>
-            <tr><td class="l">市场阶段</td><td class="l">突破/主升/补涨/节点</td><td class="l">决定进攻力度与仓位</td><td>四阶段分布见上</td></tr>
-            <tr><td class="l">昨日量能</td><td class="l">昨日量 vs 前日量</td><td class="l">次要微调：缩量胜率略高、放量赔率略高</td><td>52.5% vs 49.5%</td></tr>
-          </tbody>
-        </table>
-
-        <div class="fx-sub">四、捕捉五步流程（从发现到离场的完整闭环）</div>
-        <div class="fx-flow">
-          <div class="fx-step"><h6>① 盘后筛名单</h6><span class="fx-tag">选股</span>按三层特征打分，筛出换手涨停＋缺口＋≥3板；用"明日赚钱效应候选"环节提前锁定观察池（今日≥2板换手股，明日跳空晋级即达标）。</div>
-          <div class="fx-step"><h6>② 次日竞价确认</h6><span class="fx-tag">确认</span>名单只是候选，不是买点。竞价不弱、题材有助攻、空间未死才进入买入；一致高开过猛（≥9%）反而回避。</div>
-          <div class="fx-step"><h6>③ 达标收盘介入</h6><span class="fx-tag">买入</span>达标当日收盘价买入（换手板可成交），这是全历史验证的最优买点；一字买不进就放弃，不追。</div>
-          <div class="fx-step"><h6>④ 涨停持仓</h6><span class="fx-tag">持有</span>买入后每日收盘涨停就继续持有，不限天数；让利润奔跑，靠右尾连板贡献收益。</div>
-          <div class="fx-step"><h6>⑤ 断板卖出</h6><span class="fx-tag">卖出</span>收盘不涨停即当日收盘卖出；盘中触板但收盘炸板未封也算断板卖出。不加止损、纯靠纪律离场。</div>
-        </div>
-
-        <div class="fx-sub">五、六轮买点数据对比（全历史回测，为什么这样买）</div>
-        <table class="fx-tbl">
-          <thead><tr><th class="l">买入方式（卖出规则均相同）</th><th>笔数</th><th>成功率</th><th>平均溢价</th><th>中位溢价</th><th>结论</th></tr></thead>
-          <tbody>
-            <tr><td class="l"><b>①达标日收盘买入（主口径）</b></td><td>3436</td><td class="sys-num">50.7%</td><td class="sys-num">+5.57%</td><td>+0.26%</td><td class="l fx-good">最优买点</td></tr>
-            <tr><td class="l">②全量次日开盘买入</td><td>2704</td><td>39.0%</td><td>+0.61%</td><td>-1.83%</td><td class="l fx-bad">追高显著变差</td></tr>
-            <tr><td class="l">③放量达标 → 次日开盘买</td><td>1507</td><td>42.7%</td><td>+1.52%</td><td>-1.02%</td><td class="l">放量优于缩量</td></tr>
-            <tr><td class="l">④缩量达标 → 次日开盘买</td><td>1197</td><td>34.3%</td><td>-0.54%</td><td>-2.80%</td><td class="l fx-bad">负期望，回避</td></tr>
-            <tr><td class="l">⑤放量＋今高开＞0 买入</td><td>856</td><td>41.0%</td><td>+1.10%</td><td>-1.55%</td><td class="l fx-bad">追高开更差</td></tr>
-            <tr><td class="l">⑥放量＋今不高开（平/低开）</td><td>651</td><td class="sys-num">45.0%</td><td class="sys-num">+2.08%</td><td>-0.13%</td><td class="l fx-good">低吸更优</td></tr>
-          </tbody>
-        </table>
-        <p class="sys-note" style="margin-top:4px">① vs ②：达标日收盘 50.7% 远超次日追高 39.0%——<b>不要等次日追高</b>。③ vs ④：放量优于缩量——<b>放量是买点、缩量是回避信号</b>。⑤ vs ⑥：高开越大越差（≥9% 近涨停仅 27.6%／-0.94%，低开＜-2% 达 47.5%／+3.10%）——<b>不追一致预期的高开</b>。昨日量能（放量49.5% vs 缩量52.5%）差异小，属次要变量。</p>
-
-        <div class="fx-sub">六、卖出纪律与收益本质（为什么"五成胜率也能赚"）</div>
-        <div class="sys-grid">
-          <div class="sys-sec">
-            <h5><span class="sn">卖</span>断板卖出的价值</h5>
-            <p>炸板收盘卖（盘中触板未封）：成功率 <span class="sys-num">69.7%</span>／均 <span class="sys-num">+10.58%</span>；</p>
-            <p>普通断板卖：42.1%／+3.32%。盘中冲过涨停给了溢价离场机会，这类卖点显著更强。</p>
-            <p>平均持仓 2.72 日（最长 17 日）——持股短、周转快。</p>
-          </div>
-          <div class="sys-sec">
-            <h5><span class="sn">益</span>右尾盈利的分布</h5>
-            <p>收益分布：≤-7% 占19%、-7~0% 占23%、0~10% 占35%、10~30% 占15%、&gt;30% 占8%。</p>
-            <p>盈亏比 payoff <span class="sys-num">2.69</span>、资金盈亏比 PF <span class="sys-num">3.21</span>：平均赚 15.96% / 平均亏 5.94%。</p>
-            <p>约五成胜率、中位仅 +0.26%，靠少数连板大涨拉高均值——<b>必须严格纪律、不 early 下车、不止盈太早</b>。</p>
-          </div>
-        </div>
-
-        <div class="fx-sub">七、风险提示与数据说明（务必先读）</div>
-        <div class="fx-warn">
-          <b>① 数据覆盖限制：</b>底层涨停池 2017–2025 完整，但早年日K缓存缺失——2017 年仅 183 只股有日K（达标覆盖率约 2.3%）、2018 年 242 只（9.3%）、2019 年 2679 只（31.3%），2020 起才 99–100% 完整。因此 <b>2017–2019 笔数偏低是数据可得性所致，不代表当年赚钱效应弱</b>；全历史 3436 笔中 2017 年 +63% 均值被江南嘉捷（360借壳）单一超级牛股重复计入扭曲，看趋势请用 2020 起稳健口径（3021 笔 51.2%／+4.73%）。<br>
-          <b>② 统计口径：</b>收益＝卖出价/买入价−1，未计手续费、滑点、冲击成本；一字豁免；末端未断板剔除。<br>
-          <b>③ 本质风险：</b>这是"大数定律＋右尾盈利"策略，单笔胜率仅约五成、中位接近 0，连续亏损期可能较长，必须严格执行断板纪律、控制仓位。历史统计不代表未来，<b>本内容仅为方法整理，不构成任何投资建议</b>。
-        </div>
-
-        <div class="fx-sub">八、一页速查清单</div>
-        <div class="sys-sec">
-          <p>✦ <b>选</b>：换手涨停（买得进）＋ 真缺口（昨买者全赚）＋ ≥3板（有辨识度）＋ 题材龙头/助攻多 ＋ 空间龙头 ＋ 突破/主升阶段。</p>
-          <p>✦ <b>等</b>：今日候选 → 次日竞价确认（题材助攻、空间未死、不高开过猛）；名单≠买点。</p>
-          <p>✦ <b>买</b>：达标当日<b>收盘价</b>介入（全历史最优 50.7%／+5.57%）；一字放弃、不追高、缩量回避。</p>
-          <p>✦ <b>持</b>：收盘涨停就持有，让利润奔跑（右尾贡献收益）。</p>
-          <p>✦ <b>卖</b>：断板（含触板炸板收盘）当日收盘卖出，不加止损、靠纪律；平均持仓 2.72 日。</p>
-          <p class="sys-note" style="margin-top:6px">数据来源：全历史 3436 笔赚钱效应股（2017-03-06 ~ 2026-11-16，与站点同口径）。六轮买点明细见 output/earn_hold_*.json、highopen_stat.json、shrink_next_stat.json、prevvol_buy_stat.json；口径记录见 README §85–§87。</p>
-        </div>
-      </div>
-    </details>
     <div class="ep-bar dbar">
       <div class="dbar-r">
         <span class="ep-lb">跳转日期</span>
@@ -2365,7 +2212,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=222';  // 构建戳：情绪分时为首页（强制浏览器拉取新版app.js，破? v=219旧缓存）
+    var v='?v=224';  // 构建戳：板位横向对齐+删3板块+情绪自愈（强制浏览器拉取新版app.js，破旧缓存）
     if(LOCAL){ load('app.js'+v); return; }
     /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
        改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
