@@ -2214,7 +2214,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=227';  // 构建戳：顶部刷新改整页全量重载（数据文件+所有模块全部重拉）
+    var v='?v=228';  // 构建戳：昨日赚钱效应股今表现改为全部≥2板非一字（与赚钱效应在哪同口径）
     if(LOCAL){ load('app.js'+v); return; }
     /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
        改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
