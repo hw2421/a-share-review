@@ -2100,6 +2100,26 @@
      - data.js 各源统一带 ?v=<DATA_VER>：Pages 取实时、CDN 按指纹失效缓存，版本一致。
    本地调试仍走相对路径。全程不判死、骨架屏常驻，REVIEW 一到 boot 立即渲染。 */
 (function(){
+  /* v227 全量刷新：顶部「⟳ 刷新」= 强制整页重载，所有数据文件(data/fear_data/next_day/version)
+     与所有模块(情绪/今日复盘/题材/连板梯队/次日)全部重新下载+重绘。
+     绑定放在本脚本早期、用 capture 阶段优先执行，页面卡在骨架屏、app.js 未绑定时也能救活。 */
+  window.__fullReload = function(){
+    var rb=document.getElementById('refresh-btn');
+    if(rb){ rb.disabled=true; rb.textContent='⟳ 全量刷新…'; }
+    try{ var on=document.querySelector('nav button.on'); if(on) sessionStorage.setItem('sd_tab',(on.dataset.t||'fear')); }catch(e){}
+    setTimeout(function(){
+      try{ var u=new URL(location.href); u.searchParams.set('v','full'+Date.now()); location.replace(u.toString()); }
+      catch(e){ location.reload(); }
+    },50);
+  };
+  (function bindFullReload(){
+    var rb=document.getElementById('refresh-btn');
+    if(!rb){ setTimeout(bindFullReload,50); return; }
+    rb.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      window.__fullReload();
+    }, true); // capture：先于 app.js 的 onclick 执行并阻止它，避免重复半量刷新
+  })();
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var CDNS = [
     'https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/',
@@ -2194,7 +2214,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=226';  // 构建戳：修复手机localStorage砍短全天分时+连板梯队还原单日（破旧缓存）
+    var v='?v=227';  // 构建戳：顶部刷新改整页全量重载（数据文件+所有模块全部重拉）
     if(LOCAL){ load('app.js'+v); return; }
     /* v219b：app.js 含大量顶层 let/const（非幂等），多源竞速会重复执行报 "K_PROXIES already declared"。
        改为「可 purge 单源(cdn.jsdelivr.net @main) + Pages 兜底」：cdn.jsdelivr.net 可 purge、
