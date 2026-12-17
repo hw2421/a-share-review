@@ -1176,7 +1176,7 @@ function openLadPop(nm, d, ev){
     (st? ' · 阶段 <b style="color:'+STAGE4_COL[st]+'">'+st+'</b>':'')+
     '<br>横条＝该板级个股数 · <b style="color:'+C.gold+'">HH:MM</b>＝首次封板时间 · 点个股名看日K'+
     (brk.length? ' · <b style="color:'+C.down+'">断板</b>行：昨日≥3板当日断板，跟踪3日（「当」＝当日涨跌幅，「累」＝断板以来累计）':'')+
-    ' <button class="lad-exp-btn" id="lad-exp-btn" title="导出该题材当日梯队图片（含个股名称+代码，文件名以题材命名）">⬇ 导出梯队</button>'+
+    ' <button class="lad-exp-btn" id="lad-exp-btn" title="复制该题材当日梯队个股名称（逗号分隔）">⬇ 导出</button>'+
     ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">题材实况</button>'+
     (((window.REVIEW.transmit||{})[d]||{})[nm] ?
       ' <button class="hd-open" id="lad-tr-btn" title="传导路径图：昨日梯队分层→今日传导效果，看钱到第几层断了">⚡ 传导</button>' : '')+'</div>';
@@ -1191,7 +1191,7 @@ function openLadPop(nm, d, ev){
   if(trb) trb.onclick=e2=>{ e2.stopPropagation(); openTransPop(nm, d, e2); };
   // v118：导出该题材当日梯队图片（闭包携带当前数据）
   const exb=document.getElementById('lad-exp-btn');
-  if(exb) exb.onclick=e2=>{ e2.stopPropagation(); ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st); };
+  if(exb) exb.onclick=e2=>{ e2.stopPropagation(); copyNames(copyLadderNames(stocks, brk), nm+' 当日梯队'); };
   // v148：题材实况——该题材当日涨停股分时图墙
   const bwb=document.getElementById('bw-open-btn');
   if(bwb) bwb.onclick=e2=>{ e2.stopPropagation(); openBoardLive(nm, d, stocks, e2); };
@@ -1201,6 +1201,51 @@ function openLadPop(nm, d, ev){
       if(el.dataset.c) showK(el.dataset.c, el.dataset.n, e2, el.dataset.d);
     };
   });
+}
+
+/* ===== v229：导出按钮改为「复制个股名称」——通用剪贴板工具 =====
+   两处「导出」按钮（题材梯队 / 赚钱效应）均复制对应个股名称，逗号分隔，
+   便于粘贴到微信/笔记/表格。优先异步 Clipboard API，失败降级 execCommand。 */
+function copyNames(names, label){
+  const arr=(names||[]).filter(Boolean);
+  if(!arr.length){ toast('无可复制的个股名称'); return; }
+  const text=arr.join('，');
+  const ok=()=>toast('已复制 '+arr.length+' 只'+label+'（'+text.slice(0,40)+(text.length>40?'…':'')+'）');
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok).catch(()=>fallbackCopy(text, ok));
+      return;
+    }
+  }catch(e){}
+  fallbackCopy(text, ok);
+}
+function fallbackCopy(text, ok){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='-9999px'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const r=document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(r) ok(); else toast('复制失败，请手动选择文字复制');
+  }catch(e){ toast('复制失败：'+e.message); }
+}
+/* 当日梯队个股名称：按板位从高到低，末尾追加断板跟踪行 */
+function copyLadderNames(stocks, brk){
+  const by={}; (stocks||[]).forEach(s=>{ const b=s.boards||1; (by[b]||(by[b]=[])).push(s.name||''); });
+  const out=[];
+  Object.keys(by).map(Number).sort((a,b)=>b-a).forEach(b=>(by[b]||[]).forEach(n=>{ if(n) out.push(n); }));
+  (brk||[]).forEach(x=>{ if(x.name) out.push(x.name); });
+  return out;
+}
+/* 当日赚钱效应个股名称：复用 ewPicks 口径（与页面展示完全一致） */
+function copyEarnNames(end){
+  end=end||((window.REVIEW||{}).today||'');
+  try{
+    const {picks}=ewPicks(end);
+    return (picks||[]).map(p=>p.name).filter(Boolean);
+  }catch(e){ return []; }
 }
 
 /* ===== v118：导出题材「当日梯队」图片（文件名以题材命名，含名称+代码） =====
@@ -1449,7 +1494,7 @@ async function openBoardLive(nm, d, stocks, ev){
   if(!inRange){
     pop.innerHTML = head+'<div class="bw-empty">题材实况的分时数据只覆盖<strong>最近约 30 个交易日</strong>（腾讯分时近5日 + 东财5分钟K线近30日，均随日期滚动，无需存储）。<br>'+
       '当前查看的 <b>'+fmtDate(d)+'</b> 超出该范围，无分时数据。<br>'+
-      '<span style="color:var(--dim2);font-size:11px">最近可看区间：'+fmtDate(dates[Math.max(0,dates.length-30)])+' ~ '+fmtDate(latest)+'。更早日期请用「⬇ 导出梯队」看梯队结构。</span></div>';
+      '<span style="color:var(--dim2);font-size:11px">最近可看区间：'+fmtDate(dates[Math.max(0,dates.length-30)])+' ~ '+fmtDate(latest)+'。更早日期可在题材梯队浮层点「⬇ 导出」复制个股名称。</span></div>';
     place();
     return;
   }
@@ -6694,10 +6739,10 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
     fitK();                       // v68：视口变化后日K浮层重新收口（含位置夹回）
   });
 
-  /* ---- v117：赚钱效应在哪「导出图片」按钮（事件委托，避免依赖模块渲染时机） ---- */
+  /* ---- v229：赚钱效应在哪「导出」按钮——复制个股名称（事件委托，避免依赖模块渲染时机） ---- */
   document.addEventListener('click', ev=>{
     const btn=ev.target && ev.target.closest && ev.target.closest('#ew-export');
-    if(btn){ ev.preventDefault(); ewExportPng(EW_CUR_END || (window.REVIEW||{}).today || ''); }
+    if(btn){ ev.preventDefault(); copyNames(copyEarnNames(EW_CUR_END || (window.REVIEW||{}).today || ''), '赚钱效应个股'); }
   });
   /* ---- 历史定位下拉已取消（v70） ---- */
   /* ---- 右下角返回顶端（点击平滑滚回，顶部标题栏/导航固定可见） ---- */
