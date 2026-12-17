@@ -2073,7 +2073,9 @@ function ladDistHtml(date){
 /* v224：连板梯队 = 板位横向对齐网格。行=板位（高→低，含"题材分布"行），
    列=前天/昨天/今天；同一板位三列共享一行，某天缺该板位则留空占位，便于横向对比。 */
 function renderLadder(date){
-  const R = window.REVIEW, LB = R.lb||{};
+  /* v226：还原为单日连板梯队（用户主要用手机看，三天并排太局促）。
+     用日期选择器选一天，单日完整渲染仍走 renderLadderSingle。 */
+  const R = window.REVIEW;
   const all = (R.dates||[]).slice().sort();
   fillLadDPick(date);
   if(!date || !all.includes(date)) date = LADDER_DATE && all.includes(LADDER_DATE) ? LADDER_DATE : all[all.length-1];
@@ -2083,51 +2085,8 @@ function renderLadder(date){
     if(list) list.innerHTML = '<div style="color:'+C.dim+'">暂无连板数据</div>';
     return;
   }
-  const i = all.indexOf(date);
-  const days = [all[i-2], all[i-1], date].filter(Boolean);   // 前天/昨天/今天（不足则少列）
-  const labels = ['前天','昨天','今天'];
-  const tones  = ['dim','blue','gold'];
-  // 各天「板位 -> 个股数组」映射
-  const byDate = days.map(d=>{ const by={}; (LB[d]||[]).forEach(r=>{ (by[+r[1]]=by[+r[1]]||[]).push(r); }); return by; });
-  // 所有板位并集，从高到低
-  const allLv=[];
-  byDate.forEach(by=>Object.keys(by).forEach(k=>{ const n=+k; if(allLv.indexOf(n)<0) allLv.push(n); }));
-  allLv.sort((a,b)=>b-a);
-  let html = '<div class="ladgrid"><div class="ladgrid-hd"><div class="ladgrid-hdc" style="justify-content:flex-start;background:transparent;border:none;color:var(--dim);font-size:10px">板位</div>';
-  days.forEach((d,k)=>{
-    const st=(R.stages||[]).find(x=>x.date===d)||{};
-    html += '<div class="ladgrid-hdc'+(k===days.length-1?' today':'')+'"><span class="lad3-lab" style="color:var(--'+(tones[k]||'text')+')">'+labels[k]+'</span>'+fmtDate(d)+
-      '<span class="hdstat">涨停 '+(st.ztCount||0)+' · 连板 '+(LB[d]||[]).length+' · 空间 '+(st.spaceTop||0)+'板</span>'+stageChipHtml(st.stage)+'</div>';
-  });
-  html += '</div>';
-  if(!allLv.length) html += '<div style="color:'+C.dim2+';font-size:12px;padding:8px 0">当日无 2 板及以上连板股</div>';
-  allLv.forEach(lv=>{
-    const lvCnt=byDate.reduce((s,by)=>s+(by[lv]?by[lv].length:0),0);
-    html += '<div class="ladgrid-row"><div class="ladgrid-lv">'+lv+'板<small>'+lvCnt+'只</small></div>';
-    days.forEach((d,k)=>{
-      const arr=byDate[k][lv];
-      html += '<div class="ladgrid-cell'+(k===days.length-1?' today':'')+'">'+
-        (arr&&arr.length ? ladLevelHtml(d,lv,arr) : '<div class="ladgrid-empty">—</div>')+'</div>';
-    });
-    html += '</div>';
-  });
-  // 题材分布行（每列各自渲染）
-  html += '<div class="ladgrid-row ladgrid-dist"><div class="ladgrid-lv">题材<br>分布</div>';
-  days.forEach((d,k)=>{
-    html += '<div class="ladgrid-cell'+(k===days.length-1?' today':'')+'">'+ladDistHtml(d)+'</div>';
-  });
-  html += '</div></div>';
-  list.innerHTML = html;
+  renderLadderSingle(date, list);
   list.scrollTop = 0;
-  // 事件绑定（与 renderLadderSingle 一致）
-  list.querySelectorAll('.lbstk').forEach(el=>{
-    el.onclick = ev=>{
-      if(el.dataset.th){ ev.stopPropagation(); openLadPop(el.dataset.th, el.dataset.d, ev); return; }
-      const tg = ev.target.closest ? ev.target.closest('.th') : null;
-      if(tg && tg.dataset.th){ ev.stopPropagation(); openLadPop(tg.dataset.th, tg.dataset.d, ev); return; }
-      if(el.dataset.c) showK(el.dataset.c, el.dataset.n, ev, el.dataset.d);
-    };
-  });
 }
 
 /* ================= 交易复盘：单一战法「山顶洞人」回测（v42） =================
