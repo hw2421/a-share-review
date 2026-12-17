@@ -1255,7 +1255,7 @@ function copyLadderNames(stocks, brk){
   return out;
 }
 /* 当日赚钱效应个股：复用 ewPicks 口径（与页面展示完全一致），
-   按题材分组输出「题材名、个股A、个股B」，每行一个题材（同花顺题材指数+成分股格式）。 */
+   按题材分组输出「题材名、个股A、个股B」各行；调用处以顿号 join 横向接续成一行。 */
 function copyEarnNames(end){
   end=end||((window.REVIEW||{}).today||'');
   try{
@@ -6798,7 +6798,8 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
     if(btn){ ev.preventDefault();
       const lines=copyEarnNames(EW_CUR_END || (window.REVIEW||{}).today || '');
       if(!lines.length){ toast('当日无赚钱效应个股可导出'); return; }
-      copyNames(lines, '题材梯队', '\n', '个题材');
+      // v232：题材横向依次接续成一行——题材A、股…、题材B、股…（顿号相连，不再每行一个题材）
+      copyNames(lines, '赚钱效应', '、', '个题材');
     }
   });
   /* ---- 历史定位下拉已取消（v70） ---- */
