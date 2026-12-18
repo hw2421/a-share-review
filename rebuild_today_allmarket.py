@@ -54,12 +54,13 @@ ZPOOL_PREV = prev_pool()   # 红虚线用：昨涨停股
 if ZPOOL_PREV and not F['ztpool'].get(PREV):
     F['ztpool'][PREV] = sorted(ZPOOL_PREV)
 
-# 幂等：目标日已有完整分时（48 槽中 ≥40 非零）则跳过，避免凌晨重复抓同一日
+# 幂等：仅当目标日已有「盘后完整数据」(无 valid 字段 = 满槽权威)且槽位充足时才跳过。
+# v239：盘中增量日带 valid 字段(残缺)，盘后必须重建覆盖为完整权威数据，绝不跳过。
 _ex = MF['days'].get(TODAY)
-if _ex:
+if _ex and not _ex.get('valid'):
     _dn5 = (_ex.get('dn') or {}).get('5') or []
     if sum(1 for x in _dn5 if isinstance(x, (int, float)) and x > 0) >= 40:
-        print('目标日 %s 分时已完整存在，跳过（幂等）' % TODAY, flush=True); raise SystemExit(0)
+        print('目标日 %s 盘后完整数据已存在，跳过（幂等）' % TODAY, flush=True); raise SystemExit(0)
 
 # 盘中保护：目标日就是北京时间当天、且还没到收盘(15:10) → 抓到的是残缺分时，跳过
 if TODAY == BJ_TODAY and (_bj.hour < 15 or (_bj.hour == 15 and _bj.minute < 10)):

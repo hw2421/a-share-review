@@ -1,0 +1,55 @@
+# 盘中每5分钟增量抓取情绪温度（全市场沪深主板非ST股跌幅家数 + 昨涨停股均涨）
+# - 北京 9:35–15:00（UTC 1:35–7:00，周一到周五），脚本内二次校验交易时段，非时段退出码0
+# - 复用 rebuild_today_allmarket.py 口径：新浪5分钟K线，全市场约3043只，18并发
+# - 增量写入：只覆盖本次抓到的时点，valid 单调推进；盘后完整数据(无valid)不回退
+# - 与盘后 daily-fear-update 通过 concurrency 组隔离，避免同时写 fear_data.js
+name: intraday-fear-update
+
+on:
+  schedule:
+    - cron: '35,40,45,50,55 1 * * 1-5'   # 北京 09:35-09:55
+    - cron: '*/5 2-4 * * 1-5'             # 北京 10:00-12:55
+    - cron: '*/5 5 * * 1-5'               # 北京 13:00-13:55
+    - cron: '*/5 6 * * 1-5'               # 北京 14:00-14:55
+    - cron: '0 7 * * 1-5'                 # 北京 15:00 收盘最后一抓
+  workflow_dispatch: {}
+
+concurrency:
+  group: fear-data
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install requests
+
+      - name: 盘中增量抓取情绪温度
+        run: |
+          git config user.name  "fear-bot"
+          git config user.email "bot@users.noreply.github.com"
+          python build_intraday.py
+          rc=$?
+          echo "盘中抓取 rc=$rc"
+          if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          git add fear_data.js market_fear_data.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "  本次无数据变更，跳过提交"
+          else
+            git commit -m "auto: 盘中情绪温度增量 $(TZ=Asia/Shanghai date +%F' '%H:%M)"
+            git push
+            echo "  已保存盘中数据"
+            # 清掉 jsDelivr @main 对 fear_data.js 的旧缓存（其忽略 ?ts=，不 purge 会滞后半天）
+            curl -s -o /dev/null "https://purge.jsdelivr.net/gh/hw2421/a-share-review@main/fear_data.js" || true
+          fi

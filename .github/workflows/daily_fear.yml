@@ -15,7 +15,7 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  group: daily-fear
+  group: fear-data
   cancel-in-progress: false
 
 permissions:
