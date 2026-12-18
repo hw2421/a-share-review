@@ -14396,6 +14396,14 @@
     "amount": 22.0,
     "stocks": [
      {
+      "code": "002660",
+      "name": "茂硕电源",
+      "boards": 2,
+      "reason": "机器人电源",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
       "code": "000573",
       "name": "粤宏远A",
       "boards": 2,
@@ -14404,19 +14412,19 @@
       "hunan": true
      },
      {
-      "code": "002031",
-      "name": "巨轮智能",
-      "boards": 1,
-      "reason": "人形机器人减速器",
-      "time": "9:46",
-      "hunan": true
-     },
-     {
       "code": "603109",
       "name": "神驰机电",
       "boards": 1,
       "reason": "机器人",
       "time": "14:19",
+      "hunan": true
+     },
+     {
+      "code": "002031",
+      "name": "巨轮智能",
+      "boards": 1,
+      "reason": "人形机器人减速器",
+      "time": "9:46",
       "hunan": true
      }
     ],
