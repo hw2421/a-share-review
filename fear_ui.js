@@ -295,7 +295,14 @@ function drawChart(days){
   days.forEach(function(d,k){var arr=MF.days[d].dn[curTh],nn=vlen(d);
     g+='<path d="'+polyPath(arr,nn,function(i){return x(k,i);},yL)+'" fill="none" stroke="'+LINE_DN+'" stroke-width="2.6" stroke-linejoin="round"/>';
     if(showZt){var z=ZT.days[d];if(z){var zn=Math.min(nn,z.avg.length);
-      g+='<path d="'+polyPath(z.avg,zn,function(i){return x(k,i);},yR)+'" fill="none" stroke="'+LINE_ZT+'" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>';}}});
+      g+='<path d="'+polyPath(z.avg,zn,function(i){return x(k,i);},yR)+'" fill="none" stroke="'+LINE_ZT+'" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>';}}
+    /* v239：盘中实时新建日存在未抓取的空时点(null)时，把每个真实抓到的点画成实心圆点。
+       否则收盘后只抓到 15:00 一个点时，单点 path 画不出任何东西 → 用户看到"今日"一片空白。 */
+    var sparse=false,i2;for(i2=0;i2<nn;i2++)if(arr[i2]==null){sparse=true;break;}
+    if(sparse){
+      for(i2=0;i2<nn;i2++)if(arr[i2]!=null)g+='<circle cx="'+x(k,i2).toFixed(1)+'" cy="'+yL(arr[i2]).toFixed(1)+'" r="3.4" fill="'+LINE_DN+'"/>';
+      var zc=ZT.days[d];if(zc&&showZt)for(i2=0;i2<Math.min(nn,zc.avg.length);i2++)if(zc.avg[i2]!=null)g+='<circle cx="'+x(k,i2).toFixed(1)+'" cy="'+yR(zc.avg[i2]).toFixed(1)+'" r="2.6" fill="'+LINE_ZT+'"/>';
+    }});
   var step=dayW/(NS-1);
   days.forEach(function(d,k){var nn=vlen(d),i;for(i=0;i<nn;i++){
     var dn=MF.days[d].dn[curTh][i],z=ZT.days[d];
@@ -468,7 +475,11 @@ function refreshFear(){
     render(); // 原地重绘，不影响其它模块
     var tm=new Date().toLocaleTimeString('zh-CN',{hour12:false});
     var lsN=Object.keys((lsGet(today)||{}).slots||{}).length;
-    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 沪深主板'+n+'只 · 今日已存 '+lsN+' 个时点（刷新不丢）';
+    /* v239：非盘中(收盘后/午休)只能抓到"当前这一个时点"的快照，无法回溯开盘以来的
+       走势；全天分时由盘后 CI 用K线回填。明确告知用户，避免误以为"抓不到/空白"。 */
+    var liveN=0,r5=MF.days[today].dn['5'];for(var q=0;q<r5.length;q++)if(r5[q]!=null)liveN++;
+    var hint=(slotOfNow()<0&&liveN<NS)?' · 非盘中只能抓到当前 1 个时点，全天分时待盘后回填':'';
+    if($('liveTag'))$('liveTag').textContent='● 实时 '+tm+' · 沪深主板'+n+'只 · 今日已存 '+lsN+' 个时点（刷新不丢）'+hint;
     if(rf){rf.disabled=false;rf.textContent=old;}
   }
   function one(grp){

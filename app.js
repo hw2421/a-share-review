@@ -1244,6 +1244,9 @@ function ladFearChartHtml(d){
     for(let i=0;i<n2;i++){const vv=day.dn[i];if(vv==null){pen=false;continue;}
       p+=(pen?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(vv).toFixed(1)+' ';pen=true;}
     g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
+    // 盘中实时日有空时点时，真实点画成圆点，避免单点画不出线而显示空白
+    if(day.dn.some(v=>v==null)){for(let i=0;i<n2;i++){if(day.dn[i]==null)continue;
+      g+='<circle cx="'+xIn(k,i).toFixed(1)+'" cy="'+yDn(day.dn[i]).toFixed(1)+'" r="2.4" fill="#2ebd85"/>';}}
     // 昨涨停股均涨红线
     if(day.avg&&day.avg.length){let q='',zn=day.avg.length,zpen=false;
       for(let i=0;i<zn;i++){const vv=day.avg[i];if(vv==null){zpen=false;continue;}

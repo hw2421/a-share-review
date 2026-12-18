@@ -49,6 +49,10 @@ def prev_pool():
         return set(str(x.get('code', '')) for x in PC[PREV] if str(x.get('code', '')) in CODESET)
     return set(F['ztpool'].get(PREV, []))
 ZPOOL_PREV = prev_pool()   # 红虚线用：昨涨停股
+# v239：把昨日涨停池写回 ztpool[PREV]，保证浏览器端新建今日时也能算出红虚线。
+# 此前 ztpool 只由别的脚本维护、常滞后一天，导致页面「昨涨停均涨」显示 —。
+if ZPOOL_PREV and not F['ztpool'].get(PREV):
+    F['ztpool'][PREV] = sorted(ZPOOL_PREV)
 
 # 幂等：目标日已有完整分时（48 槽中 ≥40 非零）则跳过，避免凌晨重复抓同一日
 _ex = MF['days'].get(TODAY)
