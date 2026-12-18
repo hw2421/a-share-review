@@ -417,13 +417,16 @@ function renderMarket(){
       (e.ladder? ' <span class="ld-lad" style="color:'+col+'">'+e.ladder+'</span>':'')+
       (st? ' '+stage4Chip(st) : '');
   };
-  let th = '<table class="mtable">'+
-    '<colgroup><col class="c1"><col class="c2"><col class="c3">'+
-    '<col class="c4"><col class="c5"><col class="c6"></colgroup>'+
-    '<thead><tr><th class="fcol">日期</th><th>空间压制</th><th>空间龙头（连板）</th>'+
-    '<th title="当日T各板位个股数">当日板数</th>'+
-    '<th title="昨日各板位个股今日继续涨停的比例（>50%红，≤50%绿）">昨板晋级率</th>'+
-    '<th title="昨日各板位个股今日收盘涨幅均值（正红负绿）">昨板均溢价</th>'+
+  /* v242：手机端列宽/表头样式直接内联生成，不再依赖 index.html 内联 CSS（手机骨架常被缓存旧版）。
+     6列宽度：日期16/压制12/龙头26/板数16/晋级15/溢价15。 */
+  const CW = MKT_MOBILE ? ['16%','12%','26%','16%','15%','15%'] : ['11%','11%','22%','19%','19%','18%'];
+  const thFs = MKT_MOBILE ? 'font-size:9px;line-height:1.3;white-space:normal' : '';
+  let th = '<table class="mtable" style="table-layout:fixed;width:100%'+(MKT_MOBILE?';font-size:9px':'')+'">'+
+    '<colgroup>'+CW.map((w,i)=>'<col class="c'+(i+1)+'" style="width:'+w+'">').join('')+'</colgroup>'+
+    '<thead><tr><th class="fcol" style="'+thFs+'">日期</th><th style="'+thFs+'">空间压制</th><th style="'+thFs+'">空间龙头（连板）</th>'+
+    '<th style="'+thFs+'" title="当日T各板位个股数">当日板数</th>'+
+    '<th style="'+thFs+'" title="昨日各板位个股今日继续涨停的比例（>50%红，≤50%绿）">昨板晋级率</th>'+
+    '<th style="'+thFs+'" title="昨日各板位个股今日收盘涨幅均值（正红负绿）">昨板均溢价</th>'+
     '</tr></thead><tbody>';
   // 个股一色：同一只股全表固定一种颜色（名字哈希取色）
   const STK_COL = ['#1565c0','#c62828','#2e7d32','#6a1b9a','#e65100','#00838f',
@@ -492,6 +495,16 @@ function renderMarket(){
   }
   th += '</tbody></table>';
   document.getElementById('mkt-table').innerHTML = th;
+  /* v242：手机端换行样式用 JS 内联写入单元格，绕开被缓存的 index.html 内联 CSS
+     （旧 CSS 里 .num/.stk-cell 是 white-space:nowrap，会把长内容撑出格子）。 */
+  if(MKT_MOBILE){
+    document.querySelectorAll('#mkt-table td.num,#mkt-table td.stk-cell').forEach(function(td){
+      td.style.whiteSpace='normal'; td.style.overflowWrap='anywhere'; td.style.wordBreak='break-word';
+    });
+    document.querySelectorAll('#mkt-table td.stat-cell').forEach(function(td){
+      td.style.whiteSpace='normal'; td.style.lineHeight='1.5';
+    });
+  }
   // v237：把表头 sticky 的 top 同步为「sticky 主图容器(含龙头条)底部」——滚动时表头紧贴龙头条下方固定，
   // 解决「拖到下面看不到表格标题」。主图高度随屏宽变化，须在布局稳定后重算（首帧 chart 高度才确定）。
   requestAnimationFrame(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); });
@@ -677,14 +690,23 @@ function RelayStats(){
   window.__relayStatCache = out;
   return out;
 }
-/* 晋级率/溢价 HTML 片段：三档，每档数字可点击。kind='promo'|'avg'
-   v241：每档包一层 .stat-row —— PC 端同行(保留 · 分隔)，手机端每档独占一行，避免窄屏挤压出格 */
+/* v242：手机端分行改为「app.js 内联样式」驱动，不再依赖 index.html 内联 CSS
+   （手机上 index.html 骨架常被缓存旧版，导致 .stat-row{display:block} 没生效、三档仍挤一行带 ·）。
+   手机直接输出 <div> 块级 + 内联 display:block，PC 仍用 span 同行 + · 分隔。 */
+var MKT_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=760;
+function statRowWrap(html){
+  return MKT_MOBILE
+    ? '<div style="display:block;white-space:nowrap;line-height:1.65">'+html+'</div>'
+    : '<span class="stat-row">'+html+'</span>';
+}
+function statJoin(parts){ return parts.join(MKT_MOBILE?'':'<span class="stat-sep">·</span>'); }
+/* 晋级率/溢价 HTML 片段：三档，每档数字可点击。kind='promo'|'avg' */
 function relayStatHtml(T, kind){
   const st = (RelayStats()[T]||{}).prev;
   if(!st) return '<span style="color:'+C.dim2+'">—</span>';
   const parts = [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>{
     const s = st[g];
-    if(!s || !s.n) return '<span class="stat-row"><span class="stat-lg">'+lb+' —</span></span>';
+    if(!s || !s.n) return statRowWrap('<span class="stat-lg">'+lb+' —</span>');
     let txt, cls;
     if(kind==='promo'){
       const p = s.promoPct;
@@ -695,19 +717,19 @@ function relayStatHtml(T, kind){
       txt = (a==null?'—':(a>=0?'+':'')+a.toFixed(1)+'%');
       cls = a==null?'':(a>0?'c-up':(a<0?'c-down':''));
     }
-    return '<span class="stat-row"><span class="stat-lg">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
-           '" data-g="'+g+'" data-k="'+kind+'" title="点击看个股明细">'+txt+'</span></span>';
+    return statRowWrap('<span class="stat-lg">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
+           '" data-g="'+g+'" data-k="'+kind+'" title="点击看个股明细">'+txt+'</span>');
   });
-  return parts.join('<span class="stat-sep">·</span>');
+  return statJoin(parts);
 }
-/* 当日板数 HTML：三档，每档数字可点击（v241：每档 .stat-row，手机端换行） */
+/* 当日板数 HTML：三档，每档数字可点击 */
 function relayCurCntHtml(T){
   const st = RelayStats()[T];
   if(!st) return '<span style="color:'+C.dim2+'">—</span>';
-  return [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>
-    '<span class="stat-row"><span class="stat-lg">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
-    '" data-k="cur" title="点击看个股明细">'+st.cur[g]+'</span></span>'
-  ).join('<span class="stat-sep">·</span>');
+  return statJoin([['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>
+    statRowWrap('<span class="stat-lg">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
+    '" data-k="cur" title="点击看个股明细">'+st.cur[g]+'</span>')
+  ));
 }
 /* 压制股涨幅 HTML：kind='break' 断板日 / 'day' 本行日期；多只压制股用分号连接，红涨绿跌 */
 function relaySupChgHtml(d, kind){
