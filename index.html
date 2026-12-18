@@ -1241,11 +1241,19 @@
     #page-market .mkt-sticky,#page-market .mkt-info{padding-left:10px;padding-right:10px}
     #chart-market{min-height:200px;height:min(32vh,300px)}
     .mtable{font-size:9px}
-    .mtable col.c1{width:19%}
-    .mtable col.c2{width:15%}
+    /* v241：补齐 6 列宽度（v236 精简为6列时手机端漏改，只定义到 c4 导致后两列被挤压出格） */
+    .mtable col.c1{width:16%}
+    .mtable col.c2{width:12%}
     .mtable col.c3{width:26%}
-    .mtable col.c4{width:40%}
-    .mtable td{padding:1px 2px}
+    .mtable col.c4{width:16%}
+    .mtable col.c5{width:15%}
+    .mtable col.c6{width:15%}
+    .mtable td{padding:2px 2px}
+    /* 日期/压制/龙头列允许换行，不再强制 nowrap 撑出格子（出格就换行，保持整齐） */
+    .mtable td.num,.mtable td.stk-cell{white-space:normal;overflow-wrap:anywhere}
+    /* 当日板数/晋级率/溢价：三档各占一行，隐藏 · 分隔符；每档自身不折行保持「2板 128」完整 */
+    .mtable .stat-row{display:block;white-space:nowrap;line-height:1.6}
+    .mtable .stat-sep{display:none}
     .tdate{flex-basis:46px}
     .lblevel{grid-template-columns:34px minmax(0,1fr)}
     .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
@@ -2171,7 +2179,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='a869f07dfcf7';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='38a39fcce3ef';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2293,14 +2301,14 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=240';  // 构建戳：三层兜底加固（CI高频兜底+盘后purge+日期优先拦截；盘中时段容延迟）
+    var v='?v=241';  // 构建戳：接力情绪明细表手机端排版（统计三档分行+补齐6列宽度+龙头列可换行）
     if(LOCAL){ load('app.js'+v); return; }
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
        - 主源：cdn.jsdelivr.net @87423d8aab3a（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='a869f07dfcf7';
+    var AHASH='38a39fcce3ef';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
