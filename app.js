@@ -403,8 +403,15 @@ function renderMarket(){
       (st? ' '+stage4Chip(st) : '');
   };
   let th = '<table class="mtable">'+
-    '<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup>'+
-    '<thead><tr><th>日期</th><th>空间压制</th><th>空间龙头（连板）</th><th>题材·梯队·阶段</th></tr></thead><tbody>';
+    '<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4">'+
+    '<col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"></colgroup>'+
+    '<thead><tr><th>日期</th><th>空间压制</th><th>空间龙头（连板）</th><th>题材·梯队·阶段</th>'+
+    '<th title="当日T各板位个股数">当日板数</th>'+
+    '<th title="昨日各板位个股今日继续涨停的比例（>50%红，≤50%绿）">昨板晋级率</th>'+
+    '<th title="昨日各板位个股今日收盘涨幅均值（正红负绿）">昨板均溢价</th>'+
+    '<th title="形成压制的断板龙头在断板日的收盘涨跌幅">断板日涨幅</th>'+
+    '<th title="压制股在本行日期的收盘涨跌幅">压制当日涨幅</th>'+
+    '</tr></thead><tbody>';
   // 个股一色：同一只股全表固定一种颜色（名字哈希取色）
   const STK_COL = ['#1565c0','#c62828','#2e7d32','#6a1b9a','#e65100','#00838f',
     '#ad1457','#33691e','#d84315','#4527a0','#8d6e00','#00695c','#283593',
@@ -443,6 +450,12 @@ function renderMarket(){
           'rowspan="'+n+'">'+fmtDate(d.date)+stgHtml+'</td>'+
           '<td class="num sup-cell" data-di="'+i+'" rowspan="'+n+'"'+
           (d.suppress!=null? ' title="点击查看形成空间压制的断板空间龙头"':'')+'>'+supHtml+'</td>';
+        // v235：新增统计列（当日板数/昨板晋级率/昨板均溢价/断板日涨幅/压制当日涨幅），按行日期 d.date 算
+        th += '<td class="stat-cell" rowspan="'+n+'">'+relayCurCntHtml(d.date)+'</td>'+
+          '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'promo')+'</td>'+
+          '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'avg')+'</td>'+
+          '<td class="stat-cell" rowspan="'+n+'">'+relaySupChgHtml(d,'break')+'</td>'+
+          '<td class="stat-cell" rowspan="'+n+'">'+relaySupChgHtml(d,'day')+'</td>';
       }
       if(!s){
         th += '<td colspan="2" style="color:'+C.dim2+'">无空间龙头（当日最高换手板均为一字连板或无连板）</td></tr>';
@@ -498,6 +511,10 @@ function renderMarket(){
       ev.stopPropagation();
       if(td.dataset.th) openLadPop(td.dataset.th, td.dataset.dt, ev);
     };
+  });
+  // v235：统计数字点击 → 弹出对应个股明细（含题材归属）
+  document.querySelectorAll('#mkt-table .stat-v').forEach(el=>{
+    el.onclick = (ev)=>{ ev.stopPropagation(); showRelayStatPop(el.dataset.t, el.dataset.g, el.dataset.k, ev); };
   });
   // 点击主图任意位置 → 明细表跳转到对应日期（对应悬停内容那日），高亮 1.6 秒
   mktChart.getZr().on('click', e=>{
@@ -595,6 +612,161 @@ function supChg(bars, date){
   for(let k=0;k<bars.length;k++){ if(bars[k][0] <= date) i = k; else break; }
   if(i < 1 || !bars[i-1][2]) return null;
   return {pct:(bars[i][2]/bars[i-1][2]-1)*100, date:bars[i][0]};
+}
+
+/* ===== v235：接力情绪明细表新增统计列 =====
+   板位分组：2板 / 3板 / 4板及以上（4p）。
+   - 当日板数：T 日 lb[T] 中该档位的个股数。
+   - 昨日各板晋级率/平均溢价：T-1 日该档个股，在 T 日的晋级率（今日继续涨停＝今日 code 在 lb[T] 连板池内）
+     与平均溢价（今日相对昨收的收盘涨幅均值，取 window.NEXTDAY[code][prev][1]）。
+   晋级口径＝今日继续涨停（含平/降级只要今日仍涨停即算晋级）；溢价＝同类股今日收盘涨跌幅均值。
+   返回 {cur:{2,3,4p}, prev:{g:{n,promo,promoPct,avg,names:[...]}}}。 */
+function RelayStats(){
+  if(window.__relayStatCache) return window.__relayStatCache;
+  const R = window.REVIEW||{}, dates=(R.dates||[]).slice().sort();
+  const lb = R.lb||{}, ND = window.NEXTDAY||{};
+  const idxOf = {}; dates.forEach((d,i)=>idxOf[d]=i);
+  // 每日连板池：code -> {name, boards, theme}
+  const poolCache = {};
+  const pool = d => {
+    if(poolCache[d]) return poolCache[d];
+    const m = {};
+    (lb[d]||[]).forEach(r=>{ if(r && r.length>=4) m[String(r[3])]={name:r[0],boards:+r[1]||0,theme:r[2]||''}; });
+    return (poolCache[d]=m);
+  };
+  const grp = b => { b=+b; return b===2?'2':(b===3?'3':(b>=4?'4p':null)); };
+  const out = {};
+  dates.forEach((T,i)=>{
+    if(i===0) return;
+    const prev = dates[i-1];
+    const curPool = pool(T), prevPool = pool(prev);
+    // 当日板数
+    const cur = {'2':0,'3':0,'4p':0};
+    Object.values(curPool).forEach(o=>{ const g=grp(o.boards); if(g) cur[g]++; });
+    // 昨日各档
+    const prevG = {'2':[],'3':[],'4p':[]};
+    Object.keys(prevPool).forEach(c=>{ const g=grp(prevPool[c].boards); if(g) prevG[g].push(c); });
+    const prevStat = {};
+    ['2','3','4p'].forEach(g=>{
+      const codes = prevG[g], n = codes.length;
+      let promo = 0, sum = 0, cnt = 0;
+      const names = [];
+      codes.forEach(c=>{
+        const isPromo = !!curPool[c];             // 今日仍在连板池＝继续涨停
+        if(isPromo) promo++;
+        const nv = (ND[c]||{})[prev];             // [开盘, 收盘, 延续]
+        const chg = nv && nv.length>=2 && nv[1]!=null ? +nv[1] : null;
+        if(chg!=null && !isNaN(chg)){ sum+=chg; cnt++; }
+        names.push({code:c, name:prevPool[c].name, boards:prevPool[c].boards,
+                    theme:prevPool[c].theme, promo:isPromo, chg:chg});
+      });
+      prevStat[g] = {n, promo, promoPct: n? (promo/n*100):null,
+                     avg: cnt? (sum/cnt):null, names};
+    });
+    out[T] = {cur, prev:prevStat, prevDate:prev};
+  });
+  window.__relayStatCache = out;
+  return out;
+}
+/* 晋级率/溢价 HTML 片段：三档同行，每档数字可点击。kind='promo'|'avg' */
+function relayStatHtml(T, kind){
+  const st = (RelayStats()[T]||{}).prev;
+  if(!st) return '<span style="color:'+C.dim2+'">—</span>';
+  const parts = [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>{
+    const s = st[g];
+    if(!s || !s.n) return '<span class="stat-lg">'+lb+' —</span>';
+    let txt, cls;
+    if(kind==='promo'){
+      const p = s.promoPct;
+      txt = (p==null?'—':p.toFixed(0)+'%');
+      cls = p==null?'':(p>50?'c-up':'c-down');
+    } else {
+      const a = s.avg;
+      txt = (a==null?'—':(a>=0?'+':'')+a.toFixed(1)+'%');
+      cls = a==null?'':(a>0?'c-up':(a<0?'c-down':''));
+    }
+    return '<span class="stat-lg">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
+           '" data-g="'+g+'" data-k="'+kind+'" title="点击看个股明细">'+txt+'</span>';
+  });
+  return parts.join('<span class="stat-sep">·</span>');
+}
+/* 当日板数 HTML：三档同行，每档数字可点击 */
+function relayCurCntHtml(T){
+  const st = RelayStats()[T];
+  if(!st) return '<span style="color:'+C.dim2+'">—</span>';
+  return [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>
+    '<span class="stat-lg">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
+    '" data-k="cur" title="点击看个股明细">'+st.cur[g]+'</span>'
+  ).join('<span class="stat-sep">·</span>');
+}
+/* 压制股涨幅 HTML：kind='break' 断板日 / 'day' 本行日期；多只压制股用分号连接，红涨绿跌 */
+function relaySupChgHtml(d, kind){
+  const SK = (window.REVIEW||{}).supKlines||{}, stocks = d.suppressStocks||[];
+  if(!stocks.length) return '<span style="color:'+C.dim2+'">—</span>';
+  const parts = [];
+  stocks.forEach(s=>{
+    const bars = SK[s.code+'_'+s.breakDate]||[];
+    const c = supChg(bars, kind==='break'? s.breakDate : d.date);
+    if(!c) return;
+    const cls = c.pct>=0?'c-up':'c-down';
+    parts.push('<span class="'+cls+'" title="'+escHtml(s.name)+'">'+
+      escHtml(s.name)+' '+(c.pct>=0?'+':'')+c.pct.toFixed(1)+'%</span>');
+  });
+  return parts.length? parts.join('；') : '<span style="color:'+C.dim2+'">—</span>';
+}
+/* v235：统计数字点击 → 个股明细浮层（含题材归属）。k='cur' 当日板数；'promo'/'avg' 昨日各板今日表现 */
+function showRelayStatPop(T, g, k, ev){
+  const pop = document.getElementById('stat-pop');
+  if(!pop) return;
+  const gl = {'2':'2板','3':'3板','4p':'4板及以上'}[g]||g;
+  const st = RelayStats()[T];
+  const R = window.REVIEW||{};
+  const lbT = R.lb||{};
+  const prev = st ? st.prevDate : '';
+  let title='', sub='', rows=[];
+  if(k==='cur'){
+    title = fmtDate(T)+' 当日'+gl+'个股明细';
+    sub = '板位与题材取自当日连板梯队（lb），点个股看日K';
+    const list = (lbT[T]||[]).filter(r=>{ const b=+r[1]; return g==='4p'? b>=4 : b===+g; });
+    list.sort((a,b)=> (+b[1])-(+a[1]) || String(a[4]||'').localeCompare(String(b[4]||'')));
+    rows = list.map(r=>{
+      const [nm, bd, th, code, tm] = r;
+      return '<tr><td class="nm" data-c="'+code+'" data-d="'+T+'">'+escHtml(nm)+'</td>'+
+        '<td>'+bd+'板</td><td>'+(th?'<span style="color:'+C.blue+'">'+escHtml(th)+'</span>':'—')+'</td>'+
+        '<td>'+escHtml(tm||'—')+'</td></tr>';
+    });
+  } else {
+    const s = st && st.prev ? st.prev[g] : null;
+    title = fmtDate(prev)+' '+gl+'个股在 '+fmtDate(T)+' 的表现';
+    sub = k==='promo' ? '晋级＝今日继续涨停（红）/ 未晋级（绿）；点个股看日K'
+                      : '溢价＝该股 '+fmtDate(T)+' 相对前一日收盘涨跌幅（正红负绿）；点个股看日K';
+    rows = (s&&s.names||[]).map(o=>{
+      const cls = o.chg==null?'':(o.chg>0?'c-up':(o.chg<0?'c-down':''));
+      const chg = o.chg==null?'—':'<span class="'+cls+'">'+(o.chg>=0?'+':'')+o.chg.toFixed(2)+'%</span>';
+      const promo = o.promo? '<span class="c-up">晋级</span>':'<span class="c-down">未晋级</span>';
+      const th = o.theme? '<span style="color:'+C.blue+'">'+escHtml(o.theme)+'</span>':'—';
+      return '<tr><td class="nm" data-c="'+o.code+'" data-d="'+T+'">'+escHtml(o.name)+'</td>'+
+        '<td>'+o.boards+'板</td><td>'+th+'</td><td>'+promo+'</td><td>'+chg+'</td></tr>';
+    });
+  }
+  pop.innerHTML = '<span class="popx">✕</span><h4>'+title+'</h4><div class="sp-sub">'+sub+'</div>'+
+    (rows.length? '<table><thead><tr><th>个股</th><th>昨板</th><th>题材归属</th>'+
+      (k==='cur'?'<th>涨停时间</th>':'<th>今日晋级</th><th>今日溢价</th>')+'</tr></thead><tbody>'+
+      rows.join('')+'</tbody></table>'
+      : '<div class="sp-foot">无对应个股</div>')+
+    '<div class="sp-foot">共 '+rows.length+' 只 · 点 ✕ 关闭</div>';
+  pop.querySelector('.popx').onclick = ()=>{ pop.style.display='none'; };
+  pop.querySelectorAll('td.nm').forEach(td=>{
+    td.onclick = (ex)=>{ ex.stopPropagation(); showK(td.dataset.c, td.textContent, ex, td.dataset.d); };
+  });
+  pop.style.display = 'block';
+  const [W,H] = landWH();
+  let px=W/2, py=100;
+  if(ev && ev.currentTarget){
+    const r = ev.currentTarget.getBoundingClientRect(); px=r.left; py=r.bottom;
+  }
+  pop.style.left = Math.max(8, Math.min(px, W-Math.min(pop.offsetWidth, W-16)-8))+'px';
+  pop.style.top  = Math.max(8, Math.min(py+6, H-pop.offsetHeight-8))+'px';
 }
 /* v223：空间压制股「当日开盘涨跌幅 / 收盘涨跌幅」——bars=[日期,开,收,低,高,量]，
    开盘=今开/昨收-1，收盘=今收/昨收-1；只取 day 当日 K 线，缺失返回 null。 */
@@ -6237,6 +6409,7 @@ function switchTab(t){
     document.querySelectorAll('mark.of-m').forEach(function(m){m.replaceWith(document.createTextNode(m.textContent));});
   })();
   document.getElementById('sup-pop').style.display='none';
+  document.getElementById('stat-pop').style.display='none';
   document.getElementById('thpop').style.display='none';
   document.getElementById('ladpop').style.display='none';
   // 切换页面后回到该页面最顶端
