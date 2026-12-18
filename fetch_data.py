@@ -944,6 +944,34 @@ def _parse_stock_rows(lines, pool_map, by_time=False):
     by_time=True 时改用时间锚点解析（适用于"代码列在图右侧"的版式）"""
     if by_time:
         return _parse_rows_by_time(lines, pool_map)
+    # v245：OCR 偶发把「代码/名称」两行顺序识别颠倒（如 12-18 茂硕电源：
+    #   OCR 输出 ['茂硕电源','002660','9:30','2','机器人电源']，正常应为
+    #   ['002660','茂硕电源',...]）。原缓冲只在 6 位代码行开新个股，名称在前
+    #   会被当残句丢弃，导致该股（含 2 板龙头）从题材里整只丢失。
+    #   这里先做无损预处理：若「合法股票名 + (可选水印) + 6 位代码」相连，
+    #   把名称与代码交换成正常顺序，再交给下面的标准解析。正常格式
+    #   （代码在前）不会命中，因为代码行不是合法股票名。
+    lines = list(lines)
+    _wm = re.compile(r"^@\S*$")   # 水印行 @TGB / @TGE / @TGB湖南 等
+    _tm = re.compile(r"^\d{1,2}:\d{2}(:\d{2})?$")
+    i = 0
+    while i + 1 < len(lines):
+        nm = clean_stock_name(lines[i])
+        # 跳过名称与代码间的水印行
+        j = i + 1
+        while j < len(lines) and _wm.match(lines[j].strip()):
+            j += 1
+        # 颠倒个股特征：合法名 + 6位代码 + 时间行。
+        # 正常个股是「代码/名称/时间」——代码后是名称不是时间；
+        # 正常个股的「原因」也可能是2-6汉字紧跟下一只代码，但代码后是名称，
+        # 故必须要求代码后再跟时间行，才判定为「名称/代码颠倒」，避免误伤。
+        k = j + 1
+        while k < len(lines) and _wm.match(lines[k].strip()):
+            k += 1
+        if (nm and j < len(lines) and re.fullmatch(r"\d{6}", lines[j].strip())
+                and k < len(lines) and _tm.match(lines[k].strip())):
+            lines[i], lines[j] = lines[j], lines[i]
+        i += 1
     stocks, buf = [], []
 
     def flush():
@@ -997,6 +1025,8 @@ def _parse_stock_rows(lines, pool_map, by_time=False):
         buf = []
 
     for ln in lines:
+        if _wm.match(ln.strip()):
+            continue                       # v245：水印行（@TGB/@TGE 等）是纯噪音，跳过
         if re.fullmatch(r"\d{6}", ln):
             flush()
             buf.append(ln)
