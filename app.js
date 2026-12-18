@@ -225,13 +225,89 @@ let mktChart=null, kChart=null;   // kChart 显式声明：此前隐式全局，
 function syncMktHeadTop(){
   try{
     const st=document.getElementById('mkt-sticky');
+    const wrap=document.getElementById('mkt-sortwrap');
     if(!st) return;
     const cs=getComputedStyle(document.documentElement);
     const hdr=parseFloat(cs.getPropertyValue('--hdr'))||58;
     const nav=parseFloat(cs.getPropertyValue('--navh'))||0;
-    const h=st.getBoundingClientRect().height;
-    document.documentElement.style.setProperty('--mkt-head-top', Math.round(hdr+nav+h)+'px');
+    // v243：若主图已滚出视口或明细表排在主图之上，表头直接贴顶栏；否则贴主图下沿
+    const tableFirst = wrap && wrap.querySelector('[data-mk="chart"]') &&
+      wrap.firstElementChild && wrap.firstElementChild.dataset.mk==='table';
+    const r=st.getBoundingClientRect();
+    const aboveTop = r.bottom <= (hdr+nav)+2;   // 主图已滚出（sticky 解除或在其之上）
+    const top = (tableFirst || aboveTop) ? (hdr+nav) : (hdr+nav+r.height);
+    document.documentElement.style.setProperty('--mkt-head-top', Math.round(top)+'px');
   }catch(e){}
+}
+
+/* v243：主图与明细表整块拖拽换序（Pointer Events，鼠标/触摸通用）。
+   拖拽手柄按下→移动越过另一块中线→交换 DOM 顺序→记忆到 localStorage。 */
+function initMktSort(){
+  const wrap=document.getElementById('mkt-sortwrap');
+  if(!wrap || wrap._sortInit) return;
+  wrap._sortInit=true;
+  // 恢复已存顺序
+  try{
+    const ord=localStorage.getItem('mkt_order');
+    if(ord==='table-first'){
+      const t=wrap.querySelector('[data-mk="table"]'), c=wrap.querySelector('[data-mk="chart"]');
+      if(t&&c) wrap.insertBefore(t,c);
+    }
+  }catch(e){}
+  const chartEl=wrap.querySelector('[data-mk="chart"]');
+  const applyAfter=()=>{
+    // 明细表排在上方时，取消主图 sticky（否则滚动时主图会盖住明细表表头）
+    const isTF = wrap.firstElementChild && wrap.firstElementChild.dataset.mk==='table';
+    if(chartEl) chartEl.style.position = isTF ? 'relative' : '';
+    wrap.classList.toggle('table-first', !!isTF);
+    // 顺序变了：图可能从 sticky 态脱离/回归，重算表头吸附位与画布
+    requestAnimationFrame(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); });
+    setTimeout(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); }, 180);
+  };
+  const handles=wrap.querySelectorAll('.mk-sort-handle');
+  handles.forEach(hd=>{
+    const item=hd.closest('.mk-sort-item');
+    if(!item) return;
+    hd.addEventListener('pointerdown', ev=>{
+      ev.preventDefault();
+      if(hd.setPointerCapture) try{ hd.setPointerCapture(ev.pointerId); }catch(e){}
+      item.classList.add('dragging');
+      const other=item===wrap.querySelector('[data-mk="chart"]')
+        ? wrap.querySelector('[data-mk="table"]') : wrap.querySelector('[data-mk="chart"]');
+      if(other) other.classList.add('drag-target');
+      const startY=ev.clientY;
+      let done=false;
+      const move=e=>{
+        if(done||!other) return;
+        const r=other.getBoundingClientRect();
+        const mid=r.top+r.height/2;
+        // 越过对方中线：把 item 插到 other 的另一侧
+        const goDown = e.clientY>startY && item.getBoundingClientRect().top < mid;
+        const goUp   = e.clientY<startY && item.getBoundingClientRect().top > mid;
+        if(goDown || goUp){
+          done=true;
+          if(goDown) wrap.insertBefore(item, other.nextSibling);
+          else wrap.insertBefore(item, other);
+          const isTF = wrap.firstElementChild && wrap.firstElementChild.dataset.mk==='table';
+          try{ localStorage.setItem('mkt_order', isTF?'table-first':'chart-first'); }catch(e){}
+          applyAfter();
+        }
+      };
+      const up=()=>{
+        done=true;
+        item.classList.remove('dragging');
+        if(other) other.classList.remove('drag-target');
+        hd.removeEventListener('pointermove',move);
+        hd.removeEventListener('pointerup',up);
+        hd.removeEventListener('pointercancel',up);
+        applyAfter();
+      };
+      hd.addEventListener('pointermove',move);
+      hd.addEventListener('pointerup',up);
+      hd.addEventListener('pointercancel',up);
+    });
+  });
+  applyAfter();
 }
 
 function renderMarket(){
@@ -386,15 +462,18 @@ function renderMarket(){
     mktChart.dispatchAction({type:'dataZoom', start:winStart, end:100});
   };
 
-  // 当日空间龙头（含题材）常显
+  // 当日空间龙头（含题材）常显 —— v243：涨停形态放到个股名下（第二行），第一行=名字+板数+题材
   const last = days[days.length-1];
   const sf = last.spaceFull||[];
   document.getElementById('mkt-info').innerHTML =
     '<span class="lb">'+fmtDate(last.date)+' 空间龙头：</span>'+
     (sf.length? sf.map(s=>
-      '<span class="schip"><b>'+leadName(s.name, s.code, last.date)+'</b><em style="color:'+C.up+'">'+s.boards+'板</em>'+
-      shapeTag(last.date, s.code, s.s)+
-      (s.theme? '<span class="th">'+s.theme+'</span>':'')+'</span>').join('')
+      '<span class="schip" style="display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px">'+
+        '<span style="white-space:nowrap"><b>'+leadName(s.name, s.code, last.date)+'</b>'+
+        '<em style="color:'+C.up+';font-style:normal;margin-left:3px">'+s.boards+'板</em>'+
+        (s.theme? '<span class="th">'+s.theme+'</span>':'')+'</span>'+
+        '<span style="line-height:1">'+shapeTag(last.date, s.code, s.s)+'</span>'+
+      '</span>').join('')
      : '<span style="color:'+C.dim+'">无（当日无空间龙头）</span>');
 
   // 空间龙头明细表（日期倒序；同日多股合并日期/压制列；含空间压制高度 + 题材梯队）
@@ -547,6 +626,8 @@ function renderMarket(){
     const ii = Math.max(0, Math.min(i, days.length-1));
     jumpTableTo(days[ii].date);
   });
+  // v243：初始化主图/明细表拖拽换序（内部有 _sortInit 保护，重复调用无副作用）
+  initMktSort();
 }
 /* 空间情绪图定位到指定日期：窗口居中 + 金色竖线 + 当日 tooltip */
 function focusChartDate(date){
@@ -817,6 +898,13 @@ function chgTag(v){
   return '<b style="margin-left:4px;color:'+(v.pct>=0?C.up:C.down)+'">'+
          (v.pct>=0?'+':'')+v.pct.toFixed(2)+'%</b>';
 }
+/* v243：开/收盘涨跌幅标签对（红涨绿跌）。oc={open,close,date}；开=今开/昨收-1，收=今收/昨收-1 */
+function ocTag(oc){
+  if(!oc) return '<span style="color:'+C.dim2+'">—</span>';
+  const fmt=v=> (v>=0?'+':'')+v.toFixed(2)+'%';
+  return '<b style="color:'+(oc.open>=0?C.up:C.down)+'">开'+fmt(oc.open)+'</b>'+
+         ' <b style="color:'+(oc.close>=0?C.up:C.down)+'">收'+fmt(oc.close)+'</b>';
+}
 function showSupPop(d, e, withK){
   if(withK===undefined) withK = true;
   const pop = document.getElementById('sup-pop');
@@ -825,18 +913,16 @@ function showSupPop(d, e, withK){
   pop.innerHTML = '<span class="popx">✕</span><h4>'+fmtDate(d.date)+' 空间压制 '+d.suppress+'板（由以下断板空间龙头形成）</h4>'+
     (ss.length? ss.map((s,i)=>{
       const bars = SK[s.code+'_'+s.breakDate]||[];
-      const cBreak = supChg(bars, s.breakDate);      // 断板日涨跌幅
-      const cDay = supChg(bars, d.date);             // v236：压制当日（本行日期）涨跌幅
-      const cLast = supChg(bars, '99999999');       // 窗口末端（最新交易日）涨跌幅
-      const showDay = cDay && cDay.date === d.date; // v236：即使本行=断板日也显示（口径=压制当日涨幅）
-      const showLast = cLast && cLast.date !== d.date;
+      // v243：断板日 + 形成空间压制当日（本行 d.date），各显示「开盘涨跌幅/收盘涨跌幅」
+      const ocBreak = supDayOpenClose(s.code, s.breakDate, s.breakDate); // 断板日开收
+      const ocDay   = supDayOpenClose(s.code, s.breakDate, d.date);      // 压制当日开收（最近一周查询）
+      const dayLbl  = ocDay ? fmtDate(ocDay.date) : fmtDate(d.date);
       return '<div class="row"><b>'+leadName(s.name, s.code, s.breakDate)+'</b> '+s.boards+'板 · '+fmtDate(s.breakDate)+'断板'+
       (s.theme? '<span class="th">'+s.theme+'</span>':'')+
       (s.reason? '<span class="rs">'+s.reason+'</span>':'')+'</div>'+
-      '<div class="row" style="font-size:11.5px;color:'+C.dim+'">断板日涨幅'+
-        (cBreak? chgTag(cBreak):' <span>—</span>')+
-        (showDay? '　压制当日涨幅('+fmtDate(d.date)+')'+chgTag(cDay):'')+
-        (showLast? '　最新('+fmtDate(cLast.date)+')'+chgTag(cLast):'')+'</div>'+
+      '<div class="row" style="font-size:11.5px;color:'+C.dim+';line-height:1.7">'+
+        '断板日('+fmtDate(s.breakDate)+') '+ocTag(ocBreak)+
+        '<br>压制当日('+dayLbl+') '+ocTag(ocDay)+'</div>'+
       (withK && bars.length? '<div class="skhd" id="skhd'+i+'"></div><div class="skbox" id="skbox'+i+'"></div>':'');
     }).join('')
      : '<div class="row" style="color:'+C.dim+'">无记录</div>');
