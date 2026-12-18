@@ -205,14 +205,14 @@
   .mtable .stat-v{cursor:pointer;border-bottom:1px dotted transparent;padding:0 1px;border-radius:2px}
   .mtable .stat-v:hover{border-bottom-color:currentColor;background:rgba(255,255,255,.08)}
   .mtable .stat-sep{color:var(--dim2);margin:0 2px}
-  /* v236：接力情绪明细表冻结表头行 + 日期列（A列），窄屏左右滑动看统计列时日期不跟随 */
-  #page-market #mkt-table{max-height:min(52vh,560px)!important;overflow:auto!important;
-             border:1px solid var(--line);border-radius:6px}
-  #mkt-table .mtable{min-width:560px;border:0}
-  #mkt-table thead th{position:sticky;top:0;z-index:6;background:var(--card2)}
+  /* v237：明细表恢复整页滚动（不再用独立小滚动框——它会吃掉页面滚动、让表头钻到主图下被遮住）。
+     表头改为吸附在 sticky 主图（含龙头条）下沿，滚动时标题始终可见；top 由 JS 动态测量主图高度写入 --mkt-head-top。 */
+  #page-market #mkt-table{max-height:none!important;overflow:visible!important;border:0}
+  #mkt-table .mtable{min-width:0;border:1px solid var(--line)}
+  #mkt-table thead th{position:sticky;top:var(--mkt-head-top,382px);z-index:30;background:var(--card2)}
   #mkt-table tbody td.fcol,#mkt-table thead th.fcol{position:sticky;left:0;z-index:5;
              background:var(--card)}
-  #mkt-table thead th.fcol{z-index:8}
+  #mkt-table thead th.fcol{z-index:31}
   .mkt-info{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .mkt-info .lb{color:var(--dim);font-size:12px;margin-right:4px}
   .schip{background:var(--card2);border:1px solid rgba(245,69,92,.5);border-radius:6px;
@@ -1911,8 +1911,9 @@
     <div class="mkt-sticky" id="mkt-sticky">
       <h3>接力情绪 <span class="sub">原「空间情绪图」· 空间高度与连板接力全貌</span> <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button></h3>
       <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
+      <!-- v237：龙头条并入 sticky 容器，随主图一起固定在顶部，表头再贴其下 -->
+      <div class="mkt-info" id="mkt-info"></div>
     </div>
-    <div class="mkt-info" id="mkt-info"></div>
     <div class="scroll" style="margin-top:10px" id="mkt-table"></div>
   </div>
 </section>
@@ -2170,6 +2171,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
+  window.__FHASH='0553502d027e';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2190,9 +2192,42 @@
     addScript(GH+file+'?ts='+Date.now(), null);
     addScript(CDNS[0]+file+'?ts='+Date.now(), null);
   }
+  /* v237 情绪数据完整性拦截——根治「分时变平线、只有收盘没有盘中」天天复发。
+     根因：fear_data.js 走 GH + jsDelivr@main 双源竞速、window.FEAR 纯赋值谁后到谁生效；
+     jsDelivr @main 对 fear_data.js 顽固缓存旧版（曾缓存「最新交易日=daily 收盘平线」版本），
+     后到时覆盖 GH 权威完整数据 → 前端画成一条水平线；而自愈只看 last 日期（平线版 last 也是今天）
+     → 永不重载 → 天天复现。方案：setter 拦截每次 FEAR 赋值，按「最新日分时质量」择优，
+     完整分时的质量分远高于平线/残缺，故旧平线缓存后到也覆盖不了完整数据。 */
+  function fearQuality(j){
+    try{
+      var days=j&&j.mf&&j.mf.days;if(!days)return -1;
+      var meta=j.mf.meta||{},last=meta.last||'',rec=days[last];if(!rec)return -1;
+      if(rec.daily)return 0;                       // 收盘口径平线：最低质
+      var a=(rec.dn&&rec.dn['5'])||[],seen={},distinct=0,nz=0;
+      for(var i=0;i<a.length;i++){var v=a[i];if(v>0)nz++;if(!seen[v]){seen[v]=1;distinct++;}}
+      return distinct*100+Math.min(nz,48);         // 分时越完整分数越高；平线 distinct=1
+    }catch(e){return -1;}
+  }
+  function installFearGuard(){
+    var cur=null,best=-1;
+    try{
+      Object.defineProperty(window,'FEAR',{configurable:true,
+        get:function(){return cur;},
+        set:function(v){var q=fearQuality(v);if(q>=best){best=q;cur=v;}}
+      });
+    }catch(e){ /* 若已被定义则放弃拦截，仍可正常显示 */ }
+  }
   function loadAux(){
+    installFearGuard();   // 必须先装拦截，再加载数据脚本
     if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); return; }
-    raceAux('fear_data.js'); raceAux('fear_ui.js'); raceAux('next_day.js');
+    /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
+       fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
+    raceAux('fear_data.js'); raceAux('next_day.js');
+    var FH=(window.__FHASH||'');
+    if(FH){
+      addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+FH+'/fear_ui.js?ts='+Date.now(), null);
+      setTimeout(function(){ if(!window.FearUI) addScript(GH+'fear_ui.js?ts='+Date.now(), null); }, 6000);
+    } else raceAux('fear_ui.js');
   }
   loadAux();
   var verGot = false, DATA_VER = '', dataStarted = false;
@@ -2255,14 +2290,14 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=236';  // 构建戳：修复明细表列错位并精简为6列；表头+日期列冻结；题材梯队阶段移入日K浮层；断板/压制当日涨幅移入压制悬浮图
+    var v='?v=237';  // 构建戳：根治情绪分时平线(完整性拦截+自愈+CI保险)；明细表恢复整页滚动+表头吸附在龙头条下
     if(LOCAL){ load('app.js'+v); return; }
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
        - 主源：cdn.jsdelivr.net @87423d8aab3a（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='ad81a0066e0f';
+    var AHASH='0553502d027e';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
