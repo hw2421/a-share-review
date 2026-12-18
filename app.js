@@ -1213,8 +1213,8 @@ function ladFearChartHtml(d){
   // 统一量程：三日一起定 家数上限 与 昨涨停均涨范围，保证跨日可比
   let maxDn=10, zmin=0,zmax=0, hasZt=false;
   days.forEach(day=>{ if(!day)return;
-    day.dn.forEach(v=>{if(v>maxDn)maxDn=v;});
-    (day.avg||[]).forEach(v=>{if(v<zmin)zmin=v;if(v>zmax)zmax=v;if(v!=null)hasZt=true;});
+    day.dn.forEach(v=>{if(v!=null&&v>maxDn)maxDn=v;});
+    (day.avg||[]).forEach(v=>{if(v==null)return;if(v<zmin)zmin=v;if(v>zmax)zmax=v;hasZt=true;});
   });
   maxDn=Math.ceil(maxDn*1.12/50)*50;
   zmin=Math.floor(Math.min(zmin,-2));zmax=Math.ceil(Math.max(zmax,3));if(zmax-zmin<5)zmax=zmin+5;
@@ -1239,13 +1239,15 @@ function ladFearChartHtml(d){
     // 0%零轴（右轴）
     const yz=yZt(0);
     g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
-    // 跌幅家数绿线
-    let p='',n2=day.dn.length;
-    for(let i=0;i<n2;i++)p+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(day.dn[i]).toFixed(1)+' ';
+    // 跌幅家数绿线（盘中未抓取时点为 null，跳过断笔）
+    let p='',n2=day.dn.length,pen=false;
+    for(let i=0;i<n2;i++){const vv=day.dn[i];if(vv==null){pen=false;continue;}
+      p+=(pen?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(vv).toFixed(1)+' ';pen=true;}
     g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
     // 昨涨停股均涨红线
-    if(day.avg&&day.avg.length){let q='',zn=day.avg.length;
-      for(let i=0;i<zn;i++)q+=(i?'L':'M')+xIn(k,i).toFixed(1)+' '+yZt(day.avg[i]).toFixed(1)+' ';
+    if(day.avg&&day.avg.length){let q='',zn=day.avg.length,zpen=false;
+      for(let i=0;i<zn;i++){const vv=day.avg[i];if(vv==null){zpen=false;continue;}
+        q+=(zpen?'L':'M')+xIn(k,i).toFixed(1)+' '+yZt(vv).toFixed(1)+' ';zpen=true;}
       g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
     // 收盘数值
     const zc=day.avg&&day.avg.length?day.avg[day.avg.length-1]:null;
