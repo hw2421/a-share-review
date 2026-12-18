@@ -176,12 +176,24 @@ function daysBehindToday(last){
   var b=Date.UTC(+last.slice(0,4),+last.slice(4,6)-1,+last.slice(6,8));
   return Math.round((a-b)/86400000);
 }
+/* v237：判断「最新交易日」数据是否为平线/残缺（只有收盘、没有盘中波动）。
+   平线特征：daily=1（收盘口径整行同值）或 dn['5'] 各槽位几乎相同（无分时波动）。 */
+function latestIsFlat(){
+  var mf=window.FEAR&&window.FEAR.mf;if(!mf||!mf.days)return false;
+  var meta=mf.meta||{},last=meta.last||'',rec=mf.days[last];if(!rec)return false;
+  if(rec.daily)return true;
+  var a=(rec.dn&&rec.dn['5'])||[];if(a.length<8)return true;
+  var first=a[0],diff=0;
+  for(var i=1;i<a.length;i++)if(a[i]!==first)diff++;
+  return diff < 4; // 48槽里不足4个与首槽不同 → 视为平线
+}
 function enforceFreshData(){
   if(FEAR_FORCE_RELOADED) return;
   var meta=(window.FEAR&&window.FEAR.mf&&window.FEAR.mf.meta)||{};
   var last=meta.last||'';
   var behind=daysBehindToday(last);
-  if(behind<1) return; // 数据已是今日或更新，不重载
+  var flat=latestIsFlat(); // v237：平线/残缺也要换源重载，不只比日期
+  if(behind<1 && !flat) return; // 数据已是今日且非平线，不重载
   FEAR_FORCE_RELOADED=true;
   var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)
     ? '' : 'https://hw2421.github.io/a-share-review/';

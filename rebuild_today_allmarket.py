@@ -119,6 +119,11 @@ if n < len(CODES) * 0.5:
 
 lastslot = max((max(m.keys()) for m in daychg.values()), default=0)
 valid = lastslot + 1
+# v237 防平线入库保险：盘后应抓到接近满槽(48)的分时；覆盖不足说明接口只回了日K/残缺，
+# 中止写入、保留上一版完整数据，等下次 CI 重抓，避免「只有收盘没有盘中」的平线进 fear_data.js。
+if valid < 40:
+    print('!! 今日分时槽位覆盖不足(%d/48)，疑似平线/残缺，中止写入（防脏数据）' % valid, flush=True)
+    raise SystemExit(1)
 # 红虚线 zt：昨涨停股均涨/胜率/up5
 avg = [0.0]*NS; win = [0.0]*NS; up5 = [0.0]*NS
 ztvals = {i: [] for i in range(NS)}

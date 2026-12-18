@@ -219,6 +219,21 @@ function renderHeader(){
 /* ================= 空间情绪图 ================= */
 let mktChart=null, kChart=null;   // kChart 显式声明：此前隐式全局，读取时抛 ReferenceError
 
+/* v237：把明细表表头 sticky 的 top 设为「sticky 主图容器(含龙头条)底部」相对视口的位置。
+   这样向下滚动明细表时表头紧贴龙头条下方固定，不会钻到主图底下、也不会滚出视口丢标题。
+   主图高度随屏宽(--hdr + chart vh + 龙头条)变化，渲染后与窗口 resize 时都要重算。 */
+function syncMktHeadTop(){
+  try{
+    const st=document.getElementById('mkt-sticky');
+    if(!st) return;
+    const cs=getComputedStyle(document.documentElement);
+    const hdr=parseFloat(cs.getPropertyValue('--hdr'))||58;
+    const nav=parseFloat(cs.getPropertyValue('--navh'))||0;
+    const h=st.getBoundingClientRect().height;
+    document.documentElement.style.setProperty('--mkt-head-top', Math.round(hdr+nav+h)+'px');
+  }catch(e){}
+}
+
 function renderMarket(){
   const R = window.REVIEW;
   const days = R.stages;
@@ -477,9 +492,11 @@ function renderMarket(){
   }
   th += '</tbody></table>';
   document.getElementById('mkt-table').innerHTML = th;
+  // v237：把表头 sticky 的 top 同步为「sticky 主图容器(含龙头条)底部」——滚动时表头紧贴龙头条下方固定，
+  // 解决「拖到下面看不到表格标题」。主图高度随屏宽变化，须在布局稳定后重算（首帧 chart 高度才确定）。
+  requestAnimationFrame(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); });
+  setTimeout(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); }, 150);
   // 表格填充会改变容器高度 → 重算画布，否则 Y 轴下半段被裁、低板数日看不到
-  requestAnimationFrame(()=>{ if(mktChart) mktChart.resize(); });
-  setTimeout(()=>{ if(mktChart) mktChart.resize(); }, 120);
   // 压制列点击 → 弹出形成压制的断板空间龙头及炒作概念
   document.querySelectorAll('#mkt-table .sup-cell').forEach(td=>{
     td.onclick = (ev)=>{
@@ -6411,7 +6428,11 @@ function switchTab(t){
   const tlist = document.getElementById('theme-list');
   if(tlist) tlist.scrollTop = 0;              // 题材按时间降序，最新在最上
   if(t==='decision') paintEarn();
-  if(t==='market' && mktChart) setTimeout(()=>mktChart.resize(), 30);
+  if(t==='market'){
+    // v237：页面刚从 display:none 变为可见，此刻才能量到 sticky 主图的真实高度 → 同步表头吸附位置
+    requestAnimationFrame(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); });
+    setTimeout(()=>{ syncMktHeadTop(); if(mktChart) mktChart.resize(); }, 80);
+  }
 }
 /* v210：连板梯队、历史复盘已从今日复盘子面板移出，成为导航条独立模块（page-ladder / page-hist）。
    保留全局钩子以兼容其它代码调用（如外部跳转），仅做独立页切换。 */
@@ -6956,6 +6977,7 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
     if(nv) document.documentElement.style.setProperty('--navh', nv.offsetHeight+'px');
     if(mktChart) mktChart.resize(); if(kChart) kChart.resize();
     fitK();                       // v68：视口变化后日K浮层重新收口（含位置夹回）
+    syncMktHeadTop();             // v237：主图高度随视口变化 → 重算明细表表头吸附位置
   });
 
   /* ---- v229：赚钱效应在哪「导出」按钮——复制个股名称（事件委托，避免依赖模块渲染时机） ---- */
