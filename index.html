@@ -213,6 +213,18 @@
   #mkt-table tbody td.fcol,#mkt-table thead th.fcol{position:sticky;left:0;z-index:5;
              background:var(--card)}
   #mkt-table thead th.fcol{z-index:31}
+  /* v243：主图/明细表整块拖拽换序手柄 */
+  .mk-sort-handle{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+    color:var(--dim);font-size:15px;padding:0 4px;border-radius:4px}
+  .mk-sort-handle:hover{color:var(--blue);background:rgba(61,139,255,.12)}
+  .mk-sort-handle:active{cursor:grabbing}
+  .mk-sort-handle-bar{display:block;font-size:11px;color:var(--dim2);
+    padding:4px 8px;margin-bottom:6px;border:1px dashed var(--line);border-radius:6px;text-align:center}
+  .mk-sort-handle-bar:hover{color:var(--blue);border-color:var(--blue);background:rgba(61,139,255,.08)}
+  .mk-sort-handle-bar span{font-size:11px;margin-left:2px}
+  .mkt-sticky h3{display:flex;align-items:center;gap:2px}
+  .mk-sort-item.dragging{opacity:.82;outline:2px dashed var(--blue);outline-offset:-2px;border-radius:8px}
+  .mk-sort-item.drag-target{outline:2px dashed rgba(61,139,255,.5);outline-offset:-2px;border-radius:8px}
   .mkt-info{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .mkt-info .lb{color:var(--dim);font-size:12px;margin-right:4px}
   .schip{background:var(--card2);border:1px solid rgba(245,69,92,.5);border-radius:6px;
@@ -1916,13 +1928,18 @@
 <section class="page" id="page-market">
   <div class="card">
     <div class="dpick" id="dp-market"></div>
-    <div class="mkt-sticky" id="mkt-sticky">
-      <h3>接力情绪 <span class="sub">原「空间情绪图」· 空间高度与连板接力全貌</span> <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button></h3>
-      <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
-      <!-- v237：龙头条并入 sticky 容器，随主图一起固定在顶部，表头再贴其下 -->
-      <div class="mkt-info" id="mkt-info"></div>
+    <div id="mkt-sortwrap">
+      <div class="mkt-sticky mk-sort-item" data-mk="chart" id="mkt-sticky">
+        <h3><span class="mk-sort-handle" title="按住上下拖动，可与明细表交换位置">⠿</span> 接力情绪 <span class="sub">原「空间情绪图」· 空间高度与连板接力全貌</span> <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button></h3>
+        <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
+        <!-- v237：龙头条并入 sticky 容器，随主图一起固定在顶部，表头再贴其下 -->
+        <div class="mkt-info" id="mkt-info"></div>
+      </div>
+      <div class="mk-sort-item" data-mk="table" id="mkt-table-wrap">
+        <div class="mk-sort-handle mk-sort-handle-bar" title="按住上下拖动，可与图表交换位置">⠿ <span>拖动调整顺序</span></div>
+        <div class="scroll" id="mkt-table"></div>
+      </div>
     </div>
-    <div class="scroll" style="margin-top:10px" id="mkt-table"></div>
   </div>
 </section>
 
@@ -2179,7 +2196,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='9dbae6f14834';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='b421817ceb0c';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2301,14 +2318,14 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=242';  // 构建戳：接力情绪手机排版改用app.js内联驱动(绕开缓存旧骨架CSS)
+    var v='?v=243';  // 构建戳：空间龙头形态移到个股名下+压制悬浮图补开收盘涨跌幅+主表明细表整块拖拽换序
     if(LOCAL){ load('app.js'+v); return; }
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
        - 主源：cdn.jsdelivr.net @87423d8aab3a（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='9dbae6f14834';
+    var AHASH='b421817ceb0c';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
