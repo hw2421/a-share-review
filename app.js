@@ -403,14 +403,12 @@ function renderMarket(){
       (st? ' '+stage4Chip(st) : '');
   };
   let th = '<table class="mtable">'+
-    '<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4">'+
-    '<col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"></colgroup>'+
-    '<thead><tr><th>日期</th><th>空间压制</th><th>空间龙头（连板）</th><th>题材·梯队·阶段</th>'+
+    '<colgroup><col class="c1"><col class="c2"><col class="c3">'+
+    '<col class="c4"><col class="c5"><col class="c6"></colgroup>'+
+    '<thead><tr><th class="fcol">日期</th><th>空间压制</th><th>空间龙头（连板）</th>'+
     '<th title="当日T各板位个股数">当日板数</th>'+
     '<th title="昨日各板位个股今日继续涨停的比例（>50%红，≤50%绿）">昨板晋级率</th>'+
     '<th title="昨日各板位个股今日收盘涨幅均值（正红负绿）">昨板均溢价</th>'+
-    '<th title="形成压制的断板龙头在断板日的收盘涨跌幅">断板日涨幅</th>'+
-    '<th title="压制股在本行日期的收盘涨跌幅">压制当日涨幅</th>'+
     '</tr></thead><tbody>';
   // 个股一色：同一只股全表固定一种颜色（名字哈希取色）
   const STK_COL = ['#1565c0','#c62828','#2e7d32','#6a1b9a','#e65100','#00838f',
@@ -446,19 +444,20 @@ function renderMarket(){
         } else {
           supHtml = '<span style="color:'+C.dim2+'">—</span>';
         }
-        th += '<td class="num dt-cell" data-dt="'+d.date+'" title="点击 → 空间情绪图定位到该日" '+
+        th += '<td class="num dt-cell fcol" data-dt="'+d.date+'" title="点击 → 空间情绪图定位到该日" '+
           'rowspan="'+n+'">'+fmtDate(d.date)+stgHtml+'</td>'+
           '<td class="num sup-cell" data-di="'+i+'" rowspan="'+n+'"'+
-          (d.suppress!=null? ' title="点击查看形成空间压制的断板空间龙头"':'')+'>'+supHtml+'</td>';
-        // v235：新增统计列（当日板数/昨板晋级率/昨板均溢价/断板日涨幅/压制当日涨幅），按行日期 d.date 算
-        th += '<td class="stat-cell" rowspan="'+n+'">'+relayCurCntHtml(d.date)+'</td>'+
-          '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'promo')+'</td>'+
-          '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'avg')+'</td>'+
-          '<td class="stat-cell" rowspan="'+n+'">'+relaySupChgHtml(d,'break')+'</td>'+
-          '<td class="stat-cell" rowspan="'+n+'">'+relaySupChgHtml(d,'day')+'</td>';
+          (d.suppress!=null? ' title="点击查看形成空间压制的断板空间龙头（含断板日涨幅/压制当日涨幅）"':'')+'>'+supHtml+'</td>';
       }
+      // v236：题材·梯队·阶段不再单独占列 → 存入 data-ti，随个股带进日K浮层
+      // 统计列（当日板数/昨板晋级率/昨板均溢价）只在 j=0 输出一次(rowspan=n)，严格排在龙头列之后，与 6 列表头顺序一致（修复 v235 错位）
+      const statCols = (j!==0)? '' :
+        '<td class="stat-cell" rowspan="'+n+'">'+relayCurCntHtml(d.date)+'</td>'+
+        '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'promo')+'</td>'+
+        '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'avg')+'</td>';
       if(!s){
-        th += '<td colspan="2" style="color:'+C.dim2+'">无空间龙头（当日最高换手板均为一字连板或无连板）</td></tr>';
+        th += '<td colspan="1" style="color:'+C.dim2+'">无空间龙头（当日最高换手板均为一字连板或无连板）</td>'+
+              statCols+'</tr>';
         return;
       }
       // 龙头股名：同题材同色；突破/主升当日加粗 + 底色
@@ -466,16 +465,14 @@ function renderMarket(){
       const hotBg = hotDay ? (d.stage==='突破'
           ? 'background:rgba(245,69,92,.20);color:#ffb3bd;'
           : 'background:rgba(165,94,234,.24);color:#dcc0ff;') : ('color:'+tcol+';');
-      // 一行显示全部信息：龙头+连板 | 题材·梯队·阶段
+      const tiHtml = (s.theme? '<b style="color:'+tcol+'">'+escHtml(s.theme)+'</b> '+
+                       themeInfo(d.date, s.theme) : '<span style="color:'+C.dim2+'">—</span>');
       th += '<td class="stk-cell" data-code="'+s.code+'" data-name="'+s.name+'" data-date="'+d.date+'" '+
-        'title="点击查看该股日K（箭头指当日）">'+
+        'data-ti="'+encodeURIComponent(tiHtml)+'" '+
+        'title="点击查看该股日K（含题材·梯队·阶段，箭头指当日）">'+
         '<b class="'+(hotDay?'lead-hot':'')+'" style="'+hotBg+'">'+leadName(s.name, s.code, d.date)+'</b>'+
         '<em style="font-style:normal;color:'+C.up+';margin-left:3px">'+s.boards+'板</em>'+
-        shapeTag(d.date, s.code, s.s)+'</td>'+
-        '<td class="'+(s.theme?'th-cell':'')+'" data-th="'+(s.theme||'')+'" data-dt="'+d.date+'"'+
-        (s.theme? ' title="点击 → 题材炒作页「'+s.theme+'」'+fmtDate(d.date)+'（闪动提示）"':'')+'>'+
-        (s.theme? '<b style="color:'+tcol+'">'+s.theme+'</b> ':'<span style="color:'+C.dim2+'">—</span>')+
-        themeInfo(d.date, s.theme)+'</td></tr>';
+        shapeTag(d.date, s.code, s.s)+'</td>'+ statCols +'</tr>';
     });
   }
   th += '</tbody></table>';
@@ -490,11 +487,12 @@ function renderMarket(){
       if(d && d.suppress!=null) showSupPop(d, ev);
     };
   });
-  // 空间龙头点击 → 该股日K（箭头指当日）
+  // 空间龙头点击 → 该股日K（箭头指当日）+ 题材·梯队·阶段信息（v236 从明细表移入浮层）
   document.querySelectorAll('#mkt-table .stk-cell').forEach(td=>{
     td.onclick = (ev)=>{
       ev.stopPropagation();
-      showK(td.dataset.code, td.dataset.name, ev, td.dataset.date);
+      let ti=''; try{ ti=decodeURIComponent(td.dataset.ti||''); }catch(e){}
+      showK(td.dataset.code, td.dataset.name, ev, td.dataset.date, null, ti);
     };
   });
   // 日期点击 → 空间情绪图联动跳转（缩放窗口对准该日 + 金色竖线 + 高亮该行）
@@ -505,13 +503,7 @@ function renderMarket(){
       jumpTableTo(td.dataset.dt);
     };
   });
-  // v49：题材点击 → 就地显示该股当日题材梯队（不再跳转题材炒作模块）
-  document.querySelectorAll('#mkt-table .th-cell').forEach(td=>{
-    td.onclick = (ev)=>{
-      ev.stopPropagation();
-      if(td.dataset.th) openLadPop(td.dataset.th, td.dataset.dt, ev);
-    };
-  });
+  // v236：题材列已从明细表移除（题材·梯队·阶段改为随龙头股进入日K浮层），原 .th-cell 点击绑定不再需要
   // v235：统计数字点击 → 弹出对应个股明细（含题材归属）
   document.querySelectorAll('#mkt-table .stat-v').forEach(el=>{
     el.onclick = (ev)=>{ ev.stopPropagation(); showRelayStatPop(el.dataset.t, el.dataset.g, el.dataset.k, ev); };
@@ -793,18 +785,17 @@ function showSupPop(d, e, withK){
   pop.innerHTML = '<span class="popx">✕</span><h4>'+fmtDate(d.date)+' 空间压制 '+d.suppress+'板（由以下断板空间龙头形成）</h4>'+
     (ss.length? ss.map((s,i)=>{
       const bars = SK[s.code+'_'+s.breakDate]||[];
-      const cBreak = supChg(bars, s.breakDate);      // 断板当日涨跌幅
-      const cDay = supChg(bars, d.date);             // 点击当日涨跌幅
-      const cLast = supChg(bars, '99999999');       // 窗口末端（最新交易日）当日涨跌幅
-      const showDay = cDay && cDay.date === d.date && d.date !== s.breakDate;
-      const showLast = cLast && cLast.date !== s.breakDate &&
-                       (!showDay || cLast.date !== d.date);
+      const cBreak = supChg(bars, s.breakDate);      // 断板日涨跌幅
+      const cDay = supChg(bars, d.date);             // v236：压制当日（本行日期）涨跌幅
+      const cLast = supChg(bars, '99999999');       // 窗口末端（最新交易日）涨跌幅
+      const showDay = cDay && cDay.date === d.date; // v236：即使本行=断板日也显示（口径=压制当日涨幅）
+      const showLast = cLast && cLast.date !== d.date;
       return '<div class="row"><b>'+leadName(s.name, s.code, s.breakDate)+'</b> '+s.boards+'板 · '+fmtDate(s.breakDate)+'断板'+
       (s.theme? '<span class="th">'+s.theme+'</span>':'')+
       (s.reason? '<span class="rs">'+s.reason+'</span>':'')+'</div>'+
-      '<div class="row" style="font-size:11.5px;color:'+C.dim+'">断板当日'+
+      '<div class="row" style="font-size:11.5px;color:'+C.dim+'">断板日涨幅'+
         (cBreak? chgTag(cBreak):' <span>—</span>')+
-        (showDay? '　当日('+fmtDate(d.date)+')'+chgTag(cDay):'')+
+        (showDay? '　压制当日涨幅('+fmtDate(d.date)+')'+chgTag(cDay):'')+
         (showLast? '　最新('+fmtDate(cLast.date)+')'+chgTag(cLast):'')+'</div>'+
       (withK && bars.length? '<div class="skhd" id="skhd'+i+'"></div><div class="skbox" id="skbox'+i+'"></div>':'');
     }).join('')
@@ -3573,7 +3564,7 @@ async function showMinute(code, name, date, ev){
   });
   window.addEventListener('mouseup',()=>{ drag=null; });
 })();
-async function showK(code, name, e, atDate, trade){
+async function showK(code, name, e, atDate, trade, themeInfoHtml){
   // 切换到别的个股时清空叠加（前龙是相对当前龙头的）
   if(K_OVERLAY && K_OVERLAY.owner !== code) K_OVERLAY = null;
   let K = await stockKBars(code, atDate);
@@ -3596,7 +3587,8 @@ async function showK(code, name, e, atDate, trade){
     '<b>'+name+'</b>'+shapeTag(atDate||'', code)+' <small>日K（不复权）· 共'+K.length+'根</small>'+
     '<span class="gaplegend" title="连板缺口：连续两日涨停（昨、今均封板）且当日最低价＞昨日收盘价（昨涨停价），黄色带为缺口区间"><i></i>缺口</span>'+
     (K_OVERLAY && K_OVERLAY.owner===code ?
-      '<span class="ovnote">叠加：'+K_OVERLAY.name+'（紫色 · 右轴）</span>' : '');
+      '<span class="ovnote">叠加：'+K_OVERLAY.name+'（紫色 · 右轴）</span>' : '')+
+    (themeInfoHtml? '<span class="kt-theme"> ｜题材·梯队·阶段：'+themeInfoHtml+'</span>':'');
   if(prev){
     ovBtn.style.display = 'block';
     ovBtn.textContent = K_OVERLAY ? '✕ 取消前龙' : '＋ 叠加前龙 '+prev.name;
