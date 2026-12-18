@@ -14163,5 +14163,333 @@
   "via": "tgb",
   "postTime": "12.17湖南人消息汇总+晚间消息汇总",
   "boards": 55
+ },
+ "20261218": {
+  "themes": [
+   {
+    "name": "海南",
+    "count": 9,
+    "amount": 29.0,
+    "stocks": [
+     {
+      "code": "603069",
+      "name": "海汽集团",
+      "boards": 1,
+      "reason": "免税重组(海南)",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002163",
+      "name": "海南发展",
+      "boards": 1,
+      "reason": "免税注入预期",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "002163",
+      "name": "海南发展",
+      "boards": 1,
+      "reason": "免税注入预期",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "000796",
+      "name": "凯撒旅业",
+      "boards": 1,
+      "reason": "旅游 (海南)",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "002320",
+      "name": "海峡股份",
+      "boards": 1,
+      "reason": "",
+      "time": "9:51",
+      "hunan": false
+     },
+     {
+      "code": "000572",
+      "name": "海马汽车",
+      "boards": 1,
+      "reason": "海南",
+      "time": "9:55",
+      "hunan": true
+     },
+     {
+      "code": "300086",
+      "name": "康芝药业",
+      "boards": 1,
+      "reason": "@TGB",
+      "time": "10:23",
+      "hunan": false
+     },
+     {
+      "code": "000566",
+      "name": "海南海药",
+      "boards": 1,
+      "reason": "海南",
+      "time": "10:56",
+      "hunan": true
+     },
+     {
+      "code": "002693",
+      "name": "双成药业",
+      "boards": 1,
+      "reason": "",
+      "time": "13:05",
+      "hunan": false
+     },
+     {
+      "code": "000955",
+      "name": "欣龙控股",
+      "boards": 1,
+      "reason": "",
+      "time": "14:25",
+      "hunan": false
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "半导体",
+    "count": 8,
+    "amount": 56.0,
+    "stocks": [
+     {
+      "code": "603163",
+      "name": "圣晖集成",
+      "boards": 1,
+      "reason": "半导体洁净室",
+      "time": "9:40",
+      "hunan": true
+     },
+     {
+      "code": "603360",
+      "name": "百傲化学",
+      "boards": 1,
+      "reason": "混合键合设备",
+      "time": "9:53",
+      "hunan": true
+     },
+     {
+      "code": "002617",
+      "name": "露笑科技",
+      "boards": 1,
+      "reason": "",
+      "time": "10:35",
+      "hunan": false
+     },
+     {
+      "code": "002119",
+      "name": "康强电子",
+      "boards": 1,
+      "reason": "",
+      "time": "10:42",
+      "hunan": false
+     },
+     {
+      "code": "002248",
+      "name": "华东数控",
+      "boards": 1,
+      "reason": "半导体静电卡盘",
+      "time": "13:04",
+      "hunan": true
+     },
+     {
+      "code": "603316",
+      "name": "诚邦股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:45",
+      "hunan": false
+     },
+     {
+      "code": "603690",
+      "name": "至纯科技",
+      "boards": 1,
+      "reason": "",
+      "time": "13:52",
+      "hunan": false
+     },
+     {
+      "code": "300518",
+      "name": "新迅达",
+      "boards": 1,
+      "reason": "",
+      "time": "14:56",
+      "hunan": false
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "大消费",
+    "count": 7,
+    "amount": 34.0,
+    "stocks": [
+     {
+      "code": "000888",
+      "name": "峨眉山A",
+      "boards": 1,
+      "reason": "旅游",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "603668",
+      "name": "天马科技",
+      "boards": 1,
+      "reason": "鳗鱼",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "002696",
+      "name": "百洋股份",
+      "boards": 1,
+      "reason": "鱼粉涨价",
+      "time": "9:51",
+      "hunan": true
+     },
+     {
+      "code": "000721",
+      "name": "西安饮食",
+      "boards": 1,
+      "reason": "中餐申遗",
+      "time": "10:29",
+      "hunan": true
+     },
+     {
+      "code": "605188",
+      "name": "国光连锁",
+      "boards": 1,
+      "reason": "连锁超市",
+      "time": "13:14",
+      "hunan": true
+     },
+     {
+      "code": "002005",
+      "name": "德豪润达",
+      "boards": 1,
+      "reason": "小家电",
+      "time": "14:34",
+      "hunan": true
+     },
+     {
+      "code": "603307",
+      "name": "扬州金泉",
+      "boards": 1,
+      "reason": "户外帐篷/睡袋",
+      "time": "14:45",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "机器人",
+    "count": 4,
+    "amount": 22.0,
+    "stocks": [
+     {
+      "code": "000573",
+      "name": "粤宏远A",
+      "boards": 2,
+      "reason": "机器人",
+      "time": "9:35",
+      "hunan": true
+     },
+     {
+      "code": "002031",
+      "name": "巨轮智能",
+      "boards": 1,
+      "reason": "人形机器人减速器",
+      "time": "9:46",
+      "hunan": true
+     },
+     {
+      "code": "603109",
+      "name": "神驰机电",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "14:19",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "电力",
+    "count": 3,
+    "amount": 36.0,
+    "stocks": [
+     {
+      "code": "600868",
+      "name": "梅雁吉祥",
+      "boards": 1,
+      "reason": "水力发电",
+      "time": "11:05",
+      "hunan": true
+     },
+     {
+      "code": "600396",
+      "name": "华电辽能",
+      "boards": 1,
+      "reason": "热电",
+      "time": "13:43",
+      "hunan": true
+     },
+     {
+      "code": "600719",
+      "name": "大连热电",
+      "boards": 1,
+      "reason": "热电联产",
+      "time": "14:53",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "算力",
+    "count": 5,
+    "amount": 47.0,
+    "stocks": [
+     {
+      "code": "002565",
+      "name": "顺灏股份",
+      "boards": 1,
+      "reason": "太空算力",
+      "time": "13:02",
+      "hunan": true
+     },
+     {
+      "code": "002642",
+      "name": "荣联科技",
+      "boards": 1,
+      "reason": "算力服务",
+      "time": "14:42",
+      "hunan": true
+     },
+     {
+      "code": "300056",
+      "name": "中创环保",
+      "boards": 1,
+      "reason": "",
+      "time": "14:50",
+      "hunan": false
+     }
+    ],
+    "maxB": 1
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xD2dvjunRV",
+  "via": "tgb",
+  "postTime": "12.18湖南人消息汇总+晚间消息汇总",
+  "boards": 47
  }
 }
