@@ -27,10 +27,12 @@ _bj = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
 BJ_TODAY = _bj.strftime('%Y%m%d')
 _hm = _bj.hour * 60 + _bj.minute
 
-# 盘中交易时段：09:30–11:30、13:00–15:00；区间外不抓（周末也跳过）
+# 盘中交易时段：09:30–11:30、13:00–15:00，但尾端放宽到 15:20
+# （GitHub Actions cron 常延迟几分钟到几十分钟：15:00 那一次若 15:05/15:15 才跑，
+#  不能再因为"已过 15:00"直接跳过而丢掉收盘时点；15:20 前的抓取仍会在 15:35 盘后重建时被全量覆盖）
 def in_session():
     if _bj.weekday() >= 5: return False
-    return (9 * 60 + 30 <= _hm <= 11 * 60 + 30) or (13 * 60 <= _hm <= 15 * 60)
+    return (9 * 60 + 30 <= _hm <= 11 * 60 + 30) or (13 * 60 <= _hm <= 15 * 60 + 20)
 if not in_session():
     print('非盘中交易时段(%s %02d:%02d)，跳过' % (BJ_TODAY, _bj.hour, _bj.minute), flush=True)
     raise SystemExit(0)

@@ -9,9 +9,10 @@ name: daily-fear-update
 
 on:
   schedule:
-    - cron: '35 7 * * 1-5'
-    - cron: '30 8 * * 1-5'
-    - cron: '00 13 * * 1-5'
+    # 盘后兜底：北京 15:35–23:35 每 30 分钟一次。
+    # GitHub Actions schedule 在高峰期会延迟数小时甚至漏跑（实测 12-18 三次全漏），
+    # 靠高频+幂等把漏跑概率压到极低：脚本按接口交易日重建、完成后重复运行直接跳过。
+    - cron: '5,35 7-15 * * 1-5'
   workflow_dispatch: {}
 
 concurrency:
@@ -50,6 +51,10 @@ jobs:
               git commit -m "auto: 情绪温度(全市场主板非ST口径)+次日涨跌幅 $(TZ=Asia/Shanghai date +%F' '%H:%M)"
               git push
               echo "  已保存数据"
+              # 清掉 jsDelivr @main 旧缓存（前端与 GH 双源竞速，不 purge 会滞后半天）
+              for f in fear_data.js next_day.js; do
+                curl -s -o /dev/null "https://purge.jsdelivr.net/gh/hw2421/a-share-review@main/$f" || true
+              done
             fi
           }
           # 1) 情绪温度：全部沪深主板非ST股当日跌幅家数（红虚线另算昨涨停均涨）

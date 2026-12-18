@@ -2205,7 +2205,10 @@
       if(rec.daily)return 0;                       // 收盘口径平线：最低质
       var a=(rec.dn&&rec.dn['5'])||[],seen={},distinct=0,nz=0;
       for(var i=0;i<a.length;i++){var v=a[i];if(v>0)nz++;if(!seen[v]){seen[v]=1;distinct++;}}
-      return distinct*100+Math.min(nz,48);         // 分时越完整分数越高；平线 distinct=1
+      /* v240：日期优先——完整分时里优先保留最新交易日（避免 jsDelivr@main 旧完整日
+         distinct 略高时把新一天盖掉，出现"数据停在昨天"）；同日内再按完整度择优。 */
+      var dnum=parseInt(last,10)||0;
+      return dnum*10000+distinct*100+Math.min(nz,48);
     }catch(e){return -1;}
   }
   function installFearGuard(){
@@ -2290,7 +2293,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=239';  // 构建戳：盘中实时单点可见圆点+非盘中提示；ztpool补昨日池；只写当前时点不回填
+    var v='?v=240';  // 构建戳：三层兜底加固（CI高频兜底+盘后purge+日期优先拦截；盘中时段容延迟）
     if(LOCAL){ load('app.js'+v); return; }
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
