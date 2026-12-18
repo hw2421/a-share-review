@@ -677,13 +677,14 @@ function RelayStats(){
   window.__relayStatCache = out;
   return out;
 }
-/* 晋级率/溢价 HTML 片段：三档同行，每档数字可点击。kind='promo'|'avg' */
+/* 晋级率/溢价 HTML 片段：三档，每档数字可点击。kind='promo'|'avg'
+   v241：每档包一层 .stat-row —— PC 端同行(保留 · 分隔)，手机端每档独占一行，避免窄屏挤压出格 */
 function relayStatHtml(T, kind){
   const st = (RelayStats()[T]||{}).prev;
   if(!st) return '<span style="color:'+C.dim2+'">—</span>';
   const parts = [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>{
     const s = st[g];
-    if(!s || !s.n) return '<span class="stat-lg">'+lb+' —</span>';
+    if(!s || !s.n) return '<span class="stat-row"><span class="stat-lg">'+lb+' —</span></span>';
     let txt, cls;
     if(kind==='promo'){
       const p = s.promoPct;
@@ -694,18 +695,18 @@ function relayStatHtml(T, kind){
       txt = (a==null?'—':(a>=0?'+':'')+a.toFixed(1)+'%');
       cls = a==null?'':(a>0?'c-up':(a<0?'c-down':''));
     }
-    return '<span class="stat-lg">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
-           '" data-g="'+g+'" data-k="'+kind+'" title="点击看个股明细">'+txt+'</span>';
+    return '<span class="stat-row"><span class="stat-lg">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
+           '" data-g="'+g+'" data-k="'+kind+'" title="点击看个股明细">'+txt+'</span></span>';
   });
   return parts.join('<span class="stat-sep">·</span>');
 }
-/* 当日板数 HTML：三档同行，每档数字可点击 */
+/* 当日板数 HTML：三档，每档数字可点击（v241：每档 .stat-row，手机端换行） */
 function relayCurCntHtml(T){
   const st = RelayStats()[T];
   if(!st) return '<span style="color:'+C.dim2+'">—</span>';
   return [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>
-    '<span class="stat-lg">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
-    '" data-k="cur" title="点击看个股明细">'+st.cur[g]+'</span>'
+    '<span class="stat-row"><span class="stat-lg">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
+    '" data-k="cur" title="点击看个股明细">'+st.cur[g]+'</span></span>'
   ).join('<span class="stat-sep">·</span>');
 }
 /* 压制股涨幅 HTML：kind='break' 断板日 / 'day' 本行日期；多只压制股用分号连接，红涨绿跌 */
