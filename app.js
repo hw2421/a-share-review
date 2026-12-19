@@ -542,7 +542,7 @@ function renderMarket(){
           supHtml = '<span style="color:'+C.dim2+'">—</span>';
         }
         th += '<td class="num dt-cell fcol" data-dt="'+d.date+'" title="点击 → 空间情绪图定位到该日" '+
-          'rowspan="'+n+'">'+fmtDate(d.date)+stgHtml+'</td>'+
+          'rowspan="'+n+'">'+fmtDate(d.date)+stgHtml+fearDayTag(d.date)+'</td>'+
           '<td class="num sup-cell" data-di="'+i+'" rowspan="'+n+'"'+
           (d.suppress!=null? ' title="点击查看形成空间压制的断板空间龙头（含断板日涨幅/压制当日涨幅）"':'')+'>'+supHtml+'</td>';
       }
@@ -611,6 +611,10 @@ function renderMarket(){
       focusChartDate(td.dataset.dt);
       jumpTableTo(td.dataset.dt);
     };
+  });
+  /* v246：接力情绪每日日期下情绪温度徽标 → 点击弹出当日情绪分时（阻止冒泡，避免触发上面的定位跳转） */
+  document.querySelectorAll('#mkt-table .dt-cell .dfear').forEach(el=>{
+    el.onclick = (ev)=>{ ev.stopPropagation(); showFearPop(el.dataset.d||el.closest('.dt-cell').dataset.dt, ev); };
   });
   // v236：题材列已从明细表移除（题材·梯队·阶段改为随龙头股进入日K浮层），原 .th-cell 点击绑定不再需要
   // v235：统计数字点击 → 弹出对应个股明细（含题材归属）
@@ -1125,7 +1129,7 @@ function fearDayTag(d){
     var b=window.FearUI.brief(d); if(!b) return '';
     var short={'乐观':'乐观','中性偏暖':'偏暖','中性偏冷':'偏冷','悲观':'悲观','恐慌':'恐慌'}[b.name]||b.name;
     var zt=(b.zt==null?'':(' · 昨涨停'+(b.zt>0?'+':'')+b.zt+'%'));
-    return '<span class="dfear" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘跌超5% '+b.close+' 只'+zt+' · 次日：'+b.act+'">情绪 '+short+' '+b.close+'</span>';
+    return '<span class="dfear" data-d="'+d+'" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘跌超5% '+b.close+' 只'+zt+' · 次日：'+b.act+'｜点击查看当日情绪分时">'+short+' '+b.close+'</span>';
   }catch(e){ return ''; }
 }
 function renderTheme(){
@@ -1263,6 +1267,10 @@ function renderTheme(){
   list.querySelectorAll('.trow .dstg').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); gotoMarket(el.closest('.trow').dataset.d); };
   });
+  /* v246：点每日情绪温度徽标 → 弹出当日情绪分时（昨/今/明三日分时，复用梯队弹窗组件） */
+  list.querySelectorAll('.trow .dfear').forEach(el=>{
+    el.onclick = ev=>{ ev.stopPropagation(); showFearPop(el.dataset.d||el.closest('.trow').dataset.d, ev); };
+  });
   /* v230：每日日期下「导出」→ 复制当日有连板梯队的题材及个股（题材名-个股，逐行） */
   list.querySelectorAll('.th-day-exp').forEach(el=>{
     el.onclick = ev=>{
@@ -1374,6 +1382,24 @@ function ladFearChartHtml(d){
   return '<div class="ladfear"><div class="lf-t">昨 / 今 / 明 三日情绪分时 <span>'+fmtDate(d)+' '+sub+'</span></div>'+
     '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
     '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span> · 色块＝当日情绪档</div></div>';
+}
+
+/* v246：点每日情绪温度徽标 → 浮层显示当日情绪分时（复用三日分时图，居中列为当日）。
+   题材炒作明细表与接力情绪明细表共用此入口。 */
+function showFearPop(d, ev){
+  if(!d) return;
+  const pop = document.getElementById('fearpop');
+  if(!pop) return;
+  pop.innerHTML = '<span class="popx">✕</span>'+
+    '<h4>'+fmtDate(d)+' 当日情绪分时</h4>'+
+    ladFearChartHtml(d);
+  pop.style.display = 'block';
+  const W=window.innerWidth, H=window.innerHeight;
+  const x=Math.min((ev&&ev.clientX||W/2)+14, W-pop.offsetWidth-8);
+  const y=Math.min((ev&&ev.clientY||H/2)-40, H-pop.offsetHeight-8);
+  pop.style.left=Math.max(8,x)+'px';
+  pop.style.top=Math.max(8,y)+'px';
+  pop.querySelector('.popx').onclick=()=>{ pop.style.display='none'; };
 }
 
 /* 梯队个股「次日收盘涨幅」：当日 d 收盘 → 次日(REVIEW.dates 下一交易日)收盘。红涨绿跌。 */
