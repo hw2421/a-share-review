@@ -441,7 +441,7 @@ function renderMarket(){
         data:days.map(d=>Math.min(12, d.spaceTop||0)),
         lineStyle:{color:LC.up,width:2.4},
         itemStyle:{color:LC.up},
-        label:{show:true, position:'top', distance:5, color:LC.up, fontSize:10.5,
+        label:{show:true, position:'bottom', distance:5, color:LC.up, fontSize:10.5,
                fontWeight:'bold', textBorderColor:'#ffffff', textBorderWidth:2.5,
                formatter:p=>(days[p.dataIndex].spaceTop||0)||''},
         markPoint:{silent:true, data:broke.concat(fires, knives)}, z:4 },
@@ -450,7 +450,7 @@ function renderMarket(){
         connectNulls:false, symbol:'circle', symbolSize:3.5, showSymbol:true,
         lineStyle:{color:LC.gold,type:'dashed',width:1.6,opacity:.95},
         itemStyle:{color:LC.gold}, emphasis:{disabled:true}, silent:false, z:3,
-        label:{show:true, position:'bottom', distance:5, color:LC.gold, fontSize:10.5,
+        label:{show:true, position:'top', distance:5, color:LC.gold, fontSize:10.5,
                fontWeight:'bold', textBorderColor:'#ffffff', textBorderWidth:2.5,
                formatter:p=> supShow[p.dataIndex] ? (p.value||'') : ''} }
     ]
