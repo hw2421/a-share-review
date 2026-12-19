@@ -4527,8 +4527,10 @@ function handoverTag(d, code, s0){
 /* v128 个股当日题材反查：严格按「对应日期的湖南人复盘」取，不再用全局最近题材串味。
    ① themeAt[d][code] 当日湖南人复盘权威映射（最全，含非入链个股）→
    ② themeDetail[d].stocks 当日题材卡 → ③ ladderFull[d] 当日梯队 → ④ 全局 stockTheme[code]
-   （第 4 级仅作最后兜底：当日复盘确实无归类时，才用最近一次题材）。返回 {th, src} 或 null。 */
-function themeOf(d, code){
+   （第 4 级仅作最后兜底：当日复盘确实无归类时，才用最近一次题材）。返回 {th, src} 或 null。
+   v251：strictDay=true 时只用①②③当日口径，跳过④全局兜底——当日无归类返回 null（＝未归类）。
+   题材卡片口径即①②③，用它可避免海洋王/三羊马这类仅靠 stockTheme 兜底被误归到机器人的情况。 */
+function themeOf(d, code, strictDay){
   const R = window.REVIEW || {};
   const TA = (R.themeAt||{})[d];
   if(TA && TA[String(code)]) return {th:TA[String(code)], src:'themeAt'};
@@ -4540,6 +4542,7 @@ function themeOf(d, code){
   for(const th in LF){
     if((LF[th]||[]).some(s=>String(s.code)===String(code))) return {th, src:'ladderFull'};
   }
+  if(strictDay) return null;                       // v251：严格当日口径，不用全局 stockTheme 兜底
   const st = (R.stockTheme||{})[String(code)];
   if(st) return {th:st, src:'stockTheme'};
   return null;
@@ -4966,7 +4969,12 @@ function ewPicks(end){
     const sh=v[2]||'';
     const sg=(typeof TODAY_SIG!=='undefined')?(TODAY_SIG[end+'_'+String(code)]||null):null;
     if(sh==='一字' || (sg && (Number(sg[0])||0)===0)){ yizi++; continue; }
-    picks.push({code,name:v[0]||'',t:v[1]||'',shape:sh,b:b,theme:tName(v[4]||'')||'未归类'});
+    /* v251：题材归类与「题材卡片」统一——严格按当日复盘口径 themeAt/themeDetail/ladderFull，
+       不再用 dayZT 的 reason（v4 字段，如海洋王/三羊马历史被标成机器人）及全局 stockTheme 兜底。
+       当日无归类→「未归类」，与题材卡片一致。 */
+    const to = themeOf(end, code, true);
+    const th = to ? tName(to.th) : '';
+    picks.push({code,name:v[0]||'',t:v[1]||'',shape:sh,b:b,theme:th||'未归类'});
   }
   picks.sort((x,y)=>(y.b||0)-(x.b||0)||String(x.t).localeCompare(String(y.t))||String(x.code).localeCompare(String(y.code)));
   const groups=new Map();
@@ -5245,7 +5253,9 @@ function paintEarn(){
   });
   paintNextEarn(end);
   paintYesterdayRec(end);   // v102：内含「昨日梯队今日反馈」折叠 + 今日最新梯队
-  paintHeat(end);
+  /* v251：多题材热力表默认显示到最新交易日——不受「回看截止日」影响，始终以最新日期为右端 */
+  const allDs = epDays(), latestD = allDs[allDs.length-1] || end;
+  paintHeat(latestD);
   ewRenderWhere(end);       // v102：赚钱效应在哪（移植自上传复盘页）
   elrnRenderWeekBody();   // v97 周总结随填报刷新（子模块只读 localStorage，不依赖回看日）
   try{ initInfoFolds(); }catch(e){}   // v99：补回被重绘覆盖的子模块介绍 i 按钮
