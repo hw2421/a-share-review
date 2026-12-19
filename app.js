@@ -1294,7 +1294,6 @@ function renderTheme(){
         '" title="当日市场阶段（空间龙头四阶段）">'+STG[d]+'</span>':'')+
       fearDayTag(d)+
       (srcMap[d]==='ths'?'<span class="src-ths">※同花顺</span>':'')+
-      '<button class="th-day-exp" data-d="'+d+'" title="生成当日有连板题材及其个股的截图并下载（按高度降序→同高度赚钱形态优先→涨停时间升序）">导出图片</button>'+
       '</div><div class="tcards">';
     if(!themes.length){
       // v70：用户口径「没有符合的题材，显示一个『无』字就行」
@@ -1381,11 +1380,6 @@ function renderTheme(){
   /* v246：点每日情绪温度徽标 → 弹出当日情绪分时（昨/今/明三日分时，复用梯队弹窗组件） */
   list.querySelectorAll('.trow .dfear').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); showFearPop(el.dataset.d||el.closest('.trow').dataset.d, ev); };
-  });
-  /* v247：每日日期下「导出图片」→ 临时生成当日有连板题材及其个股的截图并下载
-     （口径同题材卡：有连板题材；排序：高度降序→同高度赚钱形态优先→涨停时间升序） */
-  list.querySelectorAll('.th-day-exp').forEach(el=>{
-    el.onclick = ev=>{ ev.stopPropagation(); themeDayExportPng(el.dataset.d); };
   });
 }
 
@@ -1734,91 +1728,41 @@ function shapePriority(s){
   // 赚钱形态优先；其余按常见强弱排序（一字封死买不进，排在赚钱之后）
   return ({'赚钱':0,'地天':1,'长腿':2,'一字':3,'普通':4,'低开':5})[n] ?? 6;
 }
-function themeDayExportPng(d){
-  const R=window.REVIEW||{};
-  const TD=(R.themeDetail||{})[d]||[];
-  const LF=(R.ladderFull||{})[d]||{};
-  // 收集有连板（≥2板）的题材及其个股，按题材名去重
-  const groups=[]; const seen={};
-  TD.slice().sort((a,b)=>(b.count||0)-(a.count||0)).forEach(b=>{
-    const nm=tName(b.name); if(!nm||seen[nm]) return;
-    const full=LF[nm]||[];
-    const blkStocks=(b.stocks||[]);
-    const pool=full.length?full:blkStocks;
-    const stocks=(pool||[]).filter(s=>(s.boards||1)>=2).map(s=>({
-      name:s.name||'', code:s.code||'', boards:s.boards||1,
-      s:s.s||s.shape||'', t:sealOf(s)
-    }));
-    if(!stocks.length) return;
-    seen[nm]=1;
-    // 排序：高度降序 → 赚钱形态优先 → 涨停时间升序
-    stocks.sort((a,b)=> (b.boards-a.boards) || (shapePriority(a.s)-shapePriority(b.s)) || (a.t||'99:99').localeCompare(b.t||'99:99'));
-    groups.push({nm, stocks, maxB:stocks[0].boards});
-  });
-  if(!groups.length){ toast('当日无有连板的题材可导出'); return; }
-  // 题材块之间按最高板降序，再按个股数降序
-  groups.sort((a,b)=> (b.maxB-a.maxB) || (b.stocks.length-a.stocks.length));
-
-  const W=880, PAD=30, dpr=2, CHIP_H=40, CHIP_GAP=7, COLS=3;
+/* ===== v249：极简竖排清单图——只显示「题材名 + 个股名」，竖排，无其他文字 =====
+   groups = [{nm:'题材名', names:['个股1','个股2',...]}, ...]
+   题材名作小标题（蓝色），个股名一列竖排；不含代码/板数/形态/时间/日期等任何多余信息。 */
+function renderNameListPng(groups, filename, okMsg){
+  groups=(groups||[]).filter(g=>g&&g.nm&&g.names&&g.names.length);
+  if(!groups.length){ toast('无可导出的个股'); return; }
+  const W=560, PAD=28, dpr=2, TITLE_H=40, ROW_H=40, GAP=16;
   const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
-  const canvas=document.createElement('canvas'); const ctx=canvas.getContext('2d');
-  ctx.font='13px '+FONT; // 量算用
-  // 量算高度
-  let totalH=PAD+70+10;
+  let totalH=PAD;
+  groups.forEach(g=>{ totalH += TITLE_H + g.names.length*ROW_H + GAP; });
+  totalH += PAD-TITLE_H; // 末块不再叠加额外 GAP
+  const canvas=document.createElement('canvas');
+  canvas.width=W*dpr; canvas.height=totalH*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,totalH);
+  ctx.textBaseline='middle'; ctx.textAlign='left';
+  let y=PAD;
   groups.forEach(g=>{
-    const lines=Math.ceil(g.stocks.length/COLS);
-    totalH+=30+8+lines*(CHIP_H+CHIP_GAP)+14;
-  });
-  totalH+=46+PAD;
-  canvas.width=W*dpr; canvas.height=totalH*dpr; ctx.scale(dpr,dpr);
-  ctx.fillStyle='#f5f6f8'; ctx.fillRect(0,0,W,totalH);
-  ctx.textBaseline='top';
-  // 顶栏
-  ctx.fillStyle='#1f2733'; ctx.font='bold 26px '+FONT;
-  ctx.fillText(fmtDate(d)+' 有连板题材 · 个股梯队', PAD, PAD-4, W-PAD*2);
-  ctx.fillStyle='#5b6573'; ctx.font='13px '+FONT;
-  const totalStk=groups.reduce((s,g)=>s+g.stocks.length,0);
-  ctx.fillText(fmtDate(d)+' · 共 '+groups.length+' 个有连板题材 / '+totalStk+' 只连板股 · 排序：高度降序→赚钱形态优先→涨停时间升序', PAD, PAD+28, W-PAD*2);
-  let y=PAD+70+10;
-  groups.forEach(g=>{
-    // 题材标题条
-    ctx.fillStyle='#eef2f8'; ewRoundRect(ctx,PAD,y,W-PAD*2,28,7); ctx.fill();
-    ctx.fillStyle='#2d6ac0'; ctx.fillRect(PAD,y+4,4,20);
-    ctx.fillStyle='#1f2733'; ctx.font='bold 16px '+FONT; ctx.textBaseline='middle';
-    ctx.fillText(g.nm, PAD+14, y+14, W-PAD*2-150);
-    ctx.textAlign='right'; ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT;
-    ctx.fillText('最高 '+g.maxB+' 板 · '+g.stocks.length+' 只', W-PAD-8, y+14); ctx.textAlign='left';
-    y+=28+8;
-    const cw=(W-PAD*2-(COLS-1)*CHIP_GAP)/COLS;
-    g.stocks.forEach((s,j)=>{
-      const col=j%COLS, row=Math.floor(j/COLS);
-      const x=PAD+col*(cw+CHIP_GAP), cy=y+row*(CHIP_H+CHIP_GAP);
-      ctx.fillStyle='#fbfcfe'; ewRoundRect(ctx,x,cy,cw,CHIP_H,7); ctx.fill();
-      ctx.strokeStyle='#e3e8ef'; ctx.lineWidth=1; ctx.stroke();
-      ctx.fillStyle=(s.boards>=3?'#c8912a':'#2d6ac0'); ctx.fillRect(x,cy+5,3,CHIP_H-10);
-      ctx.textBaseline='top'; ctx.textAlign='left';
-      ctx.fillStyle='#1f2733'; ctx.font='bold 15px '+FONT;
-      ctx.fillText(s.name, x+10, cy+4, cw-58);
-      ctx.fillStyle='#8a94a3'; ctx.font='11px '+FONT;
-      ctx.fillText(s.code, x+10, cy+23);
-      // 右上：板数；右下：形态 · 涨停时间（时间并入形态行，避免与板数重叠）
-      ctx.textAlign='right';
-      ctx.fillStyle='#c0392b'; ctx.font='bold 12px '+FONT;
-      ctx.fillText(s.boards+'板', x+cw-8, cy+4);
-      const sp=shapeName(s.s);
-      ctx.fillStyle=(sp==='赚钱'?'#c0392b':'#5b6573'); ctx.font='11px '+FONT;
-      ctx.fillText(((sp&&sp!=='普通'?sp+' · ':'')+(s.t||'')), x+cw-8, cy+23);
-      ctx.textAlign='left';
+    // 题材名（蓝色加粗小标题 + 左侧色条）
+    ctx.fillStyle='#eef2f8'; ewRoundRect(ctx,PAD,y,W-PAD*2,TITLE_H-6,6); ctx.fill();
+    ctx.fillStyle='#2d6ac0'; ctx.fillRect(PAD,y+4,4,TITLE_H-14);
+    ctx.fillStyle='#1f2733'; ctx.font='bold 19px '+FONT;
+    ctx.fillText(g.nm, PAD+14, y+(TITLE_H-6)/2, W-PAD*2-28);
+    y += TITLE_H;
+    // 个股名竖排一列
+    g.names.forEach((nm,i)=>{
+      const cy=y+i*ROW_H;
+      ctx.fillStyle=(i%2===0)?'#fafbfc':'#ffffff'; ctx.fillRect(PAD,cy,W-PAD*2,ROW_H);
+      ctx.fillStyle='#2b3442'; ctx.font='17px '+FONT;
+      ctx.fillText(nm, PAD+30, cy+ROW_H/2, W-PAD*2-40);
     });
-    y+=Math.ceil(g.stocks.length/COLS)*(CHIP_H+CHIP_GAP)+14;
+    y += g.names.length*ROW_H + GAP;
   });
-  ctx.fillStyle='#8a94a3'; ctx.font='11px '+FONT; ctx.textBaseline='top';
-  ctx.fillText('数据来源：本地复盘 · 生成时间：'+new Date().toLocaleString('zh-CN'), PAD, y-2, W-PAD*2);
   try{
-    canvas.toBlob(blob=>{
-      deliverPngBlob(blob, '有连板题材个股_'+d+'.png',
-        '已生成当日有连板题材个股截图（'+groups.length+' 题材 / '+totalStk+' 只）');
-    },'image/png');
+    canvas.toBlob(blob=>{ deliverPngBlob(blob, filename, okMsg||'已生成图片'); },'image/png');
   }catch(e){ toast('导出失败：'+e.message); }
 }
 
@@ -1826,114 +1770,13 @@ function themeDayExportPng(d){
    复用 openLadPop 的现成数据（stocks 按板位、brk 断板跟踪），口径与浮层完全一致。 */
 function ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st){
   nm=nm||'未命名题材';
-  const W=880, PAD=34, ROW_GAP=14, CHIP_H=48, CHIP_GAP=8;
-  const dpr=2, COLS=3;
-  const by={}; (stocks||[]).forEach(s=>{ const b=s.boards||1; (by[b]||(by[b]=[])).push(s); });
-  const bds=Object.keys(by).map(Number).sort((a,b)=>b-a);
-  const maxCnt=Math.max(1,...bds.map(b=>by[b].length));
-  // 量算高度
-  const rows=bds.map(b=>{
-    const arr=by[b], cols=Math.min(COLS,Math.max(1,arr.length));
-    return {b,arr,cols,lines:Math.ceil(arr.length/cols)};
-  });
-  let totalH=PAD+76+14;
-  rows.forEach(r=>{ totalH+=38+r.lines*(CHIP_H+CHIP_GAP)+12+ROW_GAP; });
-  if(brk&&brk.length){ totalH+=38+Math.ceil(brk.length/COLS)*(CHIP_H+CHIP_GAP)+12+ROW_GAP; }
-  totalH+=58+PAD;
-  const canvas=document.createElement('canvas');
-  canvas.width=W*dpr; canvas.height=totalH*dpr;
-  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
-  const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
-  ctx.fillStyle='#f5f6f8'; ctx.fillRect(0,0,W,totalH);
-  const IN=W-PAD*2;
-  // 顶栏
-  ctx.fillStyle='#1f2733'; ctx.font='bold 28px '+FONT; ctx.textBaseline='top';
-  ctx.fillText(nm+' · 当日板块梯队',PAD,PAD-2,W-160);
-  ctx.fillStyle='#5b6573'; ctx.font='14px '+FONT;
-  const ladder=(e&&e.ladder)?e.ladder:(bds.length?bds.join('-'):'无');
-  ctx.fillText(elrnDstr(d)+' · 梯队 '+ladder+' · 当日涨停 '+(cnt||stocks.length)+' 只 · 最高 '+(topB||0)+' 板 / '+(bds.length||0)+' 个板级',PAD,PAD+38);
-  if(st){
-    ctx.font='bold 13px '+FONT;
-    const tw=ctx.measureText(st).width+22;
-    ctx.fillStyle=(STAGE4_COL&&STAGE4_COL[st])||'#2d6ac0';
-    ewRoundRect(ctx,W-PAD-tw,PAD-2,tw,26,13); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.fillText(st,W-PAD-tw+11,PAD+4);
-  }
-  let y=PAD+76+14;
-  const drawChips=(list,cols,baseColor)=>{
-    const cw=(IN-PAD/2-(cols-1)*CHIP_GAP)/cols;
-    list.forEach((s,j)=>{
-      const col=j%cols, row=Math.floor(j/cols);
-      const x=PAD+PAD/2+col*(cw+CHIP_GAP), cy=y+38+row*(CHIP_H+CHIP_GAP);
-      ctx.fillStyle='#fbfcfe'; ewRoundRect(ctx,x,cy,cw,CHIP_H,8); ctx.fill();
-      ctx.strokeStyle='#e3e8ef'; ctx.lineWidth=1; ctx.stroke();
-      ctx.fillStyle=baseColor; ctx.fillRect(x,cy+7,3,CHIP_H-14);
-      ctx.fillStyle='#1f2733'; ctx.font='bold 17px '+FONT; ctx.textBaseline='top';
-      ctx.fillText(s.name||'',x+12,cy+7,Math.max(50,cw-90));
-      ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT;
-      ctx.fillText(s.code||'',x+12,cy+29);
-      ctx.textAlign='right';
-      const sp=shapeName(s.s||s.shape||'');
-      ctx.fillStyle='#5b6573'; ctx.font='11px '+FONT;
-      const tm=sealOf(s);
-      ctx.fillText((sp&&sp!=='普通'?sp+' · ':'')+(tm||''),x+cw-10,cy+9);
-      // v189：次日收盘涨幅（红涨绿跌）
-      const nx=ladNextChg(s.code,d);
-      ctx.fillStyle=nx==null?'#9aa6b8':(nx>=0?'#c0392b':'#1e8449');
-      ctx.font='bold 11px '+FONT;
-      ctx.fillText(nx==null?'次日—':('次'+(nx>0?'+':'')+nx.toFixed(1)+'%'),x+cw-10,cy+29);
-      ctx.textAlign='left';
-    });
-  };
-  rows.forEach(r=>{
-    const isTop=r.b===topB;
-    const role=isTop?'龙头':(r.b>=2?'助攻':'跟风');
-    const color=isTop?'#c8912a':(r.b>=2?'#2d6ac0':'#7a8492');
-    // 板位标题条
-    ctx.fillStyle=isTop?'#fff7e6':'#eef2f8'; ewRoundRect(ctx,PAD,y,IN,34,8); ctx.fill();
-    ctx.fillStyle=color; ctx.fillRect(PAD,y+5,4,24);
-    ctx.fillStyle=color; ctx.font='bold 17px '+FONT; ctx.textBaseline='middle';
-    ctx.fillText(r.b+'板',PAD+16,y+17);
-    ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT;
-    ctx.fillText(role+' · '+r.arr.length+' 只',PAD+70,y+18);
-    const py=y; drawChips(r.arr,r.cols,color); y=py+38+r.lines*(CHIP_H+CHIP_GAP)+12+ROW_GAP;
-  });
-  if(brk&&brk.length){
-    ctx.fillStyle='#fff0f0'; ewRoundRect(ctx,PAD,y,IN,34,8); ctx.fill();
-    ctx.fillStyle='#c0392b'; ctx.font='bold 17px '+FONT; ctx.textBaseline='middle';
-    ctx.fillText('断板跟踪',PAD+16,y+17);
-    ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT;
-    ctx.fillText('昨日≥3板当日断板 · 跟踪3日 · '+brk.length+' 只',PAD+110,y+18);
-    const cols=Math.min(COLS,Math.max(1,brk.length));
-    const cw=(IN-PAD/2-(cols-1)*CHIP_GAP)/cols;
-    brk.forEach((x,j)=>{
-      const col=j%cols, row=Math.floor(j/cols);
-      const bx=PAD+PAD/2+col*(cw+CHIP_GAP), by=y+38+row*(CHIP_H+CHIP_GAP);
-      ctx.fillStyle='#fff7f7'; ewRoundRect(ctx,bx,by,cw,CHIP_H,8); ctx.fill();
-      ctx.strokeStyle='#f0c8c8'; ctx.lineWidth=1; ctx.stroke();
-      ctx.fillStyle='#c0392b'; ctx.fillRect(bx,by+7,3,CHIP_H-14);
-      ctx.fillStyle='#1f2733'; ctx.font='bold 16px '+FONT; ctx.textBaseline='top';
-      ctx.fillText(x.name||'',bx+12,by+6,Math.max(50,cw-90));
-      ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT;
-      ctx.fillText(x.code||'',bx+12,by+28);
-      ctx.textAlign='right'; ctx.fillStyle='#c0392b'; ctx.font='11px '+FONT;
-      const tag=(x.n===0?'断板日':'断板后'+(x.n+1)+'日');
-      ctx.fillText((x.b||0)+'板→断 · '+tag,bx+cw-10,by+9);
-      ctx.fillStyle='#7a8492'; ctx.font='11px '+FONT;
-      const pc=v=>v==null?'—':((v>0?'+':'')+Number(v).toFixed(2)+'%');
-      ctx.fillText('当'+pc(x.chg)+' 累'+pc(x.cum),bx+cw-10,by+29);
-      ctx.textAlign='left';
-    });
-    y+=38+Math.ceil(brk.length/cols)*(CHIP_H+CHIP_GAP)+12+ROW_GAP;
-  }
-  ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT; ctx.textBaseline='top';
-  ctx.fillText('梯队＝当日涨停池按板位分组（龙头/助攻/跟风）· 名称下方为个股代码 · 断板行为昨日≥3板当日断板',PAD,y-2);
-  ctx.fillText('生成时间：'+new Date().toLocaleString('zh-CN')+' · 数据来源：本地复盘',PAD,y+20);
-  try{
-    canvas.toBlob(blob=>{
-      deliverPngBlob(blob, nm+'_当日梯队_'+d+'.png', '已生成「'+nm+'」当日梯队图片');
-    },'image/png');
-  }catch(e){ toast('导出失败：'+e.message); }
+  // 个股按板位降序 → 同板位涨停时间升序；只取名字
+  const arr=(stocks||[]).slice().sort((a,b)=>
+    ((b.boards||1)-(a.boards||1)) ||
+    String(sealOf(a)||'99:99').localeCompare(String(sealOf(b)||'99:99')));
+  const names=arr.map(s=>s.name||'').filter(Boolean);
+  if(!names.length){ toast('该题材当日无个股可导出'); return; }
+  renderNameListPng([{nm, names}], nm+'_当日梯队_'+d+'.png', '已生成「'+nm+'」个股清单');
 }
 
 /* ================= v148：题材实况——题材当日涨停股分时图墙 =================
@@ -5191,87 +5034,13 @@ function ewExportPng(end){
   end=end||((window.REVIEW||{}).today||'');
   const {picks,groups,themeKeys}=ewPicks(end);
   if(!picks.length){ toast('该交易日无「涨停连板股」可导出'); return; }
-  const R=window.REVIEW||{};
-  if(!EW_SNAP) EW_SNAP=ewMakeSnapshot(R);   // 未渲染模块时也能带出状态徽标
-  const d=EW_SNAP?EW_SNAP.days.find(x=>x.d===end):null;
-  const W=900, PAD=36, CARD_GAP=16, CHIP_H=60, CHIP_GAP=10;
-  const dpr=2;
-  const COLS=2;
-  const cards=themeKeys.map((th,i)=>{
-    const list=groups.get(th);
-    const rows=Math.ceil(list.length/COLS);
-    return {th,list,h:54+rows*(CHIP_H+CHIP_GAP)+14,hue:(205+i*137.508)%360};
-  });
-  let totalH=PAD+70+16;
-  cards.forEach((c,i)=>{ totalH+=c.h+(i<cards.length-1?CARD_GAP:0); });
-  totalH+=54+PAD;
-  const canvas=document.createElement('canvas');
-  canvas.width=W*dpr; canvas.height=totalH*dpr;
-  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
-  const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
-  ctx.fillStyle='#f5f6f8'; ctx.fillRect(0,0,W,totalH);
-  const IN=W-PAD*2;
-  ctx.fillStyle='#1f2733'; ctx.font='bold 30px '+FONT; ctx.textBaseline='top';
-  ctx.fillText('赚钱效应在哪 · 个股清单',PAD,PAD-2);
-  ctx.fillStyle='#5b6573'; ctx.font='15px '+FONT;
-  ctx.fillText(elrnDstr(end)+' · 当日涨停连板股（≥2板，不含一字；一字买不进不计入）· 共 '+picks.length+' 只 / '+themeKeys.length+' 个题材',PAD,PAD+36);
-  if(d){
-    const avg=(d.sentiment.r1!=null&&d.sentiment.r2b!=null)?Math.round((d.sentiment.r1*100+d.sentiment.r2b*100)/2):null;
-    const status=d.feedback||d.negBreaks>=2?'风险扩散':avg!=null&&avg>=60?'赚钱扩散':'局部赚钱';
-    ctx.font='bold 14px '+FONT;
-    const tw=ctx.measureText(status).width+24;
-    ctx.fillStyle=status==='风险扩散'?'#d43b3b':status==='赚钱扩散'?'#c8912a':'#2d6ac0';
-    ewRoundRect(ctx,W-PAD-tw,PAD-1,tw,28,14); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.fillText(status,W-PAD-tw+12,PAD+4);
-  }
-  let y=PAD+70+16;
-  cards.forEach(c=>{
-    const accent='hsl('+c.hue.toFixed(0)+',58%,46%)';
-    const softBd='hsl('+c.hue.toFixed(0)+',45%,80%)';
-    const softBg='hsl('+c.hue.toFixed(0)+',70%,96%)';
-    ctx.fillStyle='#ffffff'; ewRoundRect(ctx,PAD,y,IN,c.h,12); ctx.fill();
-    ctx.strokeStyle=softBd; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.fillStyle=softBg; ewRoundRect(ctx,PAD,y,IN,46,12); ctx.fill();
-    ctx.fillStyle=accent; ctx.fillRect(PAD,y+8,5,30);
-    ctx.fillStyle=accent; ctx.font='bold 21px '+FONT; ctx.textBaseline='middle';
-    ctx.fillText(c.th,PAD+18,y+23);
-    const ztN=((R.ladders||{})[end]||{})[c.th]||{};
-    const tag=(c.th==='未归类'?'':(ztN.count?'板块涨停 '+ztN.count+' 家 · ':''))+c.list.length+' 只';
-    ctx.fillStyle='#7a8492'; ctx.font='13px '+FONT;
-    ctx.fillText(tag,W-PAD-14-ctx.measureText(tag).width,y+24);
-    const cw=(IN-PAD-CHIP_GAP-(COLS-1)*CHIP_GAP)/COLS;
-    c.list.forEach((p,j)=>{
-      const col=j%COLS, row=Math.floor(j/COLS);
-      const x=PAD+PAD/2+col*(cw+CHIP_GAP), cy=y+54+row*(CHIP_H+CHIP_GAP);
-      const hi3=(p.b||0)>=3;   // v121：≥3板赚钱效应股加粗加亮（与页面展示同口径）
-      ctx.fillStyle=hi3?'#fff8e4':'#fbfcfe'; ewRoundRect(ctx,x,cy,cw,CHIP_H,9); ctx.fill();
-      ctx.strokeStyle=hi3?'#e0b53a':'#e3e8ef'; ctx.lineWidth=hi3?2:1; ctx.stroke();
-      ctx.fillStyle=hi3?'#d19b12':accent; ctx.fillRect(x,cy+8,hi3?5:3,CHIP_H-16);
-      ctx.fillStyle=hi3?'#9a6a06':'#1f2733'; ctx.font=(hi3?'bold 20px':'bold 18px')+' '+FONT; ctx.textBaseline='top';
-      ctx.fillText(p.name,x+14,cy+8,Math.max(60,cw-110));
-      ctx.fillStyle=hi3?'#a5823c':'#8a94a3'; ctx.font=(hi3?'bold 13px':'13px')+' '+FONT;
-      ctx.fillText(p.code,x+14,cy+31);
-      ctx.textAlign='right';
-      ctx.fillStyle=hi3?'#b8860b':'#c8912a'; ctx.font=(hi3?'bold 16px':'bold 14px')+' '+FONT;
-      ctx.fillText((p.b||0)+'板',x+cw-12,cy+6);
-      // v195：个股标「首封时间 + 涨停形态」，不再显示强弱档位
-      ctx.fillStyle='#5b6573'; ctx.font='12px '+FONT;
-      ctx.fillText(p.t?('首封 '+p.t):'首封 —',x+cw-12,cy+26);
-      ctx.fillStyle=hi3?'#a5823c':'#8a94a3'; ctx.font='bold 12px '+FONT;
-      ctx.fillText(p.shape?('形态 '+shapeName(p.shape)):'形态 ?',x+cw-12,cy+42);
-      ctx.textAlign='left';
-    });
-    y+=c.h+CARD_GAP;
-  });
-  ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT; ctx.textBaseline='top';
-  ctx.fillText('口径：当日涨停连板股 ≥2 板（含一字）· 个股标首封时间 + 涨停形态 · 按题材分类',PAD,y-2);
-  ctx.fillText('生成时间：'+new Date().toLocaleString('zh-CN')+' · 数据来源：本地复盘',PAD,y+20);
-  try{
-    canvas.toBlob(blob=>{
-      deliverPngBlob(blob, '赚钱效应个股_'+end+'.png',
-        '已生成 '+picks.length+' 只个股图片（按 '+themeKeys.length+' 个题材分类）');
-    },'image/png');
-  }catch(e){ toast('导出失败：'+e.message); }
+  // v249：只保留题材名 + 个股名，竖排；个股按板数降序
+  const out=themeKeys.map(th=>({
+    nm:th,
+    names:(groups.get(th)||[]).slice().sort((a,b)=>(b.b||0)-(a.b||0))
+      .map(p=>p.name||'').filter(Boolean)
+  }));
+  renderNameListPng(out, '赚钱效应个股_'+end+'.png', '已生成 '+picks.length+' 只个股清单');
 }
 function ewRoundRect(ctx,x,y,w,h,r){
   ctx.beginPath();
