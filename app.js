@@ -713,6 +713,56 @@ function toast(msg){
   clearTimeout(el._t);
   el._t = setTimeout(()=>{ el.style.opacity = '0'; }, 2600);
 }
+
+/* ===== v248：统一图片交付——生成后弹大图预览，微信内可长按保存 =====
+   根因：canvas.toBlob 能正常生成，但微信内置浏览器会拦截 <a download> 的下载动作，
+   导致「点了导出没反应」。解决：把图片以 dataURL 显示在浮层 <img>，
+   微信里长按图片即可「保存到相册」；普通浏览器仍自动触发下载 + 预览兜底。 */
+function isWeChat(){ return /MicroMessenger/i.test(navigator.userAgent||''); }
+function deliverPngBlob(blob, filename, okMsg){
+  if(!blob){ toast('导出失败：图片生成异常'); return; }
+  const wx = isWeChat();
+  const show = url=>{
+    const pop = document.getElementById('pngpop');
+    if(!pop){ // 浮层容器缺失时退化为直接下载
+      const a=document.createElement('a'); a.href=url; a.download=filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast(okMsg||'已导出图片'); return;
+    }
+    const img=document.getElementById('pngpop-img');
+    const tip=document.getElementById('pngpop-tip');
+    document.getElementById('pngpop-title').textContent = okMsg || '图片已生成';
+    document.getElementById('pngpop-name').textContent = filename;
+    img.src = url;
+    tip.innerHTML = wx
+      ? '当前在微信内打开 · 请<strong>长按下方图片 → 保存到相册</strong>（微信会拦截直接下载）'
+      : '已自动下载，也可<strong>右键/长按图片另存</strong>；如未下载请点下方按钮';
+    pop.style.display='flex';
+    // 关闭
+    document.getElementById('pngpop-x').onclick = ()=>{ pop.style.display='none'; };
+    pop.onclick = e=>{ if(e.target===pop) pop.style.display='none'; };
+    // 下载按钮（微信内点击改为提示长按）
+    document.getElementById('pngpop-dl').onclick = ()=>{
+      if(wx){ toast('微信内请长按图片保存到相册'); return; }
+      const a=document.createElement('a'); a.href=url; a.download=filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    };
+    // 普通浏览器：保留原来的自动下载行为
+    if(!wx){
+      setTimeout(()=>{
+        const a=document.createElement('a'); a.href=url; a.download=filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      },80);
+    }
+  };
+  // 用 FileReader 转 dataURL：微信内长按 <img> 保存对 dataURL 兼容性最好
+  try{
+    const fr=new FileReader();
+    fr.onload = ()=>show(fr.result);
+    fr.onerror = ()=>{ const u=URL.createObjectURL(blob); show(u); setTimeout(()=>URL.revokeObjectURL(u),60000); };
+    fr.readAsDataURL(blob);
+  }catch(e){ const u=URL.createObjectURL(blob); show(u); setTimeout(()=>URL.revokeObjectURL(u),60000); }
+}
 /* 跳转题材炒作页：定位到「日期行 + 该题材卡」并闪动 */
 function gotoTheme(date, theme){
   if(!date || !theme) return;
@@ -1564,7 +1614,7 @@ function openLadPop(nm, d, ev){
     (st? ' · 阶段 <b style="color:'+STAGE4_COL[st]+'">'+st+'</b>':'')+
     '<br>横条＝该板级个股数 · <b style="color:'+C.gold+'">HH:MM</b>＝首次封板时间 · 点个股名看日K'+
     (brk.length? ' · <b style="color:'+C.down+'">断板</b>行：昨日≥3板当日断板，跟踪3日（「当」＝当日涨跌幅，「累」＝断板以来累计）':'')+
-    ' <button class="lad-exp-btn" id="lad-exp-btn" title="复制该题材当日梯队（题材名、个股A、个股B…，可直接粘贴到同花顺识别）">⬇ 导出</button>'+
+    ' <button class="lad-exp-btn" id="lad-exp-btn" title="生成该题材当日梯队图片并下载（长按/另存可保存，微信内长按图片存相册）">⬇ 导出图片</button>'+
     ' <button class="lad-exp-btn" id="bw-open-btn" title="题材实况：按连板高度降序、同高度涨停时间升序，展示该题材当日涨停股分时图（最近约30个交易日可得）">题材实况</button>'+
     (((window.REVIEW.transmit||{})[d]||{})[nm] ?
       ' <button class="hd-open" id="lad-tr-btn" title="传导路径图：昨日梯队分层→今日传导效果，看钱到第几层断了">⚡ 传导</button>' : '')+'</div>';
@@ -1577,12 +1627,9 @@ function openLadPop(nm, d, ev){
   pop.querySelector('.popx').onclick = ()=>{ pop.style.display='none'; };
   const trb=document.getElementById('lad-tr-btn');
   if(trb) trb.onclick=e2=>{ e2.stopPropagation(); openTransPop(nm, d, e2); };
-  // v118：导出该题材当日梯队图片（闭包携带当前数据）
+  // v248：导出该题材当日梯队图片（闭包携带当前数据，恢复图片导出）
   const exb=document.getElementById('lad-exp-btn');
-  if(exb) exb.onclick=e2=>{ e2.stopPropagation();
-    const line=themeOneLine(d, nm);
-    copyNames(line?[line]:[], '题材梯队', undefined, '个');
-  };
+  if(exb) exb.onclick=e2=>{ e2.stopPropagation(); ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st); };
   // v148：题材实况——该题材当日涨停股分时图墙
   const bwb=document.getElementById('bw-open-btn');
   if(bwb) bwb.onclick=e2=>{ e2.stopPropagation(); openBoardLive(nm, d, stocks, e2); };
@@ -1769,12 +1816,8 @@ function themeDayExportPng(d){
   ctx.fillText('数据来源：本地复盘 · 生成时间：'+new Date().toLocaleString('zh-CN'), PAD, y-2, W-PAD*2);
   try{
     canvas.toBlob(blob=>{
-      if(!blob){ toast('导出失败：图片生成异常'); return; }
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a'); a.href=url; a.download='有连板题材个股_'+d+'.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(()=>URL.revokeObjectURL(url),1500);
-      toast('已生成当日有连板题材个股截图（'+groups.length+' 题材 / '+totalStk+' 只）');
+      deliverPngBlob(blob, '有连板题材个股_'+d+'.png',
+        '已生成当日有连板题材个股截图（'+groups.length+' 题材 / '+totalStk+' 只）');
     },'image/png');
   }catch(e){ toast('导出失败：'+e.message); }
 }
@@ -1888,13 +1931,7 @@ function ladExportPng(nm, d, stocks, brk, e, topB, boards, cnt, st){
   ctx.fillText('生成时间：'+new Date().toLocaleString('zh-CN')+' · 数据来源：本地复盘',PAD,y+20);
   try{
     canvas.toBlob(blob=>{
-      if(!blob){ toast('导出失败：图片生成异常'); return; }
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a'); a.href=url;
-      a.download=nm+'_当日梯队_'+d+'.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(()=>URL.revokeObjectURL(url),1500);
-      toast('已导出「'+nm+'」当日梯队图片');
+      deliverPngBlob(blob, nm+'_当日梯队_'+d+'.png', '已生成「'+nm+'」当日梯队图片');
     },'image/png');
   }catch(e){ toast('导出失败：'+e.message); }
 }
@@ -2025,7 +2062,7 @@ async function openBoardLive(nm, d, stocks, ev){
   if(!inRange){
     pop.innerHTML = head+'<div class="bw-empty">题材实况的分时数据只覆盖<strong>最近约 30 个交易日</strong>（腾讯分时近5日 + 东财5分钟K线近30日，均随日期滚动，无需存储）。<br>'+
       '当前查看的 <b>'+fmtDate(d)+'</b> 超出该范围，无分时数据。<br>'+
-      '<span style="color:var(--dim2);font-size:11px">最近可看区间：'+fmtDate(dates[Math.max(0,dates.length-30)])+' ~ '+fmtDate(latest)+'。更早日期可在题材梯队浮层点「⬇ 导出」复制个股名称。</span></div>';
+      '<span style="color:var(--dim2);font-size:11px">最近可看区间：'+fmtDate(dates[Math.max(0,dates.length-30)])+' ~ '+fmtDate(latest)+'。更早日期可在题材梯队浮层点「⬇ 导出图片」保存。</span></div>';
     place();
     return;
   }
@@ -5231,13 +5268,8 @@ function ewExportPng(end){
   ctx.fillText('生成时间：'+new Date().toLocaleString('zh-CN')+' · 数据来源：本地复盘',PAD,y+20);
   try{
     canvas.toBlob(blob=>{
-      if(!blob){ toast('导出失败：图片生成异常'); return; }
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a'); a.href=url;
-      a.download='赚钱效应个股_'+end+'.png';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(()=>URL.revokeObjectURL(url),1500);
-      toast('已导出 '+picks.length+' 只个股（按 '+themeKeys.length+' 个题材分类）');
+      deliverPngBlob(blob, '赚钱效应个股_'+end+'.png',
+        '已生成 '+picks.length+' 只个股图片（按 '+themeKeys.length+' 个题材分类）');
     },'image/png');
   }catch(e){ toast('导出失败：'+e.message); }
 }
@@ -7277,15 +7309,10 @@ window.checkNewData = checkNewData;      // 暴露给自动化回归 / 控制台
     syncMktHeadTop();             // v237：主图高度随视口变化 → 重算明细表表头吸附位置
   });
 
-  /* ---- v229：赚钱效应在哪「导出」按钮——复制个股名称（事件委托，避免依赖模块渲染时机） ---- */
+  /* ---- v248：赚钱效应在哪「导出图片」按钮——生成个股图片（按题材分类，事件委托） ---- */
   document.addEventListener('click', ev=>{
     const btn=ev.target && ev.target.closest && ev.target.closest('#ew-export');
-    if(btn){ ev.preventDefault();
-      const lines=copyEarnNames(EW_CUR_END || (window.REVIEW||{}).today || '');
-      if(!lines.length){ toast('当日无赚钱效应个股可导出'); return; }
-      // v233：只导出个股名（不带题材名、不分组），顿号连成一行；题材名分组在题材炒作卡片内导出
-      copyNames(lines, '赚钱效应个股', '、', '只');
-    }
+    if(btn){ ev.preventDefault(); ewExportPng(EW_CUR_END || (window.REVIEW||{}).today || ''); }
   });
   /* ---- 历史定位下拉已取消（v70） ---- */
   /* ---- 右下角返回顶端（点击平滑滚回，顶部标题栏/导航固定可见） ---- */
