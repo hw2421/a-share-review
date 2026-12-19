@@ -310,9 +310,27 @@ function initMktSort(){
   applyAfter();
 }
 
+/* v247：空间压制趋势——「压缩」=最新断板连板股高度比上一个压制降低（突破的反向，绿色）；
+   「突破」=比上一个压制升高（红色）。如 6板西安饮食→3板大连热电=压缩；→4板首开股份=突破。
+   只在压制高度「变化处」标记，连续相同高度不重复。返回 {date:'compress'|'break'|''}。 */
+function buildSupTrend(days){
+  if(window.__supTrendCache && window.__supTrendCache.key===days.length+'_'+(days[days.length-1]||{}).date)
+    return window.__supTrendCache.map;
+  const out={}; let lastVal=null;
+  for(let i=0;i<days.length;i++){          // days 升序（老→新）
+    const d=days[i];
+    if(d.suppress==null){ out[d.date]=''; continue; }
+    if(lastVal==null) out[d.date]='';
+    else out[d.date] = d.suppress<lastVal ? 'compress' : (d.suppress>lastVal ? 'break' : '');
+    lastVal=d.suppress;
+  }
+  window.__supTrendCache={key:days.length+'_'+(days[days.length-1]||{}).date, map:out};
+  return out;
+}
 function renderMarket(){
   const R = window.REVIEW;
   const days = R.stages;
+  const supTrend = buildSupTrend(days);
   const labels = days.map(d=>fmtDate(d.date));
   const el = document.getElementById('chart-market');
   if(mktChart) mktChart.dispose();
@@ -462,6 +480,23 @@ function renderMarket(){
     mktChart.dispatchAction({type:'dataZoom', start:winStart, end:100});
   };
 
+  /* v247：空间高度图折叠/展开——折叠后只留标题+龙头条，明细表上移一屏看更多。
+     状态存 window.__mktFold，renderMarket 重绘后保持一致；展开时 resize 让 echarts 重新量尺寸。 */
+  const chartBox = document.getElementById('chart-market');
+  const foldBtn = document.getElementById('mkt-fold');
+  const applyFold = ()=>{
+    if(!chartBox || !foldBtn) return;
+    const folded = !!window.__mktFold;
+    chartBox.style.display = folded ? 'none' : '';
+    foldBtn.textContent = folded ? '▸ 展开图' : '▾ 折叠图';
+    foldBtn.classList.toggle('on', folded);
+    if(!folded){ try{ mktChart.resize(); }catch(e){} }
+    // 折叠后表头 sticky 顶部基准变化，重算一次
+    setTimeout(()=>{ syncMktHeadTop(); }, 30);
+  };
+  if(foldBtn) foldBtn.onclick = ()=>{ window.__mktFold = !window.__mktFold; applyFold(); };
+  applyFold();
+
   // 当日空间龙头（含题材）常显 —— v243：涨停形态放到个股名下（第二行），第一行=名字+板数+题材
   const last = days[days.length-1];
   const sf = last.spaceFull||[];
@@ -531,11 +566,14 @@ function renderMarket(){
           (stg==='突破'?'🔥':'')+stg+'</div>' : '';
         // 空间压制列：突破/主升阶段显示当日空间高度；其余显示压制高度
         let supHtml;
+        // v247：压缩标记（突破反向）——压制高度比上一个压制降低，绿色。如6板→3板大连热电。
+        const isCompress = !hot && d.suppress!=null && supTrend[d.date]==='compress';
         if(hot){
           supHtml = '<span style="color:'+(stg==='突破'?C.up:'#b07cf0')+';font-weight:bold">'+
                     stg+' '+(d.spaceTop||0)+'板</span>';
         } else if(d.suppress!=null){
-          supHtml = '<span class="c-gold">'+d.suppress+'板 ▾</span>';
+          supHtml = '<span class="c-gold">'+d.suppress+'板 ▾</span>'+
+            (isCompress? '<span class="sup-compress" title="压缩（突破的反向）：最新断板连板股高度比上一个压制降低">压缩</span>':'');
         } else if(broke){
           supHtml = '<span style="color:'+C.up+';font-weight:bold">突破 '+(d.spaceTop||0)+'板</span>';
         } else {
@@ -886,16 +924,33 @@ function showRelayStatPop(T, g, k, ev){
   pop.style.top  = Math.max(8, Math.min(py+6, H-pop.offsetHeight-8))+'px';
 }
 /* v223：空间压制股「当日开盘涨跌幅 / 收盘涨跌幅」——bars=[日期,开,收,低,高,量]，
-   开盘=今开/昨收-1，收盘=今收/昨收-1；只取 day 当日 K 线，缺失返回 null。 */
+   开盘=今开/昨收-1，收盘=今收/昨收-1；只取 day 当日 K 线，缺失返回 null。
+   v247：新增 NEXTDAY 兜底——近期的空间压制股（如西安饮食/大连热电/首开股份）没有 supKlines 历史K线，
+   但它们在「昨板均溢价」明细里能显示涨跌幅，因为那边用的是 NEXTDAY(next_day.js)。本函数同源兜底，
+   NEXTDAY[code][前一交易日] = 该股在前一交易日涨停出现后、day 当天的 [开盘涨幅%, 收盘涨幅%, 延续]。 */
 function supDayOpenClose(code, breakDate, day){
-  const SK = (window.REVIEW||{}).supKlines||{};
+  code=String(code);
+  const R = window.REVIEW||{};
+  // 1) supKlines 精确日K（历史日可靠）
+  const SK = R.supKlines||{};
   const bars = SK[code+'_'+breakDate]||[];
   let i = -1;
   for(let k=0;k<bars.length;k++){ if(bars[k][0] <= day) i = k; else break; }
-  if(i < 1 || bars[i][0] !== day || !bars[i-1][2]) return null;
-  const prev = bars[i-1][2], open = bars[i][1], close = bars[i][2];
-  if(!open || !close) return null;
-  return {open:(open/prev-1)*100, close:(close/prev-1)*100, date:day};
+  if(i >= 1 && bars[i][0] === day && bars[i-1][2]){
+    const prev = bars[i-1][2], open = bars[i][1], close = bars[i][2];
+    if(open && close) return {open:(open/prev-1)*100, close:(close/prev-1)*100, date:day, src:'k'};
+  }
+  // 2) v247 兜底：NEXTDAY[code][day的前一交易日] = day 当天的开收（与昨板均溢价同源）
+  const ND = (window.NEXTDAY||{})[code]||{};
+  const dates = R.dates||[];
+  const di = dates.indexOf(day);
+  const prevDay = di>0 ? dates[di-1] : null;
+  if(prevDay){
+    const v = ND[prevDay];
+    if(v && v.length>=2 && v[0]!=null && v[1]!=null && !isNaN(v[0]) && !isNaN(v[1]))
+      return {open:+v[0], close:+v[1], date:day, src:'n'};
+  }
+  return null;
 }
 function chgTag(v){
   if(!v) return '';
@@ -918,15 +973,21 @@ function showSupPop(d, e, withK){
     (ss.length? ss.map((s,i)=>{
       const bars = SK[s.code+'_'+s.breakDate]||[];
       // v243：断板日 + 形成空间压制当日（本行 d.date），各显示「开盘涨跌幅/收盘涨跌幅」
+      // v247：断板日与压制当日常为同一天（如西安饮食12-15），合并为一行避免重复；数据走 supKlines→NEXTDAY 兜底
       const ocBreak = supDayOpenClose(s.code, s.breakDate, s.breakDate); // 断板日开收
-      const ocDay   = supDayOpenClose(s.code, s.breakDate, d.date);      // 压制当日开收（最近一周查询）
-      const dayLbl  = ocDay ? fmtDate(ocDay.date) : fmtDate(d.date);
+      const ocDay   = supDayOpenClose(s.code, s.breakDate, d.date);      // 压制当日开收
+      const sameDay = s.breakDate===d.date;
+      let ocLine;
+      if(sameDay){
+        ocLine = '断板/压制当日('+fmtDate(d.date)+') '+ocTag(ocBreak||ocDay);
+      }else{
+        ocLine = '断板日('+fmtDate(s.breakDate)+') '+ocTag(ocBreak)+
+                 '<br>压制当日('+fmtDate(d.date)+') '+ocTag(ocDay);
+      }
       return '<div class="row"><b>'+leadName(s.name, s.code, s.breakDate)+'</b> '+s.boards+'板 · '+fmtDate(s.breakDate)+'断板'+
       (s.theme? '<span class="th">'+s.theme+'</span>':'')+
       (s.reason? '<span class="rs">'+s.reason+'</span>':'')+'</div>'+
-      '<div class="row" style="font-size:11.5px;color:'+C.dim+';line-height:1.7">'+
-        '断板日('+fmtDate(s.breakDate)+') '+ocTag(ocBreak)+
-        '<br>压制当日('+dayLbl+') '+ocTag(ocDay)+'</div>'+
+      '<div class="row" style="font-size:11.5px;color:'+C.dim+';line-height:1.7">'+ocLine+'</div>'+
       (withK && bars.length? '<div class="skhd" id="skhd'+i+'"></div><div class="skbox" id="skbox'+i+'"></div>':'');
     }).join('')
      : '<div class="row" style="color:'+C.dim+'">无记录</div>');
@@ -1183,7 +1244,7 @@ function renderTheme(){
         '" title="当日市场阶段（空间龙头四阶段）">'+STG[d]+'</span>':'')+
       fearDayTag(d)+
       (srcMap[d]==='ths'?'<span class="src-ths">※同花顺</span>':'')+
-      '<button class="th-day-exp" data-d="'+d+'" title="复制当日有连板梯队的题材及个股（题材名、个股1、个股2…，每行一个题材，可直接粘贴到同花顺识别）">导出</button>'+
+      '<button class="th-day-exp" data-d="'+d+'" title="生成当日有连板题材及其个股的截图并下载（按高度降序→同高度赚钱形态优先→涨停时间升序）">导出图片</button>'+
       '</div><div class="tcards">';
     if(!themes.length){
       // v70：用户口径「没有符合的题材，显示一个『无』字就行」
@@ -1271,14 +1332,10 @@ function renderTheme(){
   list.querySelectorAll('.trow .dfear').forEach(el=>{
     el.onclick = ev=>{ ev.stopPropagation(); showFearPop(el.dataset.d||el.closest('.trow').dataset.d, ev); };
   });
-  /* v230：每日日期下「导出」→ 复制当日有连板梯队的题材及个股（题材名-个股，逐行） */
+  /* v247：每日日期下「导出图片」→ 临时生成当日有连板题材及其个股的截图并下载
+     （口径同题材卡：有连板题材；排序：高度降序→同高度赚钱形态优先→涨停时间升序） */
   list.querySelectorAll('.th-day-exp').forEach(el=>{
-    el.onclick = ev=>{
-      ev.stopPropagation();
-      const lines=themeDayLines(el.dataset.d);
-      if(!lines.length){ toast('当日无可导出的连板梯队题材'); return; }
-      copyNames(lines, '题材梯队', '\n', '个');
-    };
+    el.onclick = ev=>{ ev.stopPropagation(); themeDayExportPng(el.dataset.d); };
   });
 }
 
@@ -1620,6 +1677,106 @@ function themeDayLines(d){
     if(line) lines.push(line);
   });
   return lines;
+}
+
+/* ===== v247：题材表每日「导出图片」——当日有连板题材及其个股截图（可保存下载） =====
+   口径：当日 themeDetail 中有连板（≥2板）个股的题材；个股来自 ladderFull 优先、themeDetail 兜底。
+   排序（用户口径）：① 连板高度降序 → ② 同高度「赚钱」形态优先 → ③ 涨停时间升序。 */
+function shapePriority(s){
+  const n=shapeName(s||'');
+  // 赚钱形态优先；其余按常见强弱排序（一字封死买不进，排在赚钱之后）
+  return ({'赚钱':0,'地天':1,'长腿':2,'一字':3,'普通':4,'低开':5})[n] ?? 6;
+}
+function themeDayExportPng(d){
+  const R=window.REVIEW||{};
+  const TD=(R.themeDetail||{})[d]||[];
+  const LF=(R.ladderFull||{})[d]||{};
+  // 收集有连板（≥2板）的题材及其个股，按题材名去重
+  const groups=[]; const seen={};
+  TD.slice().sort((a,b)=>(b.count||0)-(a.count||0)).forEach(b=>{
+    const nm=tName(b.name); if(!nm||seen[nm]) return;
+    const full=LF[nm]||[];
+    const blkStocks=(b.stocks||[]);
+    const pool=full.length?full:blkStocks;
+    const stocks=(pool||[]).filter(s=>(s.boards||1)>=2).map(s=>({
+      name:s.name||'', code:s.code||'', boards:s.boards||1,
+      s:s.s||s.shape||'', t:sealOf(s)
+    }));
+    if(!stocks.length) return;
+    seen[nm]=1;
+    // 排序：高度降序 → 赚钱形态优先 → 涨停时间升序
+    stocks.sort((a,b)=> (b.boards-a.boards) || (shapePriority(a.s)-shapePriority(b.s)) || (a.t||'99:99').localeCompare(b.t||'99:99'));
+    groups.push({nm, stocks, maxB:stocks[0].boards});
+  });
+  if(!groups.length){ toast('当日无有连板的题材可导出'); return; }
+  // 题材块之间按最高板降序，再按个股数降序
+  groups.sort((a,b)=> (b.maxB-a.maxB) || (b.stocks.length-a.stocks.length));
+
+  const W=880, PAD=30, dpr=2, CHIP_H=40, CHIP_GAP=7, COLS=3;
+  const FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  const canvas=document.createElement('canvas'); const ctx=canvas.getContext('2d');
+  ctx.font='13px '+FONT; // 量算用
+  // 量算高度
+  let totalH=PAD+70+10;
+  groups.forEach(g=>{
+    const lines=Math.ceil(g.stocks.length/COLS);
+    totalH+=30+8+lines*(CHIP_H+CHIP_GAP)+14;
+  });
+  totalH+=46+PAD;
+  canvas.width=W*dpr; canvas.height=totalH*dpr; ctx.scale(dpr,dpr);
+  ctx.fillStyle='#f5f6f8'; ctx.fillRect(0,0,W,totalH);
+  ctx.textBaseline='top';
+  // 顶栏
+  ctx.fillStyle='#1f2733'; ctx.font='bold 26px '+FONT;
+  ctx.fillText(fmtDate(d)+' 有连板题材 · 个股梯队', PAD, PAD-4, W-PAD*2);
+  ctx.fillStyle='#5b6573'; ctx.font='13px '+FONT;
+  const totalStk=groups.reduce((s,g)=>s+g.stocks.length,0);
+  ctx.fillText(fmtDate(d)+' · 共 '+groups.length+' 个有连板题材 / '+totalStk+' 只连板股 · 排序：高度降序→赚钱形态优先→涨停时间升序', PAD, PAD+28, W-PAD*2);
+  let y=PAD+70+10;
+  groups.forEach(g=>{
+    // 题材标题条
+    ctx.fillStyle='#eef2f8'; ewRoundRect(ctx,PAD,y,W-PAD*2,28,7); ctx.fill();
+    ctx.fillStyle='#2d6ac0'; ctx.fillRect(PAD,y+4,4,20);
+    ctx.fillStyle='#1f2733'; ctx.font='bold 16px '+FONT; ctx.textBaseline='middle';
+    ctx.fillText(g.nm, PAD+14, y+14, W-PAD*2-150);
+    ctx.textAlign='right'; ctx.fillStyle='#8a94a3'; ctx.font='12px '+FONT;
+    ctx.fillText('最高 '+g.maxB+' 板 · '+g.stocks.length+' 只', W-PAD-8, y+14); ctx.textAlign='left';
+    y+=28+8;
+    const cw=(W-PAD*2-(COLS-1)*CHIP_GAP)/COLS;
+    g.stocks.forEach((s,j)=>{
+      const col=j%COLS, row=Math.floor(j/COLS);
+      const x=PAD+col*(cw+CHIP_GAP), cy=y+row*(CHIP_H+CHIP_GAP);
+      ctx.fillStyle='#fbfcfe'; ewRoundRect(ctx,x,cy,cw,CHIP_H,7); ctx.fill();
+      ctx.strokeStyle='#e3e8ef'; ctx.lineWidth=1; ctx.stroke();
+      ctx.fillStyle=(s.boards>=3?'#c8912a':'#2d6ac0'); ctx.fillRect(x,cy+5,3,CHIP_H-10);
+      ctx.textBaseline='top'; ctx.textAlign='left';
+      ctx.fillStyle='#1f2733'; ctx.font='bold 15px '+FONT;
+      ctx.fillText(s.name, x+10, cy+4, cw-58);
+      ctx.fillStyle='#8a94a3'; ctx.font='11px '+FONT;
+      ctx.fillText(s.code, x+10, cy+23);
+      // 右上：板数；右下：形态 · 涨停时间（时间并入形态行，避免与板数重叠）
+      ctx.textAlign='right';
+      ctx.fillStyle='#c0392b'; ctx.font='bold 12px '+FONT;
+      ctx.fillText(s.boards+'板', x+cw-8, cy+4);
+      const sp=shapeName(s.s);
+      ctx.fillStyle=(sp==='赚钱'?'#c0392b':'#5b6573'); ctx.font='11px '+FONT;
+      ctx.fillText(((sp&&sp!=='普通'?sp+' · ':'')+(s.t||'')), x+cw-8, cy+23);
+      ctx.textAlign='left';
+    });
+    y+=Math.ceil(g.stocks.length/COLS)*(CHIP_H+CHIP_GAP)+14;
+  });
+  ctx.fillStyle='#8a94a3'; ctx.font='11px '+FONT; ctx.textBaseline='top';
+  ctx.fillText('数据来源：本地复盘 · 生成时间：'+new Date().toLocaleString('zh-CN'), PAD, y-2, W-PAD*2);
+  try{
+    canvas.toBlob(blob=>{
+      if(!blob){ toast('导出失败：图片生成异常'); return; }
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='有连板题材个股_'+d+'.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      toast('已生成当日有连板题材个股截图（'+groups.length+' 题材 / '+totalStk+' 只）');
+    },'image/png');
+  }catch(e){ toast('导出失败：'+e.message); }
 }
 
 /* ===== v118：导出题材「当日梯队」图片（文件名以题材命名，含名称+代码） =====
