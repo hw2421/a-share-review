@@ -379,6 +379,7 @@ function renderMarket(){
 
   // v250：空间压缩——用「菜刀」图标标注（突破反向，绿色；SVG 内联避免 emoji 字体缺失）
   // v252：菜刀缩小一半，位置由压制线改到「当天空间连板数(spaceTop)下方」，与突破火焰(点上方)上下呼应
+  // v254：连板数字已下移到底方，菜刀再下移到数字下方(offset 28)，避免遮挡红色连板数字
   const KNIFE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="22" viewBox="0 0 26 22">'+
     '<path d="M2 2 L18 2 L18 15 L2 15 Z" fill="#d5e8dc" stroke="#2ebd85" stroke-width="1.2"/>'+
     '<path d="M2 12.5 L18 12.5 L18 15 L2 15 Z" fill="#a8dcc0"/>'+
@@ -387,7 +388,7 @@ function renderMarket(){
   const KNIFE_IMG = 'image://data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(KNIFE_SVG);
   const knives = days.map((d,i)=> supTrend[d.date]==='compress' && d.suppress!=null ?
       {coord:[i, Math.min(12, d.spaceTop||0)], symbol:KNIFE_IMG,
-       symbolSize:[12,10], symbolOffset:[0,12], label:{show:false}} : null).filter(Boolean);
+       symbolSize:[12,10], symbolOffset:[0,28], label:{show:false}} : null).filter(Boolean);
 
   // 默认比例：按容器宽度自适应，一屏铺满可见交易日（可手动缩放/拖动）
   const visN = Math.max(6, Math.min(days.length, Math.floor((el.clientWidth||1200)/34)));
