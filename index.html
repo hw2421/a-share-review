@@ -474,6 +474,26 @@
           max-height:min(600px,76vh);overflow-y:auto}
   #fearpop h4{color:var(--gold);font-size:13px;margin-bottom:8px;padding-right:22px}
   #fearpop .ladfear{margin:2px 0 2px}
+  /* v248：导出图片预览浮层（微信内长按保存到相册） */
+  #pngpop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:none;
+          align-items:center;justify-content:center;padding:16px}
+  #pngpop .pngpop-box{background:#141c2e;border:1px solid var(--gold);border-radius:10px;
+          width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;
+          box-shadow:0 12px 40px rgba(0,0,0,.7);overflow:hidden}
+  #pngpop .pngpop-hd{display:flex;justify-content:space-between;align-items:center;
+          padding:10px 14px;color:var(--gold);font-weight:800;font-size:13.5px;border-bottom:1px solid var(--line)}
+  #pngpop .pngpop-x{cursor:pointer;font-size:17px;color:var(--dim);padding:0 4px}
+  #pngpop .pngpop-x:hover{color:#fff}
+  #pngpop .pngpop-tip{padding:9px 14px;font-size:12px;line-height:1.6;color:#ffd24a;
+          background:#2a2210;border-bottom:1px solid #5a4715}
+  #pngpop .pngpop-tip b{color:#fff}
+  #pngpop img{display:block;max-width:100%;max-height:66vh;object-fit:contain;
+          margin:10px auto;background:#fff;border-radius:4px;flex:0 1 auto}
+  #pngpop .pngpop-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;
+          padding:9px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+  #pngpop .pngpop-ft button{padding:6px 16px;background:#3a2f10;border:1px solid #8a6d1f;
+          color:#ffd24a;border-radius:6px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
+  #pngpop .pngpop-ft button:hover{background:#5a4715;color:#fff}
   #ladpop .lrow{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
   #ladpop .lbd{flex:0 0 40px;font-weight:800;font-size:11.5px;color:var(--gold);
                text-align:right;padding-top:1px;white-space:nowrap}
@@ -2023,7 +2043,7 @@
     <div class="smod smod-1" id="smod-earn"><div id="es-root"></div></div>
     <!-- v102 赚钱效应在哪：从上传复盘页移植（身份分类/证据分/入选依据/风险提示/次日确认），深色样式 -->
     <div class="smod smod-where" id="smod-where">
-      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注涨停形态与首封时间（一字板买不进，不计入赚钱效应）· 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="复制当日全部赚钱效应个股名称（不带题材名，顿号连成一行，按题材分组顺序排列）">⬇ 导出</button></h4>
+      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注涨停形态与首封时间（一字板买不进，不计入赚钱效应）· 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="生成当日赚钱效应个股图片并下载（按题材分类，长按/另存可保存，微信内长按图片存相册）">⬇ 导出图片</button></h4>
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
@@ -2148,6 +2168,15 @@
 <div id="ladpop"></div>
 <!-- v246：点每日情绪温度徽标弹出的当日情绪分时浮层 -->
 <div id="fearpop"></div>
+<!-- v248：导出图片预览浮层（微信内长按保存到相册） -->
+<div id="pngpop">
+  <div class="pngpop-box">
+    <div class="pngpop-hd"><span id="pngpop-title">图片已生成</span><span class="pngpop-x" id="pngpop-x">✕</span></div>
+    <div class="pngpop-tip" id="pngpop-tip"></div>
+    <img id="pngpop-img" alt="导出图片">
+    <div class="pngpop-ft"><button id="pngpop-dl">⬇ 下载图片</button><span id="pngpop-name"></span></div>
+  </div>
+</div>
 <div id="specpop"><span class="popx">✕</span><div id="specpop-body"></div></div>
 <div id="bwpop"></div>
 <div id="bwsel"></div>
@@ -2208,7 +2237,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='16f8bf30ff8c';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='018adf665a17';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2330,14 +2359,14 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=247';  // 构建戳：压制悬浮图开收NEXTDAY兜底+空间高度图折叠+压缩绿标+题材每日导出图片
+    var v='?v=248';  // 构建戳：所有导出统一为图片(按题材命名)+图片预览浮层支持微信长按保存
     if(LOCAL){ load('app.js'+v); return; }
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
-       - 主源：cdn.jsdelivr.net @16f8bf30ff8c（含 v233 正确逻辑，已验证）。
+       - 主源：cdn.jsdelivr.net @018adf665a17（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='16f8bf30ff8c';
+    var AHASH='018adf665a17';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
