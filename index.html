@@ -597,6 +597,9 @@
                 vertical-align:1px}
   .mtable .stg2.hot{color:#fff}
   .mtable .stg2.cold{background:transparent;border:1px solid var(--line);color:var(--dim);font-weight:600}
+  /* v247：空间压制「压缩」标记（突破的反向，绿色字体） */
+  .mtable .sup-compress{display:inline-block;margin-left:3px;padding:0 3px;border:1px solid rgba(46,189,133,.5);
+                        border-radius:3px;color:#2ebd85;font-size:8.5px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
   /* 悬停弹窗右上角小交叉（点击关闭） */
   .popx{position:absolute;top:3px;right:6px;color:var(--dim);font-size:15px;
         line-height:1;cursor:pointer;padding:5px;z-index:2}
@@ -1937,7 +1940,7 @@
     <div class="dpick" id="dp-market"></div>
     <div id="mkt-sortwrap">
       <div class="mkt-sticky mk-sort-item" data-mk="chart" id="mkt-sticky">
-        <h3><span class="mk-sort-handle" title="按住上下拖动，可与明细表交换位置">⠿</span> 接力情绪 <span class="sub">原「空间情绪图」· 空间高度与连板接力全貌</span> <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button></h3>
+        <h3><span class="mk-sort-handle" title="按住上下拖动，可与明细表交换位置">⠿</span> 接力情绪 <span class="sub">原「空间情绪图」· 空间高度与连板接力全貌</span> <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button> <button class="hd-open" id="mkt-fold" title="折叠/展开空间高度图（折叠后明细表上移，一屏看更多）">▾ 折叠图</button></h3>
         <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
         <!-- v237：龙头条并入 sticky 容器，随主图一起固定在顶部，表头再贴其下 -->
         <div class="mkt-info" id="mkt-info"></div>
@@ -2205,7 +2208,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='509abc1ebf7b';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='16f8bf30ff8c';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2327,14 +2330,14 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=246';  // 构建戳：情绪温度去掉"情绪"二字+点击温度徽标弹出当日情绪分时（题材表与接力情绪表）
+    var v='?v=247';  // 构建戳：压制悬浮图开收NEXTDAY兜底+空间高度图折叠+压缩绿标+题材每日导出图片
     if(LOCAL){ load('app.js'+v); return; }
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
-       - 主源：cdn.jsdelivr.net @509abc1ebf7b（含 v233 正确逻辑，已验证）。
+       - 主源：cdn.jsdelivr.net @16f8bf30ff8c（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='509abc1ebf7b';
+    var AHASH='16f8bf30ff8c';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
