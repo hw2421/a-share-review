@@ -377,6 +377,17 @@ function renderMarket(){
       {coord:[i, Math.min(12, d.spaceTop||0)], symbol:FIRE_IMG,
        symbolSize:[19,23], symbolOffset:[0,-24], label:{show:false}} : null).filter(Boolean);
 
+  // v250：空间压缩——在压制线该日用「菜刀」图标标注（突破反向，绿色；SVG 内联避免 emoji 字体缺失）
+  const KNIFE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="22" viewBox="0 0 26 22">'+
+    '<path d="M2 2 L18 2 L18 15 L2 15 Z" fill="#d5e8dc" stroke="#2ebd85" stroke-width="1.2"/>'+
+    '<path d="M2 12.5 L18 12.5 L18 15 L2 15 Z" fill="#a8dcc0"/>'+
+    '<rect x="18" y="4.5" width="7" height="8" rx="1.5" fill="#1e8449"/>'+
+    '</svg>';
+  const KNIFE_IMG = 'image://data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(KNIFE_SVG);
+  const knives = days.map((d,i)=> supTrend[d.date]==='compress' && d.suppress!=null ?
+      {coord:[i, Math.min(12, d.suppress)], symbol:KNIFE_IMG,
+       symbolSize:[23,19], symbolOffset:[0,-20], label:{show:false}} : null).filter(Boolean);
+
   // 默认比例：按容器宽度自适应，一屏铺满可见交易日（可手动缩放/拖动）
   const visN = Math.max(6, Math.min(days.length, Math.floor((el.clientWidth||1200)/34)));
   const winStart = Math.max(0, 100 - visN/days.length*100);
@@ -432,7 +443,7 @@ function renderMarket(){
         label:{show:true, position:'top', distance:5, color:LC.up, fontSize:10.5,
                fontWeight:'bold', textBorderColor:'#ffffff', textBorderWidth:2.5,
                formatter:p=>(days[p.dataIndex].spaceTop||0)||''},
-        markPoint:{silent:true, data:broke.concat(fires)}, z:4 },
+        markPoint:{silent:true, data:broke.concat(fires, knives)}, z:4 },
       { type:'line', name:'空间压制',                             // 压制虚线 + 压制数（可点击）
         data:supData,
         connectNulls:false, symbol:'circle', symbolSize:3.5, showSymbol:true,
@@ -5208,13 +5219,17 @@ function paintEarn(){
       h += '<div class="ep-dayh">'+fmtDate(d)+' · 赚钱龙头 <b>'+arr.length+'</b> 个</div><div class="ep-rows">'+
         arr.map(e=>{
           const g = e.gapT ? '<i class="gap">缺口</i>' : (e.gap1 ? '<i class="gapi">前日缺口</i>' : '');
-          const tier = e.theme ? tierOf(e.d, e.theme) : '';
+          /* v250：题材归类统一以「题材炒作」为准——themeOf() 三级反查（themeAt→themeDetail→ladderFull→stockTheme），
+             与题材炒作页、历史复盘页完全同源；不再用事件自带 e.theme（后端 reasonTheme 关键词口径）。 */
+          const to = themeOf(e.d, e.code);
+          const th = to ? to.th : (e.theme || '');
+          const tier = th ? tierOf(e.d, th) : '';
           return '<span class="ep-ch" data-c="'+e.code+'" data-n="'+e.name+'" data-d="'+e.d+'" '+
             'title="'+e.name+' '+e.b+'板'+(e.s? ' · 形态 '+shapeName(e.s):'')+' · 点看日K（箭头指 '+fmtDate(e.d)+'）">'+
             '<b>'+leadName(e.name, e.code, e.d)+'</b><em class="b">'+e.b+'板</em>'+shapeTag(e.d, e.code, e.s)+ladNextTag(e.code, e.d)+g+stateTag(e.d, e.code)+
-            '<span class="th" data-th="'+(e.theme||'')+'" data-d="'+e.d+'"'+
-            (e.theme? ' title="点看 '+fmtDate(e.d)+'「'+e.theme+'」当日梯队"':' title="当日无复盘题材归类"')+'>'+
-            (e.theme||'—')+(tier? '<em class="tier">'+tier+'</em>':'')+'</span></span>';
+            '<span class="th" data-th="'+(th||'')+'" data-d="'+e.d+'"'+
+            (th? ' title="点看 '+fmtDate(e.d)+'「'+th+'」当日梯队（题材炒作口径）"':' title="当日无复盘题材归类"')+'>'+
+            (th||'—')+(tier? '<em class="tier">'+tier+'</em>':'')+'</span></span>';
         }).join('')+'</div>';
     });
   }
