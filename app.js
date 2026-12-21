@@ -278,6 +278,9 @@ function renderHeader(){
   const R = window.REVIEW;
   document.getElementById('upd').textContent = '更新 '+(R.updated||'').slice(0,10);
   renderDiag(); initDiagPop();
+  // v256：.ci_status.js 异步加载可能晚于 app.js 渲染，延迟再刷一次确保徽标拿到错误码
+  setTimeout(()=>{ try{ renderDiag(); }catch(e){} }, 1500);
+  setTimeout(()=>{ try{ renderDiag(); }catch(e){} }, 3500);
   const de = document.getElementById('dsrc');
   if(de) de.innerHTML = '数据来源 <b>'+dataSourceText()+'</b>';
   // 顶栏固定：nav 吸附在 header 下方
