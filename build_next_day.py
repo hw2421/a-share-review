@@ -82,15 +82,32 @@ def limit_pct(c):
     return 9.8
 
 def fetch_kline(c):
+    # v257：腾讯 ifzq 常被 WAF 限流(501)，命中不全（如太极股份/粤宏远A/中广核技/海能达）。
+    # 失败时切新浪日K兜底，转成腾讯 [date,open,close,high,low] 格式，保证接力情绪溢价与今日复盘同源完整。
     u = 'https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,,,700,qfq' % sym(c)
     for a in range(3):
         try:
-            d = sess().get(u, timeout=20).json()
-            dat = (d.get('data') or {}).get(sym(c), {})
-            k = dat.get('qfqday') or dat.get('day') or []
-            if k: return c, k
+            r = sess().get(u, timeout=20)
+            if r.status_code == 200:
+                d = r.json()
+                dat = (d.get('data') or {}).get(sym(c), {})
+                k = dat.get('qfqday') or dat.get('day') or []
+                if k: return c, k
         except Exception: pass
         time.sleep(0.3 * (a + 1))
+    # 新浪兜底（不复权日K；区间一致时涨跌幅口径与腾讯前复权一致）
+    try:
+        su = ('https://quotes.sina.cn/cn/api/jsonp_v2.php/var _=/CN_MarketDataService.getKLineData'
+              '?symbol=%s&scale=240&ma=no&datalen=700' % sym(c))
+        txt = sess().get(su, timeout=20).text
+        js = txt[txt.index('=(')+2 : txt.rindex(')')] if '=(' in txt and ')' in txt else ''
+        arr = json.loads(js)
+        k = []
+        for it in arr:
+            day = str(it.get('day','')).replace('-','')
+            k.append([day, it['open'], it['close'], it['high'], it['low']])
+        if k: return c, k
+    except Exception: pass
     return c, None
 
 lock = threading.Lock(); done = 0
