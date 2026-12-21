@@ -198,9 +198,86 @@ function dataSourceText(){
   if(SRC[code]) return SRC[code]+' + 同花顺涨停池';
   return '同花顺公开数据（涨停池）';
 }
+/* ============ v256 数据更新诊断徽标 ============
+   用户在页面顶栏直接看到数据更新状态与错误码；异常时点击弹层查看+复制诊断，
+   返回给我即可秒级定位，避免反复靠翻 CI 日志猜原因。 */
+const DIAG_DESC = {
+  E01:'非交易日/盘前跳过（正常）', E02:'涨停池抓取失败',
+  E03:'湖南人复盘主贴未发布（题材来源缺失）', E04:'题材表 OCR/解析失败',
+  E05:'数据重建崩溃（代码错误/脏数据）', E06:'题材校验失败',
+  E07:'情绪分时重建失败', E08:'推送失败', OK:'更新成功'
+};
+function _diagDaysBehind(latest){
+  // 估算最新数据距今天约几个自然日（仅用于粗略陈旧判断，周末会算入但阈值放宽）
+  if(!latest) return 999;
+  const a=new Date(latest.slice(0,4)+'-'+latest.slice(4,6)+'-'+latest.slice(6,8));
+  const b=new Date(); b.setHours(0,0,0,0);
+  return Math.round((b-a)/86400000);
+}
+function renderDiag(){
+  const el=document.getElementById('diag'); if(!el) return;
+  const R=window.REVIEW||{};
+  const ds=(R.dates||[]).slice().sort(); const latest=ds[ds.length-1]||'';
+  const st=window.CI_STATUS||{};
+  const behind=_diagDaysBehind(latest);
+  let level='ok', code='OK', desc='数据正常';
+  // 优先用 CI 主动上报的错误码（最准确）
+  if(st.code && st.code!=='OK'){
+    level=(st.code==='E07')?'warn':'err'; code=st.code;
+    desc=st.code_desc||DIAG_DESC[st.code]||'更新异常';
+  } else if(behind>=4){
+    // CI 状态缺失/滞后时的独立兜底：数据落后≥4自然日仍未更新 → 疑似卡住
+    level='err'; code='E09'; desc='数据疑似未更新（落后 '+behind+' 天）';
+  }
+  el.className='diag '+level;
+  el.textContent=(level==='ok'?'✓ ':(level==='warn'?'⚠ ':'⚠ '))+
+                  (level==='ok'?('数据正常 '+latest.slice(4,6)+'-'+latest.slice(6,8)):(code+' '+desc));
+  const info={code, desc, latest, behind, ci:st, updated:R.updated||''};
+  el.onclick=()=>showDiag(info);
+}
+function showDiag(info){
+  const pop=document.getElementById('diagpop'); if(!pop) return;
+  document.getElementById('dg-code').textContent=info.code;
+  document.getElementById('dg-desc').textContent=info.desc+'　（数据最新日 '+(info.latest||'—')+'）';
+  const ci=info.ci||{};
+  const txt=[
+    '【数据更新诊断】',
+    '错误码: '+info.code+' '+info.desc,
+    '数据最新日: '+info.latest+'（距今约'+info.behind+'天）',
+    '页面数据updated: '+info.updated,
+    'CI状态: '+(ci.state||'—')+' | ok='+ci.ok+' | today='+(ci.today||'—'),
+    'CI时间: '+(ci.ts||'—'),
+    'step: '+(ci.step||'—'),
+    'reason: '+(ci.reason||'—'),
+    'detail: '+(ci.detail||'—')
+  ].join('\n');
+  document.getElementById('dg-detail').textContent=txt;
+  pop.style.display='flex';
+  pop._copyText=txt;
+}
+function initDiagPop(){
+  const pop=document.getElementById('diagpop'); if(!pop||pop._init) return; pop._init=true;
+  const close=()=>{pop.style.display='none';};
+  document.getElementById('dg-close').onclick=close;
+  pop.onclick=(e)=>{ if(e.target===pop) close(); };
+  document.getElementById('dg-copy').onclick=()=>{
+    const t=pop._copyText||'';
+    const done=()=>{ const b=document.getElementById('dg-copy'); b.textContent='已复制 ✓'; setTimeout(()=>b.textContent='复制诊断信息',1500); };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done)); }
+    else fallbackCopy(t,done);
+  };
+}
+function fallbackCopy(t,cb){
+  const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){}
+  document.body.removeChild(ta);
+}
+
 function renderHeader(){
   const R = window.REVIEW;
   document.getElementById('upd').textContent = '更新 '+(R.updated||'').slice(0,10);
+  renderDiag(); initDiagPop();
   const de = document.getElementById('dsrc');
   if(de) de.innerHTML = '数据来源 <b>'+dataSourceText()+'</b>';
   // 顶栏固定：nav 吸附在 header 下方
