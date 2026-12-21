@@ -1134,7 +1134,7 @@ def build_stages(pools):
         if not ex:
             return ""
         return "一字连板不计空间:" + "/".join(
-            "%s%d板" % (s["name"], s["boards"]) for s in ex)
+            "%s%d板" % ((s.get("name") or s.get("code") or ""), s["boards"]) for s in ex)
 
     days, H, state = [], None, None
     node_date, node_subs = None, []
@@ -1145,8 +1145,8 @@ def build_stages(pools):
             yn = yz_note(i, d)
             days.append({"date": d, "stage": None, "suppress": None,
                          "spaceTop": stop[d], "maxBoard": maxb[d],
-                         "spaceStocks": [s["name"] for s in space[d]],
-                         "spaceFull": [{"code": s["code"], "name": s["name"],
+                         "spaceStocks": [(s.get("name") or s.get("code") or "") for s in space[d]],
+                         "spaceFull": [{"code": s["code"], "name": (s.get("name") or s.get("code") or ""),
                                         "boards": s["boards"]} for s in space[d]],
                          "suppressStocks": [],
                          "note": "序列起点" + ("；" + yn if yn else "")})
@@ -1164,10 +1164,10 @@ def build_stages(pools):
         note_parts = []
         if broken:
             note_parts.append("断板:" + "/".join(
-                "%s%d板" % (s["name"], s["boards"]) for s in broken))
+                "%s%d板" % ((s.get("name") or s.get("code") or ""), s["boards"]) for s in broken))
         if survived:
             note_parts.append("晋级:" + "/".join(
-                "%s%d板" % (s["name"], s["boards"]) for s in survived))
+                "%s%d板" % ((s.get("name") or s.get("code") or ""), s["boards"]) for s in survived))
 
         # ---------- 事件判定（优先级） ----------
         broke_all = bool(broken) and not survived
@@ -1203,7 +1203,7 @@ def build_stages(pools):
             bt = max(s["boards"] for s in broken)
             if bt >= 2:
                 H = bt
-                sup_stocks = [{"code": s["code"], "name": s["name"],
+                sup_stocks = [{"code": s["code"], "name": (s.get("name") or s.get("code") or ""),
                                "boards": s["boards"], "breakDate": d}
                               for s in broken if s["boards"] == H]
         if broke_all:
@@ -1227,8 +1227,11 @@ def build_stages(pools):
         days.append({"date": d, "stage": state, "suppress": H,
                      "spaceTop": top_d, "maxBoard": maxb[d],
                      "ztCount": len(pools[d]),
-                     "spaceStocks": [s["name"] for s in space[d]],
-                     "spaceFull": [{"code": s["code"], "name": s["name"],
+                     # 兜底：个别历史池条目曾因抓取异常只剩 code 无 name（如 20261216 的 11 只），
+                     # 直接 (s.get("name") or s.get("code") or "") 会 KeyError 导致整日重建崩溃、数据连续多日无法更新。
+                     # 用 .get 容错 + 空名回退 code，保证重建永不因脏数据中断。
+                     "spaceStocks": [(s.get("name") or s.get("code") or "") for s in space[d]],
+                     "spaceFull": [{"code": s["code"], "name": (s.get("name") or s.get("code") or ""),
                                     "boards": s["boards"]} for s in space[d]],
                      "suppressStocks": list(sup_stocks),
                      "note": "；".join(note_parts)})

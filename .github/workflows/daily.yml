@@ -60,7 +60,8 @@ jobs:
           # 只提交数据产物与缓存，不提交脚本（脚本改动走人工 review）
           git add data.js data.json version.js .site_meta.json \
                   .pool_cache.json .theme_backfill.json .hunan_boards.json \
-                  .ocr_cache.json klines/ README.md 2>/dev/null || true
+                  .ocr_cache.json klines/ README.md \
+                  fear_data.js market_fear_data.json next_day.js 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "数据无变化，无需提交"
             exit 0

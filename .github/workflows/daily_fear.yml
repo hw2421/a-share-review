@@ -16,7 +16,9 @@ on:
   workflow_dispatch: {}
 
 concurrency:
-  group: fear-data
+  # v255：从 fear-data 组独立出来。原与 intraday 共用该组，intraday 全天每5分钟跑，
+  # 把盘后情绪重建饿死（12-19~12-21 连续漏跑）。独立组后盘后重建不再被盘中任务占用。
+  group: fear-daily
   cancel-in-progress: false
 
 permissions:

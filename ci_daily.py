@@ -178,6 +178,25 @@ def main():
         write_state_err("verify", str(e))
         return 1
 
+    # ---- 6) v255 兜底：情绪分时随主数据一起重建 ----
+    # 根因：daily-fear-update 与 intraday-fear-update 共用 fear-data concurrency 组，
+    # intraday 全天每5分钟跑，把盘后情绪重建饿死（12-19~12-21 连续漏跑）。
+    # 这里在主数据校验通过后顺带重建当日情绪分时，二者同一 commit 推送，
+    # 保证「主数据更新成功 == 情绪分时也更新」，不再单押会被漏跑的独立工作流。
+    try:
+        rf = subprocess.run([sys.executable, os.path.join(BASE, "rebuild_today_allmarket.py")],
+                            capture_output=True, text=True, timeout=900, cwd=BASE)
+        rlast = (rf.stdout or rf.stderr or "").strip().splitlines()
+        log("情绪分时重建(rc=%d)：%s" % (rf.returncode, rlast[-1] if rlast else "无输出"))
+        # 次日开盘/收盘涨幅也一起补（next_day.js）
+        rn = subprocess.run([sys.executable, os.path.join(BASE, "build_next_day.py")],
+                            capture_output=True, text=True, timeout=600, cwd=BASE)
+        nlast = (rn.stdout or rn.stderr or "").strip().splitlines()
+        log("次日涨跌幅(rc=%d)：%s" % (rn.returncode, nlast[-1] if nlast else "无输出"))
+    except Exception as e:
+        # 情绪重建失败不阻断主数据提交（主数据才是核心），仅记录
+        log("情绪分时重建异常（不阻断主数据）：%s" % e)
+
     write_status(state="done", ok=True, today=today, themes=themes, ver=ver,
                  needs_push=True)
     log("云端更新成功：%s，%d 题材，%s —— 待 workflow 提交推送" % (today, themes, ver))
