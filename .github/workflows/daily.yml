@@ -61,7 +61,7 @@ jobs:
           git add data.js data.json version.js .site_meta.json \
                   .pool_cache.json .theme_backfill.json .hunan_boards.json \
                   .ocr_cache.json klines/ README.md \
-                  fear_data.js market_fear_data.json next_day.js 2>/dev/null || true
+                  fear_data.js market_fear_data.json next_day.js .ci_status.js 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "数据无变化，无需提交"
             exit 0
@@ -90,6 +90,28 @@ jobs:
           done
           echo "推送全部失败"
           exit 1
+
+      # v256：抓取/重建失败时（exit_code≠0），上面的"提交并推送"步骤会被跳过，
+      # 导致最需要的错误码反而推不上去。这里单独把 .ci_status.js 推上线，
+      # 让用户能在页面顶栏看到 E03/E05/E06 等错误码并反馈。
+      - name: 推送失败诊断码（失败时也要上线）
+        if: failure() || steps.run.outputs.exit_code != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .ci_status.js 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "诊断码无变化"
+            exit 0
+          fi
+          git commit -m "diag: 数据更新失败诊断码 $(date +%F' '%H:%M)" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase origin main || true
+            if git push origin HEAD:main; then echo "诊断码推送成功"; exit 0; fi
+            sleep 5
+          done
+          echo "诊断码推送失败（不影响主流程）"
+          exit 0
 
       - name: 上传运行日志（失败时排查用）
         if: failure()

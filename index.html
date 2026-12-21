@@ -31,9 +31,30 @@
                border:1px solid var(--line);border-radius:10px;padding:1px 7px;line-height:1.4}
   header .dsrc b{color:#7fb0ff;font-weight:700}
   /* v82：个股搜索（v78~v80）已删除；保留通用查找按钮 #find-open */
+  /* v256 数据更新诊断徽标：正常绿 / 异常红显示错误码，点击查看+复制诊断 */
+  header .diag{font-size:10.5px;white-space:nowrap;border-radius:10px;padding:1px 8px;
+               line-height:1.5;cursor:pointer;display:none;border:1px solid transparent}
+  header .diag.ok{display:inline-block;color:#1b8f5a;border-color:#2ebd8555;background:#2ebd8515}
+  header .diag.err{display:inline-block;color:#c62828;border-color:#c6282855;background:#c6282815;font-weight:700}
+  header .diag.warn{display:inline-block;color:#b8860b;border-color:#b8860b55;background:#b8860b15}
   header .alert{background:#c62828;color:#fff;border-radius:10px;padding:1px 9px;
                 font-size:11px;white-space:nowrap;max-width:52vw;overflow:hidden;
                 text-overflow:ellipsis;display:none}
+  /* 诊断弹层 */
+  #diagpop{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);
+           display:none;align-items:center;justify-content:center;padding:20px}
+  #diagpop .box{background:var(--card,#fff);color:var(--text,#222);border-radius:14px;
+                padding:18px 20px;max-width:460px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  #diagpop h3{margin:0 0 10px;font-size:16px}
+  #diagpop .code{font-size:26px;font-weight:900;color:#c62828;margin:4px 0}
+  #diagpop .desc{font-size:13px;margin-bottom:10px}
+  #diagpop pre{background:var(--card2,#f4f6fa);border:1px solid var(--line,#ddd);border-radius:8px;
+               padding:10px;font-size:11px;line-height:1.5;max-height:220px;overflow:auto;
+               white-space:pre-wrap;word-break:break-all;margin:0 0 12px}
+  #diagpop .btns{display:flex;gap:8px;justify-content:flex-end}
+  #diagpop button{border:1px solid var(--line,#ddd);background:var(--card2,#f4f6fa);
+                  color:var(--text,#222);border-radius:8px;padding:5px 14px;font-size:12px;cursor:pointer}
+  #diagpop button.copy{background:#1565c0;color:#fff;border-color:#1565c0}
   #refresh-btn,#cloud-btn,#reset-zoom{background:var(--card2);border:1px solid var(--line);color:var(--text);
           border-radius:12px;padding:2px 9px;font-size:11px;cursor:pointer;white-space:nowrap;line-height:1.5}
   #refresh-btn:hover,#cloud-btn:hover,#reset-zoom:hover{border-color:var(--blue)}
@@ -1885,6 +1906,19 @@
   <div class="bs">正在加载复盘数据…</div>
   <div class="bhint" id="boot-hint">首次打开需下载数据包，请稍候几秒。若长时间停留，请检查网络或点浏览器刷新。</div>
 </div>
+<!-- v256 数据更新诊断弹层 -->
+<div id="diagpop">
+  <div class="box">
+    <h3>数据更新诊断</h3>
+    <div class="code" id="dg-code">--</div>
+    <div class="desc" id="dg-desc"></div>
+    <pre id="dg-detail"></pre>
+    <div class="btns">
+      <button id="dg-copy" class="copy">复制诊断信息</button>
+      <button id="dg-close">关闭</button>
+    </div>
+  </div>
+</div>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
@@ -1897,6 +1931,7 @@
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
+    <span class="diag" id="diag" title="数据更新诊断：点击查看详情并复制错误码"></span>
     <span class="alert" id="alert" title="点击查看详情"></span>
     <button id="refresh-btn" title="盘中刷新：抓取同花顺公开数据（实时涨停池）；盘后刷新：再以湖南人收盘复盘题材补充更新。每次更新后顶栏显示数据来源">⟳ 刷新</button>
     <button id="cloud-btn" title="手动云端更新：真正触发 GitHub 抓取当天数据、重建并发布到站点（首次需粘贴 GitHub token，仅保存在你本机浏览器，不会上传服务器或写进网页源码）">☁ 云端更新</button>
@@ -2237,7 +2272,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='c8e6fb96a146';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='3e1f347f6d9b';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2359,14 +2394,18 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=254';  // 构建戳：菜刀图标下移避开连板数字标记
-    if(LOCAL){ load('app.js'+v); return; }
+    var v='?v=256';  // 构建戳：v256数据更新诊断徽标(错误码E01-E09) + v255兜底
+    // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
+    var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
+    if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
+    load(GH+'.ci_status.js?ts='+Date.now()).onload=ciDone;
+    load(CN+'.ci_status.js?ts='+Date.now()).onload=ciDone;
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
-       - 主源：cdn.jsdelivr.net @c8e6fb96a146（含 v233 正确逻辑，已验证）。
+       - 主源：cdn.jsdelivr.net @3e1f347f6d9b（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='c8e6fb96a146';
+    var AHASH='3e1f347f6d9b';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }

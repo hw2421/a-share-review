@@ -25,13 +25,27 @@ import sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
 STATUS_F = os.path.join(BASE, ".ci_daily_status.json")
+STATUS_JS = os.path.join(BASE, ".ci_status.js")   # v256：前端可直接 script 加载的状态（避跨域）
+
+# v256 错误码表：用户看到错误码→返回给我，即可秒级定位，无需再翻日志猜原因。
+ERRCODE = {
+    "E01": "非交易日/盘前跳过（正常）",
+    "E02": "涨停池抓取失败",
+    "E03": "湖南人复盘主贴未发布（题材来源缺失）",
+    "E04": "题材表 OCR/解析失败",
+    "E05": "数据重建崩溃（代码错误/脏数据）",
+    "E06": "题材校验失败",
+    "E07": "情绪分时重建失败",
+    "E08": "推送失败",
+    "OK":  "更新成功",
+}
 
 
 def log(msg):
     print("[ci %s] %s" % (datetime.datetime.now().strftime("%H:%M:%S"), msg), flush=True)
 
 
-def write_status(**kw):
+def write_status(code=None, **kw):
     st = {}
     if os.path.exists(STATUS_F):
         try:
@@ -40,12 +54,24 @@ def write_status(**kw):
             pass
     st.update(kw)
     st["ts"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if code:
+        st["code"] = code
+        st["code_desc"] = ERRCODE.get(code, "")
+        # 新一轮成功时清掉上一轮遗留的失败细节，避免诊断弹层显示误导信息
+        if code == "OK":
+            for k in ("reason", "detail", "step", "warn"):
+                st.pop(k, None)
     with open(STATUS_F, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=1)
+    # 同步写前端可读的 js（只保留诊断必要字段，控制体积）
+    slim = {k: st.get(k) for k in ("code", "code_desc", "state", "ok", "today",
+                                    "themes", "ver", "ts", "step", "reason", "detail")}
+    with open(STATUS_JS, "w", encoding="utf-8") as f:
+        f.write("window.CI_STATUS=" + json.dumps(slim, ensure_ascii=False) + ";")
 
 
-def write_state_err(step, msg):
-    write_status(state="error", ok=False, step=step, reason=str(msg)[:200])
+def write_state_err(step, msg, code="E05"):
+    write_status(code=code, state="error", ok=False, step=step, reason=str(msg)[:200])
 
 
 def main():
@@ -58,12 +84,12 @@ def main():
     # 只在工作日跑；周末直接成功退出（无数据可抓）
     if now.weekday() >= 5:
         log("周末，跳过（today=%s）" % today)
-        write_status(ok=True, skipped="weekend", today=today)
+        write_status(code="E01", ok=True, skipped="weekend", today=today)
         return 0
     # 收盘前不跑（盘中数据会被尾盘炸板污染），CI 定时设在 18:00 后，这里是双保险
     if now.hour * 60 + now.minute < 15 * 60 + 10:
         log("收盘前（%s），跳过" % now.strftime("%H:%M"))
-        write_status(ok=True, skipped="preclose", today=today)
+        write_status(code="E01", ok=True, skipped="preclose", today=today)
         return 0
 
     write_status(state="running", today=today, ok=None)
@@ -81,7 +107,7 @@ def main():
             % (len(pc), max(pc) if pc else "-", len(pc.get(today) or [])))
     except Exception as e:
         log("涨停池抓取失败：%s" % e)
-        write_state_err("pool", str(e))
+        write_state_err("pool", str(e), code="E02")
         return 1
 
     # ---- 2) 抓湖南人题材（tgb OCR / weibo 兜底）----
@@ -95,7 +121,7 @@ def main():
             wp = hp.weibo_post_today(today)
             if not tp and not wp:
                 log("湖南人复盘主贴尚未发布，等下一班 CI")
-                write_status(state="waiting", ok=False, today=today, reason="post_not_published")
+                write_status(code="E03", state="waiting", ok=False, today=today, reason="post_not_published")
                 return 1
             pm = hp.pool_map_for(today)
             cands = []
@@ -112,7 +138,7 @@ def main():
             got = max(cands, key=lambda g: (len(g["themes"]), g["via"] == "tgb")) if cands else None
             if not got:
                 log("两个源都未解析出题材，等下一班 CI")
-                write_status(state="waiting", ok=False, today=today, reason="no_theme_table")
+                write_status(code="E04", state="waiting", ok=False, today=today, reason="no_theme_table")
                 return 1
             bf = hp.read_json(hp.BF, {})
             bf[today] = got
@@ -122,7 +148,7 @@ def main():
                    [(t["name"], t.get("maxB")) for t in got["themes"]][:8]))
     except Exception as e:
         log("题材抓取失败：%s" % e)
-        write_state_err("theme", str(e))
+        write_state_err("theme", str(e), code="E04")
         return 1
 
     # ---- 3) 补当日K线（腾讯实时接口；Actions 无大缓存，fill 会建分片+缓存）----
@@ -160,7 +186,7 @@ def main():
         log("校验：today=%s 题材=%d %s" % (got_today, themes, ver))
         if got_today != today or themes == 0:
             log("校验未通过（today 非今日或题材为空）")
-            write_status(state="verify_failed", ok=False, today=today,
+            write_status(code="E06", state="verify_failed", ok=False, today=today,
                          got_today=got_today, themes=themes)
             return 1
         # v182：题材名安全校验（防止 电力→算力 类「模糊归并」错名复发）：
@@ -170,12 +196,12 @@ def main():
         log("题材校验：%s" % ((rv.stdout or rv.stderr or "").strip().splitlines() or ["无输出"])[-1])
         if rv.returncode != 0:
             log("题材校验未通过：\n%s" % ((rv.stdout or "")[:800]))
-            write_status(state="verify_failed", ok=False, today=today,
+            write_status(code="E06", state="verify_failed", ok=False, today=today,
                          step="theme_validate", detail=(rv.stdout or "")[:500])
             return 1
     except Exception as e:
         log("校验异常：%s" % e)
-        write_state_err("verify", str(e))
+        write_state_err("verify", str(e), code="E06")
         return 1
 
     # ---- 6) v255 兜底：情绪分时随主数据一起重建 ----
@@ -193,11 +219,16 @@ def main():
                             capture_output=True, text=True, timeout=600, cwd=BASE)
         nlast = (rn.stdout or rn.stderr or "").strip().splitlines()
         log("次日涨跌幅(rc=%d)：%s" % (rn.returncode, nlast[-1] if nlast else "无输出"))
+        if rf.returncode != 0 or rn.returncode != 0:
+            # E07 记为告警：主数据仍成功提交，但情绪分时这块有问题，用户可见
+            write_status(code="E07", warn=True,
+                         reason=("情绪rc=%d/次日rc=%d" % (rf.returncode, rn.returncode))[:200])
     except Exception as e:
-        # 情绪重建失败不阻断主数据提交（主数据才是核心），仅记录
+        # 情绪重建失败不阻断主数据提交（主数据才是核心），仅记录 E07
         log("情绪分时重建异常（不阻断主数据）：%s" % e)
+        write_status(code="E07", warn=True, reason=str(e)[:200])
 
-    write_status(state="done", ok=True, today=today, themes=themes, ver=ver,
+    write_status(code="OK", state="done", ok=True, today=today, themes=themes, ver=ver,
                  needs_push=True)
     log("云端更新成功：%s，%d 题材，%s —— 待 workflow 提交推送" % (today, themes, ver))
     return 0
