@@ -31,30 +31,9 @@
                border:1px solid var(--line);border-radius:10px;padding:1px 7px;line-height:1.4}
   header .dsrc b{color:#7fb0ff;font-weight:700}
   /* v82：个股搜索（v78~v80）已删除；保留通用查找按钮 #find-open */
-  /* v256 数据更新诊断徽标：正常绿 / 异常红显示错误码，点击查看+复制诊断 */
-  header .diag{font-size:10.5px;white-space:nowrap;border-radius:10px;padding:1px 8px;
-               line-height:1.5;cursor:pointer;display:none;border:1px solid transparent}
-  header .diag.ok{display:inline-block;color:#1b8f5a;border-color:#2ebd8555;background:#2ebd8515}
-  header .diag.err{display:inline-block;color:#c62828;border-color:#c6282855;background:#c6282815;font-weight:700}
-  header .diag.warn{display:inline-block;color:#b8860b;border-color:#b8860b55;background:#b8860b15}
   header .alert{background:#c62828;color:#fff;border-radius:10px;padding:1px 9px;
                 font-size:11px;white-space:nowrap;max-width:52vw;overflow:hidden;
                 text-overflow:ellipsis;display:none}
-  /* 诊断弹层 */
-  #diagpop{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);
-           display:none;align-items:center;justify-content:center;padding:20px}
-  #diagpop .box{background:var(--card,#fff);color:var(--text,#222);border-radius:14px;
-                padding:18px 20px;max-width:460px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-  #diagpop h3{margin:0 0 10px;font-size:16px}
-  #diagpop .code{font-size:26px;font-weight:900;color:#c62828;margin:4px 0}
-  #diagpop .desc{font-size:13px;margin-bottom:10px}
-  #diagpop pre{background:var(--card2,#f4f6fa);border:1px solid var(--line,#ddd);border-radius:8px;
-               padding:10px;font-size:11px;line-height:1.5;max-height:220px;overflow:auto;
-               white-space:pre-wrap;word-break:break-all;margin:0 0 12px}
-  #diagpop .btns{display:flex;gap:8px;justify-content:flex-end}
-  #diagpop button{border:1px solid var(--line,#ddd);background:var(--card2,#f4f6fa);
-                  color:var(--text,#222);border-radius:8px;padding:5px 14px;font-size:12px;cursor:pointer}
-  #diagpop button.copy{background:#1565c0;color:#fff;border-color:#1565c0}
   #refresh-btn,#cloud-btn,#reset-zoom{background:var(--card2);border:1px solid var(--line);color:var(--text);
           border-radius:12px;padding:2px 9px;font-size:11px;cursor:pointer;white-space:nowrap;line-height:1.5}
   #refresh-btn:hover,#cloud-btn:hover,#reset-zoom:hover{border-color:var(--blue)}
@@ -89,82 +68,10 @@
   /* v183：接力系统 = 山顶洞人复盘子模块（页内切换，不再新窗口外链） */
   nav button[data-t="relay"]{background:rgba(255,150,60,.18);border-color:rgba(255,150,60,.55);color:#ffc58a}
   nav button.on[data-t="relay"]{background:#8a4a12;color:#fff;border-color:#ffb15c;box-shadow:0 0 9px rgba(255,150,60,.55)}
-  /* ===== v186：情绪温度（首页内嵌）===== */
-  nav button[data-t="fear"]{background:rgba(240,185,11,.14);border-color:rgba(240,185,11,.42);color:#ffe08a}
-  nav button.on[data-t="fear"]{background:#8a6a00;color:#fff;border-color:#ffd24a;box-shadow:0 0 9px rgba(240,185,11,.5)}
-  .fearth .card h2{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:3px;letter-spacing:.5px}
-  /* v225：标题行改 flex——修复刷新按钮 float:right 致 h2 塌陷、被下方控件覆盖（手机点不到） */
-  .fearth .card h2.fear-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;overflow:visible;position:relative;z-index:2}
-  .fearth .card h2.fear-hd .rfbtn{float:none;flex:none;position:relative;z-index:3;font-size:12px}
-  .fearth .card h2 .idx{display:inline-block;background:rgba(240,185,11,.14);border:1px solid rgba(240,185,11,.35);border-radius:5px;padding:0 7px;margin-right:6px;font-size:12px}
-  .fearth .desc{color:var(--dim);font-size:12px;margin-bottom:11px;line-height:1.7}
-  .fearth .desc b{color:var(--text)}
-  .fearth details.fold{background:rgba(240,185,11,.05);border:1px solid var(--line);border-radius:7px;padding:6px 11px;margin-bottom:10px;font-size:12px;color:var(--dim);line-height:1.7}
-  .fearth details.fold summary{cursor:pointer;font-weight:700;color:var(--gold);list-style:none;outline:none}
-  .fearth details.fold summary::-webkit-details-marker{display:none}
-  .fearth details.fold summary::before{content:'▸ ';font-weight:800}
-  .fearth details.fold[open] summary::before{content:'▾ '}
-  .fearth details.fold .fb{color:var(--dim);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
-  .fearth .ctrl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:8px}
-  .fearth .ctrl .lb{font-weight:700;font-size:12.5px;color:var(--dim)}
-  .fearth select,.fearth button.th,.fearth button.navb,.fearth button.nday,.fearth button.rfbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
-  .fearth button.th.on,.fearth button.nday.on{background:#1b4a90;border-color:#78b0ff;color:#fff}
-  .fearth button.navb{font-weight:800;color:#9fe8f2;border-color:rgba(38,198,218,.42);background:rgba(38,198,218,.12)}
-  .fearth button.rfbtn{font-weight:800;color:#ffe08a;border-color:rgba(240,185,11,.5);background:rgba(240,185,11,.14)}
-  .fearth button.rfbtn:disabled{opacity:.55;cursor:wait}
-  /* 单控行：锚点日期(◀ 日期 ▶) 一行、阈值一行，各自不换行 */
-  .fearth .ctrl.row{flex-wrap:nowrap;gap:7px}
-  .fearth .ctrl.row .seg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-  .fearth .ctrl.row .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
-  @media(max-width:640px){.fearth .ctrl.row{flex-wrap:wrap}}
-  .fearth .chk{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;cursor:pointer;user-select:none;color:var(--dim)}
-  .fearth .chk input{width:14px;height:14px;cursor:pointer}
-  .fearth .info{color:var(--dim2);font-size:11.5px}
-  .fearth .gauge{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:9px;background:var(--card2);border:1px solid var(--line);margin:8px 0;flex-wrap:wrap}
-  .fearth .gauge .badge{font-size:19px;font-weight:900;padding:5px 14px;border-radius:9px;color:#fff;white-space:nowrap}
-  .fearth .gauge .txt{font-size:12.5px}.fearth .gauge .small{font-size:11.5px;color:var(--dim)}
-  /* 顶端·昨日市场阶段 + 空间压制 提示条 */
-  .fearth .prevbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 12px;margin:8px 0 4px;border-radius:9px;background:linear-gradient(90deg,rgba(61,139,255,.10),rgba(240,185,11,.06));border:1px solid rgba(61,139,255,.32)}
-  .fearth .prevbar .ptitle{font-size:12px;font-weight:900;color:#9fe8f2;white-space:nowrap}
-  .fearth .prevbar .pdate{font-size:11.5px;color:var(--dim);white-space:nowrap}
-  .fearth .prevbar .psep{width:1px;height:16px;background:var(--line);margin:0 2px}
-  .fearth .prevbar .pstagelbl,.fearth .prevbar .psuplbl{font-size:11px;color:var(--dim2)}
-  .fearth .prevbar .pstage{font-weight:900;font-size:12.5px;padding:2px 11px;border-radius:10px;white-space:nowrap}
-  .fearth .prevbar .psup{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#ffd24a;background:rgba(240,185,11,.14);border:1px solid rgba(240,185,11,.55);border-radius:6px;padding:2px 9px;white-space:nowrap}
-  .fearth .prevbar .psup b{font-size:14px}
-  .fearth .prevbar .psup.free{color:#8ce3bf;background:rgba(46,189,133,.12);border-color:rgba(46,189,133,.45)}
-  .fearth .prevbar .plead{font-size:11.5px;color:var(--dim);white-space:nowrap}
-  .fearth .prevbar .plead b{color:#ffd24a}
-  .fearth .chart{width:100%;overflow-x:auto} .fearth svg{display:block}
-  .fearth .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:7px}
-  .fearth .legend i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:5px;vertical-align:3px}
-  .fearth .note{background:rgba(240,185,11,.06);border-left:3px solid var(--gold);padding:9px 12px;border-radius:0 7px 7px 0;font-size:12px;margin-top:11px;color:var(--dim);line-height:1.7}
-  .fearth .note b{color:var(--gold)}
-  .fearth table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
-  .fearth th,.fearth td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}
-  .fearth th{background:var(--card2);font-weight:700;color:var(--dim)}
-  .fearth tr:hover td{background:rgba(255,255,255,.02)}
-  .fearth .ctag{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11px;font-weight:800;color:#fff}
-  .fearth .pos{color:var(--up)}.fearth .neg{color:var(--down)}
-  /* 情绪档色块（乐观绿→恐慌红）：gauge 大色块 + 表格小色块 */
-  .fearth .lvbadge{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:900;color:#fff;white-space:nowrap;letter-spacing:.3px}
-  .fearth table td .lvbadge{font-size:11px;padding:1px 8px}
-  /* 次日操作建议（移到分时图下） */
-  .fearth .advice{background:rgba(46,189,133,.08);border:1px solid rgba(46,189,133,.35);border-radius:8px;padding:8px 12px;margin-top:9px;font-size:12.5px;line-height:1.7}
-  .fearth .advice b.k{color:var(--down)}
-  /* 题材明细表 / 接力情绪明细表：日期下的情绪温度徽标（v246：可点击看当日情绪分时） */
-  .tdate .dfear,.dt-cell .dfear{display:block;font-size:8px;line-height:1.2;margin-top:1px;font-weight:800;white-space:nowrap;cursor:pointer}
-  .tdate .dfear:hover,.dt-cell .dfear:hover{text-decoration:underline;filter:brightness(1.2)}
   #page-relay{padding:0}
   #relay-frame{width:100%;height:calc(100vh - var(--hdr,58px));border:0;display:block;background:#0b1220}
   .page{display:none;padding:12px 16px}
   .page.on{display:block}
-  /* v223：今日复盘 / 历史复盘 页内子 tab（历史复盘从导航移入今日复盘） */
-  .dec-subtabs{display:flex;gap:6px;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
-  .dec-subtabs button{background:var(--card2);border:1px solid var(--line);color:var(--dim);
-    padding:5px 16px;border-radius:6px;font-size:12.5px;cursor:pointer;font-weight:600}
-  .dec-subtabs button:hover{color:var(--text);border-color:#3a4a6a}
-  .dec-subtabs button.on{background:rgba(38,198,218,.16);border-color:rgba(38,198,218,.5);color:#9fe8f2}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
   .card h3{font-size:14px;margin-bottom:10px}
   .sub{color:var(--dim);font-weight:400;font-size:12px;margin-left:6px}
@@ -205,47 +112,19 @@
   .mcard .lad:hover{color:#fff}
   .mcard .lb2{color:var(--dim2);font-size:9.5px;margin-right:3px}
   .mcard .r2{margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* 接力情绪明细表：日期/压制/龙头 + 当日板数/昨晋级/昨溢价（共6列，题材与涨幅已移入浮层） */
-  .mtable{width:100%;border-collapse:collapse;font-size:9.5px;
+  /* 空间情绪明细表：宽度锁定为顶端标题栏内宽，四列固定比例，绝不横向撑破 */
+  .mtable{width:100%;border-collapse:collapse;font-size:10px;
           table-layout:fixed;border:1px solid var(--line)}
-  #mkt-table .mtable col.c1{width:11%}
-  #mkt-table .mtable col.c2{width:11%}
-  #mkt-table .mtable col.c3{width:22%}
-  #mkt-table .mtable col.c4{width:19%}
-  #mkt-table .mtable col.c5{width:19%}
-  #mkt-table .mtable col.c6{width:18%}
+  .mtable col.c1{width:10%}
+  .mtable col.c2{width:11%}
+  .mtable col.c3{width:17%}
+  .mtable col.c4{width:62%}
   .mtable th{color:var(--dim);font-weight:600;text-align:left;padding:2px 3px;
              border:1px solid var(--line);background:var(--card2);white-space:nowrap}
   .mtable td{padding:1px 3px;border:1px solid rgba(120,140,170,.22);white-space:normal;
              word-break:break-word;overflow-wrap:anywhere;line-height:1.45}
   .mtable td.num,.mtable td.stk-cell{white-space:nowrap}
   .mtable .num{font-variant-numeric:tabular-nums}
-  /* 明细表新增统计列：数字可点击看个股明细 */
-  .mtable td.stat-cell{white-space:normal;font-size:9px;line-height:1.5}
-  .mtable .stat-lg{color:var(--dim2);margin-right:3px}
-  .mtable .stat-v{cursor:pointer;border-bottom:1px dotted transparent;padding:0 1px;border-radius:2px}
-  .mtable .stat-v:hover{border-bottom-color:currentColor;background:rgba(255,255,255,.08)}
-  .mtable .stat-sep{color:var(--dim2);margin:0 2px}
-  /* v237：明细表恢复整页滚动（不再用独立小滚动框——它会吃掉页面滚动、让表头钻到主图下被遮住）。
-     表头改为吸附在 sticky 主图（含龙头条）下沿，滚动时标题始终可见；top 由 JS 动态测量主图高度写入 --mkt-head-top。 */
-  #page-market #mkt-table{max-height:none!important;overflow:visible!important;border:0}
-  #mkt-table .mtable{min-width:0;border:1px solid var(--line)}
-  #mkt-table thead th{position:sticky;top:var(--mkt-head-top,382px);z-index:30;background:var(--card2)}
-  #mkt-table tbody td.fcol,#mkt-table thead th.fcol{position:sticky;left:0;z-index:5;
-             background:var(--card)}
-  #mkt-table thead th.fcol{z-index:31}
-  /* v243：主图/明细表整块拖拽换序手柄 */
-  .mk-sort-handle{cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
-    color:var(--dim);font-size:15px;padding:0 4px;border-radius:4px}
-  .mk-sort-handle:hover{color:var(--blue);background:rgba(61,139,255,.12)}
-  .mk-sort-handle:active{cursor:grabbing}
-  .mk-sort-handle-bar{display:block;font-size:11px;color:var(--dim2);
-    padding:4px 8px;margin-bottom:6px;border:1px dashed var(--line);border-radius:6px;text-align:center}
-  .mk-sort-handle-bar:hover{color:var(--blue);border-color:var(--blue);background:rgba(61,139,255,.08)}
-  .mk-sort-handle-bar span{font-size:11px;margin-left:2px}
-  .mkt-sticky h3{display:flex;align-items:center;gap:2px}
-  .mk-sort-item.dragging{opacity:.82;outline:2px dashed var(--blue);outline-offset:-2px;border-radius:8px}
-  .mk-sort-item.drag-target{outline:2px dashed rgba(61,139,255,.5);outline-offset:-2px;border-radius:8px}
   .mkt-info{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .mkt-info .lb{color:var(--dim);font-size:12px;margin-right:4px}
   .schip{background:var(--card2);border:1px solid rgba(245,69,92,.5);border-radius:6px;
@@ -265,20 +144,6 @@
   #sup-pop .skhd .st{color:var(--dim)}
   #sup-pop .skbox{width:100%;height:190px;border:1px solid var(--line);border-radius:6px;
                   background:var(--card2)}
-  /* v235：明细表统计数字点击→个股明细浮层 */
-  #stat-pop{position:fixed;z-index:100;background:#141c2e;border:1px solid var(--gold);
-            border-radius:8px;padding:10px 14px;max-width:min(420px,calc(100vw - 16px));display:none;
-            box-shadow:0 8px 30px rgba(0,0,0,.55);font-size:12px;max-height:76vh;overflow-y:auto}
-  #stat-pop h4{color:var(--gold);font-size:13px;margin-bottom:4px;line-height:1.4}
-  #stat-pop .sp-sub{color:var(--dim);font-size:10.5px;margin-bottom:7px}
-  #stat-pop table{border-collapse:collapse;width:100%;font-size:11px}
-  #stat-pop th,#stat-pop td{border:1px solid rgba(120,140,170,.28);padding:3px 5px;text-align:left}
-  #stat-pop th{color:var(--dim);background:var(--card2);font-weight:600;white-space:nowrap}
-  #stat-pop td.nm{cursor:pointer;color:var(--blue);white-space:nowrap}
-  #stat-pop td.nm:hover{text-decoration:underline}
-  #stat-pop .popx{position:absolute;top:6px;right:9px;cursor:pointer;color:var(--dim);font-size:15px}
-  #stat-pop .sp-foot{margin-top:6px;color:var(--dim);font-size:10px}
-  #stat-pop .c-up{color:var(--up)}#stat-pop .c-down{color:var(--down)}
   /* 明细表压制列：可点击 */
   .mtable td.sup-cell{cursor:pointer}
   .mtable td.sup-cell:hover{background:rgba(240,185,11,.10)}
@@ -478,43 +343,10 @@
   #thpop .ld em{font-style:normal;color:var(--up);font-size:10.5px;margin-left:2px}
   /* 题材卡「点梯队」浮层：当日板块梯队（各板数横条 + 完整涨停个股，可点日K） */
   #ladpop{position:fixed;z-index:97;background:#141c2e;border:1px solid var(--gold);
-          border-radius:8px;padding:8px 12px;width:min(560px,calc(100vw - 16px));display:none;
+          border-radius:8px;padding:8px 12px;width:min(440px,calc(100vw - 16px));display:none;
           box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:11.5px;
-          max-height:min(600px,76vh);overflow-y:auto}
+          max-height:min(480px,62vh);overflow-y:auto}
   #ladpop h4{color:var(--gold);font-size:13px;margin-bottom:8px;padding-right:22px}
-  /* v185：梯队弹窗顶部当日情绪分时缩略图 */
-  .ladfear{border:1px solid var(--line);border-radius:7px;background:#0e1420;padding:6px 8px 4px;margin:2px 0 10px}
-  .ladfear .lf-t{font-size:11px;font-weight:800;color:var(--gold);margin-bottom:2px}
-  .ladfear .lf-t span{font-weight:400;color:var(--dim);font-size:10.5px;margin-left:6px}
-  .ladfear svg{width:100%;height:auto;display:block}
-  .ladfear .lf-lg{font-size:9.5px;color:var(--dim);margin-top:1px}
-  /* v246：点每日情绪温度徽标弹出的当日情绪分时浮层（复用 ladfear 分时图样式） */
-  #fearpop{position:fixed;z-index:98;background:#141c2e;border:1px solid var(--gold);
-          border-radius:8px;padding:8px 12px;width:min(560px,calc(100vw - 16px));display:none;
-          box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:11.5px;
-          max-height:min(600px,76vh);overflow-y:auto}
-  #fearpop h4{color:var(--gold);font-size:13px;margin-bottom:8px;padding-right:22px}
-  #fearpop .ladfear{margin:2px 0 2px}
-  /* v248：导出图片预览浮层（微信内长按保存到相册） */
-  #pngpop{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);display:none;
-          align-items:center;justify-content:center;padding:16px}
-  #pngpop .pngpop-box{background:#141c2e;border:1px solid var(--gold);border-radius:10px;
-          width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;
-          box-shadow:0 12px 40px rgba(0,0,0,.7);overflow:hidden}
-  #pngpop .pngpop-hd{display:flex;justify-content:space-between;align-items:center;
-          padding:10px 14px;color:var(--gold);font-weight:800;font-size:13.5px;border-bottom:1px solid var(--line)}
-  #pngpop .pngpop-x{cursor:pointer;font-size:17px;color:var(--dim);padding:0 4px}
-  #pngpop .pngpop-x:hover{color:#fff}
-  #pngpop .pngpop-tip{padding:9px 14px;font-size:12px;line-height:1.6;color:#ffd24a;
-          background:#2a2210;border-bottom:1px solid #5a4715}
-  #pngpop .pngpop-tip b{color:#fff}
-  #pngpop img{display:block;max-width:100%;max-height:66vh;object-fit:contain;
-          margin:10px auto;background:#fff;border-radius:4px;flex:0 1 auto}
-  #pngpop .pngpop-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;
-          padding:9px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
-  #pngpop .pngpop-ft button{padding:6px 16px;background:#3a2f10;border:1px solid #8a6d1f;
-          color:#ffd24a;border-radius:6px;font-weight:800;cursor:pointer;font-size:12px;white-space:nowrap}
-  #pngpop .pngpop-ft button:hover{background:#5a4715;color:#fff}
   #ladpop .lrow{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
   #ladpop .lbd{flex:0 0 40px;font-weight:800;font-size:11.5px;color:var(--gold);
                text-align:right;padding-top:1px;white-space:nowrap}
@@ -555,16 +387,6 @@
   #ladpop .s em.st{font-style:normal;font-size:9px;margin-left:3px;
         font-variant-numeric:tabular-nums;color:var(--gold)}
   #ladpop .s em.st.late{color:var(--dim2)}
-  /* 个股次日：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 延续金标（跨模块通用） */
-  em.nxday,em.nxflat{font-style:normal;font-size:9px;font-weight:700;
-        font-variant-numeric:tabular-nums;border-radius:2px;padding:0 3px;white-space:nowrap;
-        color:var(--dim2);background:rgba(120,132,154,.12)}
-  em.nxday{margin-left:4px}
-  em.nxday span.nxup{color:#ff8a9a;font-weight:800}
-  em.nxday span.nxdn{color:#6fe0ad;font-weight:800}
-  em.nxday span.nxext{color:#ffd24a;font-weight:800;margin-left:4px;
-        background:rgba(255,210,74,.16);border-radius:2px;padding:0 3px}
-  .lbstk-r em.nxday{margin-left:auto;font-size:8.5px}
   .lbstk .stime{font-size:9px;color:var(--gold);font-variant-numeric:tabular-nums;
         flex:0 0 auto;margin-left:2px}
   .lbstk .stime.late{color:var(--dim2)}
@@ -638,9 +460,6 @@
                 vertical-align:1px}
   .mtable .stg2.hot{color:#fff}
   .mtable .stg2.cold{background:transparent;border:1px solid var(--line);color:var(--dim);font-weight:600}
-  /* v247：空间压制「压缩」标记（突破的反向，绿色字体） */
-  .mtable .sup-compress{display:inline-block;margin-left:3px;padding:0 3px;border:1px solid rgba(46,189,133,.5);
-                        border-radius:3px;color:#2ebd85;font-size:8.5px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
   /* 悬停弹窗右上角小交叉（点击关闭） */
   .popx{position:absolute;top:3px;right:6px;color:var(--dim);font-size:15px;
         line-height:1;cursor:pointer;padding:5px;z-index:2}
@@ -729,18 +548,13 @@
   .tlegend em{font-style:normal;color:var(--dim);font-size:9px;line-height:14px;
               align-self:center;font-variant-numeric:tabular-nums}
   .tlegend .lg-hd{flex:0 0 100%;color:var(--dim2);font-size:10px;padding:1px 2px 3px;
-                  border-bottom:1px solid #1d2a42;margin-bottom:2px;
-                  white-space:normal;overflow:visible;line-height:1.5;word-break:break-word}
+                  border-bottom:1px solid #1d2a42;margin-bottom:2px}
   .tlegend .lg-hd b{color:var(--blue)}
   .trow{display:flex;gap:6px;padding:0;border-bottom:1px solid #151c29;align-items:center}
   .trow:hover{background:rgba(61,139,255,.05)}
   .tdate{flex:0 0 44px;color:var(--dim);font-size:9.5px;text-align:center;line-height:1.15}
   .tdate .dstg{display:block;font-size:8.5px;font-weight:700;line-height:1.3}
   .tdate .src-ths{display:block;font-size:8.5px}
-  /* v230：每日日期下的「导出」——复制当日有连板梯队的题材及个股 */
-  .th-day-exp{display:inline-block;margin:2px auto 0;padding:0 6px;font-size:9px;line-height:1.5;cursor:pointer;
-    background:#15301f;border:1px solid #2f6b45;color:#8fe0ab;border-radius:4px;font-weight:700}
-  .th-day-exp:hover{background:#1d4a2e;color:#fff;border-color:#8fe0ab}
   .tcards{display:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;flex:1 1 auto;padding:1px 0}
   .tcards::-webkit-scrollbar{height:3px}
   .tcards::-webkit-scrollbar-thumb{background:#26314a;border-radius:2px}
@@ -1168,11 +982,6 @@
   #kpop .kt{position:absolute;top:7px;left:12px;right:30px;z-index:2;font-size:13px;
             cursor:move;user-select:none;-webkit-user-select:none;touch-action:none}
   #kpop .kt small{color:var(--dim)}
-  /* v236：从明细表移入的题材·梯队·阶段信息（标题行内展示） */
-  #kpop .kt .kt-theme{color:var(--dim);font-size:10.5px;margin-left:2px;font-weight:400}
-  #kpop .kt .kt-theme b{font-weight:700}
-  #kpop .kt .kt-theme .ld-lad{font-weight:700}
-  #kpop .kt .kt-theme .stg2{display:inline-block;padding:0 5px;border-radius:4px;font-size:9.5px;line-height:1.5}
   #kpop .kt .ovnote{color:#b07cf0;font-size:10px;margin-left:7px;white-space:nowrap}
   /* v142：缺口图例（黄色带=连板跳空缺口区间） */
   #kpop .kt .gaplegend{color:#c9a227;font-size:10px;margin-left:7px;white-space:nowrap}
@@ -1235,17 +1044,6 @@
   .tcard.full{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold),0 0 8px rgba(240,185,11,.45)}
   .tcard.flash{animation:flashY .75s ease-in-out 3}
   /* ---------- 连板梯队页 ---------- */
-  /* v223：前天/昨天/今天三天并排 */
-  .lad3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-items:start}
-  .lad3-col{min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px}
-  .lad3-col.today{border-color:rgba(240,185,11,.55);box-shadow:0 0 0 1px rgba(240,185,11,.18)}
-  .lad3-hd{display:flex;align-items:baseline;gap:7px;font-size:11.5px;font-weight:700;color:var(--text);
-           padding:2px 2px 7px;margin-bottom:6px;border-bottom:1px solid var(--line)}
-  .lad3-hd .lad3-lab{font-size:12.5px;font-weight:900;padding:1px 7px;border-radius:4px;background:rgba(255,255,255,.04)}
-  .lad3-body .lbday{font-size:10px;flex-wrap:wrap}
-  .lad3-body .lblevel{grid-template-columns:32px minmax(0,1fr)}
-  .lad3-body .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-  @media(max-width:900px){.lad3{grid-template-columns:1fr}.lad3-body .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
   .lbday{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:5px;margin-bottom:4px;
          background:var(--card2);border:1px solid var(--line);font-size:11px}
   .lbday b{color:var(--text)}
@@ -1304,19 +1102,11 @@
     #page-market .mkt-sticky,#page-market .mkt-info{padding-left:10px;padding-right:10px}
     #chart-market{min-height:200px;height:min(32vh,300px)}
     .mtable{font-size:9px}
-    /* v241：补齐 6 列宽度（v236 精简为6列时手机端漏改，只定义到 c4 导致后两列被挤压出格） */
-    .mtable col.c1{width:16%}
-    .mtable col.c2{width:12%}
+    .mtable col.c1{width:19%}
+    .mtable col.c2{width:15%}
     .mtable col.c3{width:26%}
-    .mtable col.c4{width:16%}
-    .mtable col.c5{width:15%}
-    .mtable col.c6{width:15%}
-    .mtable td{padding:2px 2px}
-    /* 日期/压制/龙头列允许换行，不再强制 nowrap 撑出格子（出格就换行，保持整齐） */
-    .mtable td.num,.mtable td.stk-cell{white-space:normal;overflow-wrap:anywhere}
-    /* 当日板数/晋级率/溢价：三档各占一行，隐藏 · 分隔符；每档自身不折行保持「2板 128」完整 */
-    .mtable .stat-row{display:block;white-space:nowrap;line-height:1.6}
-    .mtable .stat-sep{display:none}
+    .mtable col.c4{width:40%}
+    .mtable td{padding:1px 2px}
     .tdate{flex-basis:46px}
     .lblevel{grid-template-columns:34px minmax(0,1fr)}
     .lblevel .items{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
@@ -1550,18 +1340,8 @@
   .hr-sup.clickable{cursor:pointer}
   .hr-sup.clickable b{border-bottom:1px dashed rgba(255,229,138,.75)}
   .hr-sup.clickable:hover{background:rgba(240,185,11,.24);color:#fff3bf;border-color:rgba(240,185,11,.9)}
-  /* v223：空间压制股当日开收盘涨跌幅 */
-  .hr-supoc{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);
-            background:rgba(255,255,255,.03);border:1px dashed var(--line);border-radius:6px;padding:2px 8px}
-  .hr-supoc b{font-weight:800}
-  .hr-supoc b.oc-na{color:var(--dim2);font-weight:400}
   .hr-stg{display:inline-block;border-radius:10px;padding:1px 8px;font-size:10.5px;font-weight:700}
   .hr-top{color:var(--dim2);font-size:10.5px}
-  /* v212：无赚钱龙头交易日——紧凑占位卡片 */
-  .hr-day-none{background:#0d1424;border-style:dashed;opacity:.82}
-  .hr-day-none .hr-hd{margin-bottom:0;border-bottom:none;padding-bottom:0}
-  .hr-none{margin-left:auto;color:#7a889f;font-size:11px;font-weight:600;letter-spacing:.5px;
-           border:1px dashed #3a4a63;border-radius:10px;padding:1px 9px}
   .hr-ld,.hr-pb{display:inline-flex;align-items:center;gap:3px;border-radius:5px;padding:1px 7px;
                 font-size:10.5px;white-space:nowrap;cursor:pointer}
   .hr-ld{background:rgba(240,185,11,.12);border:1px solid rgba(240,185,11,.5);color:#ffd24a}
@@ -1583,45 +1363,6 @@
                border:1px solid #2b5548;border-radius:3px;padding:0 3px}
   .hr-stk i.thsrc{font-style:normal;font-size:8px;color:#9fb0cc;border:1px dashed #3a4a63;
                   border-radius:3px;padding:0 3px} /* v91：题材来自全局归类兜底 */
-  /* v210 历史复盘参与笔记 */
-  .hr-stk i.hn{margin-left:2px}
-  .hr-stk i.hn button{font-style:normal;font-size:9px;font-weight:800;color:#ffd24a;background:rgba(240,185,11,.10);
-          border:1px solid rgba(240,185,11,.5);border-radius:3px;padding:0 4px;cursor:pointer;line-height:1.4}
-  .hr-stk i.hn button:hover{background:#8a6a00;color:#fff}
-  .hr-stk i.hn button.yes{color:#5fd39a;border-color:rgba(46,189,133,.6);background:rgba(46,189,133,.12)}
-  .hr-stk i.hn button.no{color:#ff8a9c;border-color:rgba(245,69,92,.55);background:rgba(245,69,92,.10)}
-  .hr-stk i.hn button.watch{color:#9fe8f2;border-color:rgba(38,198,218,.55);background:rgba(38,198,218,.10)}
-  .hn-fold{margin-top:12px}
-  .hn-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
-  .hn-sum{color:#ffd24a;font-size:11px;margin-left:6px}
-  #hn-list{display:flex;flex-direction:column;gap:5px}
-  .hn-item{border:1px solid var(--line);border-radius:6px;background:var(--card2);padding:6px 9px;font-size:11.5px}
-  .hn-item .hn-ih{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-  .hn-item .hn-ih b{color:#fff}
-  .hn-item .hn-ih .hn-dt{color:var(--dim);font-size:10.5px}
-  .hn-item .hn-ye{font-weight:800;font-size:10.5px;border-radius:9px;padding:0 7px}
-  .hn-item .hn-ye.yes{color:#5fd39a;background:rgba(46,189,133,.14)}
-  .hn-item .hn-ye.no{color:#ff8a9c;background:rgba(245,69,92,.12)}
-  .hn-item .hn-ye.watch{color:#9fe8f2;background:rgba(38,198,218,.12)}
-  .hn-item .hn-txt{color:#c3ccdb;line-height:1.6;margin-top:3px;white-space:pre-wrap}
-  .hn-item .hn-ed{color:#7fb0ff;cursor:pointer;font-size:10.5px;margin-left:auto}
-  .hn-empty{color:var(--dim2);font-size:11.5px;padding:8px 2px}
-  #hn-pop{position:fixed;z-index:120;display:none;width:440px;max-width:94vw;background:#131c30;border:1px solid #7a5a12;
-          border-radius:10px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
-  #hn-pop h4{font-size:14px;color:#ffe08a;margin-bottom:4px}
-  #hn-pop .popx{position:absolute;right:9px;top:7px;cursor:pointer;color:var(--dim);font-size:14px}
-  #hn-pop .popx:hover{color:#fff}
-  .hn-pop-meta{color:var(--dim);font-size:11px;margin-bottom:9px}
-  .hn-pop-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:9px}
-  .hn-pop-row>span{color:var(--dim);font-size:12px;margin-right:2px}
-  .hn-yn{background:var(--card2);border:1px solid var(--line);color:var(--dim);border-radius:12px;padding:3px 10px;font-size:11.5px;cursor:pointer}
-  .hn-yn.on.yes{background:#136a49;color:#fff;border-color:#2ebd85}
-  .hn-yn.on.no{background:#8c2233;color:#fff;border-color:#f5455c}
-  .hn-yn.on.watch{background:#0e6a78;color:#fff;border-color:#5fe0ef}
-  .hn-pop-note{width:100%;min-height:80px;background:var(--card2);border:1px solid var(--line);color:var(--text);
-          border-radius:6px;padding:8px 10px;font-size:12px;resize:vertical;line-height:1.6}
-  .hn-pop-acts{display:flex;align-items:center;gap:10px;margin-top:9px}
-  .hn-saved{color:#5fd39a;font-size:11.5px}
   /* v74：缺口 / 长腿形态小标（缺口＝当日最低价＞昨日涨停价（=昨收，涨停板昨高=昨收=昨涨停价）） */
   .hr-stk i.gp,.hr-ld i.gp,.hr-pb i.gp{font-style:normal;font-size:8.5px;color:#fff;background:#c2492f;border-radius:3px;padding:0 3px;font-weight:700}
   .hr-stk i.gp.ng,.hr-ld i.gp.ng,.hr-pb i.gp.ng{color:#cfd9ea;background:rgba(120,132,154,.25);font-weight:600}
@@ -1847,7 +1588,7 @@
   .ep-ch .gbchip.gb-dn{color:#2ed573}  /* 弱档 绿字 */
   .ep-ch .gbchip.gb-neu{color:#9aa7bd} /* 一字 灰字 */
   .ew-empty2{font-size:10px;color:var(--dim2);padding:3px 0}
-  /* 赚钱效应在哪：按题材分组展示（题材名在上、个股在下），个股标涨停形态+首封时间 */
+  /* v179 赚钱效应在哪：按题材分组展示（题材名在上、个股在下），个股只标强弱档位 */
   .eg-group{border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--egc,#dcbafb);
     border-radius:8px;padding:6px 10px;margin:8px 0;background:rgba(20,29,47,.55)}
   .eg-list{border:0;padding:0;margin:0;background:none}
@@ -1857,6 +1598,33 @@
   .eg-gt:hover{text-decoration:underline}
   .eg-cnt{font-style:normal;font-size:9.5px;color:#c7d4ea;background:rgba(0,0,0,.22);border-radius:9px;padding:1px 8px}
   .eg-body{display:flex;flex-wrap:wrap;gap:6px}
+  .ep-ch .eg-tag{font-style:normal;font-size:9px;font-weight:800;border-radius:4px;padding:0 5px;line-height:1.5;
+    color:var(--egc);border:1px solid var(--egc)}
+  .ep-ch .eg-tag.eg-s{background:rgba(255,71,87,.13)}
+  .ep-ch .eg-tag.eg-m{background:rgba(255,159,67,.13)}
+  .ep-ch .eg-tag.eg-w{background:rgba(46,213,115,.13)}
+  .ep-ch .eg-tag.eg-y{background:rgba(154,167,189,.13)}
+  .ep-ch .eg-tag[data-egc]{cursor:pointer}
+  .ep-ch .eg-tag[data-egc]:hover{filter:brightness(1.25)}
+  /* v180 强/中/差标签 → 判档依据浮层（带 × 关闭） */
+  #egpop{position:fixed;z-index:98;background:#141c2e;border:1px solid #3a4d6e;
+         border-radius:8px;padding:9px 12px 10px;width:min(300px,calc(100vw - 16px));display:none;
+         box-shadow:0 8px 30px rgba(0,0,0,.6);font-size:11.5px}
+  #egpop h4{color:var(--gold);font-size:12.5px;margin:0 22px 8px 0;display:flex;align-items:center;gap:6px}
+  #egpop .popx{position:absolute;top:6px;right:9px;cursor:pointer;color:var(--dim);font-size:14px;line-height:1}
+  #egpop .popx:hover{color:var(--text)}
+  #egpop .egr-g{font-style:normal;font-size:10px;font-weight:800;border:1px solid;border-radius:4px;padding:0 5px;line-height:1.5}
+  #egpop .egr-rows{border-top:1px dashed rgba(255,255,255,.1);border-bottom:1px dashed rgba(255,255,255,.1);padding:5px 0}
+  #egpop .egr-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;line-height:1.6}
+  #egpop .egr-row span{color:var(--dim);flex:0 0 auto}
+  #egpop .egr-row b{color:var(--text);font-weight:600;text-align:right}
+  #egpop .egr-row b i{font-style:normal;color:var(--dim2);font-weight:400;font-size:10.5px}
+  #egpop .egr-row em{font-style:normal;font-weight:700}
+  #egpop .egr-row em.ok{color:#ff4757}
+  #egpop .egr-row em.no{color:#2ed573}
+  #egpop .egr-why{margin-top:7px;line-height:1.65;color:#cfd9ea}
+  #egpop .egr-why b{color:var(--gold)}
+  #egpop .egr-empty{padding:8px 2px;color:var(--dim2)}
   /* v135 骨架屏：数据加载期间先显示，避免慢网下纯白屏 / 一直转圈看不到内容 */
   #boot-splash{position:fixed;inset:0;z-index:99999;background:var(--bg);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
@@ -1906,32 +1674,17 @@
   <div class="bs">正在加载复盘数据…</div>
   <div class="bhint" id="boot-hint">首次打开需下载数据包，请稍候几秒。若长时间停留，请检查网络或点浏览器刷新。</div>
 </div>
-<!-- v256 数据更新诊断弹层 -->
-<div id="diagpop">
-  <div class="box">
-    <h3>数据更新诊断</h3>
-    <div class="code" id="dg-code">--</div>
-    <div class="desc" id="dg-desc"></div>
-    <pre id="dg-detail"></pre>
-    <div class="btns">
-      <button id="dg-copy" class="copy">复制诊断信息</button>
-      <button id="dg-close">关闭</button>
-    </div>
-  </div>
-</div>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
-      <button data-t="fear" class="on">情绪温度</button>
-      <button data-t="decision">今日复盘</button>
-      <button data-t="market">接力情绪</button>
+      <button data-t="decision" class="on">今日复盘</button>
+      <button data-t="market">空间情绪</button>
       <button data-t="theme">题材炒作</button>
-      <button data-t="ladder">连板梯队</button>
+      <button data-t="relay" id="nav-relay" title="山顶洞人复盘子模块 · 龙头捕手：今日复盘 → 买入·止盈止损 → 回测验证（仓位模拟 / 逐笔回测）">龙头捕手</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
-    <span class="diag" id="diag" title="数据更新诊断：点击查看详情并复制错误码"></span>
     <span class="alert" id="alert" title="点击查看详情"></span>
     <button id="refresh-btn" title="盘中刷新：抓取同花顺公开数据（实时涨停池）；盘后刷新：再以湖南人收盘复盘题材补充更新。每次更新后顶栏显示数据来源">⟳ 刷新</button>
     <button id="cloud-btn" title="手动云端更新：真正触发 GitHub 抓取当天数据、重建并发布到站点（首次需粘贴 GitHub token，仅保存在你本机浏览器，不会上传服务器或写进网页源码）">☁ 云端更新</button>
@@ -1949,62 +1702,16 @@
   <span id="of-tip">Ctrl+F 唤起 · Enter 下一条 · Esc 关闭</span>
 </div>
 
-
-<!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
-<section class="page fearth" id="page-fear">
-  <div class="card" id="fearCard">
-    <h2 class="fear-hd"><span>情绪温度分时</span><button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）">↻ 刷新情绪</button></h2>
-    <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
-    <div class="ctrl row">
-      <span class="seg"><span class="lb">锚点日期</span>
-        <button class="navb" id="prev" title="往前一个交易日">◀</button>
-        <select id="selAnchor" title="选择「今日」锚点日期"></select>
-        <button class="navb" id="next" title="往后一个交易日">▶</button></span>
-      <span class="sep"></span>
-      <span class="seg"><span class="lb">显示天数</span>
-        <button class="nday on" data-n="2" title="显示昨日+今日">2日</button>
-        <button class="nday" data-n="3" title="显示前日/昨日/今日">3日</button>
-        <button class="nday" data-n="5" title="显示最近5个交易日">5日</button></span>
-    </div>
-    <!-- 行2：阈值筛选项 -->
-    <div class="ctrl row">
-      <span class="seg"><span class="lb">阈值</span>
-        <button class="th" data-th="3">跌超3%</button>
-        <button class="th on" data-th="5">跌超5%</button>
-        <button class="th" data-th="7">跌超7%</button>
-        <button class="th" data-th="9">近跌停9%</button></span>
-      <span class="sep"></span>
-      <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
-    </div>
-    <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
-    <!-- v223：取消「昨日市场」提示条(prevMarket) 与 gauge 文字块，仅保留分时图与汇总表 -->
-    <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
-    <div class="legend">
-      <span><i style="border-color:#2ebd85"></i>全市场沪深主板非ST股跌超阈值家数（左轴·只）</span>
-      <span><i style="border-color:#f5455c;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
-      <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
-      <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
-    </div>
-    <table id="sumTbl"></table>
-  </div>
-</section>
-
 <!-- ============ 空间情绪图 ============ -->
 <section class="page" id="page-market">
   <div class="card">
     <div class="dpick" id="dp-market"></div>
-    <div id="mkt-sortwrap">
-      <div class="mkt-sticky mk-sort-item" data-mk="chart" id="mkt-sticky">
-        <h3><span class="mk-sort-handle" title="按住上下拖动，可与明细表交换位置">⠿</span> 接力情绪 <span class="sub">原「空间情绪图」· 空间高度与连板接力全貌</span> <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button> <button class="hd-open" id="mkt-fold" title="折叠/展开空间高度图（折叠后明细表上移，一屏看更多）">▾ 折叠图</button></h3>
-        <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
-        <!-- v237：龙头条并入 sticky 容器，随主图一起固定在顶部，表头再贴其下 -->
-        <div class="mkt-info" id="mkt-info"></div>
-      </div>
-      <div class="mk-sort-item" data-mk="table" id="mkt-table-wrap">
-        <div class="mk-sort-handle mk-sort-handle-bar" title="按住上下拖动，可与图表交换位置">⠿ <span>拖动调整顺序</span></div>
-        <div class="scroll" id="mkt-table"></div>
-      </div>
+    <div class="mkt-sticky" id="mkt-sticky">
+      <h3>空间情绪图 <button class="hd-open" id="sp-handover" title="全市场空间龙头新旧交接：最近断板龙头 vs 最新龙头 K线叠加">🔀 新旧龙头交接</button></h3>
+      <div id="chart-market" style="border-radius:10px;overflow:hidden"></div>
     </div>
+    <div class="mkt-info" id="mkt-info"></div>
+    <div class="scroll" style="margin-top:10px" id="mkt-table"></div>
   </div>
 </section>
 
@@ -2047,13 +1754,9 @@
   </div>
 </section>
 
-<section class="page" id="page-decision">
+<section class="page on" id="page-decision">
   <div class="card">
-    <div class="dec-subtabs" role="tablist">
-      <button data-sub="decision" class="on">今日复盘</button>
-      <button data-sub="hist">历史复盘</button>
-    </div>
-    <h3>今日复盘 <span id="dp-stg-decision"></span><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
+    <h3>赚钱效应 <span id="dp-stg-decision"></span><button class="hist-toggle" id="ladder-toggle" type="button" title="切换到连板梯队（当日连板个股 + 题材穿透）">连板梯队 ▸</button><button class="hist-toggle" id="hist-toggle" type="button" title="切换到历史复盘（赚钱效应股逐日归档）">历史复盘 ▸</button><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
     <div id="dec-stage-pane">
     <div class="ep-bar dbar">
       <div class="dbar-r">
@@ -2078,10 +1781,11 @@
     <div class="smod smod-1" id="smod-earn"><div id="es-root"></div></div>
     <!-- v102 赚钱效应在哪：从上传复盘页移植（身份分类/证据分/入选依据/风险提示/次日确认），深色样式 -->
     <div class="smod smod-where" id="smod-where">
-      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注涨停形态与首封时间（一字板买不进，不计入赚钱效应）· 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="生成当日赚钱效应个股图片并下载（按题材分类，长按/另存可保存，微信内长按图片存相册）">⬇ 导出图片</button></h4>
+      <h4 class="ep-h">赚钱效应在哪 <span class="sub">当日涨停连板股按题材分组展示 · 个股标注强弱档位（强红/中橙/差绿；一字板买不进，不计入赚钱效应）· 点档位看判档依据 · 点个股看分时+日K</span><button class="ew-export-btn" id="ew-export" title="按题材分类导出今日赚钱效应个股图片（名称+代码+档位）">⬇ 导出图片</button></h4>
       <div id="ew-root"></div>
     </div>
     <div class="smod smod-2" id="smod-nx">
+      <div id="ep-lr"></div>
       <h4 class="ep-h" id="ep-nx-h">明日赚钱效应候选 <span class="sub" id="ep-nx-sub"></span></h4>
       <div id="ep-nx"></div>
     </div>
@@ -2135,20 +1839,224 @@
       </div>
     </div>
     </div><!-- /#dec-stage-pane 今日复盘主体 -->
+    <div id="dec-ladder-pane" style="display:none"></div>
+    <div id="dec-hist-pane" style="display:none"></div>
   </div>
 </section>
 
 <!-- 投机总览已删除（v171） -->
 
+<!-- ============ 龙头捕手（山顶洞人复盘子模块，v184） ============ -->
+<section class="page" id="page-relay">
+  <iframe id="relay-frame" title="龙头捕手" data-src="relay.html?v=16" loading="lazy"></iframe>
+</section>
+
 <!-- ============ 历史复盘（v73：赚钱效应股断板跟踪 + 空间龙头叠加） ============ -->
 <section class="page" id="page-hist">
   <div class="card">
-    <div class="dec-subtabs" role="tablist">
-      <button data-sub="decision">今日复盘</button>
-      <button data-sub="hist" class="on">历史复盘</button>
-    </div>
     <h3>历史复盘 <span class="sub">赚钱效应股逐日归档 · 同日按题材分组 · 点题材看当日梯队 · 点个股看日K（空间龙头 / 昨日赚钱效应今表现已移至「今日复盘」顶部）</span></h3>
     <div id="hist-intro"></div>
+    <!-- v114 数据统计（折叠）：选定时间区间内历史复盘涨停效应股的涨停价买入持仓模拟 -->
+    <details class="sys" id="hist-stat">
+      <summary>📊 数据统计 · 涨停价买入持仓模拟（选定时间区间 · 成功率 / 盈亏比 / 平均盈利比例） ▾</summary>
+      <div class="sysb">
+        <div class="hs-bar">
+          <span class="ep-lb">区间</span>
+          <select id="hs-y0" class="ep-sel" title="起始年"></select><span class="ep-lb">年</span>
+          <select id="hs-m0" class="ep-sel" title="起始月"></select><span class="ep-lb">月</span>
+          <span class="ep-lb" style="margin:0 4px">至</span>
+          <select id="hs-y1" class="ep-sel" title="结束年"></select><span class="ep-lb">年</span>
+          <select id="hs-m1" class="ep-sel" title="结束月"></select><span class="ep-lb">月</span>
+          <button id="hs-quick-all" class="dbtn" title="全部历史（2017至今）">全部</button>
+          <button id="hs-quick-3y" class="dbtn" title="近三年">近3年</button>
+          <button id="hs-quick-1y" class="dbtn" title="近一年">近1年</button>
+        </div>
+        <div class="sys-lead" style="margin-top:10px">
+          <b>模拟规则：</b>区间内每一只历史复盘的<b style="color:#ffe29a">涨停效应股</b>（3 板以上 · 连续两日换手涨停 · 当日最低＞昨涨停价）按
+          <span class="sys-k">当日涨停价买入</span> → <span class="sys-k">次日收盘涨停则持仓</span>（连板持有）→
+          <span class="sys-k">断板收盘卖出</span>（含盘中触板收盘炸板）→ 持有期间
+          <span class="sys-k">任一日盘中跌破买入价 −7% 无条件止损</span>（开盘已破按开盘价卖，止损优先）；收益＝卖出价/买入价−1，未计手续费与冲击成本。
+          数据末端仍未断板者剔除。全历史逐笔预计算，切换区间即时汇总。
+        </div>
+        <div id="hs-out"></div>
+        <div class="sys-note" id="hs-note"></div>
+      </div>
+    </details>
+    <!-- v84 赚钱效应系统：择时选股 / 买入 / 卖出 / 逻辑 / 历史数据支撑，折叠显示 -->
+    <details class="sys" id="hist-system">
+      <summary>📘 赚钱效应系统（择时选股 · 买入条件 · 卖出条件 · 底层逻辑 · 历史数据支撑） ▾</summary>
+      <div class="sysb">
+        <div class="sys-lead">
+          <b>核心思想：</b>交易获利＝找到<b style="color:#ffe29a">带领市场/题材拉升的龙头</b>并参与。赚钱效应的本质是
+          <b>昨日买入者全部获利</b>（今日最低价＞昨日涨停价），龙头通过示范效应带动跟风盘赚钱。
+          本系统把这套底层逻辑拆成「择时→选股→买入→卖出」四步，每一步都有全历史 3436 笔赚钱效应股的回测支撑。
+        </div>
+        <div class="sys-grid">
+          <div class="sys-sec">
+            <h5><span class="sn">1</span>择时 · 看市场阶段</h5>
+            <p>四阶段：<span class="sys-k">突破 / 主升 / 补涨 / 节点</span>，在明细表日期与空间情绪表可见。</p>
+            <p><b>突破、主升</b>期进攻（赚钱效应扩散）；<b>补涨</b>期降低预期、快进快出；<b>节点</b>期兑现防守、严控仓位。</p>
+            <p>全历史 3436 笔分布：节点 1217 / 主升 880 / 补涨 809 / 突破 530。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">2</span>选股 · 三层共振</h5>
+            <p><b>个股层</b>：连续两日换手涨停（买得进）、3板以上、当日最低＞昨涨停价（<span class="sys-k">缺口标</span>优选）；看形态（赚钱/长腿/一字等六类）。</p>
+            <p><b>题材层</b>：优先<span class="sys-k">题材龙头</span>（梯队最高板）与助攻多的题材，示范效应才带得动跟风盘。</p>
+            <p><b>空间层</b>：叠加当日空间龙头（最高板）。三层共振为最优买点。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">3</span>买入 · 达标日收盘介入</h5>
+            <p>标的<span class="sys-k">达标当日收盘价</span>买入（换手涨停可成交）；一字板买不进则放弃。</p>
+            <p>今日用「明日赚钱效应候选」环节提前锁定观察名单，次日竞价不弱、题材有助攻再确认。</p>
+            <p>数据：达标日收盘买入成功率 <span class="sys-num">50.7%</span>、均溢价 <span class="sys-num">+5.57%</span>；
+              次日开盘追高降至 39.0%／+0.61%——<b>不追高</b>。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">4</span>卖出 · 涨停持仓 / 断板卖出</h5>
+            <p>买入后每日<b>收盘涨停就继续持有</b>；一旦断板（收盘不涨停，<span class="sys-k">含盘中触板但收盘炸板未封</span>）当日收盘卖出。</p>
+            <p>平均持仓 <span class="sys-num">2.72</span> 日（最长 17 日）；不加止损、靠断板纪律离场。</p>
+            <p>炸板收盘卖成功率 <span class="sys-num">69.7%</span>／均 +10.58%，明显强于普通断板卖 42.1%／+3.32%。</p>
+          </div>
+        </div>
+        <table class="sys-tbl">
+          <thead><tr><th class="l">历史回测口径（全历史 3436 笔赚钱效应股）</th><th>笔数</th><th>赚钱成功率</th><th>平均溢价</th><th>中位溢价</th><th>平均持仓</th></tr></thead>
+          <tbody>
+            <tr><td class="l">主口径 · 达标日收盘买入 → 断板卖出</td><td>3436</td><td class="sys-num">50.7%</td><td class="sys-num">+5.57%</td><td>+0.26%</td><td>2.72日</td></tr>
+            <tr><td class="l">对照 · 次日开盘追高买入（一字豁免732）</td><td>2704</td><td>39.0%</td><td>+0.61%</td><td>-1.83%</td><td>1.52日</td></tr>
+            <tr><td class="l">稳健 · 剔除早年数据噪音（2020起，日K完整）</td><td>3021</td><td class="sys-num">51.2%</td><td class="sys-num">+4.73%</td><td>+0.38%</td><td>2.73日</td></tr>
+            <tr><td class="l">稳健 · 同一波连板去重（2020起）</td><td>2267</td><td class="sys-num">50.4%</td><td class="sys-num">+4.46%</td><td>+0.19%</td><td>2.69日</td></tr>
+          </tbody>
+        </table>
+        <div class="sys-note">
+          底层逻辑（v77）：3板以上 + 连续两日换手涨停（非一字）+ <b>当日最低价＞昨日涨停价</b>＝昨日任意价位买入者今日全部获利。
+          收益分布：≤-7% 占19%、-7~0% 占23%、0~10% 占35%、10~30% 占15%、&gt;30% 占8%——约五成胜率、靠右尾连板盈利，
+          须严格执行断板纪律。数据为历史统计（未计手续费/冲击成本），不构成投资建议。回测明细见 output/earn_hold_*.json，口径记录见 README §85。
+        </div>
+      </div>
+    </details>
+    <!-- v85 赚钱效应股特征与捕捉详解：底层逻辑/特征体系/捕捉流程/六轮买点数据/风险，折叠显示 -->
+    <details class="sys" id="hist-feature">
+      <summary>🔬 赚钱效应股 · 特征与捕捉详解（底层逻辑 · 三层特征 · 捕捉五步 · 六轮买点数据 · 风险说明） ▾</summary>
+      <div class="sysb">
+        <div class="sys-lead">
+          <b>一句话总纲：</b>交易获利的核心是找到<span style="color:#ffe29a">带领市场/题材拉升、通过示范效应带动跟风盘赚钱的龙头</span>并参与。
+          赚钱效应股就是这套"示范效应"最纯粹的载体——它让<b>前一天所有买入者都获利</b>，于是资金愿意一再来、题材得以延续。
+          下面按「它是什么 → 长什么样 → 怎么抓 → 数据验证 → 有什么风险」逐层拆解，每一条结论都标注了逻辑与全历史数据出处。
+        </div>
+
+        <div class="fx-sub">一、底层定义：什么是赚钱效应股（以及为什么这样定义）</div>
+        <div class="sys-sec">
+          <p><b>因果逻辑：</b>涨停只是"果"，<span class="sys-k">接力资金的真实盈亏才是"因"</span>。一只股之所以能连续拉升，是因为前一天买它的人赚到了钱、愿意继续买或推荐，形成正反馈。所以我们不追"涨停"这个表象，而紧盯"买入者是否获利"这个本质。</p>
+          <div class="fx-formula">赚钱效应股 ＝ 3板以上 ∩ 连续两日「换手」涨停 ∩ <b>当日最低价 ＞ 昨日涨停价</b>（真跳空缺口）</div>
+          <p><b>逐条逻辑：</b></p>
+          <p>① <span class="sys-k">连续两日换手涨停（非一字）</span>——"买得进"才有意义。一字板买不到，是纸面机会；换手板说明有真实换手、资金能参与。</p>
+          <p>② <span class="sys-k">当日最低 ＞ 昨日涨停价（缺口）</span>——这是判定"昨日买入者全部获利"的硬标准：昨日无论谁在什么价位买（最高不超过昨涨停价），今日最低价都比它高，<b>昨日买入者无一亏损</b>，示范效应最强。缺口越大，获利越厚、越安全。</p>
+          <p>③ <span class="sys-k">3板以上</span>——走出辨识度，才能吸引市场注意、汇聚接力资金；低板位缺乏号召力。</p>
+          <p>④ 两日都必须换手——排除"昨日一字、今日一字"的锁死状态，保证"昨日买入者"是真实可成交的群体。</p>
+        </div>
+
+        <div class="fx-sub">二、特征体系：三层共振（个股 / 题材 / 空间 × 市场阶段）</div>
+        <div class="sys-grid">
+          <div class="sys-sec">
+            <h5><span class="sn">A</span>个股层特征</h5>
+            <p>· <b>形态</b>：以赚钱板为主（今日最低价＞昨涨停价，含原「赚T」），兼有长腿（下影长、承接强），形态见明细表标记。</p>
+            <p>· <b>缺口</b>：缺口标（当日最低＞昨涨停价）是核心，缺口越厚越优。</p>
+            <p>· <b>板位</b>：板位越高、溢价越高——3板均 +4.28% → 7板 +11.36% → 12板 +20.52%（右尾效应）。</p>
+            <p>· <b>首封时间</b>：早盘快速封板（首封时间早）通常强于尾盘勉强封板。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">B</span>题材层特征</h5>
+            <p>· <b>题材龙头</b>：题材梯队最高板，靠示范效应带跟风盘；有题材归因的 2062 笔中<b>题材龙头 1419 笔（68.8%）</b>。</p>
+            <p>· <b>助攻数</b>：梯队中低于本股板位的助攻个股越多，越可能是"板块行为"而非"个股独舞"，持续性更强。</p>
+            <p>· <b>题材延续</b>：当日该题材有涨停梯队、且龙头晋级，赚钱效应从个股扩散到题材。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">C</span>空间层特征</h5>
+            <p>· <b>空间龙头</b>：当日全市场最高板（且≥3板）。全历史 3436 笔中空间龙头 <span class="sys-num">938</span> 笔（27.3%）。</p>
+            <p>· <b>上一位断板空间龙头</b>的反馈（历史复盘叠加显示）：若前龙头断板后仍正反馈，说明空间未死、情绪健康。</p>
+            <p>· 空间 + 题材 + 个股三层共振＝最优捕捉窗口。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">D</span>市场阶段特征</h5>
+            <p>四阶段：<span class="sys-k">突破 / 主升 / 补涨 / 节点</span>。全历史分布：节点 1217 / 主升 880 / 补涨 809 / 突破 530。</p>
+            <p>· <b>突破、主升</b>：赚钱效应扩散期，积极进攻、可重仓龙头。</p>
+            <p>· <b>补涨</b>：低位轮动、快进快出、降低预期。</p>
+            <p>· <b>节点</b>：高位兑现、情绪退潮，防守为主、严控仓位。</p>
+          </div>
+        </div>
+
+        <div class="fx-sub">三、可量化特征清单（盘后筛选照此逐条打分）</div>
+        <table class="fx-tbl">
+          <thead><tr><th class="l">特征维度</th><th class="l">量化标准</th><th class="l">为什么重要（逻辑）</th><th>数据支撑</th></tr></thead>
+          <tbody>
+            <tr><td class="l">换手涨停</td><td class="l">非一字、当日可成交</td><td class="l">买得进才有意义，排除纸面机会</td><td>入选强制条件</td></tr>
+            <tr><td class="l">真缺口</td><td class="l">今日最低 ＞ 昨日最高</td><td class="l">昨日买入者全部获利的硬标准</td><td>入选强制条件</td></tr>
+            <tr><td class="l">板位≥3</td><td class="l">连续涨停板数</td><td class="l">辨识度、号召力；越高溢价越厚</td><td>12板均+20.52%</td></tr>
+            <tr><td class="l">题材龙头</td><td class="l">梯队最高板</td><td class="l">示范效应带跟风盘</td><td>68.8%</td></tr>
+            <tr><td class="l">助攻数</td><td class="l">梯队内低于本股板位的家数</td><td class="l">板块行为＞个股独舞，持续性更强</td><td>明细可查</td></tr>
+            <tr><td class="l">空间龙头</td><td class="l">全市场最高板且≥3</td><td class="l">市场总龙头、情绪标杆</td><td>27.3%</td></tr>
+            <tr><td class="l">市场阶段</td><td class="l">突破/主升/补涨/节点</td><td class="l">决定进攻力度与仓位</td><td>四阶段分布见上</td></tr>
+            <tr><td class="l">昨日量能</td><td class="l">昨日量 vs 前日量</td><td class="l">次要微调：缩量胜率略高、放量赔率略高</td><td>52.5% vs 49.5%</td></tr>
+          </tbody>
+        </table>
+
+        <div class="fx-sub">四、捕捉五步流程（从发现到离场的完整闭环）</div>
+        <div class="fx-flow">
+          <div class="fx-step"><h6>① 盘后筛名单</h6><span class="fx-tag">选股</span>按三层特征打分，筛出换手涨停＋缺口＋≥3板；用"明日赚钱效应候选"环节提前锁定观察池（今日≥2板换手股，明日跳空晋级即达标）。</div>
+          <div class="fx-step"><h6>② 次日竞价确认</h6><span class="fx-tag">确认</span>名单只是候选，不是买点。竞价不弱、题材有助攻、空间未死才进入买入；一致高开过猛（≥9%）反而回避。</div>
+          <div class="fx-step"><h6>③ 达标收盘介入</h6><span class="fx-tag">买入</span>达标当日收盘价买入（换手板可成交），这是全历史验证的最优买点；一字买不进就放弃，不追。</div>
+          <div class="fx-step"><h6>④ 涨停持仓</h6><span class="fx-tag">持有</span>买入后每日收盘涨停就继续持有，不限天数；让利润奔跑，靠右尾连板贡献收益。</div>
+          <div class="fx-step"><h6>⑤ 断板卖出</h6><span class="fx-tag">卖出</span>收盘不涨停即当日收盘卖出；盘中触板但收盘炸板未封也算断板卖出。不加止损、纯靠纪律离场。</div>
+        </div>
+
+        <div class="fx-sub">五、六轮买点数据对比（全历史回测，为什么这样买）</div>
+        <table class="fx-tbl">
+          <thead><tr><th class="l">买入方式（卖出规则均相同）</th><th>笔数</th><th>成功率</th><th>平均溢价</th><th>中位溢价</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr><td class="l"><b>①达标日收盘买入（主口径）</b></td><td>3436</td><td class="sys-num">50.7%</td><td class="sys-num">+5.57%</td><td>+0.26%</td><td class="l fx-good">最优买点</td></tr>
+            <tr><td class="l">②全量次日开盘买入</td><td>2704</td><td>39.0%</td><td>+0.61%</td><td>-1.83%</td><td class="l fx-bad">追高显著变差</td></tr>
+            <tr><td class="l">③放量达标 → 次日开盘买</td><td>1507</td><td>42.7%</td><td>+1.52%</td><td>-1.02%</td><td class="l">放量优于缩量</td></tr>
+            <tr><td class="l">④缩量达标 → 次日开盘买</td><td>1197</td><td>34.3%</td><td>-0.54%</td><td>-2.80%</td><td class="l fx-bad">负期望，回避</td></tr>
+            <tr><td class="l">⑤放量＋今高开＞0 买入</td><td>856</td><td>41.0%</td><td>+1.10%</td><td>-1.55%</td><td class="l fx-bad">追高开更差</td></tr>
+            <tr><td class="l">⑥放量＋今不高开（平/低开）</td><td>651</td><td class="sys-num">45.0%</td><td class="sys-num">+2.08%</td><td>-0.13%</td><td class="l fx-good">低吸更优</td></tr>
+          </tbody>
+        </table>
+        <p class="sys-note" style="margin-top:4px">① vs ②：达标日收盘 50.7% 远超次日追高 39.0%——<b>不要等次日追高</b>。③ vs ④：放量优于缩量——<b>放量是买点、缩量是回避信号</b>。⑤ vs ⑥：高开越大越差（≥9% 近涨停仅 27.6%／-0.94%，低开＜-2% 达 47.5%／+3.10%）——<b>不追一致预期的高开</b>。昨日量能（放量49.5% vs 缩量52.5%）差异小，属次要变量。</p>
+
+        <div class="fx-sub">六、卖出纪律与收益本质（为什么"五成胜率也能赚"）</div>
+        <div class="sys-grid">
+          <div class="sys-sec">
+            <h5><span class="sn">卖</span>断板卖出的价值</h5>
+            <p>炸板收盘卖（盘中触板未封）：成功率 <span class="sys-num">69.7%</span>／均 <span class="sys-num">+10.58%</span>；</p>
+            <p>普通断板卖：42.1%／+3.32%。盘中冲过涨停给了溢价离场机会，这类卖点显著更强。</p>
+            <p>平均持仓 2.72 日（最长 17 日）——持股短、周转快。</p>
+          </div>
+          <div class="sys-sec">
+            <h5><span class="sn">益</span>右尾盈利的分布</h5>
+            <p>收益分布：≤-7% 占19%、-7~0% 占23%、0~10% 占35%、10~30% 占15%、&gt;30% 占8%。</p>
+            <p>盈亏比 payoff <span class="sys-num">2.69</span>、资金盈亏比 PF <span class="sys-num">3.21</span>：平均赚 15.96% / 平均亏 5.94%。</p>
+            <p>约五成胜率、中位仅 +0.26%，靠少数连板大涨拉高均值——<b>必须严格纪律、不 early 下车、不止盈太早</b>。</p>
+          </div>
+        </div>
+
+        <div class="fx-sub">七、风险提示与数据说明（务必先读）</div>
+        <div class="fx-warn">
+          <b>① 数据覆盖限制：</b>底层涨停池 2017–2025 完整，但早年日K缓存缺失——2017 年仅 183 只股有日K（达标覆盖率约 2.3%）、2018 年 242 只（9.3%）、2019 年 2679 只（31.3%），2020 起才 99–100% 完整。因此 <b>2017–2019 笔数偏低是数据可得性所致，不代表当年赚钱效应弱</b>；全历史 3436 笔中 2017 年 +63% 均值被江南嘉捷（360借壳）单一超级牛股重复计入扭曲，看趋势请用 2020 起稳健口径（3021 笔 51.2%／+4.73%）。<br>
+          <b>② 统计口径：</b>收益＝卖出价/买入价−1，未计手续费、滑点、冲击成本；一字豁免；末端未断板剔除。<br>
+          <b>③ 本质风险：</b>这是"大数定律＋右尾盈利"策略，单笔胜率仅约五成、中位接近 0，连续亏损期可能较长，必须严格执行断板纪律、控制仓位。历史统计不代表未来，<b>本内容仅为方法整理，不构成任何投资建议</b>。
+        </div>
+
+        <div class="fx-sub">八、一页速查清单</div>
+        <div class="sys-sec">
+          <p>✦ <b>选</b>：换手涨停（买得进）＋ 真缺口（昨买者全赚）＋ ≥3板（有辨识度）＋ 题材龙头/助攻多 ＋ 空间龙头 ＋ 突破/主升阶段。</p>
+          <p>✦ <b>等</b>：今日候选 → 次日竞价确认（题材助攻、空间未死、不高开过猛）；名单≠买点。</p>
+          <p>✦ <b>买</b>：达标当日<b>收盘价</b>介入（全历史最优 50.7%／+5.57%）；一字放弃、不追高、缩量回避。</p>
+          <p>✦ <b>持</b>：收盘涨停就持有，让利润奔跑（右尾贡献收益）。</p>
+          <p>✦ <b>卖</b>：断板（含触板炸板收盘）当日收盘卖出，不加止损、靠纪律；平均持仓 2.72 日。</p>
+          <p class="sys-note" style="margin-top:6px">数据来源：全历史 3436 笔赚钱效应股（2017-03-06 ~ 2026-11-16，与站点同口径）。六轮买点明细见 output/earn_hold_*.json、highopen_stat.json、shrink_next_stat.json、prevvol_buy_stat.json；口径记录见 README §85–§87。</p>
+        </div>
+      </div>
+    </details>
     <div class="ep-bar dbar">
       <div class="dbar-r">
         <span class="ep-lb">跳转日期</span>
@@ -2164,54 +2072,14 @@
         <button id="hist-next" class="dbtn" title="往后一个交易日">下一个交易日 ▶</button>
       </div>
     </div>
-    <!-- v210 历史复盘参与笔记：记录每只复盘个股有无参与及参与逻辑（仅存本机浏览器） -->
-    <details class="sys hn-fold" id="hn-fold">
-      <summary>📝 我的参与笔记 <span class="hn-sum" id="hn-sum"></span> ▾</summary>
-      <div class="sysb">
-        <div class="hn-bar">
-          <span class="sub">记录历史复盘个股「有无参与 + 参与逻辑」；点个股旁的 <b>记</b> 也可直接编辑。数据仅存本机浏览器。</span>
-          <button class="dbtn" id="hn-export" title="导出全部参与笔记 CSV">⬇ 导出CSV</button>
-          <button class="dbtn" id="hn-clear" title="清空全部笔记（需确认）">清空</button>
-        </div>
-        <div id="hn-list"></div>
-      </div>
-    </details>
     <div class="scroll" id="hist-list" style="max-height:none"></div>
   </div>
 </section>
 
 <div id="sup-pop"></div>
-<div id="stat-pop"></div>
 <div id="thpop"></div>
-<!-- v210 历史复盘参与笔记编辑浮层 -->
-<div id="hn-pop">
-  <span class="popx" title="关闭">✕</span>
-  <h4 id="hn-pop-h">参与笔记</h4>
-  <div class="hn-pop-meta" id="hn-pop-meta"></div>
-  <div class="hn-pop-row"><span>是否参与</span>
-    <button class="hn-yn" data-v="yes">✓ 参与了</button>
-    <button class="hn-yn" data-v="no">✗ 没参与</button>
-    <button class="hn-yn" data-v="watch">◐ 仅观察</button>
-  </div>
-  <textarea id="hn-pop-note" class="hn-pop-note" placeholder="参与逻辑 / 复盘心得：为什么参与（或不参与）？当时的形态、题材、阶段、买点是否合理？"></textarea>
-  <div class="hn-pop-acts">
-    <button id="hn-pop-save" class="ep-go">保存笔记</button>
-    <button id="hn-pop-del" class="dbtn">删除</button>
-    <span id="hn-pop-saved" class="hn-saved"></span>
-  </div>
-</div>
 <div id="ladpop"></div>
-<!-- v246：点每日情绪温度徽标弹出的当日情绪分时浮层 -->
-<div id="fearpop"></div>
-<!-- v248：导出图片预览浮层（微信内长按保存到相册） -->
-<div id="pngpop">
-  <div class="pngpop-box">
-    <div class="pngpop-hd"><span id="pngpop-title">图片已生成</span><span class="pngpop-x" id="pngpop-x">✕</span></div>
-    <div class="pngpop-tip" id="pngpop-tip"></div>
-    <img id="pngpop-img" alt="导出图片">
-    <div class="pngpop-ft"><button id="pngpop-dl">⬇ 下载图片</button><span id="pngpop-name"></span></div>
-  </div>
-</div>
+<div id="egpop"></div>
 <div id="specpop"><span class="popx">✕</span><div id="specpop-body"></div></div>
 <div id="bwpop"></div>
 <div id="bwsel"></div>
@@ -2243,26 +2111,6 @@
      - data.js 各源统一带 ?v=<DATA_VER>：Pages 取实时、CDN 按指纹失效缓存，版本一致。
    本地调试仍走相对路径。全程不判死、骨架屏常驻，REVIEW 一到 boot 立即渲染。 */
 (function(){
-  /* v227 全量刷新：顶部「⟳ 刷新」= 强制整页重载，所有数据文件(data/fear_data/next_day/version)
-     与所有模块(情绪/今日复盘/题材/连板梯队/次日)全部重新下载+重绘。
-     绑定放在本脚本早期、用 capture 阶段优先执行，页面卡在骨架屏、app.js 未绑定时也能救活。 */
-  window.__fullReload = function(){
-    var rb=document.getElementById('refresh-btn');
-    if(rb){ rb.disabled=true; rb.textContent='⟳ 全量刷新…'; }
-    try{ var on=document.querySelector('nav button.on'); if(on) sessionStorage.setItem('sd_tab',(on.dataset.t||'fear')); }catch(e){}
-    setTimeout(function(){
-      try{ var u=new URL(location.href); u.searchParams.set('v','full'+Date.now()); location.replace(u.toString()); }
-      catch(e){ location.reload(); }
-    },50);
-  };
-  (function bindFullReload(){
-    var rb=document.getElementById('refresh-btn');
-    if(!rb){ setTimeout(bindFullReload,50); return; }
-    rb.addEventListener('click', function(ev){
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      window.__fullReload();
-    }, true); // capture：先于 app.js 的 onclick 执行并阻止它，避免重复半量刷新
-  })();
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var CDNS = [
     'https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/',
@@ -2272,7 +2120,6 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='a5e1adc2ed3c';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2286,54 +2133,6 @@
     addScript(GH+file, onload);
     for(var i=0;i<CDNS.length;i++) addScript(CDNS[i]+file, onload);
   }
-  /* v219：fear_data/next_day/fear_ui 等声明脚本也走多源竞速，根治 Pages 单源 40s 卡死移动端。
-     它们都是 window.XXX= 纯赋值 / 纯声明（幂等），谁先到谁生效。只用可 purge 的可信源
-     （GH + cdn.jsdelivr.net），与 data.js 同策略，确保每日更新的数据不会读到旧缓存。 */
-  function raceAux(file){
-    addScript(GH+file+'?ts='+Date.now(), null);
-    addScript(CDNS[0]+file+'?ts='+Date.now(), null);
-  }
-  /* v237 情绪数据完整性拦截——根治「分时变平线、只有收盘没有盘中」天天复发。
-     根因：fear_data.js 走 GH + jsDelivr@main 双源竞速、window.FEAR 纯赋值谁后到谁生效；
-     jsDelivr @main 对 fear_data.js 顽固缓存旧版（曾缓存「最新交易日=daily 收盘平线」版本），
-     后到时覆盖 GH 权威完整数据 → 前端画成一条水平线；而自愈只看 last 日期（平线版 last 也是今天）
-     → 永不重载 → 天天复现。方案：setter 拦截每次 FEAR 赋值，按「最新日分时质量」择优，
-     完整分时的质量分远高于平线/残缺，故旧平线缓存后到也覆盖不了完整数据。 */
-  function fearQuality(j){
-    try{
-      var days=j&&j.mf&&j.mf.days;if(!days)return -1;
-      var meta=j.mf.meta||{},last=meta.last||'',rec=days[last];if(!rec)return -1;
-      if(rec.daily)return 0;                       // 收盘口径平线：最低质
-      var a=(rec.dn&&rec.dn['5'])||[],seen={},distinct=0,nz=0;
-      for(var i=0;i<a.length;i++){var v=a[i];if(v>0)nz++;if(!seen[v]){seen[v]=1;distinct++;}}
-      /* v240：日期优先——完整分时里优先保留最新交易日（避免 jsDelivr@main 旧完整日
-         distinct 略高时把新一天盖掉，出现"数据停在昨天"）；同日内再按完整度择优。 */
-      var dnum=parseInt(last,10)||0;
-      return dnum*10000+distinct*100+Math.min(nz,48);
-    }catch(e){return -1;}
-  }
-  function installFearGuard(){
-    var cur=null,best=-1;
-    try{
-      Object.defineProperty(window,'FEAR',{configurable:true,
-        get:function(){return cur;},
-        set:function(v){var q=fearQuality(v);if(q>=best){best=q;cur=v;}}
-      });
-    }catch(e){ /* 若已被定义则放弃拦截，仍可正常显示 */ }
-  }
-  function loadAux(){
-    installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); return; }
-    /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
-       fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
-    raceAux('fear_data.js'); raceAux('next_day.js');
-    var FH=(window.__FHASH||'');
-    if(FH){
-      addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+FH+'/fear_ui.js?ts='+Date.now(), null);
-      setTimeout(function(){ if(!window.FearUI) addScript(GH+'fear_ui.js?ts='+Date.now(), null); }, 6000);
-    } else raceAux('fear_ui.js');
-  }
-  loadAux();
   var verGot = false, DATA_VER = '', dataStarted = false;
   function startData(){
     if(dataStarted) return; dataStarted = true;
@@ -2363,24 +2162,18 @@
     startData();
   } else {
     raceLoad('echarts.min.js', null);
-    /* v216：version.js 只用 Pages 权威源。根因：cdn.jsdelivr.net 对 @main 的 version.js
-       顽固缓存旧指纹（实测浏览器拿到 6916a2b29bcc，而线上真实为 642e2aa23747），
-       与新版 data.js 的 __DATA_FP 校验不符 → REVIEW 不赋值 → 永久卡骨架屏白屏。
-       Pages 源随 push 实时刷新，单源即可保证 DATA_VER 恒为最新指纹。 */
     addScript(GH+'version.js?ts='+Date.now(), onVer);
+    addScript(CDNS[0]+'version.js?ts='+Date.now(), onVer);
     setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 2500);
   }
   window.__bootWhenReady = function(){
-    /* v219：等 REVIEW + app.js 渲染函数 + 情绪三件套到位再渲染（辅助脚本已改异步竞速） */
-    if(window.REVIEW && typeof window.__renderAll==='function'
-       && window.FEAR && window.FearUI && window.NEXTDAY){
+    /* 不设超时：只要 REVIEW 到了就渲染；未到则保持骨架屏"正在加载" */
+    if(window.REVIEW && typeof window.__renderAll==='function'){
       try{ window.__renderAll(); }catch(e){ document.title='BOOTERR:'+e.message; }
     }
   };
 })();
 </script>
-<!-- v219：fear_data/fear_ui/next_day 三件套改由上方 loadAux() 多源竞速异步加载，
-     根治同步脚本走 Pages 单源导致 fear_data(42s)/next_day(45s) 拖垮首屏、移动端打不开。-->
 <script>
 /* v151：331KB 主逻辑外置为 app.js，Pages 只传 ~136KB 骨架(内联CSS保留避免FOUC)。
    原 467KB → HTML 136KB + app.js 331KB；骨架走 Pages(约3s)，app.js 走 CDN 快源并行。
@@ -2394,23 +2187,90 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=259';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
-    // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
-    var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
-    if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
-    load(GH+'.ci_status.js?ts='+Date.now()).onload=ciDone;
-    load(CN+'.ci_status.js?ts='+Date.now()).onload=ciDone;
-    /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
-       不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
-       - 主源：cdn.jsdelivr.net @a5e1adc2ed3c（含 v233 正确逻辑，已验证）。
-       - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
-       - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='a5e1adc2ed3c';
-    load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
-    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
+    var v='?v=184';  // 构建戳：点击强/中/差标签看判档依据(浮层带×)；新增高开涨停且全天最低≥昨日最高价→强
+    if(LOCAL){ load('app.js'+v); return; }
+    /* v156：jsDelivr 对 @main 分支名有长效缓存、purge 不刷新，曾导致双源竞速里旧版 app.js 抢先。
+       app.js 改用 commit SHA 内容寻址(APIN)，永久命中正确版本；今后 app.js 有改动、bump v 时，
+       须把 APIN 同步更新为「含最新 app.js 的那次 commit SHA」。data.js/version.js 仍走 @main
+       (带数据指纹 ?v=，实测正常)。Pages 源 GH 为权威实时源，保留双源竞速 + 6s 兜底。 */
+    var APIN='a20e25e5c06c829450fa9d2530e69113a131d1e4';
+    load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+APIN+'/app.js'+v);
+    var p=load(GH+'app.js'+v);
+    setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?v=184b')); },6000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go);
   else go();
+})();
+</script>
+<script>
+/* v260：手动刷新 = 全量补齐。给「⟳ 刷新」按钮附加云端全量补齐触发：
+   点刷新时，除了 app.js 原有「前端即时重算」，这里静默触发云端 daily.yml
+   （ci_daily + selfheal 会把主数据/情绪/分时/次日溢价一次补齐并写回站点）。
+   token 复用「☁ 云端更新」已存的 sd_gh_token；存过则无感触发，没存则只提示一次。
+   本脚本与 app.js 的 onclick 并列(addEventListener)，不阻塞、不改动原逻辑。 */
+(function(){
+  var CK='sd_gh_token';
+  var DISPATCH='https://api.github.com/repos/hw2421/a-share-review/actions/workflows/daily.yml/dispatches';
+  var GH='https://hw2421.github.io/a-share-review/';
+  var lastFire=0, busy=false;
+  function tip(msg,color){
+    try{
+      var d=document.createElement('div');
+      d.textContent=msg;
+      d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;'+
+        'max-width:86vw;padding:10px 16px;border-radius:8px;font-size:13px;line-height:1.5;'+
+        'background:rgba(20,24,32,.94);color:'+(color||'#eaf2ff')+';box-shadow:0 6px 24px rgba(0,0,0,.35);'+
+        'border:1px solid '+(color||'#4a90e2')+';opacity:.98;';
+      document.body.appendChild(d);
+      setTimeout(function(){ d.style.transition='opacity .5s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },600); },3600);
+    }catch(e){}
+  }
+  function token(){ try{ return localStorage.getItem(CK)||''; }catch(e){ return ''; } }
+  function curVer(){ return (window.DATA_VER||''); }
+  function waitAndReload(oldVer){
+    var t0=Date.now(), LIMIT=5*60*1000;
+    var timer=setInterval(function(){
+      if(Date.now()-t0>LIMIT){ clearInterval(timer); busy=false; return; }
+      fetch(GH+'version.js?t='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.text();})
+        .then(function(txt){
+          var m=txt.match(/DATA_VER\s*=\s*["']([^"']+)["']/), nv=m&&m[1];
+          if(nv && nv!==oldVer){
+            clearInterval(timer); busy=false;
+            tip('云端已全量补齐，正在载入最新数据…','#7ee0a0');
+            var u=new URL(location.href); u.searchParams.set('v',nv);
+            setTimeout(function(){ location.replace(u.toString()); },700);
+          }
+        }).catch(function(){});
+    },4000);
+  }
+  function fireCloud(){
+    var tok=token();
+    if(!tok){ tip('提示：点右上角「☁ 云端更新」可全量补齐全部数据（首次需粘贴一次 token）','#f0b90b'); return; }
+    if(busy) return;
+    busy=true; lastFire=Date.now();
+    var oldVer=curVer();
+    tip('已触发云端全量补齐（主数据/情绪/分时/溢价），约 1-3 分钟…','#4a90e2');
+    fetch(DISPATCH,{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json',
+               'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+      body:'{"ref":"main"}'
+    }).then(function(r){
+      if(r.status===204){ waitAndReload(oldVer); }
+      else if(r.status===401){
+        try{ localStorage.removeItem(CK); }catch(e){}
+        busy=false; tip('token 已失效，请点「☁ 云端更新」重新粘贴','#ff9d8a');
+      } else { busy=false; tip('云端触发未成功（HTTP '+r.status+'），已保留当前数据','#f0b90b'); }
+    }).catch(function(){ busy=false; tip('网络异常，云端补齐未触发（前端刷新不受影响）','#f0b90b'); });
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target && e.target.closest && e.target.closest('#refresh-btn');
+    if(!b) return;
+    // 节流：5 分钟内只触发一次云端补齐（前端刷新每次照常）
+    if(Date.now()-lastFire < 5*60*1000) return;
+    fireCloud();
+  },false);
 })();
 </script>
 </body>
