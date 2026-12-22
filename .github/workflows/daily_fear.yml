@@ -46,7 +46,9 @@ jobs:
       - name: 盘后重建情绪温度 + 补充次日涨跌幅
         run: |
           commit_if_changed() {
-            git add fear_data.js market_fear_data.json .pool_cache.json next_day.js 2>/dev/null || true
+            # v259：纳入主数据产物（selfheal 可能补了 ci_daily 主数据）与诊断码
+            git add fear_data.js market_fear_data.json .pool_cache.json next_day.js \
+                    data.js data.json version.js .site_meta.json .ci_status.js 2>/dev/null || true
             if git diff --cached --quiet; then
               echo "  本次无数据变更，跳过提交"
             else
@@ -67,4 +69,9 @@ jobs:
           python build_next_day.py
           rc2=$?
           echo "次日数据 rc=$rc2"
-          if [ "$rc1" -eq 0 ] || [ "$rc2" -eq 0 ]; then commit_if_changed; fi
+          # 3) v259 交叉触发自愈：补上上面两步没覆盖的落后数据（如主数据漏更）。
+          #    幂等+文件锁，数据已今日则秒级跳过；失败不影响。
+          python selfheal.py 2>&1 | tee selfheal.log || true
+          rc3=${PIPESTATUS[0]}
+          echo "自愈 rc=$rc3"
+          if [ "$rc1" -eq 0 ] || [ "$rc2" -eq 0 ] || [ "$rc3" -eq 0 ]; then commit_if_changed; fi

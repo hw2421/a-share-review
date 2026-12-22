@@ -52,6 +52,14 @@ jobs:
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
           exit ${PIPESTATUS[0]}
 
+      # v259 交叉触发兜底：ci_daily 只管主数据（主贴没发就 E03 跳过），
+      # 这里再跑一次自愈，把情绪分时/次日溢价等它没覆盖的落后数据一并补齐。
+      # selfheal 幂等+文件锁，数据已今日则秒级跳过；失败不影响主流程。
+      - name: 自愈补齐落后数据
+        if: always()
+        run: |
+          python selfheal.py 2>&1 | tee selfheal.log || true
+
       - name: 提交并推送数据
         if: steps.run.outputs.exit_code == '0'
         run: |
@@ -99,12 +107,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .ci_status.js 2>/dev/null || true
+          # v259：主数据失败时 selfheal 可能已补齐情绪/溢价，这些也要推出去
+          git add .ci_status.js fear_data.js market_fear_data.json next_day.js 2>/dev/null || true
           if git diff --cached --quiet; then
-            echo "诊断码无变化"
+            echo "诊断码/自愈数据无变化"
             exit 0
           fi
-          git commit -m "diag: 数据更新失败诊断码 $(date +%F' '%H:%M)" || exit 0
+          git commit -m "diag: 数据更新失败诊断码+自愈数据 $(date +%F' '%H:%M)" || exit 0
           for i in 1 2 3; do
             git pull --rebase origin main || true
             if git push origin HEAD:main; then echo "诊断码推送成功"; exit 0; fi

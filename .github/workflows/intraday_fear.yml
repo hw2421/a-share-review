@@ -43,7 +43,12 @@ jobs:
           python build_intraday.py
           rc=$?
           echo "盘中抓取 rc=$rc"
-          if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          # v259：盘中失败不直接放弃——再经自愈入口用同源接口重试一次（幂等+文件锁）。
+          # 盘中时段 selfheal 只补分时，数据已今日则秒级跳过，开销极低。
+          python selfheal.py 2>&1 | tee selfheal.log || true
+          shrc=${PIPESTATUS[0]}
+          echo "自愈 rc=$shrc"
+          if [ "$rc" -ne 0 ] && [ "$shrc" -ne 0 ]; then exit "$rc"; fi
           git add fear_data.js market_fear_data.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "  本次无数据变更，跳过提交"
