@@ -223,7 +223,8 @@ function renderDiag(){
   let level='ok', code='OK', desc='数据正常';
   // 优先用 CI 主动上报的错误码（最准确）
   if(st.code && st.code!=='OK'){
-    level=(st.code==='E07')?'warn':'err'; code=st.code;
+    // v259：E01=非交易日/盘前跳过，属正常，显示绿色而非误报红；E07=部分告警黄色；其余错误红色
+    level=(st.code==='E01')?'ok':(st.code==='E07'?'warn':'err'); code=st.code;
     desc=st.code_desc||DIAG_DESC[st.code]||'更新异常';
   } else if(behind>=4){
     // CI 状态缺失/滞后时的独立兜底：数据落后≥4自然日仍未更新 → 疑似卡住
