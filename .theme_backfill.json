@@ -15131,5 +15131,126 @@
   "via": "tgb",
   "postTime": "12.21湖南人消息汇总+晚间消息汇总",
   "boards": 77
+ },
+ "20261222": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 8,
+    "amount": 20.0,
+    "stocks": [
+     {
+      "code": "000573",
+      "name": "粤宏远A",
+      "time": "9:25",
+      "boards": 4,
+      "reason": "机器人+股权收购"
+     },
+     {
+      "code": "603080",
+      "name": "新疆火炬",
+      "time": "13:18",
+      "boards": 2,
+      "reason": "机器人+液冷"
+     },
+     {
+      "code": "603178",
+      "name": "圣龙股份",
+      "time": "9:32",
+      "boards": 1,
+      "reason": "机器人+液冷"
+     },
+     {
+      "code": "301268",
+      "name": "铭利达",
+      "time": "9:33",
+      "boards": 1,
+      "reason": "机器人+家电零部件"
+     },
+     {
+      "code": "603677",
+      "name": "奇精机械",
+      "time": "9:34",
+      "boards": 1,
+      "reason": "具身智能机器人"
+     },
+     {
+      "code": "002101",
+      "name": "广东鸿图",
+      "time": "9:41",
+      "boards": 1,
+      "reason": "机器人+汽车零部件"
+     },
+     {
+      "code": "603352",
+      "name": "至信股份",
+      "time": "9:53",
+      "boards": 1,
+      "reason": "滚珠丝杠+天然气"
+     },
+     {
+      "code": "002406",
+      "name": "远东传动",
+      "time": "13:30",
+      "boards": 1,
+      "reason": "机器人+华为昇腾"
+     }
+    ],
+    "maxB": 4
+   },
+   {
+    "name": "大消费",
+    "count": 6,
+    "amount": 20.0,
+    "stocks": [
+     {
+      "code": "000796",
+      "name": "凯撒旅业",
+      "time": "9:32",
+      "boards": 3,
+      "reason": "旅游（海南）"
+     },
+     {
+      "code": "603777",
+      "name": "来伊份",
+      "time": "13:33",
+      "boards": 2,
+      "reason": "休闲食品"
+     },
+     {
+      "code": "603719",
+      "name": "良品铺子",
+      "time": "10:02",
+      "boards": 1,
+      "reason": "调味品"
+     },
+     {
+      "code": "603696",
+      "name": "安记食品",
+      "time": "10:53",
+      "boards": 1,
+      "reason": "休闲食品"
+     },
+     {
+      "code": "603069",
+      "name": "海汽集团",
+      "time": "13:59",
+      "boards": 1,
+      "reason": "免税重组(海南)"
+     },
+     {
+      "code": "603755",
+      "name": "日辰股份",
+      "time": "14:36",
+      "boards": 1,
+      "reason": "复合调味品"
+     }
+    ],
+    "maxB": 3
+   }
+  ],
+  "src": "https://sina.cn/news/detail/5378960601121641.html",
+  "via": "weibo",
+  "postTime": "2026-12-22 16:20"
  }
 }
