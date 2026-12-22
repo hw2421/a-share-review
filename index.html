@@ -2394,7 +2394,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=257';  // 构建戳：v257补齐next_day.js到12/18(接力情绪溢价) + 新浪K线兜底防WAF漏抓
+    var v='?v=258';  // 构建戳：v258修复盘中昨涨停红虚线(新浪5分钟接口失效→quotes.sina.cn) + 补12/22盘中数据
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }

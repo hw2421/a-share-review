@@ -76,11 +76,18 @@ def sess():
     return s
 def fetch(c):
     sym = ('sh' if c[0] == '6' else 'sz') + c
-    url = 'https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketDataService.getKLineData?symbol=%s&scale=5&ma=no&datalen=160' % sym
+    # v258：旧接口 vip.stock.finance.sina.com.cn 已失效（返回 __ERROR:3 Service not valid），
+    #       盘中昨涨停红虚线抓不到。改用 quotes.sina.cn 同款 5 分钟接口（JSONP 包装），
+    #       返回 day/open/high/low/close 格式不变，剥掉 var _=(...) 包装后解析。
+    url = ('https://quotes.sina.cn/cn/api/jsonp_v2.php/var%%20_=/CN_MarketDataService.getKLineData'
+           '?symbol=%s&scale=5&ma=no&datalen=160' % sym)
     s = sess()
     for k in range(3):
         try:
-            return c, json.loads(s.get(url, timeout=12).text)
+            txt = s.get(url, timeout=12).text
+            js = txt[txt.index('=(') + 2 : txt.rindex(')')]
+            arr = json.loads(js)
+            if isinstance(arr, list): return c, arr
         except Exception:
             time.sleep(0.3 * (k + 1))
     return c, None
