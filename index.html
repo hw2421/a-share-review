@@ -2272,7 +2272,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='10cf38315e73';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='a5e1adc2ed3c';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2402,10 +2402,10 @@
     load(CN+'.ci_status.js?ts='+Date.now()).onload=ciDone;
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
-       - 主源：cdn.jsdelivr.net @10cf38315e73（含 v233 正确逻辑，已验证）。
+       - 主源：cdn.jsdelivr.net @a5e1adc2ed3c（含 v233 正确逻辑，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='10cf38315e73';
+    var AHASH='a5e1adc2ed3c';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
