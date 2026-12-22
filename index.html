@@ -2414,18 +2414,18 @@
 })();
 </script>
 <script>
-/* v262：手动刷新 = 保证更新到当下最新。
-   点「⟳ 刷新」→ 前端即时重算 + 触发云端 daily.yml(ci_daily+selfheal 全量补齐所有落后数据)
-   + 用 etag 精确监听所有数据文件(主数据/情绪分时/次日溢价),任一变化即自动重载到最新。
-   改进(v262)：① etag 多文件检测(根治只盯 version.js 导致情绪/溢价更新检测不到);
-   ② 取消 5 分钟节流(想刷就刷,进行中自动跳过);③ 无 token 时当场引导粘贴一次(永久保存在本机);
-   ④ 全程 toast 反馈,掌控感。本脚本与 app.js 的 onclick 并列执行,不阻塞原逻辑。 */
+/* v262：手动刷新 = 保证更新到当下最新（完全接管刷新按钮，消除与 app.js 的 reload 竞速）。
+   根因：app.js 的 refresh onclick 检测到新数据会 350ms 后 reloadWithVersion 强制重载，
+   旧的并列事件委托异步 fetch 还没发出就被 reload 冲掉 → 云端补齐从未真正触发。
+   本方案：捕获阶段拦截 #refresh-btn，stopPropagation 阻止 app.js 那条会 reload 的逻辑，
+   点刷新只走一条干净链路：触发云端 daily.yml(全量补齐) → etag 监听所有数据文件 → 变化即重载。 */
 (function(){
   var CK='sd_gh_token';
   var DISPATCH='https://api.github.com/repos/hw2421/a-share-review/actions/workflows/daily.yml/dispatches';
   var GH='https://hw2421.github.io/a-share-review/';
   var WATCH=['version.js','fear_data.js','next_day.js'];
   var busy=false;
+
   /* 渲染看门狗(保留)：10s 内 DATA_VER 就绪但 REVIEW 仍空 → Pages 源强制重载一次 */
   (function watchdog(){
     var tries=0, timer=setInterval(function(){
@@ -2440,6 +2440,7 @@
       if(tries>=9) clearInterval(timer);
     },2000);
   })();
+
   function tip(msg,color){
     try{
       var d=document.createElement('div');
@@ -2449,7 +2450,7 @@
         'background:rgba(20,24,32,.94);color:'+(color||'#eaf2ff')+';box-shadow:0 6px 24px rgba(0,0,0,.35);'+
         'border:1px solid '+(color||'#4a90e2')+';opacity:.98;';
       document.body.appendChild(d);
-      setTimeout(function(){ d.style.transition='opacity .5s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },600); },4200);
+      setTimeout(function(){ d.style.transition='opacity .5s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },600); },5000);
     }catch(e){}
   }
   function token(){ try{ return localStorage.getItem(CK)||''; }catch(e){ return ''; } }
@@ -2469,10 +2470,11 @@
     }));
   }
   function waitAndReload(oldSnap){
-    var t0=Date.now(), LIMIT=7*60*1000;
+    var t0=Date.now(), LIMIT=7*60*1000, ticks=0;
     var timer=setInterval(function(){
+      ticks++;
       if(Date.now()-t0>LIMIT){ clearInterval(timer); busy=false;
-        tip('云端已触发，但数据暂未变化（可能非交易日 / 已是最新），前端刷新不受影响','#f0b90b'); return; }
+        tip('云端已触发，但数据暂未变化（非交易日 / 已是最新），当前数据保持不变','#f0b90b'); return; }
       snapshot().then(function(cur){
         for(var i=0;i<cur.length;i++){
           if(cur[i] && cur[i]!==oldSnap[i]){
@@ -2483,15 +2485,17 @@
             return;
           }
         }
+        if(ticks%5===0) tip('云端抓取与重建中，检测到更新后会自动载入…','#4a90e2');
       }).catch(function(){});
     },4000);
   }
   function fireCloud(){
     if(busy){ tip('云端补齐正在进行中，请稍候…','#f0b90b'); return; }
     var tok=token();
-    if(!tok){ tok=askToken(); if(!tok){ tip('未提供 token，云端补齐未触发；前端即时刷新不受影响','#f0b90b'); return; } }
+    if(!tok){ tok=askToken(); if(!tok){ tip('未提供 token，云端补齐未触发；当前数据保持不变','#f0b90b'); return; } }
     busy=true;
     tip('已触发云端全量补齐（主数据/情绪/分时/溢价），约 1-3 分钟，检测到更新后自动载入…','#4a90e2');
+    // 先取基线 etag，再触发。捕获阶段已拦截 reload，这里异步是安全的。
     snapshot().then(function(oldSnap){
       fetch(DISPATCH,{
         method:'POST',
@@ -2502,15 +2506,18 @@
         if(r.status===204){ waitAndReload(oldSnap); }
         else if(r.status===401){ try{ localStorage.removeItem(CK); }catch(e){}
           busy=false; tip('token 已失效，请点刷新重新粘贴','#ff9d8a'); }
-        else { busy=false; tip('云端触发未成功（HTTP '+r.status+'），已保留当前数据','#f0b90b'); }
-      }).catch(function(){ busy=false; tip('网络异常，云端补齐未触发（前端刷新不受影响）','#f0b90b'); });
+        else { busy=false; tip('云端触发未成功（HTTP '+r.status+'），当前数据保持不变','#f0b90b'); }
+      }).catch(function(){ busy=false; tip('网络异常，云端补齐未触发（当前数据保持不变）','#f0b90b'); });
     });
   }
+  // 捕获阶段拦截：抢在 app.js 的 onclick(会在350ms后reload)之前，阻止其执行
   document.addEventListener('click',function(e){
     var b=e.target && e.target.closest && e.target.closest('#refresh-btn');
     if(!b) return;
+    e.stopPropagation();   // 阻止 app.js 那条会 350ms reload 的逻辑，消除竞速
+    e.preventDefault();
     fireCloud();
-  },false);
+  },true);
 })();
 
 </script>
