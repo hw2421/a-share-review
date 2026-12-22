@@ -961,6 +961,8 @@ function RelayStats(){
    （手机上 index.html 骨架常被缓存旧版，导致 .stat-row{display:block} 没生效、三档仍挤一行带 ·）。
    手机直接输出 <div> 块级 + 内联 display:block，PC 仍用 span 同行 + · 分隔。 */
 var MKT_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||window.innerWidth<=760;
+/* v263：接力情绪 2/3/4+ 板档位标签分色（板位越高越热：蓝2→金3→红4+） */
+const RELAY_LB_COLOR = {'2':C.blue,'3':C.gold,'4p':C.up};
 function statRowWrap(html){
   return MKT_MOBILE
     ? '<div style="display:block;white-space:nowrap;line-height:1.65">'+html+'</div>'
@@ -973,7 +975,7 @@ function relayStatHtml(T, kind){
   if(!st) return '<span style="color:'+C.dim2+'">—</span>';
   const parts = [['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>{
     const s = st[g];
-    if(!s || !s.n) return statRowWrap('<span class="stat-lg">'+lb+' —</span>');
+    if(!s || !s.n) return statRowWrap('<span class="stat-lg" style="color:'+RELAY_LB_COLOR[g]+'">'+lb+' —</span>');
     let txt, cls;
     if(kind==='promo'){
       const p = s.promoPct;
@@ -984,7 +986,7 @@ function relayStatHtml(T, kind){
       txt = (a==null?'—':(a>=0?'+':'')+a.toFixed(1)+'%');
       cls = a==null?'':(a>0?'c-up':(a<0?'c-down':''));
     }
-    return statRowWrap('<span class="stat-lg">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
+    return statRowWrap('<span class="stat-lg" style="color:'+RELAY_LB_COLOR[g]+'">'+lb+'</span><span class="stat-v '+cls+'" data-t="'+T+
            '" data-g="'+g+'" data-k="'+kind+'" title="点击看个股明细">'+txt+'</span>');
   });
   return statJoin(parts);
@@ -994,7 +996,7 @@ function relayCurCntHtml(T){
   const st = RelayStats()[T];
   if(!st) return '<span style="color:'+C.dim2+'">—</span>';
   return statJoin([['2','2板'],['3','3板'],['4p','4+']].map(([g,lb])=>
-    statRowWrap('<span class="stat-lg">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
+    statRowWrap('<span class="stat-lg" style="color:'+RELAY_LB_COLOR[g]+'">'+lb+'</span><span class="stat-v" data-t="'+T+'" data-g="'+g+
     '" data-k="cur" title="点击看个股明细">'+st.cur[g]+'</span>')
   ));
 }
