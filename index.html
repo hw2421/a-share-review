@@ -2424,6 +2424,23 @@
   var DISPATCH='https://api.github.com/repos/hw2421/a-share-review/actions/workflows/daily.yml/dispatches';
   var GH='https://hw2421.github.io/a-share-review/';
   var lastFire=0, busy=false;
+  /* v260 附加：渲染看门狗——根治偶发「卡在正在加载复盘数据」骨架屏。
+     根因：data.js 多源竞速时，CDN @main 偶发返回旧缓存(FP 与 DATA_VER 不符)，
+     则 data.js 内部 `if(!DATA_VER || __DATA_FP===DATA_VER)` 不通过，REVIEW 不赋值。
+     这里 10s 内若 DATA_VER 就绪但 REVIEW 仍空，则用 Pages 权威源按正确指纹重载一次。 */
+  (function watchdog(){
+    var tries=0, timer=setInterval(function(){
+      tries++;
+      var ver=window.DATA_VER||'';
+      if(window.REVIEW){ clearInterval(timer); return; }        // 已渲染，退出
+      if(ver && tries>=5 && tries<=7){                          // ~10s 后仍卡，强制补一次
+        var s=document.createElement('script'); s.async=true;
+        s.src=GH+'data.js?v='+encodeURIComponent(ver)+'&wd='+Date.now();
+        document.head.appendChild(s);
+      }
+      if(tries>=9) clearInterval(timer);                        // 最多观察 ~18s
+    },2000);
+  })();
   function tip(msg,color){
     try{
       var d=document.createElement('div');
