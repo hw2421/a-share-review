@@ -2414,31 +2414,30 @@
 })();
 </script>
 <script>
-/* v260：手动刷新 = 全量补齐。给「⟳ 刷新」按钮附加云端全量补齐触发：
-   点刷新时，除了 app.js 原有「前端即时重算」，这里静默触发云端 daily.yml
-   （ci_daily + selfheal 会把主数据/情绪/分时/次日溢价一次补齐并写回站点）。
-   token 复用「☁ 云端更新」已存的 sd_gh_token；存过则无感触发，没存则只提示一次。
-   本脚本与 app.js 的 onclick 并列(addEventListener)，不阻塞、不改动原逻辑。 */
+/* v262：手动刷新 = 保证更新到当下最新。
+   点「⟳ 刷新」→ 前端即时重算 + 触发云端 daily.yml(ci_daily+selfheal 全量补齐所有落后数据)
+   + 用 etag 精确监听所有数据文件(主数据/情绪分时/次日溢价),任一变化即自动重载到最新。
+   改进(v262)：① etag 多文件检测(根治只盯 version.js 导致情绪/溢价更新检测不到);
+   ② 取消 5 分钟节流(想刷就刷,进行中自动跳过);③ 无 token 时当场引导粘贴一次(永久保存在本机);
+   ④ 全程 toast 反馈,掌控感。本脚本与 app.js 的 onclick 并列执行,不阻塞原逻辑。 */
 (function(){
   var CK='sd_gh_token';
   var DISPATCH='https://api.github.com/repos/hw2421/a-share-review/actions/workflows/daily.yml/dispatches';
   var GH='https://hw2421.github.io/a-share-review/';
-  var lastFire=0, busy=false;
-  /* v260 附加：渲染看门狗——根治偶发「卡在正在加载复盘数据」骨架屏。
-     根因：data.js 多源竞速时，CDN @main 偶发返回旧缓存(FP 与 DATA_VER 不符)，
-     则 data.js 内部 `if(!DATA_VER || __DATA_FP===DATA_VER)` 不通过，REVIEW 不赋值。
-     这里 10s 内若 DATA_VER 就绪但 REVIEW 仍空，则用 Pages 权威源按正确指纹重载一次。 */
+  var WATCH=['version.js','fear_data.js','next_day.js'];
+  var busy=false;
+  /* 渲染看门狗(保留)：10s 内 DATA_VER 就绪但 REVIEW 仍空 → Pages 源强制重载一次 */
   (function watchdog(){
     var tries=0, timer=setInterval(function(){
       tries++;
       var ver=window.DATA_VER||'';
-      if(window.REVIEW){ clearInterval(timer); return; }        // 已渲染，退出
-      if(ver && tries>=5 && tries<=7){                          // ~10s 后仍卡，强制补一次
+      if(window.REVIEW){ clearInterval(timer); return; }
+      if(ver && tries>=5 && tries<=7){
         var s=document.createElement('script'); s.async=true;
         s.src=GH+'data.js?v='+encodeURIComponent(ver)+'&wd='+Date.now();
         document.head.appendChild(s);
       }
-      if(tries>=9) clearInterval(timer);                        // 最多观察 ~18s
+      if(tries>=9) clearInterval(timer);
     },2000);
   })();
   function tip(msg,color){
@@ -2450,56 +2449,70 @@
         'background:rgba(20,24,32,.94);color:'+(color||'#eaf2ff')+';box-shadow:0 6px 24px rgba(0,0,0,.35);'+
         'border:1px solid '+(color||'#4a90e2')+';opacity:.98;';
       document.body.appendChild(d);
-      setTimeout(function(){ d.style.transition='opacity .5s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },600); },3600);
+      setTimeout(function(){ d.style.transition='opacity .5s'; d.style.opacity='0'; setTimeout(function(){ d.remove(); },600); },4200);
     }catch(e){}
   }
   function token(){ try{ return localStorage.getItem(CK)||''; }catch(e){ return ''; } }
-  function curVer(){ return (window.DATA_VER||''); }
-  function waitAndReload(oldVer){
-    var t0=Date.now(), LIMIT=5*60*1000;
+  function askToken(){
+    var t=prompt('要让「刷新」真正把数据更新到当下，需触发一次云端全量抓取。\n\n'+
+      '首次使用请粘贴你的 GitHub token（ghp_ 开头，只保存在本机浏览器，不会上传或写进网页源码）。\n'+
+      '之后点刷新即自动补齐，无需再粘贴。', token());
+    if(t&&t.trim()){ try{ localStorage.setItem(CK,t.trim()); }catch(e){} return t.trim(); }
+    return '';
+  }
+  // 用 etag 快照所有关键数据文件(HEAD 请求,只取响应头,不下载内容)
+  function snapshot(){
+    return Promise.all(WATCH.map(function(f){
+      return fetch(GH+f+'?t='+Date.now(),{method:'HEAD',cache:'no-store'})
+        .then(function(r){ return r.headers.get('etag')||r.headers.get('last-modified')||''; })
+        .catch(function(){ return ''; });
+    }));
+  }
+  function waitAndReload(oldSnap){
+    var t0=Date.now(), LIMIT=7*60*1000;
     var timer=setInterval(function(){
-      if(Date.now()-t0>LIMIT){ clearInterval(timer); busy=false; return; }
-      fetch(GH+'version.js?t='+Date.now(),{cache:'no-store'})
-        .then(function(r){return r.text();})
-        .then(function(txt){
-          var m=txt.match(/DATA_VER\s*=\s*["']([^"']+)["']/), nv=m&&m[1];
-          if(nv && nv!==oldVer){
+      if(Date.now()-t0>LIMIT){ clearInterval(timer); busy=false;
+        tip('云端已触发，但数据暂未变化（可能非交易日 / 已是最新），前端刷新不受影响','#f0b90b'); return; }
+      snapshot().then(function(cur){
+        for(var i=0;i<cur.length;i++){
+          if(cur[i] && cur[i]!==oldSnap[i]){
             clearInterval(timer); busy=false;
-            tip('云端已全量补齐，正在载入最新数据…','#7ee0a0');
-            var u=new URL(location.href); u.searchParams.set('v',nv);
+            tip('✓ 数据已更新到最新（'+WATCH[i]+'），正在载入…','#7ee0a0');
+            var u=new URL(location.href); u.searchParams.set('v',Date.now());
             setTimeout(function(){ location.replace(u.toString()); },700);
+            return;
           }
-        }).catch(function(){});
+        }
+      }).catch(function(){});
     },4000);
   }
   function fireCloud(){
+    if(busy){ tip('云端补齐正在进行中，请稍候…','#f0b90b'); return; }
     var tok=token();
-    if(!tok){ tip('提示：点右上角「☁ 云端更新」可全量补齐全部数据（首次需粘贴一次 token）','#f0b90b'); return; }
-    if(busy) return;
-    busy=true; lastFire=Date.now();
-    var oldVer=curVer();
-    tip('已触发云端全量补齐（主数据/情绪/分时/溢价），约 1-3 分钟…','#4a90e2');
-    fetch(DISPATCH,{
-      method:'POST',
-      headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json',
-               'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
-      body:'{"ref":"main"}'
-    }).then(function(r){
-      if(r.status===204){ waitAndReload(oldVer); }
-      else if(r.status===401){
-        try{ localStorage.removeItem(CK); }catch(e){}
-        busy=false; tip('token 已失效，请点「☁ 云端更新」重新粘贴','#ff9d8a');
-      } else { busy=false; tip('云端触发未成功（HTTP '+r.status+'），已保留当前数据','#f0b90b'); }
-    }).catch(function(){ busy=false; tip('网络异常，云端补齐未触发（前端刷新不受影响）','#f0b90b'); });
+    if(!tok){ tok=askToken(); if(!tok){ tip('未提供 token，云端补齐未触发；前端即时刷新不受影响','#f0b90b'); return; } }
+    busy=true;
+    tip('已触发云端全量补齐（主数据/情绪/分时/溢价），约 1-3 分钟，检测到更新后自动载入…','#4a90e2');
+    snapshot().then(function(oldSnap){
+      fetch(DISPATCH,{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json',
+                 'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+        body:'{"ref":"main"}'
+      }).then(function(r){
+        if(r.status===204){ waitAndReload(oldSnap); }
+        else if(r.status===401){ try{ localStorage.removeItem(CK); }catch(e){}
+          busy=false; tip('token 已失效，请点刷新重新粘贴','#ff9d8a'); }
+        else { busy=false; tip('云端触发未成功（HTTP '+r.status+'），已保留当前数据','#f0b90b'); }
+      }).catch(function(){ busy=false; tip('网络异常，云端补齐未触发（前端刷新不受影响）','#f0b90b'); });
+    });
   }
   document.addEventListener('click',function(e){
     var b=e.target && e.target.closest && e.target.closest('#refresh-btn');
     if(!b) return;
-    // 节流：5 分钟内只触发一次云端补齐（前端刷新每次照常）
-    if(Date.now()-lastFire < 5*60*1000) return;
     fireCloud();
   },false);
 })();
+
 </script>
 </body>
 </html>
