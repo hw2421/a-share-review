@@ -110,6 +110,15 @@ def write_diag(code, **kw):
     except Exception as e:
         log("写诊断码失败：%s" % e)
 
+def current_diag():
+    """读 ci_daily 刚写入的诊断码，避免把它已写好的精确码(E03/E02等)覆盖成 E05。"""
+    try:
+        s = open(os.path.join(BASE, ".ci_status.js"), encoding="utf-8").read()
+        obj = json.loads(s[s.index("=") + 1:].rstrip().rstrip(";"))
+        return obj
+    except Exception:
+        return None
+
 def main():
     bj = _bj_now()
     hm = bj.hour * 60 + bj.minute
@@ -151,9 +160,16 @@ def main():
     if (main_latest or "") < TODAY:
         rc = run_script("ci_daily.py", timeout=1200)
         acted.append("main(rc=%d)" % rc)
-        # ci_daily 成功后会自己写 OK 状态；失败写 E05（若它没写更精确的码）
         if rc != 0:
-            write_diag("E05", state="selfheal", today=TODAY, step="main", reason="ci_daily rc=%d" % rc)
+            # v260 修复：ci_daily 失败时已自己写了精确码（E03=主贴未发布等下一班、
+            # E02=涨停池失败、E06=校验失败等）。若刚写入的是这些明确错误码，保留不覆盖，
+            # 否则（没写码/仍是 running）才回退 E05。避免把"等主贴"误报成"重建崩溃"。
+            cur = current_diag() or {}
+            cur_code = cur.get("code")
+            if cur_code and cur_code.startswith("E") and cur_code != "E05":
+                log("保留 ci_daily 已写诊断码 %s（%s），不覆盖为 E05" % (cur_code, cur.get("code_desc", "")))
+            else:
+                write_diag("E05", state="selfheal", today=TODAY, step="main", reason="ci_daily rc=%d" % rc)
     else:
         log("主数据已是 %s，跳过" % main_latest)
 
