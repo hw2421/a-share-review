@@ -15252,5 +15252,126 @@
   "src": "https://sina.cn/news/detail/5378960601121641.html",
   "via": "weibo",
   "postTime": "2026-12-22 16:20"
+ },
+ "20261223": {
+  "themes": [
+   {
+    "name": "半导体",
+    "count": 7,
+    "amount": 28.0,
+    "stocks": [
+     {
+      "code": "002918",
+      "name": "蒙娜丽莎",
+      "time": "9:32",
+      "boards": 2,
+      "reason": "拟收购欧康诺(存储)"
+     },
+     {
+      "code": "603221",
+      "name": "爱丽家居",
+      "time": "9:30",
+      "boards": 1,
+      "reason": "陶瓷基板"
+     },
+     {
+      "code": "003043",
+      "name": "华亚智能",
+      "time": "9:36",
+      "boards": 1,
+      "reason": "半导体设备结构件"
+     },
+     {
+      "code": "001278",
+      "name": "一彬科技",
+      "time": "13:00",
+      "boards": 1,
+      "reason": "拟投资上海传芯半导体"
+     },
+     {
+      "code": "002584",
+      "name": "西陇科学",
+      "time": "13:51",
+      "boards": 1,
+      "reason": "光刻胶配套试剂"
+     },
+     {
+      "code": "603335",
+      "name": "迪生力",
+      "time": "14:07",
+      "boards": 1,
+      "reason": "拟收购存储芯片30%股权"
+     },
+     {
+      "code": "002889",
+      "name": "东方嘉盛",
+      "time": "14:45",
+      "boards": 1,
+      "reason": "光刻机寄售维修"
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "大消费",
+    "count": 7,
+    "amount": 109.0,
+    "stocks": [
+     {
+      "code": "603696",
+      "name": "安记食品",
+      "time": "10:32",
+      "boards": 2,
+      "reason": "餐饮"
+     },
+     {
+      "code": "605108",
+      "name": "同庆楼",
+      "time": "9:36",
+      "boards": 1,
+      "reason": "海洋生态养殖"
+     },
+     {
+      "code": "002086",
+      "name": "东方海洋",
+      "time": "9:48",
+      "boards": 1,
+      "reason": "户外帐篷/睡袋"
+     },
+     {
+      "code": "603307",
+      "name": "扬州金泉",
+      "time": "9:50",
+      "boards": 1,
+      "reason": "水产品"
+     },
+     {
+      "code": "600467",
+      "name": "好当家",
+      "time": "10:21",
+      "boards": 1,
+      "reason": "调味品"
+     },
+     {
+      "code": "002242",
+      "name": "九阳股份",
+      "time": "14:31",
+      "boards": 1,
+      "reason": "小家电"
+     },
+     {
+      "code": "002696",
+      "name": "百洋股份",
+      "time": "14:49",
+      "boards": 1,
+      "reason": "鱼粉"
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://sina.cn/news/detail/5379331822191682.html",
+  "via": "weibo",
+  "postTime": "2026-12-23 16:55"
  }
 }
