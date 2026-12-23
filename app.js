@@ -625,9 +625,9 @@ function renderMarket(){
       (e.ladder? ' <span class="ld-lad" style="color:'+col+'">'+e.ladder+'</span>':'')+
       (st? ' '+stage4Chip(st) : '');
   };
-  /* v242/v264：手机端列宽/表头样式直接内联生成，不再依赖 index.html 内联 CSS（手机骨架常被缓存旧版）。
-     8列宽度：日期/压制/龙头/板数/晋级/溢价/昨赚钱红盘率/昨赚钱均涨。 */
-  const CW = MKT_MOBILE ? ['13%','10%','21%','13%','12%','12%','10%','9%'] : ['9%','9%','18%','15%','14%','14%','11%','10%'];
+  /* v242/v265：手机端列宽/表头样式直接内联生成，不再依赖 index.html 内联 CSS（手机骨架常被缓存旧版）。
+     7列宽度：日期/压制/龙头/板数/晋级/溢价/昨赚钱均涨（删红盘率，列宽放宽）。 */
+  const CW = MKT_MOBILE ? ['14%','11%','23%','14%','13%','13%','12%'] : ['10%','10%','20%','16%','15%','15%','14%'];
   const thFs = MKT_MOBILE ? 'font-size:9px;line-height:1.3;white-space:normal' : '';
   let th = '<table class="mtable" style="table-layout:fixed;width:100%'+(MKT_MOBILE?';font-size:9px':'')+'">'+
     '<colgroup>'+CW.map((w,i)=>'<col class="c'+(i+1)+'" style="width:'+w+'">').join('')+'</colgroup>'+
@@ -635,7 +635,6 @@ function renderMarket(){
     '<th style="'+thFs+'" title="当日T各板位个股数">当日板数</th>'+
     '<th style="'+thFs+'" title="昨日各板位个股今日继续涨停的比例（>50%红，≤50%绿）">昨板晋级率</th>'+
     '<th style="'+thFs+'" title="昨日各板位个股今日收盘涨幅均值（正红负绿）">昨板均溢价</th>'+
-    '<th style="'+thFs+'" title="昨日赚钱效应股今表现·红盘率（≥50%红，<50%绿；点击看个股明细）">昨赚钱红盘率</th>'+
     '<th style="'+thFs+'" title="昨日赚钱效应股今表现·均涨（正红负绿；点击看个股明细）">昨赚钱均涨</th>'+
     '</tr></thead><tbody>';
   // 个股一色：同一只股全表固定一种颜色（名字哈希取色）
@@ -681,12 +680,11 @@ function renderMarket(){
           (d.suppress!=null? ' title="点击查看形成空间压制的断板空间龙头（含断板日涨幅/压制当日涨幅）"':'')+'>'+supHtml+'</td>';
       }
       // v236：题材·梯队·阶段不再单独占列 → 存入 data-ti，随个股带进日K浮层
-      // 统计列（当日板数/昨板晋级率/昨板均溢价/昨赚钱红盘率/昨赚钱均涨）只在 j=0 输出一次(rowspan=n)，严格排在龙头列之后，与 8 列表头顺序一致（修复 v235 错位）
+      // 统计列（当日板数/昨板晋级率/昨板均溢价/昨赚钱均涨）只在 j=0 输出一次(rowspan=n)，严格排在龙头列之后，与 7 列表头顺序一致（修复 v235 错位）
       const statCols = (j!==0)? '' :
         '<td class="stat-cell" rowspan="'+n+'">'+relayCurCntHtml(d.date)+'</td>'+
         '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'promo')+'</td>'+
         '<td class="stat-cell" rowspan="'+n+'">'+relayStatHtml(d.date,'avg')+'</td>'+
-        '<td class="stat-cell" rowspan="'+n+'">'+relayPrevEarnHtml(d.date,'red')+'</td>'+
         '<td class="stat-cell" rowspan="'+n+'">'+relayPrevEarnHtml(d.date,'avg')+'</td>';
       if(!s){
         th += '<td colspan="1" style="color:'+C.dim2+'">无空间龙头（当日最高换手板均为一字连板或无连板）</td>'+
@@ -757,7 +755,7 @@ function renderMarket(){
   document.querySelectorAll('#mkt-table .stat-v').forEach(el=>{
     el.onclick = (ev)=>{ ev.stopPropagation(); showRelayStatPop(el.dataset.t, el.dataset.g, el.dataset.k, ev); };
   });
-  // v264：昨赚钱红盘率/均涨点击 → 昨日赚钱效应股今表现个股明细浮层（与今日复盘顶部同源）
+  // v264/v265：昨赚钱均涨点击 → 昨日赚钱效应股今表现个股明细浮层（与今日复盘顶部同源）
   document.querySelectorAll('#mkt-table .pe-v').forEach(el=>{
     el.onclick = (ev)=>{ ev.stopPropagation(); openPrevEarnDetail(el.dataset.d, ev); };
   });
