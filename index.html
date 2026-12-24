@@ -2319,8 +2319,8 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='cefd3bda0b6a';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='cefd3bda0b6a';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__FHASH='9ee24f3ccb39';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__ATKHASH='9ee24f3ccb39';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2462,7 +2462,7 @@
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='cefd3bda0b6a';
+    var AHASH='9ee24f3ccb39';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
