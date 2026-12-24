@@ -137,7 +137,7 @@
   .fearth .prevbar .plead b{color:#ffd24a}
   .fearth .chart{width:100%;overflow-x:auto} .fearth svg{display:block}
   .fearth .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);margin-top:7px}
-  .fearth .legend i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:5px;vertical-align:3px}
+  .fearth .legend i{display:inline-block;width:18px;height:0;border-top:1.6px solid;margin-right:5px;vertical-align:3px}
   .fearth .note{background:rgba(240,185,11,.06);border-left:3px solid var(--gold);padding:9px 12px;border-radius:0 7px 7px 0;font-size:12px;margin-top:11px;color:var(--dim);line-height:1.7}
   .fearth .note b{color:var(--gold)}
   .fearth table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
@@ -2004,7 +2004,9 @@
     <div class="ctrl row">
       <span class="seg"><span class="lb">锚点日期</span>
         <button class="navb" id="prev" title="往前一个交易日">◀</button>
-        <select id="selAnchor" title="选择「今日」锚点日期"></select>
+        <select id="selYear" title="选择年份"></select><span class="lb">年</span>
+        <select id="selMonth" title="选择月份"></select><span class="lb">月</span>
+        <select id="selDay" title="选择交易日"></select><span class="lb">日</span>
         <button class="navb" id="next" title="往后一个交易日">▶</button></span>
       <span class="sep"></span>
       <span class="seg"><span class="lb">显示天数</span>
@@ -2026,6 +2028,8 @@
         <button class="th" data-th="9">近跌停9%</button></span>
       <span class="sep"></span>
       <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
+      <span class="sep"></span>
+      <label class="chk"><input type="checkbox" id="showAuction" checked> 显示每日竞价（09:30 开盘）</label>
     </div>
     <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
     <!-- v223：取消「昨日市场」提示条(prevMarket) 与 gauge 文字块，仅保留分时图与汇总表 -->
@@ -2324,8 +2328,8 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='22d95b2eac65';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='22d95b2eac65';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__FHASH='805946f76677';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__ATKHASH='805946f76677';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2376,19 +2380,21 @@
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_auction.js'); addScript('attack_intraday.js'); addScript('attack_ui.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
     var ATK=(window.__ATKHASH||'');
     if(ATK){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_nextday.js?ts='+Date.now(), null);
+      addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_auction.js?ts='+Date.now(), null);
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_intraday.js?ts='+Date.now(), null);
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_ui.js?ts='+Date.now(), null);
       setTimeout(function(){ if(!window.ATTACK_NEXTDAY) addScript(GH+'attack_nextday.js?ts='+Date.now(), null);
+                            if(!window.ATTACK_AUCTION) addScript(GH+'attack_auction.js?ts='+Date.now(), null);
                             if(!window.ATTACK_INTRA) addScript(GH+'attack_intraday.js?ts='+Date.now(), null);
                             if(!window.AttackUI) addScript(GH+'attack_ui.js?ts='+Date.now(), null); }, 6000);
-    } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
+    } else { raceAux('attack_nextday.js'); raceAux('attack_auction.js'); raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
     var FH=(window.__FHASH||'');
     if(FH){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+FH+'/fear_ui.js?ts='+Date.now(), null);
@@ -2456,7 +2462,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=271';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=272';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2467,7 +2473,7 @@
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='22d95b2eac65';
+    var AHASH='805946f76677';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }

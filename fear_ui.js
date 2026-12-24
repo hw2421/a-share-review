@@ -6,7 +6,7 @@
 var $=function(id){return document.getElementById(id);};
 var MF={days:{},meta:{},slots:[]},ZT={days:{}},LIVE={};
 var DAYS=[],SLOTS=[],NS=0,close5=[],neutral={},loaded=false;
-var curTh='5',nDays=2,anchorIdx=0,LO=0,HI=0,showZt=true;
+var curTh='5',nDays=2,anchorIdx=0,LO=0,HI=0,showZt=true,showAuction=true;
 var LINE_DN='#2ebd85',LINE_ZT='#f5455c',LINE_ZERO='#f0b90b';
 /* 市场阶段配色，与空间情绪模块一致（突破红/主升紫/补涨黄/节点青） */
 var STAGE_SOLID={'节点':'#9fe3e0','补涨':'#ffd24a','突破':'#f5455c','主升':'#a55eea'};
@@ -73,8 +73,38 @@ function minAnchor(){return 0;}
 function setAnchor(idx){
   if(!DAYS.length)return;
   anchorIdx=Math.max(0,Math.min(DAYS.length-1,+idx||0));
-  var sel=$('selAnchor');if(sel)sel.value=anchorIdx;
+  syncYMD();
   if(loaded)render();
+}
+/* v272：年 / 月 / 日 三项联动选择锚定日期（替代单个下拉） */
+function pad2(v){return ('0'+(+v)).slice(-2);}
+function syncYMD(){
+  var d=DAYS[anchorIdx];if(!d)return;
+  var y=d.slice(0,4),m=+d.slice(4,6),day=+d.slice(6,8);
+  var sy=$('selYear'),sm=$('selMonth'),sd=$('selDay');
+  if(sy&&sy.value!==y){sy.value=y;fillMonths();}
+  if(sm&&sm.value!==String(m)){sm.value=String(m);fillDays();}
+  if(sd)sd.value=String(day);
+}
+function fillMonths(){
+  var sy=$('selYear'),sm=$('selMonth');if(!sy||!sm)return;
+  var y=sy.value,ms=[];
+  DAYS.forEach(function(d){if(d.slice(0,4)===y&&ms.indexOf(+d.slice(4,6))<0)ms.push(+d.slice(4,6));});
+  ms.sort(function(a,b){return a-b;});
+  sm.innerHTML=ms.map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
+}
+function fillDays(){
+  var sy=$('selYear'),sm=$('selMonth'),sd=$('selDay');if(!sy||!sm||!sd)return;
+  var ym=sy.value+pad2(sm.value),ds=[];
+  DAYS.forEach(function(d){if(d.slice(0,6)===ym&&ds.indexOf(+d.slice(6,8))<0)ds.push(+d.slice(6,8));});
+  ds.sort(function(a,b){return a-b;});
+  sd.innerHTML=ds.map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
+}
+function anchorFromYMD(){
+  var sy=$('selYear'),sm=$('selMonth'),sd=$('selDay');
+  if(!sy||!sm||!sd||!sm.value||!sd.value)return;
+  var target=sy.value+pad2(sm.value)+pad2(sd.value),idx=DAYS.indexOf(target);
+  if(idx>=0)setAnchor(idx);
 }
 
 /* ---------------- 盘中手动抓取·本地持久化（localStorage，按日期隔离） ----------------
@@ -203,9 +233,15 @@ function renderPrevMarket(today){
     '<span class="psep"></span>'+supHtml+lead+'</div>';
 }
 function renderAnchorOptions(){
-  var sel=$('selAnchor');if(!sel)return;
-  sel.innerHTML=DAYS.map(function(d,i){return '<option value="'+i+'"'+(i<LO?' disabled':'')+'>'+fmt(d)+(i<LO?'（无前序）':'')+'</option>';}).join('');
-  sel.value=anchorIdx;
+  var sy=$('selYear'),sm=$('selMonth'),sd=$('selDay');
+  if(!sy||!sm||!sd)return;
+  var ys=[];DAYS.forEach(function(d){if(ys.indexOf(d.slice(0,4))<0)ys.push(d.slice(0,4));});
+  sy.innerHTML=ys.map(function(v){return '<option value="'+v+'">'+v+'</option>';}).join('');
+  sy.value=DAYS[anchorIdx].slice(0,4);
+  fillMonths();
+  sm.value=String(+DAYS[anchorIdx].slice(4,6));
+  fillDays();
+  sd.value=String(+DAYS[anchorIdx].slice(6,8));
 }
 function loadData(){
   var j=window.FEAR;
@@ -370,7 +406,7 @@ function drawChart(days){
      不另起一副主图。每次重绘（切日期/阈值/日数/实时刷新）后自动通知叠加层同步。 */
   var geom={W:W,H:H,ml:ml,mr:mr,mt:mt,mb:mb,ih:ih,dayW:dayW,gap:gap,n:n,mode:VIEW_MODE,CF:CF,
     days:days.slice(),labels:LABELS,colors:COLORS,SLOTS:SLOTS.slice(),NS:NS,x:x,yL:yL,yR:yR,curTh:curTh,
-    anchor:anchorDay,anchorK:days.indexOf(anchorDay),anchorIdx:anchorIdx};
+    showAuction:showAuction,anchor:anchorDay,anchorK:days.indexOf(anchorDay),anchorIdx:anchorIdx};
   window.FearUI.geom=geom;
   if(window.FearUI.onDraw)window.FearUI.onDraw(geom);
 }
@@ -399,13 +435,16 @@ function render(){
 
 /* ---------------- 事件绑定（页内按钮，非跳转） ---------------- */
 function bind(){
-  var prev=$('prev'),next=$('next'),sel=$('selAnchor');
-  if(prev)prev.onclick=function(){if(anchorIdx>LO){anchorIdx--;sel.value=anchorIdx;render();}};
-  if(next)next.onclick=function(){if(anchorIdx<HI){anchorIdx++;sel.value=anchorIdx;render();}};
-  if(sel){
-    sel.innerHTML=DAYS.map(function(d,i){return '<option value="'+i+'">'+fmt(d)+(i===HI?'（最新）':'')+'</option>';}).join('');sel.value=anchorIdx;
-    sel.onchange=function(e){setAnchor(+e.target.value);};
-  }
+  var prev=$('prev'),next=$('next');
+  if(prev)prev.onclick=function(){if(anchorIdx>LO){anchorIdx--;syncYMD();render();}};
+  if(next)next.onclick=function(){if(anchorIdx<HI){anchorIdx++;syncYMD();render();}};
+  ['selYear','selMonth','selDay'].forEach(function(id){
+    var el=$(id);if(el)el.onchange=function(){
+      if(id==='selYear'){fillMonths();fillDays();}
+      else if(id==='selMonth'){fillDays();}
+      anchorFromYMD();
+    };
+  });
   document.querySelectorAll('.fearth .th').forEach(function(b){b.onclick=function(){
     document.querySelectorAll('.fearth .th').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
     curTh=b.dataset.th;if(loaded)render();};});
@@ -414,6 +453,7 @@ function bind(){
     nDays=+b.dataset.n;LO=minAnchor();anchorIdx=Math.max(LO,Math.min(HI,anchorIdx));renderAnchorOptions();if(loaded)render();};});
   document.querySelectorAll('.fearth .vmod').forEach(function(b){b.onclick=function(){setMode(b.dataset.mode);};});
   var showZtEl=$('showZt');if(showZtEl)showZtEl.onchange=function(){showZt=showZtEl.checked;if(loaded)render();};
+  var showAucEl=$('showAuction');if(showAucEl)showAucEl.onchange=function(){showAuction=showAucEl.checked;if(loaded)render();};
   /* v221：刷新按钮只单独刷新情绪分时（浏览器直连腾讯行情 → 原地重绘 + localStorage 持久化），
      不再整页 reload，避免影响复盘站其它模块、也不丢失其它模块的临时状态。 */
   var rf=$('refreshBtn');if(rf){rf.title='仅刷新情绪分时（沪深主板实时行情 → 原地重绘，不影响其它模块）';rf.onclick=function(){refreshFear();};}
