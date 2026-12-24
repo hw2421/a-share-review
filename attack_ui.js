@@ -1,6 +1,6 @@
-/* 资金攻击图（v266）：嵌入「资金攻击」模块，替换原情绪温度模块内容。
-   默认展示情绪分时图（fear_ui.js 渲染，含左轴30安全线与汇总表）；
-   当选择题材或个股时，展示资金攻击主图与个股分时。
+/* 资金攻击图（v267）：攻击点直接叠加在原「情绪分时图」(#fearChart) 上，不另起一副主图。
+   坐标系完全复用 fear_ui.js 暴露的 window.FearUI.geom（日期窗口/阈值/双轴/安全线均与原图一致）；
+   切换日期、阈值、1/2/3日、实时刷新时，FearUI 重绘后自动回调本模块同步叠加层。
    数据来源：REVIEW / FEAR / NEXTDAY / ATTACK_INTRA */
 (function(){
   var C={bg:'#0d1320',up:'#f5455c',down:'#2ebd85',gold:'#f0b90b',blue:'#3d8bff',purple:'#a78bfa',cyan:'#22d3ee',dim2:'#6b7a92',dim:'#8b97ab',txt:'#e6ecf5'};
@@ -11,6 +11,7 @@
   var fmtDate=function(d){return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);};
   var pct=function(v){return v==null||v===''?'—':(Number(v)>0?'+':'')+Number(v).toFixed(2)+'%';};
   var col=function(v){return v==null||v===''?'dim':(Number(v)>0?'r':Number(v)<0?'g':'dim');};
+  /* 交易时间 → 0..240 分钟（剔除午休），与 fear_data.js 的 48 个 5 分钟槽位精确对齐 */
   var mins=function(t){if(!t)return 0;var a=t.split(':').map(Number),v=a[0]*60+a[1];if(v>=780)v-=90;return Math.max(0,Math.min(240,v-570));};
   var fmtMin=function(v){var m=v<=120?(570+v):(780+(v-120));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 
@@ -33,31 +34,12 @@
   }
   function bindTip(el,fn){el.addEventListener('mousemove',function(e){showTip(e,fn());});el.addEventListener('mouseleave',function(){showTip(e,null);});}
 
-  function syncFromFear(){
-    var fear=window.FearUI&&window.FearUI.data?window.FearUI.data():null;
-    if(fear&&fear.anchor){state.end=String(fear.anchor).replace(/-/g,'');state.th=fear.th||'5';}
-    var sel=$('selAnchor');
-    if(sel&&sel.selectedOptions&&sel.selectedOptions[0]){
-      var txt=sel.selectedOptions[0].textContent.slice(0,10).replace(/-/g,'');
-      if(/^\d{8}$/.test(txt))state.end=txt;
-    }
-    var thBtn=document.querySelector('.fearth .th.on');
-    if(thBtn&&thBtn.dataset.th)state.th=thBtn.dataset.th;
-  }
-  function dayWindow(){
-    var all=DB.dates,i=all.indexOf(state.end);
-    if(i<0){i=all.length-1;state.end=all[i];}
-    if(state.days===1)return [state.end];
-    if(state.days===2)return i>0?[all[i-1],state.end]:[state.end];
-    // 3日：所选日期居中（前一日 / 当日 / 后一日）；若所选日无后一日则向左补齐
-    if(i+1<all.length&&i>0)return [all[i-1],state.end,all[i+1]];
-    return all.slice(Math.max(0,i-2),i+1);
-  }
-  function buildRows(){
+  function buildRows(days){
     var D=DB.data,F=DB.fear,ND=DB.nextDay,IN=DB.intraday;
-    var all=DB.dates;
-    DAYKEYS=dayWindow();
+    DAYKEYS=(days||[]).slice();
+    if(!DAYKEYS.length)return;
     ROWS=[];DAYMAP={};
+    var all=DB.dates;
     DAYKEYS.forEach(function(dt){
       var di=all.indexOf(dt),prev=di>0?all[di-1]:null;
       var td=D.themeDetail[dt]||[];
@@ -126,183 +108,133 @@
       (s.isTop?' <b class="y">★板块最高连板</b>':'')+(s.earn?' <b class="y">[赚钱效应]</b>':'')+'<br>'+
       '当日收盘：'+(s.kind==='zt'?'<span class="r">涨停</span>':'<span class="g">'+pct(s.close)+'</span>')+
       '<br>次日开/收：'+(s.nd?pct(s.nd[0])+' / '+pct(s.nd[1]):'<span class="dim">待次日</span>')+
-      '<br><span class="dim">点击名称/圆点 → 在主图叠加个股分时</span>';
+      '<br><span class="dim">点击名称/圆点 → 在下方叠加该股分时</span>';
   }
   function chartSub(){
     var span=DAYKEYS.length===1?fmtDate(DAYKEYS[0]):fmtDate(DAYKEYS[0])+' ~ '+fmtDate(DAYKEYS[DAYKEYS.length-1]);
-    return span+'（'+DAYKEYS.length+'日 · 当日 '+fmtDate(state.end)+'）';
+    return span+'（'+DAYKEYS.length+'日 · 与情绪分时同步）';
   }
-  function renderChart(){
-    var host=$('atkChart');if(!host)return;
-    var ml=58,mr=66,mt=56,mb=48,topH=356,gap=34,botH=148;
-    var segW=820,W=ml+segW*DAYKEYS.length+mr;
-    var H=mt+topH+gap+botH*2+gap+mb;
-    var yBot=mt+topH,yTrack1=mt+topH+gap,yTrack2=yTrack1+botH+gap;
-    var segX=function(i){return ml+i*segW;},x=function(di,m){return segX(di)+(m/240)*segW;};
-    host.setAttribute('viewBox','0 0 '+W+' '+H);
-    host.setAttribute('width',W);host.setAttribute('height',H);
-    var g='';
-    DAYKEYS.forEach(function(dt,di){
-      var sx=segX(di),isAnchor=dt===state.end;
-      g+='<rect x="'+sx+'" y="'+mt+'" width="'+segW+'" height="'+topH+'" fill="#0e131d" stroke="#1d2635"/>';
-      g+='<rect x="'+sx+'" y="'+yTrack1+'" width="'+segW+'" height="'+botH+'" fill="#0e131d" stroke="#1d2635"/>';
-      g+='<rect x="'+sx+'" y="'+yTrack2+'" width="'+segW+'" height="'+botH+'" fill="#0e131d" stroke="#1d2635"/>';
-      g+='<text x="'+(sx+8)+'" y="'+(mt-8)+'" font-size="12" font-weight="700" fill="'+(isAnchor?C.gold:C.dim)+'">'+
-        fmtDate(dt)+(DAYKEYS.length===3&&isAnchor?'【当日】':'')+'</text>';
-      [0,30,60,90,120,150,180,210,240].forEach(function(m){
-        var xx=x(di,m);
-        [mt,yTrack1,yTrack2].forEach(function(yy0){
-          g+='<line x1="'+xx+'" y1="'+yy0+'" x2="'+xx+'" y2="'+(yy0+(yy0===mt?topH:botH))+'" stroke="'+(m===120?'#39465d':'#1b2432')+'" '+(m===120?'stroke-dasharray="4 4"':'')+'/>';
-        });
-        g+='<text x="'+xx+'" y="'+(yTrack2+botH+18)+'" text-anchor="middle" font-size="10" fill="'+C.dim+'">'+(m===120?'13:00':fmtMin(m))+'</text>';
-      });
-      if(di===0)g+='<text x="'+(x(0,120)+5)+'" y="'+(mt+12)+'" font-size="9" fill="'+C.dim2+'">11:30 午休 13:00</text>';
-    });
-    // 左轴：跌超阈值家数；右轴：昨涨停均涨%（动态范围）
-    var th=state.th||'5';
-    var maxDn=10;
-    DAYKEYS.forEach(function(dt){
-      var a=(DAYMAP[dt].mf.dn&&DAYMAP[dt].mf.dn[th])||[];
-      a.forEach(function(v){if(v!=null&&v>maxDn)maxDn=v;});
-    });
-    maxDn=Math.ceil(maxDn*1.12/50)*50;
-    var Y5=function(v){return yBot-(Math.max(0,Math.min(maxDn,v))/maxDn)*topH;};
-    var avgs=[];DAYKEYS.forEach(function(dt){var a=DAYMAP[dt].z.avg||[];a.forEach(function(v){if(typeof v==='number'&&isFinite(v)&&v!==0)avgs.push(v);});});
-    var aMin=Math.min(0,avgs.length?Math.min.apply(null,avgs):0),aMax=Math.max(0,avgs.length?Math.max.apply(null,avgs):0);
-    var aSpan=Math.max(0.6,aMax-aMin),aPad=aSpan*0.16;
-    aMin=Math.floor((aMin-aPad)*10)/10;aMax=Math.ceil((aMax+aPad)*10)/10;
-    if(aMax-aMin<0.8){var mid=(aMax+aMin)/2;aMin=mid-0.4;aMax=mid+0.4;}
-    var YA=function(v){return yBot-((v-aMin)/(aMax-aMin))*topH;};
-    var yZero=YA(0);
-    [0,0.25,0.5,0.75,1].forEach(function(f){
-      var v=Math.round(maxDn*f);
-      g+='<text x="48" y="'+(Y5(v)+4)+'" text-anchor="end" font-size="10" fill="'+C.down+'">'+v+'</text>';
-    });
-    for(var i=0;i<=4;i++){
-      var v=aMin+(aMax-aMin)*i/4,cv=v>0.005?C.up:(v<-0.005?C.down:C.dim);
-      g+='<text x="'+(ml+segW*DAYKEYS.length+8)+'" y="'+(YA(v)+4)+'" font-size="10" fill="'+cv+'">'+(v>0.005?'+':'')+v.toFixed(1)+'%</text>';
-    }
-    g+='<text x="2" y="'+(mt-8)+'" font-size="10" fill="'+C.down+'">跌超'+th+'%</text>';
-    g+='<text x="'+(ml+segW*DAYKEYS.length+4)+'" y="'+(mt-8)+'" font-size="10" fill="'+C.up+'">昨涨停均涨</text>';
-    // 30 安全线（以左纵坐标为准，参照情绪温度设置）
-    var ySafe=Y5(30);
-    if(ySafe>=mt&&ySafe<=yBot){
-      g+='<line x1="'+ml+'" y1="'+ySafe+'" x2="'+(ml+segW*DAYKEYS.length)+'" y2="'+ySafe+'" stroke="#ffffff" stroke-width="1.5" opacity=".9"/>';
-      g+='<text x="'+(ml+6)+'" y="'+(ySafe-5)+'" font-size="11" fill="#ffffff" font-weight="700" opacity=".95">安全线 30</text>';
-    }
-    g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(ml+segW*DAYKEYS.length)+'" y2="'+yZero+'" stroke="#4a5973" stroke-width="1" stroke-dasharray="4 4" opacity=".8"/>';
-    // 情绪分时双轴曲线
-    DAYKEYS.forEach(function(dt,di){
-      var D=DAYMAP[dt],dn5=(D.mf.dn&&D.mf.dn[th])||[],avg=D.z.avg||[];
-      var p5=[],pa=[];
-      dn5.forEach(function(v,i){if(v!=null)p5.push([x(di,(i+1)*5),Y5(v)]);});
-      avg.forEach(function(v,i){if(typeof v==='number'&&isFinite(v)&&v!==0)pa.push([x(di,(i+1)*5),YA(v),v]);});
-      if(p5.length)g+='<path d="M '+p5.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L ')+'" fill="none" stroke="'+C.down+'" stroke-width="2" opacity=".8"/>';
-      var seg=[],curC=null;
-      var flush=function(){if(seg.length>1)g+='<path d="M '+seg.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L ')+'" fill="none" stroke="'+curC+'" stroke-width="2.2" stroke-dasharray="6 4" opacity=".95"/>';seg=[];};
-      pa.forEach(function(p,i){
-        var c=p[2]>=0?C.up:C.down;
-        if(c!==curC){if(seg.length){seg.push(p);flush();}curC=c;seg=[i>0?pa[i-1]:p,p];}
-        else seg.push(p);
-      });
-      flush();
-    });
-    // 题材泳道（左侧不显示题材名）
-    var rowH=Math.min(54,Math.max(28,topH/Math.max(THEMES.length,1)));
-    var y0=mt+(topH-rowH*THEMES.length)/2;
-    var yOf=function(i){return y0+i*rowH+rowH/2;};
+
+  /* ============ 叠加层：直接画进原 #fearChart SVG ============ */
+  function drawOverlay(geom){
+    var svg=$('fearChart');if(!svg||!geom||!DB)return;
+    var old=svg.querySelector('#atkOverlay');if(old)old.parentNode.removeChild(old);
+    var W=geom.W,H=geom.H,ml=geom.ml,mr=geom.mr,mt=geom.mt,ih=geom.ih;
+    var x=geom.x,NS=geom.NS,days=geom.days,n=geom.n,dayW=geom.dayW,gap=geom.gap;
+    var spanW=n*dayW+(n-1)*gap;
+    if(!active()||!ROWS.length){svg.setAttribute('viewBox','0 0 '+W+' '+H);return;}
+    /* 槽位映射：09:35(m=5)→0，15:00(m=240)→NS-1=47 */
+    var slotOf=function(m){return (m-5)/5;};
+    var xTime=function(dt,m){var k=days.indexOf(dt);if(k<0)return null;var s=slotOf(m);if(s<0||s>NS-1)return null;return x(k,s);};
+    var trackH=112,tGap=14,totalH=H+tGap+trackH+tGap+trackH+12;
+    svg.setAttribute('viewBox','0 0 '+W+' '+totalH);
+    var g='<g id="atkOverlay">';
+    /* 题材泳道（极低透明度，不遮挡原情绪曲线） */
+    var rowH=ih/Math.max(THEMES.length,1);
+    var yOf=function(i){return mt+i*rowH+rowH/2;};
     THEMES.forEach(function(t,i){
-      var yy=yOf(i),sel=state.theme===t.name;
-      if(sel)g+='<rect x="'+ml+'" y="'+(yy-rowH/2)+'" width="'+(segW*DAYKEYS.length)+'" height="'+rowH+'" fill="rgba(240,185,11,.07)"/>';
-      else if(i%2===0)g+='<rect x="'+ml+'" y="'+(yy-rowH/2)+'" width="'+(segW*DAYKEYS.length)+'" height="'+rowH+'" fill="#ffffff" opacity="0.022"/>';
-      g+='<line x1="'+ml+'" y1="'+(yy+rowH/2)+'" x2="'+(ml+segW*DAYKEYS.length)+'" y2="'+(yy+rowH/2)+'" stroke="#1b2331"/>';
+      var sel=state.theme===t.name;
+      if(sel)g+='<rect x="'+ml+'" y="'+(mt+i*rowH)+'" width="'+spanW+'" height="'+rowH+'" fill="rgba(240,185,11,.075)"/>';
+      else if(i%2===0)g+='<rect x="'+ml+'" y="'+(mt+i*rowH)+'" width="'+spanW+'" height="'+rowH+'" fill="#ffffff" opacity="0.022"/>';
+      g+='<line x1="'+ml+'" y1="'+(mt+(i+1)*rowH)+'" x2="'+(ml+spanW)+'" y2="'+(mt+(i+1)*rowH)+'" stroke="#1b2331" opacity=".7"/>';
     });
-    // 攻击点与标签避让
+    /* 攻击点与标签避让 */
     var used={},labelCand=[],ptsSvg=[];
     ROWS.forEach(function(s,ri){
-      var di=DAYKEYS.indexOf(s.dt),ti=THEMES.findIndex(function(t){return t.name===s.theme;});
-      if(di<0||ti<0)return;
+      var ti=THEMES.findIndex(function(t){return t.name===s.theme;});
+      var xx=xTime(s.dt,s.m);
+      if(xx==null||ti<0)return;
       var dim=state.theme!=='ALL'&&state.theme!==s.theme;
-      var key=di+'|'+ti+'|'+s.m;used[key]=(used[key]||0)+1;
-      var k=used[key]-1,yy=yOf(ti)+((k%2===0?1:-1)*Math.ceil(k/2)*10);
-      var xx=x(di,s.m),rr=s.attempt>=3?7:s.attempt>=2?6:5,op=dim?.14:1;
+      var key=s.dt+'|'+ti+'|'+s.m;used[key]=(used[key]||0)+1;
+      var k=used[key]-1,yy=yOf(ti)+((k%2===0?1:-1)*Math.ceil(k/2)*Math.min(10,rowH*0.28));
+      var rr=s.attempt>=3?7:s.attempt>=2?6:5,op=dim?.14:1;
       var el=s.kind==='zt'
-        ?'<circle cx="'+xx+'" cy="'+yy+'" r="'+rr+'" fill="'+C.up+'" stroke="#fff" stroke-width="1" opacity="'+op+'"/>'
-        :'<circle cx="'+xx+'" cy="'+yy+'" r="'+rr+'" fill="'+C.bg+'" stroke="'+C.down+'" stroke-width="2" opacity="'+op+'"/>';
+        ?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+rr+'" fill="'+C.up+'" stroke="#fff" stroke-width="1" opacity="'+op+'"/>'
+        :'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+rr+'" fill="'+C.bg+'" stroke="'+C.down+'" stroke-width="2" opacity="'+op+'"/>';
       ptsSvg.push('<g class="pt" data-row="'+ri+'" style="cursor:pointer">'+
-        (s.earn&&!dim?'<circle cx="'+xx+'" cy="'+yy+'" r="'+(rr+3)+'" fill="rgba(240,185,11,.24)" stroke="rgba(240,185,11,.75)" stroke-width="1" opacity=".9"/>':'')+
-        (s.isTop&&!dim?'<circle cx="'+xx+'" cy="'+yy+'" r="'+(rr+6)+'" fill="none" stroke="'+C.gold+'" stroke-width="1.4" opacity=".9"/>':'')+
-        (state.clicked===s.key?'<circle cx="'+xx+'" cy="'+yy+'" r="'+(rr+9)+'" fill="none" stroke="'+C.cyan+'" stroke-width="2"/>':'')+
+        (s.earn&&!dim?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(rr+3)+'" fill="rgba(240,185,11,.24)" stroke="rgba(240,185,11,.75)" stroke-width="1" opacity=".9"/>':'')+
+        (s.isTop&&!dim?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(rr+6)+'" fill="none" stroke="'+C.gold+'" stroke-width="1.4" opacity=".9"/>':'')+
+        (state.clicked===s.key?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(rr+9)+'" fill="none" stroke="'+C.cyan+'" stroke-width="2"/>':'')+
         el+'</g>');
       if(state.labels&&!dim){
         var txt=s.name+' '+LABELS[s.key]+(s.shape?' '+s.shape:''),fs=s.isTop?10:8.8;
-        labelCand.push({di:di,ti:ti,lx:xx+rr+3,lw:txt.length*fs*0.95+5,yy:yy,txt:txt,fs:fs,s:s});
+        labelCand.push({ti:ti,lx:xx+rr+3,lw:txt.length*fs*0.95+5,yy:yy,txt:txt,fs:fs,s:s});
       }
     });
     var labelUsed={};
-    labelCand.sort(function(a,b){return a.di-b.di||a.ti-b.ti||a.lx-b.lx||(b.s.isTop-a.s.isTop);});
+    labelCand.sort(function(a,b){return a.ti-b.ti||a.lx-b.lx||(b.s.isTop-a.s.isTop);});
     var labelSvg=[];
     labelCand.forEach(function(o){
-      var gk=o.di+'|'+o.ti;
+      var gk=o.ti;
       if(!labelUsed[gk])labelUsed[gk]=[];
       var band=0;
       while(labelUsed[gk].some(function(b){return b.band===band&&o.lx<b.x+b.w+4&&b.x<o.lx+o.lw+4;}))band++;
       labelUsed[gk].push({x:o.lx,w:o.lw,band:band});
       var ly=o.yy+3+(band===0?0:(band%2===1?1:-1)*Math.ceil(band/2)*13);
       var lcol=o.s.isTop||o.s.earn?C.gold:(o.s.kind==='zt'?'#ffd7dd':'#a7e3da');
-      labelSvg.push('<rect class="pt" data-row="'+ROWS.indexOf(o.s)+'" x="'+(o.lx-2)+'" y="'+(ly-9)+'" width="'+(o.lw+2)+'" height="12" rx="2" '+
-        (o.s.earn?'fill="rgba(240,185,11,.24)" stroke="rgba(240,185,11,.65)" stroke-width=".7"':'fill="#0e131d" opacity=".8"')+' style="cursor:pointer"/>');
-      labelSvg.push('<text class="pt" data-row="'+ROWS.indexOf(o.s)+'" x="'+o.lx+'" y="'+ly+'" font-size="'+o.fs+'" font-weight="'+((o.s.isTop||o.s.earn)?'700':'400')+'" fill="'+lcol+'" style="cursor:pointer">'+esc(o.txt)+'</text>');
+      var row=ROWS.indexOf(o.s);
+      labelSvg.push('<rect class="pt" data-row="'+row+'" x="'+(o.lx-2)+'" y="'+(ly-9)+'" width="'+(o.lw+2)+'" height="12" rx="2" '+
+        (o.s.earn?'fill="rgba(240,185,11,.24)" stroke="rgba(240,185,11,.65)" stroke-width=".7"':'fill="#0e131d" opacity=".82"')+' style="cursor:pointer"/>');
+      labelSvg.push('<text class="pt" data-row="'+row+'" x="'+o.lx+'" y="'+ly+'" font-size="'+o.fs+'" font-weight="'+((o.s.isTop||o.s.earn)?'700':'400')+'" fill="'+lcol+'" style="cursor:pointer">'+esc(o.txt)+'</text>');
     });
     g+=ptsSvg.join('')+labelSvg.join('');
-    // 两张分时轨道
+    /* 两张个股分时轨道：与上方情绪分时逐日横向对齐 */
     var pk=pickedRows(),ck=clickedRow(),codeColor={};
     pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
-    var codes=Object.keys(codeColor);
-    var allIntra=codes.flatMap(function(c){return DAYKEYS.flatMap(function(dt){return (DB.intraday[c]&&DB.intraday[c][dt])||[];});});
+    var allIntra=Object.keys(codeColor).flatMap(function(c){return days.flatMap(function(dt){return (DB.intraday[c]&&DB.intraday[c][dt])||[];});});
     if(ck&&ck.intra)allIntra=allIntra.concat(ck.intra);
     var lim=Math.max(10,Math.ceil(Math.max(0,allIntra.map(function(v){return Math.abs(v);}).concat([0]).reduce(function(a,b){return Math.max(a,b);}))/5)*5);
-    var yP=function(v){return 0-((v+lim)/(2*lim))*(botH-26);};
     function drawTrack(yTop,title,list,colorOf,emptyTxt){
-      var yBase=yTop+botH-8;
-      var yPf=function(v){return yBase-((v+lim)/(2*lim))*(botH-26);};
-      var out='<text x="'+(ml+6)+'" y="'+(yTop-10)+'" font-size="11" font-weight="700" fill="'+C.txt+'">'+title+'</text>';
-      out+='<line x1="'+ml+'" y1="'+yPf(0)+'" x2="'+(ml+segW*DAYKEYS.length)+'" y2="'+yPf(0)+'" stroke="#4a5973" stroke-dasharray="3 3"/>';
-      out+='<text x="'+(ml-8)+'" y="'+(yPf(lim)+4)+'" text-anchor="end" font-size="9" fill="'+C.up+'">+'+lim+'%</text>';
-      out+='<text x="'+(ml-8)+'" y="'+(yPf(0)+4)+'" text-anchor="end" font-size="9" fill="'+C.dim+'">0%</text>';
-      out+='<text x="'+(ml-8)+'" y="'+(yPf(-lim)+4)+'" text-anchor="end" font-size="9" fill="'+C.down+'">-'+lim+'%</text>';
-      if(!list.length)return out+'<text x="'+(ml+segW*DAYKEYS.length/2)+'" y="'+(yTop+botH/2+8)+'" text-anchor="middle" font-size="11" fill="'+C.dim2+'">'+emptyTxt+'</text>';
+      var yBase=yTop+trackH-10;
+      var yPf=function(v){return yBase-((v+lim)/(2*lim))*(trackH-28);};
+      var out='<rect x="'+ml+'" y="'+yTop+'" width="'+spanW+'" height="'+trackH+'" fill="#0e131d" stroke="#1d2635"/>';
+      out+='<text x="'+(ml+6)+'" y="'+(yTop-5)+'" font-size="11" font-weight="700" fill="'+C.txt+'">'+title+'</text>';
+      days.forEach(function(dt,k){
+        var bx=ml+k*(dayW+gap);
+        out+='<text x="'+(bx+dayW/2)+'" y="'+(yTop+13)+'" text-anchor="middle" font-size="10" font-weight="700" fill="'+(dt===state.end?C.gold:C.dim)+'">'+fmtDate(dt)+(days.length===3&&dt===state.end?'【当日】':'')+'</text>';
+        if(k>0)out+='<line x1="'+(bx-gap/2)+'" y1="'+yTop+'" x2="'+(bx-gap/2)+'" y2="'+(yTop+trackH)+'" stroke="#2b3a54" stroke-dasharray="4 4"/>';
+        for(var si=0;si<NS;si+=12){
+          var xx=x(k,si);
+          out+='<line x1="'+xx+'" y1="'+(yTop+18)+'" x2="'+xx+'" y2="'+(yTop+trackH)+'" stroke="#1b2432"/>';
+          out+='<text x="'+xx+'" y="'+(yTop+trackH-2)+'" text-anchor="middle" font-size="9" fill="'+C.dim2+'">'+(geom.SLOTS[si]||'')+'</text>';
+        }
+      });
+      out+='<line x1="'+ml+'" y1="'+yPf(0)+'" x2="'+(ml+spanW)+'" y2="'+yPf(0)+'" stroke="#4a5973" stroke-dasharray="3 3"/>';
+      out+='<text x="'+(ml+spanW+8)+'" y="'+(yPf(lim)+4)+'" text-anchor="start" font-size="9" fill="'+C.up+'">+'+lim+'%</text>';
+      out+='<text x="'+(ml+spanW+8)+'" y="'+(yPf(0)+4)+'" text-anchor="start" font-size="9" fill="'+C.dim+'">0%</text>';
+      out+='<text x="'+(ml+spanW+8)+'" y="'+(yPf(-lim)+4)+'" text-anchor="start" font-size="9" fill="'+C.down+'">-'+lim+'%</text>';
+      if(!list.length)return out+'<text x="'+(ml+spanW/2)+'" y="'+(yTop+trackH/2+12)+'" text-anchor="middle" font-size="11" fill="'+C.dim2+'">'+emptyTxt+'</text>';
       list.forEach(function(s){
         var color=colorOf(s.code);
-        DAYKEYS.forEach(function(dt,di){
+        days.forEach(function(dt,k){
           var arr=DB.intraday[s.code]&&DB.intraday[s.code][dt];
           if(!arr||!arr.length)return;
-          var pts=[[x(di,0),yPf(arr[0])]].concat(arr.map(function(v,i){return [x(di,Math.min(240,(i+1)*5)),yPf(v)];}));
+          var pts=arr.map(function(v,i){return [x(k,Math.min(NS-1,i)),yPf(v)];});
           out+='<path d="M '+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L ')+'" fill="none" stroke="'+color+'" stroke-width="1.8" opacity=".92"/>';
         });
-        var di=DAYKEYS.indexOf(s.dt);if(di>=0&&s.intra&&s.intra.length){
-          var ai=Math.max(0,Math.min(s.intra.length-1,Math.floor(s.m/5)));
-          out+='<circle cx="'+x(di,s.m)+'" cy="'+yPf(s.intra[ai])+'" r="4.5" fill="'+color+'" stroke="#fff" stroke-width="1"/>';
+        var k=days.indexOf(s.dt);
+        if(k>=0&&s.intra&&s.intra.length){
+          var ai=Math.max(0,Math.min(s.intra.length-1,Math.floor(slotOf(s.m))));
+          out+='<circle cx="'+x(k,Math.min(NS-1,Math.max(0,slotOf(s.m))))+'" cy="'+yPf(s.intra[ai])+'" r="4.5" fill="'+color+'" stroke="#fff" stroke-width="1"/>';
         }
       });
       return out;
     }
-    g+=drawTrack(yTrack1,'① 明细表勾选个股分时（按所选日期横向全幅）',pk,function(c){return codeColor[c];},'在明细表勾选个股，分时按所选日期全幅叠加在此');
-    g+=drawTrack(yTrack2,'② 主图点击个股名称分时（按所选日期横向全幅）',ck?[ck]:[],function(){return C.cyan;},'点击主图中的个股名称或圆点，在此展示该股分时');
-    host.innerHTML=g;
-    Array.from(host.querySelectorAll('.pt')).forEach(function(el){
+    var yTrack1=H+tGap,yTrack2=yTrack1+trackH+tGap;
+    g+=drawTrack(yTrack1,'① 明细表勾选个股分时（与上方情绪分时横向对齐）',pk,function(c){return codeColor[c];},'在明细表勾选个股，分时叠加在此');
+    g+=drawTrack(yTrack2,'② 点击个股名称分时（与上方情绪分时横向对齐）',ck?[ck]:[],function(){return C.cyan;},'点击上方圆点或明细表个股名称，在此展示该股分时');
+    g+='</g>';
+    svg.insertAdjacentHTML('beforeend',g);
+    Array.from(svg.querySelectorAll('#atkOverlay .pt')).forEach(function(el){
       var s=ROWS[+el.dataset.row];if(!s)return;
       bindTip(el,function(){return tipHtml(s);});
       el.addEventListener('click',function(){
         state.clicked=(state.clicked===s.key)?null:s.key;
-        render();
+        renderPanel();
       });
     });
-    var legend='';
-    if(pk.length)legend+='<span class="chip">勾选：'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(LABELS[s.key])+(s.shape?' '+esc(s.shape):'');}).join('</span> <span class="chip">')+'</span> ';
-    if(ck)legend+='<span class="chip"><i style="background:'+C.cyan+'"></i>点击：'+esc(ck.name)+' '+esc(LABELS[ck.key])+(ck.shape?' '+esc(ck.shape):'')+'</span>';
-    $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表或点击主图个股名称，分别展示两张分时图</span>';
   }
+
   function renderThemes(){
     var max=Math.max.apply(null,THEMES.map(function(t){return t.all;}).concat([1]));
     $('atkThemes').innerHTML=THEMES.map(function(t){
@@ -315,7 +247,8 @@
     }).join('');
     Array.from($('atkThemes').children).forEach(function(el){
       el.addEventListener('click',function(){
-        state.theme=(state.theme===el.dataset.name)?'ALL':el.dataset.name;render();
+        state.theme=(state.theme===el.dataset.name)?'ALL':el.dataset.name;
+        renderPanel();
       });
     });
   }
@@ -329,7 +262,7 @@
       var nc=s.nd?'<span class="'+col(s.nd[1])+'">'+pct(s.nd[1])+'</span>':'<span class="dim">待次日</span>';
       return '<tr'+(s.earn?' class="earn"':'')+'><td><input type="checkbox" data-key="'+esc(s.key)+'" '+(state.picked.has(s.key)?'checked':'')+'></td>'+
         '<td class="dim">'+fmtDate(s.dt)+(s.isAnchor?' <b class="y">当日</b>':'')+'</td><td class="dim">'+s.code+'</td>'+
-        '<td'+(s.isTop?' class="y"':'')+'><b class="atk-name" data-key="'+esc(s.key)+'" style="cursor:pointer'+(s.isTop?';font-size:13px':'')+'" title="点击在主图叠加该股分时">'+esc(s.name)+'</b>'+
+        '<td'+(s.isTop?' class="y"':'')+'><b class="atk-name" data-key="'+esc(s.key)+'" style="cursor:pointer'+(s.isTop?';font-size:13px':'')+'" title="点击叠加该股分时">'+esc(s.name)+'</b>'+
         (s.earn?'<span class="earn-tag" title="赚钱效应股：≥2板非一字涨停">赚</span>':'')+'</td>'+
         '<td>'+(s.shape?'<b style="color:'+(SHAPE_COL[s.shape]||C.txt)+'">'+esc(s.shape)+'</b>':'<span class="dim">—</span>')+'</td>'+
         '<td>'+esc(s.theme)+'</td><td>'+s.time+'</td>'+
@@ -341,19 +274,17 @@
     Array.from($('atkTbody').querySelectorAll('input[type=checkbox]')).forEach(function(cb){
       cb.addEventListener('change',function(){
         if(cb.checked)state.picked.add(cb.dataset.key);else state.picked.delete(cb.dataset.key);
-        render();
+        renderPanel();
       });
     });
     Array.from($('atkTbody').querySelectorAll('.atk-name')).forEach(function(el){
       el.addEventListener('click',function(){
-        state.clicked=(state.clicked===el.dataset.key)?null:el.dataset.key;render();
+        state.clicked=(state.clicked===el.dataset.key)?null:el.dataset.key;renderPanel();
       });
     });
     $('atkTblSub').textContent='当前显示 '+list.length+' 只'+(state.theme!=='ALL'?' · '+state.theme:'');
   }
-  function render(){
-    syncFromFear();
-    buildRows();
+  function renderPanel(){
     var zt=ROWS.filter(function(s){return s.kind==='zt';}).length,zb=ROWS.length-zt,lb=ROWS.filter(function(s){return s.boards>=2;}).length;
     $('atkChartSub').textContent='· '+chartSub();
     $('atkKpi').innerHTML='<span>冲击涨停 <b class="r">'+ROWS.length+'</b></span>'+
@@ -363,47 +294,69 @@
     var show=active();
     $('atkFocus').style.display=show?'':'none';
     $('atkEmpty').style.display=show?'none':'';
-    if(show){renderChart();renderThemes();renderTable();}
-    else{renderThemes();renderTable();}
+    renderThemes();renderTable();
+    /* 叠加到原情绪分时图 */
+    drawOverlay(window.FearUI&&window.FearUI.geom);
+    var pk=pickedRows(),ck=clickedRow(),codeColor={};
+    pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
+    var legend='';
+    if(pk.length)legend+='<span class="chip">勾选：'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(LABELS[s.key])+(s.shape?' '+esc(s.shape):'');}).join('</span> <span class="chip">')+'</span> ';
+    if(ck)legend+='<span class="chip"><i style="background:'+C.cyan+'"></i>点击：'+esc(ck.name)+' '+esc(LABELS[ck.key])+(ck.shape?' '+esc(ck.shape):'')+'</span>';
+    $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表或点击个股名称，分别展示两张分时叠加轨道</span>';
+  }
+  /* fear_ui.js 每次重绘原情绪分时图后回调，保证叠加层坐标/日期/阈值完全同步 */
+  function onFearDraw(geom){
+    if(!DB||!geom||!geom.days||!geom.days.length)return;
+    state.end=geom.days[geom.days.length-1];
+    state.days=geom.n;state.th=geom.curTh;
+    buildRows(geom.days);
+    var sel=$('atkDateSel');if(sel)sel.value=state.end;
+    Array.from(document.querySelectorAll('#attackPanel button.nd')).forEach(function(b){b.classList.toggle('on',+b.dataset.n===geom.n);});
+    renderPanel();
   }
   function bind(){
     var sel=$('atkDateSel');
     if(sel){
       sel.innerHTML=DB.dates.slice(-30).reverse().map(function(d){return '<option value="'+d+'">'+fmtDate(d)+'</option>';}).join('');
       sel.value=state.end;
-      sel.onchange=function(e){state.end=e.target.value;state.theme='ALL';state.picked.clear();state.clicked=null;render();};
+      sel.onchange=function(e){
+        state.end=e.target.value;state.theme='ALL';state.picked.clear();state.clicked=null;
+        var as=$('selAnchor');
+        if(as&&DB.dates.indexOf(state.end)>=0){as.value=DB.dates.indexOf(state.end);as.dispatchEvent(new Event('change'));}
+        else onFearDraw(window.FearUI&&window.FearUI.geom);
+      };
     }
     Array.from(document.querySelectorAll('#attackPanel button.nd')).forEach(function(b){
       b.addEventListener('click',function(){
-        state.days=+b.dataset.n;
-        Array.from(document.querySelectorAll('#attackPanel button.nd')).forEach(function(x){x.classList.toggle('on',x===b);});
-        render();
+        var fb=document.querySelector('.fearth .nday[data-n="'+b.dataset.n+'"]');
+        if(fb){fb.click();}
+        else{state.days=+b.dataset.n;Array.from(document.querySelectorAll('#attackPanel button.nd')).forEach(function(x){x.classList.toggle('on',x===b);});onFearDraw(window.FearUI&&window.FearUI.geom);}
       });
     });
-    $('atkLabel').onclick=function(){state.labels=!state.labels;$('atkLabel').classList.toggle('on',state.labels);renderChart();};
-    $('atkAll').onclick=function(){state.theme='ALL';render();};
-    $('atkClear').onclick=function(){state.picked.clear();state.clicked=null;render();};
+    $('atkLabel').onclick=function(){state.labels=!state.labels;$('atkLabel').classList.toggle('on',state.labels);drawOverlay(window.FearUI&&window.FearUI.geom);};
+    $('atkAll').onclick=function(){state.theme='ALL';renderPanel();};
+    $('atkClear').onclick=function(){state.picked.clear();state.clicked=null;renderPanel();};
     $('atkTop').onclick=function(){
       state.picked.clear();
       var top=ROWS.filter(function(s){return s.boards>=2;}).sort(function(a,b){return b.attempt-a.attempt;}).slice(0,3);
       var zb=ROWS.find(function(s){return s.kind==='zb';});
       top.concat(zb?[zb]:[]).forEach(function(s){state.picked.add(s.key);});
-      render();
+      renderPanel();
     };
     $('atkSortTime').onclick=function(){state.sort='time';$('atkSortTime').classList.add('on');$('atkSortBoard').classList.remove('on');renderTable();};
     $('atkSortBoard').onclick=function(){state.sort='board';$('atkSortBoard').classList.add('on');$('atkSortTime').classList.remove('on');renderTable();};
-    // 情绪温度锚点/阈值变化时同步
+    /* FearUI 已重绘但如未触发回调（极端竞速），兜底同步一次 */
     ['selAnchor','prev','next'].forEach(function(id){
-      var el=$(id);if(el)el.addEventListener('click',function(){setTimeout(render,30);});
-      if(el)el.addEventListener('change',function(){setTimeout(render,30);});
+      var el=$(id);if(el)el.addEventListener('click',function(){setTimeout(function(){onFearDraw(window.FearUI&&window.FearUI.geom);},40);});
+      if(el)el.addEventListener('change',function(){setTimeout(function(){onFearDraw(window.FearUI&&window.FearUI.geom);},40);});
     });
     document.querySelectorAll('.fearth .th,.fearth .nday').forEach(function(b){
-      b.addEventListener('click',function(){setTimeout(render,30);});
+      b.addEventListener('click',function(){setTimeout(function(){onFearDraw(window.FearUI&&window.FearUI.geom);},40);});
     });
   }
   function init(){
     var host=$('attackPanel');if(!host)return;
-    D=window.REVIEW;
+    var D=window.REVIEW;
     var F=window.FEAR,ND=window.NEXTDAY,IN=window.ATTACK_INTRA;
     if(!D||!F||!ND||!IN){setTimeout(init,300);return;}
     var dates=D.dates.slice(-7);
@@ -423,26 +376,25 @@
     host.innerHTML=''+
       '<div class="atk-wrap" id="atkWrap">'+
       ' <div class="card atk-card">'+
-      '  <div class="card-h"><h2>资金攻击 <span id="atkChartSub" style="font-weight:400;color:var(--dim);font-size:12px"></span></h2>'+
+      '  <div class="card-h"><h2>资金攻击叠加 <span id="atkChartSub" style="font-weight:400;color:var(--dim);font-size:12px"></span></h2>'+
       '   <div class="ctrls">'+
-      '    <span class="dim" style="font-size:11px">当日</span><select id="atkDateSel" title="选择当日"></select>'+
-      '    <span class="dim" style="font-size:11px">主图</span>'+
+      '    <span class="dim" style="font-size:11px">当日</span><select id="atkDateSel" title="选择当日（与原情绪分时同步）"></select>'+
+      '    <span class="dim" style="font-size:11px">日数</span>'+
       '    <button class="nd on" data-n="1">1日</button><button class="nd" data-n="2">2日</button><button class="nd" data-n="3">3日</button>'+
       '    <button id="atkLabel" class="on">名称标记</button><button id="atkAll">全部题材</button>'+
       '   </div>'+
       '  </div>'+
       '  <div class="kpi" id="atkKpi"></div>'+
-      '  <div id="atkEmpty" class="note" style="padding:10px 4px">默认展示情绪分时图；选择下方题材、勾选明细表个股或点击个股名称后，展示资金攻击主图与所选个股分时。</div>'+
+      '  <div id="atkEmpty" class="note" style="padding:10px 4px">默认展示原情绪分时图；选择下方题材、勾选明细表个股或点击个股名称后，涨停个股资金攻击点直接叠加在上方情绪分时图上，并展示所选个股分时。</div>'+
       '  <div id="atkFocus">'+
       '   <div class="legend" style="margin-bottom:6px">'+
       '    <span><i class="dot zt"></i>涨停</span><span><i class="dot zb"></i>炸板</span>'+
-      '    <span><i class="line"></i>跌超阈值家数（左轴）</span><span><i class="line2"></i>昨涨停均涨%（右轴，0上红/0下绿）</span>'+
+      '    <span><i class="line"></i>跌超阈值家数（左轴，原情绪分时）</span><span><i class="line2"></i>昨涨停均涨%（右轴，0上红/0下绿）</span>'+
       '    <span><i class="hl"></i>高亮=赚钱效应股（≥2板非一字）</span>'+
       '    <span style="color:var(--gold);font-weight:700">金色加粗=板块最高连板</span>'+
       '    <span>名称后：板数 + 涨停形态 / N炸=冲击N板炸板</span>'+
       '   </div>'+
-      '   <div class="chart-scroll"><svg id="atkChart" xmlns="http://www.w3.org/2000/svg"></svg></div>'+
-      '   <div class="selbar" id="atkSelbar" style="margin-top:8px"></div>'+
+      '   <div class="selbar" id="atkSelbar" style="margin-bottom:6px"></div>'+
       '  </div>'+
       ' </div>'+
       ' <div class="card atk-card">'+
@@ -462,9 +414,14 @@
       '  </tr></thead><tbody id="atkTbody"></tbody></table></div>'+
       ' </div>'+
       '</div>';
-    bind();render();
+    bind();
+    /* 注册 FearUI 重绘回调并立即按现有坐标同步 */
+    if(window.FearUI){
+      window.FearUI.onDraw=onFearDraw;
+      if(window.FearUI.geom)onFearDraw(window.FearUI.geom);else renderPanel();
+    }else renderPanel();
   }
-  window.AttackUI={init:init,render:render};
+  window.AttackUI={init:init,render:renderPanel,onFearDraw:onFearDraw};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
   else setTimeout(init,500);
 })();

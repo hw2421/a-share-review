@@ -314,6 +314,12 @@ function drawChart(days){
   g+='<text x="'+(W-mr+8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
   var svg=$('fearChart');if(!svg)return;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g;
+  /* v267：暴露原情绪分时图坐标系，供「资金攻击」把涨停个股攻击图直接叠加到本图上，
+     不另起一副主图。每次重绘（切日期/阈值/日数/实时刷新）后自动通知叠加层同步。 */
+  var geom={W:W,H:H,ml:ml,mr:mr,mt:mt,mb:mb,ih:ih,dayW:dayW,gap:gap,n:n,
+    days:days.slice(),SLOTS:SLOTS.slice(),NS:NS,x:x,yL:yL,yR:yR,curTh:curTh};
+  window.FearUI.geom=geom;
+  if(window.FearUI.onDraw)window.FearUI.onDraw(geom);
 }
 
 function lvBadge(d){
