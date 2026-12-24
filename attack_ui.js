@@ -8,7 +8,7 @@
   var SHAPE_COL={'一字':'#f0b90b','赚钱':'#f5455c','长腿':'#fb923c','普通':'#3d8bff','低开':'#2ebd85','地天':'#a78bfa'};
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-  var fmtDate=function(d){return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);};
+  var fmtDate=function(d){return d?d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6):'—';};
   var pct=function(v){return v==null||v===''?'—':(Number(v)>0?'+':'')+Number(v).toFixed(2)+'%';};
   var col=function(v){return v==null||v===''?'dim':(Number(v)>0?'r':Number(v)<0?'g':'dim');};
   /* 交易时间 → 0..240 分钟（剔除午休），与 fear_data.js 的 48 个 5 分钟槽位精确对齐 */
@@ -105,6 +105,7 @@
   var clickedRow=function(){return state.clicked?ROWS.filter(function(s){return s.key===state.clicked;})[0]:null;};
   var active=function(){return state.theme!=='ALL'||!!state.clicked||state.picked.size>0;};
   function chartSub(){
+    if(!DAYKEYS.length)return '等待情绪分时同步…';
     var span=DAYKEYS.length===1?fmtDate(DAYKEYS[0]):fmtDate(DAYKEYS[0])+' ~ '+fmtDate(DAYKEYS[DAYKEYS.length-1]);
     return span+'（'+DAYKEYS.length+'日 · 与情绪分时同步）';
   }
