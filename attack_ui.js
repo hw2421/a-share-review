@@ -265,16 +265,16 @@
     /* ============ 唯一一张个股分时副图：情绪分时 N 日 → 逐一对应 N 日 ============ */
     var pk=pickedRows(),codeColor={};
     pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
-    var AUC=window.ATTACK_AUCTION||{},useAuc=geom.showAuction!==false;
+    var useAuc=geom.showAuction!==false;
     function trackLimit(list){
       var base=10,maxAbs=0;
       list.forEach(function(s){
         base=Math.max(base,stockLim(s.code,s.name));
         days.forEach(function(d){
           var arr=DB.intraday[s.code]&&DB.intraday[s.code][d];
-          if(arr)arr.forEach(function(v){if(v!=null&&isFinite(v))maxAbs=Math.max(maxAbs,Math.abs(v));});
-          var au=AUC[s.code]&&AUC[s.code][d];
-          if(au!=null)maxAbs=Math.max(maxAbs,Math.abs(au));
+          if(!arr)return;
+          var full=useAuc?arr:arr.slice(1);
+          full.forEach(function(v){if(v!=null&&isFinite(v))maxAbs=Math.max(maxAbs,Math.abs(v));});
         });
       });
       return Math.ceil(Math.max(base,Math.ceil(maxAbs/2.5)*2.5)/2.5)*2.5;
@@ -305,6 +305,7 @@
     var narrow=dayW<170,plotTop=yTrack+(narrow?36:26),plotBot=yTrack+trackH-22,plotH=plotBot-plotTop;
     var intraSlots=useAuc?['09:30'].concat(geom.SLOTS):geom.SLOTS.slice();
     var NI=intraSlots.length;
+    var firstIdx=useAuc?1:0;
     var tickIdx=narrow?[0,Math.round(NI*0.5),NI-1]:(dayW<260?[0,Math.round(NI*0.25),Math.round(NI*0.5),Math.round(NI*0.75),NI-1]:
       [0,Math.round(NI*0.25),Math.round(NI*0.5),Math.round(NI*0.75),NI-1]);
     for(var k2=0;k2<n;k2++){
@@ -338,8 +339,7 @@
       pk.forEach(function(s){
         var color=codeColor[s.code],arr=DB.intraday[s.code]&&DB.intraday[s.code][dk];
         if(!arr||!arr.length)return;
-        var au=useAuc?(AUC[s.code]&&AUC[s.code][dk]):null;
-        var full=au!=null?[au].concat(arr):arr.slice();
+        var full=useAuc?arr:arr.slice(1);
         var pts=[],pen=false;
         full.forEach(function(val,i){
           if(val==null||!isFinite(val)){pen=false;return;}
@@ -348,11 +348,11 @@
         if(pts.length){
           po+='<path d="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(MOBILE?1.5:1.2)+'" opacity=".96"/>';
           hasCurve=true;
-          if(au!=null)po+='<circle cx="'+tx(0).toFixed(1)+'" cy="'+yPf(au).toFixed(1)+'" r="2.6" fill="'+C.bg+'" stroke="'+color+'" stroke-width="1.3"/>';
+          if(useAuc&&arr[0]!=null)po+='<circle cx="'+tx(0).toFixed(1)+'" cy="'+yPf(arr[0]).toFixed(1)+'" r="2.6" fill="'+C.bg+'" stroke="'+color+'" stroke-width="1.3"/>';
         }
         if(isAnc&&s.intra&&s.intra.length){
-          var ai=Math.max(0,Math.min(arr.length-1,Math.floor(slotOf(s.m))));
-          if(arr[ai]!=null)po+='<circle cx="'+tx(Math.min(NI-1,Math.max(0,au!=null?ai+1:ai))).toFixed(1)+'" cy="'+yPf(arr[ai]).toFixed(1)+'" r="3.8" fill="'+color+'" stroke="#fff" stroke-width="1"/>';
+          var ai=Math.max(0,Math.min(arr.length-firstIdx-1,Math.floor(slotOf(s.m))));
+          if(arr[ai+firstIdx]!=null)po+='<circle cx="'+tx(Math.min(NI-1,ai+firstIdx)).toFixed(1)+'" cy="'+yPf(arr[ai+firstIdx]).toFixed(1)+'" r="3.8" fill="'+color+'" stroke="#fff" stroke-width="1"/>';
         }
       });
       if(!hasCurve)po+='<text x="'+(bx+dayW/2)+'" y="'+((plotTop+plotBot)/2+4)+'" text-anchor="middle" font-size="'+fsXml+'" fill="'+C.dim2+'">该日无分时数据</text>';
@@ -472,10 +472,6 @@
     var D=window.REVIEW;
     var F=window.FEAR,ND=window.NEXTDAY,IN=window.ATTACK_INTRA;
     if(!D||!F||!ND||!IN){setTimeout(init,300);return;}
-    if(!window.ATTACK_AUCTION){
-      init._aucTry=(init._aucTry||0)+1;
-      if(init._aucTry<=20){if(!init._aucWait){init._aucWait=1;setTimeout(function(){init._aucWait=0;init();},600);}else setTimeout(init,300);return;}
-    }
     var dates=D.dates.slice(-7);
     FULL_DATES=D.dates.slice();
     ZT_HIST={};
