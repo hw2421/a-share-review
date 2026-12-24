@@ -244,7 +244,7 @@ function forceReloadData(reason){
 
 /* ---------------- 主分时图（N日横向拼接，双轴） ---------------- */
 function drawChart(days){
-  var W=1240,H=520,ml=60,mr=74,mt=64,mb=52;
+  var W=1240,H=380,ml=60,mr=74,mt=58,mb=42;
   var iw=W-ml-mr,ih=H-mt-mb,n=days.length,gap=20,dayW=(iw-gap*(n-1))/n;
   var LABELS=DAYLAB[n]||DAYLAB[3],COLORS=DAYCOL[n]||DAYCOL[3];
   var x=function(k,i){return ml+k*(dayW+gap)+(i/(NS-1))*dayW;};
