@@ -1,1 +1,1 @@
-window.CI_STATUS={"code": "E03", "code_desc": "湖南人复盘主贴未发布（题材来源缺失）", "state": "waiting", "ok": false, "today": "20261224", "themes": null, "ver": null, "ts": "2026-12-24 16:31:23", "step": null, "reason": "post_not_published", "detail": null};
+window.CI_STATUS={"code": "OK", "code_desc": "更新成功", "state": "done", "ok": true, "today": "20261224", "themes": 4, "ver": "window.DATA_VER=\"2aa1d404b923\";", "ts": "2026-12-24 17:33:44", "step": null, "reason": null, "detail": null};

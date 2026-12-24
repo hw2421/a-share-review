@@ -15373,5 +15373,394 @@
   "src": "https://sina.cn/news/detail/5379331822191682.html",
   "via": "weibo",
   "postTime": "2026-12-23 16:55"
+ },
+ "20261224": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 33,
+    "amount": 249.0,
+    "stocks": [
+     {
+      "code": "002101",
+      "name": "广东鸿图",
+      "time": "9:31",
+      "boards": 3,
+      "reason": "具身智能机器人"
+     },
+     {
+      "code": "002903",
+      "name": "宇环数控",
+      "time": "9:33",
+      "boards": 1,
+      "reason": "机器人设备"
+     },
+     {
+      "code": "603348",
+      "name": "文灿股份",
+      "time": "9:33",
+      "boards": 1,
+      "reason": "机器人铸件"
+     },
+     {
+      "code": "000837",
+      "name": "秦川机床",
+      "time": "9:34",
+      "boards": 1,
+      "reason": "丝杠磨床"
+     },
+     {
+      "code": "002347",
+      "name": "泰尔股份",
+      "time": "9:34",
+      "boards": 1,
+      "reason": "工业机器人"
+     },
+     {
+      "code": "001326",
+      "name": "联域股份",
+      "time": "9:35",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "603926",
+      "name": "铁流股份",
+      "time": "9:36",
+      "boards": 1,
+      "reason": "机器人（特斯拉）"
+     },
+     {
+      "code": "000026",
+      "name": "飞亚达",
+      "time": "9:37",
+      "boards": 1,
+      "reason": "灵巧手精密结构件"
+     },
+     {
+      "code": "002708",
+      "name": "光洋股份",
+      "time": "9:37",
+      "boards": 1,
+      "reason": "机器人零部件"
+     },
+     {
+      "code": "603028",
+      "name": "赛福天",
+      "time": "9:38",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "301119",
+      "name": "正强股份",
+      "time": "9:49",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "603270",
+      "name": "金帝股份",
+      "time": "9:52",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "301261",
+      "name": "恒工精密",
+      "time": "10:08",
+      "boards": 1,
+      "reason": "人形整机产线投产"
+     },
+     {
+      "code": "002870",
+      "name": "香山股份",
+      "time": "10:13",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "002164",
+      "name": "宁波东力",
+      "time": "10:14",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "301550",
+      "name": "斯菱智驱",
+      "time": "10:21",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "603915",
+      "name": "国茂股份",
+      "time": "10:22",
+      "boards": 1,
+      "reason": "谐波/RV减速器"
+     },
+     {
+      "code": "603112",
+      "name": "华翔股份",
+      "time": "10:27",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "600376",
+      "name": "首开股份",
+      "time": "10:30",
+      "boards": 1,
+      "reason": "间接投资宇树"
+     },
+     {
+      "code": "603009",
+      "name": "北特科技",
+      "time": "10:38",
+      "boards": 1,
+      "reason": "灵巧手空心杯电机"
+     },
+     {
+      "code": "002681",
+      "name": "奋达科技",
+      "time": "10:46",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "605288",
+      "name": "凯迪股份",
+      "time": "10:46",
+      "boards": 1,
+      "reason": "机器人零部件"
+     },
+     {
+      "code": "000700",
+      "name": "模塑科技",
+      "time": "11:14",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "603626",
+      "name": "科森科技",
+      "time": "13:00",
+      "boards": 1,
+      "reason": "TSL机器人"
+     },
+     {
+      "code": "301160",
+      "name": "翔楼新材",
+      "time": "13:01",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "002472",
+      "name": "双环传动",
+      "time": "13:19",
+      "boards": 1,
+      "reason": "机器人减速器"
+     },
+     {
+      "code": "002979",
+      "name": "雷赛智能",
+      "time": "13:19",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "002126",
+      "name": "银轮股份",
+      "time": "13:20",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "600114",
+      "name": "东睦股份",
+      "time": "13:20",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "603337",
+      "name": "杰克科技",
+      "time": "13:21",
+      "boards": 1,
+      "reason": "人形机器人"
+     },
+     {
+      "code": "603662",
+      "name": "柯力传感",
+      "time": "13:30",
+      "boards": 1,
+      "reason": "机器人传感器"
+     },
+     {
+      "code": "600579",
+      "name": "中化装备",
+      "time": "13:36",
+      "boards": 1,
+      "reason": "机器人"
+     },
+     {
+      "code": "603135",
+      "name": "中重科技",
+      "time": "14:03",
+      "boards": 1,
+      "reason": "人形机器人"
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "量子科技+网络安全",
+    "count": 7,
+    "amount": 48.0,
+    "stocks": [
+     {
+      "code": "002104",
+      "name": "恒宝股份",
+      "time": "9:25",
+      "boards": 2,
+      "reason": "量子科技"
+     },
+     {
+      "code": "002017",
+      "name": "东信和平",
+      "time": "10:50",
+      "boards": 2,
+      "reason": "抗量子密码"
+     },
+     {
+      "code": "002212",
+      "name": "天融信",
+      "time": "9:25",
+      "boards": 1,
+      "reason": "量子密码"
+     },
+     {
+      "code": "003040",
+      "name": "楚天龙",
+      "time": "10:52",
+      "boards": 1,
+      "reason": "量子加密技术"
+     },
+     {
+      "code": "002232",
+      "name": "启明信息",
+      "time": "11:28",
+      "boards": 1,
+      "reason": "量子密码"
+     },
+     {
+      "code": "600571",
+      "name": "信雅达",
+      "time": "14:22",
+      "boards": 1,
+      "reason": "后量子密码"
+     },
+     {
+      "code": "603106",
+      "name": "恒银科技",
+      "time": "14:24",
+      "boards": 1,
+      "reason": "数据安全"
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "医药",
+    "count": 5,
+    "amount": 27.0,
+    "stocks": [
+     {
+      "code": "603122",
+      "name": "合富中国",
+      "time": "9:34",
+      "boards": 2,
+      "reason": "医药商业"
+     },
+     {
+      "code": "603976",
+      "name": "正川股份",
+      "time": "10:20",
+      "boards": 1,
+      "reason": "药用玻璃管制瓶龙头"
+     },
+     {
+      "code": "600721",
+      "name": "百花医药",
+      "time": "13:02",
+      "boards": 1,
+      "reason": "CRO"
+     },
+     {
+      "code": "002172",
+      "name": "澳洋健康",
+      "time": "13:21",
+      "boards": 1,
+      "reason": "脑机接口"
+     },
+     {
+      "code": "002872",
+      "name": "天圣制药",
+      "time": "14:56",
+      "boards": 1,
+      "reason": "流感用药"
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "公告",
+    "count": 5,
+    "amount": 19.0,
+    "stocks": [
+     {
+      "code": "603221",
+      "name": "爱丽家居",
+      "time": "9:25",
+      "boards": 2,
+      "reason": "拟收购欧康诺(存储)"
+     },
+     {
+      "code": "002005",
+      "name": "德豪润达",
+      "time": "9:53",
+      "boards": 2,
+      "reason": "定增过会"
+     },
+     {
+      "code": "001339",
+      "name": "智微智能",
+      "time": "9:44",
+      "boards": 1,
+      "reason": "跨界算力"
+     },
+     {
+      "code": "003033",
+      "name": "征和工业",
+      "time": "10:52",
+      "boards": 1,
+      "reason": "收购酷尔芯"
+     },
+     {
+      "code": "000628",
+      "name": "高新发展",
+      "time": "13:45",
+      "boards": 1,
+      "reason": "曾筹划收购华鲲振宇"
+     }
+    ],
+    "maxB": 2
+   }
+  ],
+  "src": "https://sina.cn/news/detail/5379699451890082.html",
+  "via": "weibo",
+  "postTime": "2026-12-24 17:16"
  }
 }
