@@ -16,6 +16,33 @@ var LVCOL=['#2ebd85','#5fd0a8','#f0b90b','#ff7a45','#f5455c'];
 var LVNAME=['乐观','中性偏暖','中性偏冷','悲观','恐慌'];
 var DAYLAB={1:['锚定日'],2:['前一日','锚定日'],3:['前一日','锚定日','后一日'],5:['前2日','前一日','锚定日','后一日','后2日']};
 var DAYCOL={1:['#9fe8f2'],2:['#5b7aa6','#9fe8f2'],3:['#8fa3bf','#f0b90b','#9fe8f2'],5:['#6b7c95','#8fa3bf','#f0b90b','#8fa3bf','#9fe8f2']};
+/* v271：日期标签按锚定日实际相对位置生成（贴边平移时不会把「锚定日」标错到相邻日） */
+function dayLabel(d,anchorDay){
+  if(d===anchorDay)return '锚定日';
+  var diff=DAYS.indexOf(d)-DAYS.indexOf(anchorDay),a=Math.abs(diff);
+  return (diff<0?'前':'后')+(a===1?'一':a)+'日';
+}
+function dayColor(d,anchorDay){
+  if(d===anchorDay)return '#f0b90b';
+  var dist=Math.abs(DAYS.indexOf(d)-DAYS.indexOf(anchorDay));
+  return dist<=1?'#9fe8f2':'#8fa3bf';
+}
+/* v271：手机模式（大图）/电脑模式（小图）——同一页可切换，持久化到 localStorage。
+   手机模式用更窄 viewBox + 更高画布 + 更大字号，在窄屏上等比放大可读；电脑模式保持紧凑。 */
+var VIEW_MODE='desktop';
+try{var _vm=localStorage.getItem('fear_view_mode');if(_vm==='mobile'||_vm==='desktop')VIEW_MODE=_vm;}catch(e){}
+function chartCfg(){
+  return VIEW_MODE==='mobile'
+    ? {W:760,H:560,ml:48,mr:56,mt:72,mb:46,gap:14,fs:13,fsDay:22,fsAxis:13,fsTime:13,fsSafe:14}
+    : {W:1240,H:380,ml:60,mr:74,mt:58,mb:42,gap:20,fs:11,fsDay:18,fsAxis:11,fsTime:11,fsSafe:11};
+}
+function setMode(m){
+  if(m!=='mobile'&&m!=='desktop')return;
+  VIEW_MODE=m;
+  try{localStorage.setItem('fear_view_mode',m);}catch(e){}
+  document.querySelectorAll('.fearth .vmod').forEach(function(b){b.classList.toggle('on',b.dataset.mode===m);});
+  if(loaded)render();
+}
 
 function pctRank(val,arr){var c=0;for(var i=0;i<arr.length;i++)if(arr[i]<=val)c++;return c/arr.length;}
 function levelOf(d){
@@ -260,9 +287,9 @@ function forceReloadData(reason){
 
 /* ---------------- 主分时图（N日横向拼接，双轴） ---------------- */
 function drawChart(days){
-  var W=1240,H=380,ml=60,mr=74,mt=58,mb=42;
-  var iw=W-ml-mr,ih=H-mt-mb,n=days.length,gap=20,dayW=(iw-gap*(n-1))/n;
-  var LABELS=DAYLAB[n]||DAYLAB[3],COLORS=DAYCOL[n]||DAYCOL[3];
+  var CF=chartCfg();
+  var W=CF.W,H=CF.H,ml=CF.ml,mr=CF.mr,mt=CF.mt,mb=CF.mb;
+  var iw=W-ml-mr,ih=H-mt-mb,n=days.length,gap=CF.gap,dayW=(iw-gap*(n-1))/n;
   var x=function(k,i){return ml+k*(dayW+gap)+(i/(NS-1))*dayW;};
   var maxDn=10;
   days.forEach(function(d){var a=MF.days[d].dn[curTh],nn=vlen(d),i;for(i=0;i<nn;i++)if(a[i]!=null&&a[i]>maxDn)maxDn=a[i];});
@@ -275,32 +302,40 @@ function drawChart(days){
   var yR=function(v){return mt+ih-(v-zmin)/(zmax-zmin)*ih;};
   var g='',k,j;
   var anchorDay=DAYS[anchorIdx];
+  var LABELS=days.map(function(d){return dayLabel(d,anchorDay);});
+  var COLORS=days.map(function(d){return dayColor(d,anchorDay);});
   days.forEach(function(d,k){var bx=ml+k*(dayW+gap),isAnc=(d===anchorDay);
     g+='<rect x="'+bx+'" y="'+mt+'" width="'+dayW+'" height="'+ih+'" fill="'+(isAnc?'#192338':(k===n-1?'#161f30':'#141b2b'))+'"'+(isAnc?' stroke="rgba(240,185,11,.45)" stroke-width="1"':'')+'/>';
     var dailyOnly=!!MF.days[d].daily;
     var sub='';
-    if(dailyOnly)sub+='<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9a227">收盘口径</text>';
-    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="'+(isAnc?20:18)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
-  for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
-  for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
+    if(dailyOnly&&dayW>=170)sub+='<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="'+CF.fs+'" font-weight="700" fill="#c9a227">收盘口径</text>';
+    if(dayW<170){
+      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-24)+'" text-anchor="middle" font-size="'+Math.max(11,CF.fsDay*0.72)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'</text>';
+      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-8)+'" text-anchor="middle" font-size="'+Math.max(10,CF.fsDay*0.62)+'" font-weight="800" fill="'+COLORS[k]+'">'+fmt(d)+'</text>';
+    }else{
+      var dfs=Math.min(isAnc?CF.fsDay+2:CF.fsDay,dayW/8.2);
+      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="'+dfs.toFixed(1)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'　'+fmt(d)+'</text>'+sub;
+    }});
+  for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="'+CF.fsAxis+'" fill="#78849a">'+Math.round(v)+'</text>';}
+  for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="'+CF.fsAxis+'" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
   /* v220：安全线——固定左轴家数 30，白色实线。线下方＝跌幅家数少、情绪安全；线上方＝情绪转差。 */
   var sv=30, ySafe=yL(sv);
   if(sv>0&&ySafe>=mt&&ySafe<=mt+ih){
     g+='<line x1="'+ml+'" y1="'+ySafe+'" x2="'+(W-mr)+'" y2="'+ySafe+'" stroke="#ffffff" stroke-width="1.5" opacity=".9"/>';
-    g+='<text x="'+(ml+6)+'" y="'+(ySafe-5)+'" font-size="11" fill="#ffffff" font-weight="700" opacity=".95">安全线 '+sv+'</text>';
+    g+='<text x="'+(ml+6)+'" y="'+(ySafe-5)+'" font-size="'+CF.fsSafe+'" fill="#ffffff" font-weight="700" opacity=".95">安全线 '+sv+'</text>';
   }
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
-  g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="11" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
+  g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="'+CF.fs+'" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
   /* 每15分钟一个横坐标刻度并画纵向网格线；labelEvery 在多日拼接、刻度过密时自动降频显示文字，避免重叠 */
   var tm=[];for(var si=0;si<NS;si++){var mm=parseInt(SLOTS[si].split(':')[1],10);if(mm%15===0)tm.push([SLOTS[si],si]);}
   if(!tm.length)tm=[['09:35',0],['15:00',NS-1]];
-  var labelEvery=Math.max(1,Math.ceil(30/(dayW/(NS-1)*3)));
+  var labelEvery=Math.max(1,Math.ceil(44/(dayW/(NS-1)*3)));
   days.forEach(function(d,k){tm.forEach(function(pair,pi){var t=pair[0],idx=pair[1];if(idx>=NS)return;
     g+='<line x1="'+x(k,idx)+'" y1="'+mt+'" x2="'+x(k,idx)+'" y2="'+(mt+ih)+'" stroke="#263551"/>';
     if(pi%labelEvery)return;
     if((pi===0&&k>0)||(pi===tm.length-1&&k<n-1))return;
-    g+='<text x="'+x(k,idx)+'" y="'+(H-mb+20)+'" text-anchor="middle" font-size="11" fill="#78849a">'+t+'</text>';});});
+    g+='<text x="'+x(k,idx)+'" y="'+(H-mb+20)+'" text-anchor="middle" font-size="'+CF.fsTime+'" fill="#78849a">'+t+'</text>';});});
   for(k=1;k<n;k++){var sx=ml+k*(dayW+gap)-gap/2;g+='<line x1="'+sx+'" y1="'+mt+'" x2="'+sx+'" y2="'+(mt+ih)+'" stroke="#2b3a54" stroke-width="1.2" stroke-dasharray="4 4"/>';}
   /* v238：盘中新建日未抓取时点为 null，绘制时跳过（断笔），只连真实抓到的点。
      连续点用 L 相连、遇到 null 后下一个有效点用 M 重新起笔，避免 null 被当作
@@ -327,14 +362,14 @@ function drawChart(days){
     var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n跌超'+curTh+'%：'+dn+'只';
     if(z&&z.avg[i]!=null)tip+='\n昨涨停股均涨：'+z.avg[i]+'%（胜率'+z.win[i]+'%）';
     g+='<rect x="'+(x(k,i)-step/2)+'" y="'+mt+'" width="'+step+'" height="'+ih+'" fill="transparent"><title>'+tip+'</title></rect>';}});
-  g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_DN+'" font-weight="700">全市场跌幅家数(只)</text>';
-  g+='<text x="'+(W-mr+8)+'" y="'+(mt-26)+'" font-size="10.5" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
+  g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="'+CF.fs+'" fill="'+LINE_DN+'" font-weight="700">全市场跌幅家数(只)</text>';
+  g+='<text x="'+(W-mr+8)+'" y="'+(mt-26)+'" font-size="'+CF.fs+'" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
   var svg=$('fearChart');if(!svg)return;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g;
   /* v267：暴露原情绪分时图坐标系，供「资金攻击」把涨停个股攻击图直接叠加到本图上，
      不另起一副主图。每次重绘（切日期/阈值/日数/实时刷新）后自动通知叠加层同步。 */
-  var geom={W:W,H:H,ml:ml,mr:mr,mt:mt,mb:mb,ih:ih,dayW:dayW,gap:gap,n:n,
-    days:days.slice(),SLOTS:SLOTS.slice(),NS:NS,x:x,yL:yL,yR:yR,curTh:curTh,
+  var geom={W:W,H:H,ml:ml,mr:mr,mt:mt,mb:mb,ih:ih,dayW:dayW,gap:gap,n:n,mode:VIEW_MODE,CF:CF,
+    days:days.slice(),labels:LABELS,colors:COLORS,SLOTS:SLOTS.slice(),NS:NS,x:x,yL:yL,yR:yR,curTh:curTh,
     anchor:anchorDay,anchorK:days.indexOf(anchorDay),anchorIdx:anchorIdx};
   window.FearUI.geom=geom;
   if(window.FearUI.onDraw)window.FearUI.onDraw(geom);
@@ -345,12 +380,11 @@ function lvBadge(d){
   return '<span class="lvbadge" style="background:'+lv.color+'" title="历史 '+(lv.p*100).toFixed(0)+'% 分位">'+lv.name+'</span>';
 }
 function renderTable(days){
-  var LABELS=DAYLAB[days.length]||DAYLAB[3];
   var h='<thead><tr><th>位置</th><th>日期</th><th>收盘跌超'+curTh+'%</th><th>盘中峰值</th><th>昨涨停收盘均涨</th><th>昨涨停收盘胜率</th></tr></thead><tbody>';
   days.forEach(function(d,k){var rec=MF.days[d],nn=vlen(d),dn=rec.dn[curTh].slice(0,nn);
     var close=lastValid(dn),peak=Math.max.apply(null,dn.filter(function(v){return v!=null;}).concat([0])),z=ZT.days[d],zv=z?lastValid(z.avg.slice(0,nn)):null,zw=z?lastValid(z.win.slice(0,nn)):null;
     var cls=zv==null?'':(zv>0?'pos':'neg');
-    h+='<tr><td><span class="ctag" style="background:'+DAYCOL[days.length][k]+'">'+LABELS[k]+'</span></td><td>'+fmt(d)+'</td><td><b>'+close+'</b></td><td>'+peak+'</td><td class="'+cls+'">'+(zv==null?'—':zv+'%')+'</td><td>'+(zw==null?'—':zw+'%')+'</td></tr>';});
+    h+='<tr><td><span class="ctag" style="background:'+dayColor(d,DAYS[anchorIdx])+'">'+dayLabel(d,DAYS[anchorIdx])+'</span></td><td>'+fmt(d)+'</td><td><b>'+close+'</b></td><td>'+peak+'</td><td class="'+cls+'">'+(zv==null?'—':zv+'%')+'</td><td>'+(zw==null?'—':zw+'%')+'</td></tr>';});
   h+='</tbody>';if($('sumTbl'))$('sumTbl').innerHTML=h;
 }
 
@@ -378,6 +412,7 @@ function bind(){
   document.querySelectorAll('.fearth .nday').forEach(function(b){b.onclick=function(){
     document.querySelectorAll('.fearth .nday').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
     nDays=+b.dataset.n;LO=minAnchor();anchorIdx=Math.max(LO,Math.min(HI,anchorIdx));renderAnchorOptions();if(loaded)render();};});
+  document.querySelectorAll('.fearth .vmod').forEach(function(b){b.onclick=function(){setMode(b.dataset.mode);};});
   var showZtEl=$('showZt');if(showZtEl)showZtEl.onchange=function(){showZt=showZtEl.checked;if(loaded)render();};
   /* v221：刷新按钮只单独刷新情绪分时（浏览器直连腾讯行情 → 原地重绘 + localStorage 持久化），
      不再整页 reload，避免影响复盘站其它模块、也不丢失其它模块的临时状态。 */
@@ -570,5 +605,6 @@ function fearTriple(d){
   return {slots:SLOTS.slice(),NS:NS,days:out};
 }
 window.FearUI={init:function(){loadData();bind();startAutoRefresh();},brief:fearBrief,triple:fearTriple,ready:function(){return loaded;},
-  setAnchor:setAnchor,getAnchor:function(){return DAYS[anchorIdx];},getAnchorIdx:function(){return anchorIdx;},getDays:function(){return DAYS.slice();}};
+  setAnchor:setAnchor,getAnchor:function(){return DAYS[anchorIdx];},getAnchorIdx:function(){return anchorIdx;},getDays:function(){return DAYS.slice();},
+  setMode:setMode,getMode:function(){return VIEW_MODE;}};
 })();

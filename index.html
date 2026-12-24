@@ -107,8 +107,8 @@
   .fearth details.fold .fb{color:var(--dim);margin-top:7px;padding-top:7px;border-top:1px dashed var(--line)}
   .fearth .ctrl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-bottom:8px}
   .fearth .ctrl .lb{font-weight:700;font-size:12.5px;color:var(--dim)}
-  .fearth select,.fearth button.th,.fearth button.navb,.fearth button.nday,.fearth button.rfbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
-  .fearth button.th.on,.fearth button.nday.on{background:#1b4a90;border-color:#78b0ff;color:#fff}
+  .fearth select,.fearth button.th,.fearth button.navb,.fearth button.nday,.fearth button.vmod,.fearth button.rfbtn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+  .fearth button.th.on,.fearth button.nday.on,.fearth button.vmod.on{background:#1b4a90;border-color:#78b0ff;color:#fff}
   .fearth button.navb{font-weight:800;color:#9fe8f2;border-color:rgba(38,198,218,.42);background:rgba(38,198,218,.12)}
   .fearth button.rfbtn{font-weight:800;color:#ffe08a;border-color:rgba(240,185,11,.5);background:rgba(240,185,11,.14)}
   .fearth button.rfbtn:disabled{opacity:.55;cursor:wait}
@@ -2012,6 +2012,10 @@
         <button class="nday on" data-n="2" title="显示前一日+锚定日">2日</button>
         <button class="nday" data-n="3" title="锚定日居中，前后各一日">3日</button>
         <button class="nday" data-n="5" title="锚定日居中，前后各两日">5日</button></span>
+      <span class="sep"></span>
+      <span class="seg"><span class="lb">视图</span>
+        <button class="vmod on" data-mode="desktop" title="电脑模式：小图紧凑布局">电脑模式·小图</button>
+        <button class="vmod" data-mode="mobile" title="手机模式：大图放大布局">手机模式·大图</button></span>
     </div>
     <!-- 行2：阈值筛选项 -->
     <div class="ctrl row">
@@ -2320,8 +2324,8 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='6ded7d1f7575';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='6ded7d1f7575';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__FHASH='bb3596254118';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__ATKHASH='bb3596254118';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2452,7 +2456,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=270';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=271';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2463,7 +2467,7 @@
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='6ded7d1f7575';
+    var AHASH='bb3596254118';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
