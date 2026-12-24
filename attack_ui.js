@@ -1,7 +1,7 @@
-/* 资金攻击图（v267）：攻击点直接叠加在原「情绪分时图」(#fearChart) 上，不另起一副主图。
+/* 资金攻击图（v268）：涨停个股攻击点直接叠加在原「情绪分时图」(#fearChart) 上，不另起主图。
    坐标系完全复用 fear_ui.js 暴露的 window.FearUI.geom（日期窗口/阈值/双轴/安全线均与原图一致）；
-   切换日期、阈值、1/2/3日、实时刷新时，FearUI 重绘后自动回调本模块同步叠加层。
-   数据来源：REVIEW / FEAR / NEXTDAY / ATTACK_INTRA */
+   次日开/收三级兜底：NEXTDAY → ATTACK_NEXTDAY（网络全量爬取）→ 前端 JSONP 补抓；
+   标签按时间邻近竖排避让，不对任何攻击点显示悬浮提示框。 */
 (function(){
   var C={bg:'#0d1320',up:'#f5455c',down:'#2ebd85',gold:'#f0b90b',blue:'#3d8bff',purple:'#a78bfa',cyan:'#22d3ee',dim2:'#6b7a92',dim:'#8b97ab',txt:'#e6ecf5'};
   var PAL=['#3d8bff','#f0b90b','#a78bfa','#22d3ee','#fb923c','#f472b6','#4ade80','#facc15','#818cf8','#2dd4bf'];
@@ -16,23 +16,12 @@
   var fmtMin=function(v){var m=v<=120?(570+v):(780+(v-120));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 
   var state={end:'',days:1,th:'5',theme:'ALL',labels:true,sort:'time',picked:new Set(),clicked:null};
-  var ROWS=[],DAYMAP={},THEMES=[],DAYKEYS=[],LABELS={},DB=null;
-  var tt=null;
+  var ROWS=[],DAYMAP={},THEMES=[],DAYKEYS=[],LABELS={},DB=null,ZT_HIST={},FULL_DATES=[];
+  var LIVE_ND=window.ATTACK_ND_LIVE=window.ATTACK_ND_LIVE||{};
+  var ndQueue=[],ndKnown={},ndRunning=0,ndSeq=0;
 
-  function ensureTip(){
-    if(tt)return tt;
-    tt=document.createElement('div');tt.id='atk-tip';
-    tt.style.cssText='position:fixed;pointer-events:none;z-index:150;background:#0f1420;border:1px solid #3a4862;border-radius:7px;padding:9px 11px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.55);display:none;min-width:190px;line-height:1.7';
-    document.body.appendChild(tt);return tt;
-  }
-  function showTip(e,html){
-    var t=ensureTip();
-    if(!html){t.style.display='none';return;}
-    t.innerHTML=html;t.style.display='block';
-    t.style.left=Math.min(window.innerWidth-230,e.clientX+14)+'px';
-    t.style.top=Math.min(window.innerHeight-190,e.clientY+14)+'px';
-  }
-  function bindTip(el,fn){el.addEventListener('mousemove',function(e){showTip(e,fn());});el.addEventListener('mouseleave',function(){showTip(e,null);});}
+  /* 彻底移除攻击点悬浮提示框（保留旧节点时一并清理） */
+  try{var oldTip=document.getElementById('atk-tip');if(oldTip)oldTip.remove();}catch(e){}
 
   function buildRows(days){
     var D=DB.data,F=DB.fear,ND=DB.nextDay,IN=DB.intraday;
@@ -75,6 +64,7 @@
         s.isTop=s.kind==='zt'&&s.boards>=(maxBByTheme[s.theme]||0);
         s.earn=s.kind==='zt'&&s.boards>=2&&s.shape!=='一字';
         s.isAnchor=(s.dt===state.end);
+        s.note=s.kind==='zt'?boardNote(s.code,s.dt,s.boards):'';
       });
       arr.sort(function(a,b){return a.m-b.m;});
       DAYMAP[dt]={dt:dt,hot:hot,maxBByTheme:maxBByTheme,rows:arr,
@@ -97,22 +87,82 @@
     LABELS={};
     ROWS.forEach(function(s){LABELS[s.key]=(s.kind==='zt'?s.attempt:s.attempt+'炸');});
   }
+  /* N天M板备注：回溯最近10个交易日涨停记录，非纯连续涨停（含首板但近期有过涨停）标注 span+'天'+m+'板' */
+  function boardNote(code,dt,boards){
+    var hist=ZT_HIST[code];if(!hist)return '';
+    var idx=FULL_DATES.indexOf(dt);if(idx<0)return '';
+    var back=Math.min(10,idx),m=0,first=-1,run=0;
+    for(var k=idx;k>=idx-back;k--){
+      if(hist[FULL_DATES[k]]){m++;first=k;if(k===idx-run)run++;}
+      else if(k===idx-run)break; /* 连续板到此中断 */
+    }
+    if(m<2)return '';
+    var span=idx-first+1;
+    if(span<=1||run>=span)return ''; /* 纯连续涨停不备注；首板/断板后反包的非连续涨停备注 N天M板 */
+    return span+'天'+m+'板';
+  }
   var pickedRows=function(){return ROWS.filter(function(s){return state.picked.has(s.key);});};
   var clickedRow=function(){return state.clicked?ROWS.filter(function(s){return s.key===state.clicked;})[0]:null;};
   var active=function(){return state.theme!=='ALL'||!!state.clicked||state.picked.size>0;};
-
-  function tipHtml(s){
-    return '<b>'+esc(s.name)+'</b> <span class="dim">'+s.code+'</span> · '+fmtDate(s.dt)+'<br>'+
-      '题材：'+esc(s.theme)+' · 进攻 '+s.time+' · <span class="y">'+esc(LABELS[s.key])+'</span>'+
-      (s.shape?' <b style="color:'+(SHAPE_COL[s.shape]||C.txt)+'">'+esc(s.shape)+'</b>':'')+
-      (s.isTop?' <b class="y">★板块最高连板</b>':'')+(s.earn?' <b class="y">[赚钱效应]</b>':'')+'<br>'+
-      '当日收盘：'+(s.kind==='zt'?'<span class="r">涨停</span>':'<span class="g">'+pct(s.close)+'</span>')+
-      '<br>次日开/收：'+(s.nd?pct(s.nd[0])+' / '+pct(s.nd[1]):'<span class="dim">待次日</span>')+
-      '<br><span class="dim">点击名称/圆点 → 在下方叠加该股分时</span>';
-  }
   function chartSub(){
     var span=DAYKEYS.length===1?fmtDate(DAYKEYS[0]):fmtDate(DAYKEYS[0])+' ~ '+fmtDate(DAYKEYS[DAYKEYS.length-1]);
     return span+'（'+DAYKEYS.length+'日 · 与情绪分时同步）';
+  }
+
+  /* ============ 次日开收三级兜底 ============ */
+  function ndOf(s){
+    var a=(DB.nextDay[s.code]&&DB.nextDay[s.code][s.dt])
+       ||(window.ATTACK_NEXTDAY&&window.ATTACK_NEXTDAY[s.code]&&window.ATTACK_NEXTDAY[s.code][s.dt])
+       ||(LIVE_ND[s.code]&&LIVE_ND[s.code][s.dt]);
+    return a&&a.length>=2?a:null;
+  }
+  function fetchOneND(code,cb){
+    var sym=(code[0]==='6'?'sh':(code[0]==='0'||code[0]==='3'||code[0]==='1'?'sz':'bj'))+code;
+    var vn='__atkND_'+(++ndSeq),sc=document.createElement('script'),done=false;
+    var finish=function(ok){
+      if(done)return;done=true;
+      try{sc.parentNode.removeChild(sc);}catch(e){}
+      var arr=ok?window[vn]:null;
+      try{delete window[vn];}catch(e){}
+      cb(arr);
+    };
+    window[vn]=null;
+    sc.src='https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20'+vn+'=/CN_MarketDataService.getKLineData?symbol='+sym+'&scale=240&ma=no&datalen=400';
+    sc.onload=function(){finish(true);};
+    sc.onerror=function(){finish(false);};
+    document.head.appendChild(sc);
+    setTimeout(function(){finish(false);},9000);
+  }
+  function pumpND(){
+    while(ndRunning<5&&ndQueue.length){
+      var code=ndQueue.shift();ndRunning++;
+      fetchOneND(code,function(arr){
+        ndRunning--;
+        if(arr&&arr.length){
+          var by={};
+          arr.forEach(function(x){var d=String(x.day||'').replace(/-/g,'');if(d.length===8)by[d]=[+x.open,+x.close];});
+          var ds=Object.keys(by).sort();
+          if(!LIVE_ND[code])LIVE_ND[code]={};
+          for(var i=0;i<ds.length-1;i++){
+            var c0=by[ds[i]][1];if(!(c0>0))continue;
+            var op=(by[ds[i+1]][0]-c0)/c0*100,cl=(by[ds[i+1]][1]-c0)/c0*100;
+            if(isFinite(op)&&isFinite(cl)&&Math.abs(op)<30&&Math.abs(cl)<30)
+              LIVE_ND[code][ds[i]]=[+op.toFixed(2),+cl.toFixed(2)];
+          }
+          if($('atkTbody'))renderTable();
+        }
+        pumpND();
+      });
+    }
+  }
+  function scheduleND(){
+    if(!DB)return;
+    var last=DB.dates[DB.dates.length-1];
+    ROWS.forEach(function(s){
+      if(s.dt===last||ndOf(s)||ndKnown[s.code])return;
+      ndKnown[s.code]=1;ndQueue.push(s.code);
+    });
+    pumpND();
   }
 
   /* ============ 叠加层：直接画进原 #fearChart SVG ============ */
@@ -123,7 +173,6 @@
     var x=geom.x,NS=geom.NS,days=geom.days,n=geom.n,dayW=geom.dayW,gap=geom.gap;
     var spanW=n*dayW+(n-1)*gap;
     if(!active()||!ROWS.length){svg.setAttribute('viewBox','0 0 '+W+' '+H);return;}
-    /* 槽位映射：09:35(m=5)→0，15:00(m=240)→NS-1=47 */
     var slotOf=function(m){return (m-5)/5;};
     var xTime=function(dt,m){var k=days.indexOf(dt);if(k<0)return null;var s=slotOf(m);if(s<0||s>NS-1)return null;return x(k,s);};
     var trackH=112,tGap=14,totalH=H+tGap+trackH+tGap+trackH+12;
@@ -138,7 +187,7 @@
       else if(i%2===0)g+='<rect x="'+ml+'" y="'+(mt+i*rowH)+'" width="'+spanW+'" height="'+rowH+'" fill="#ffffff" opacity="0.022"/>';
       g+='<line x1="'+ml+'" y1="'+(mt+(i+1)*rowH)+'" x2="'+(ml+spanW)+'" y2="'+(mt+(i+1)*rowH)+'" stroke="#1b2331" opacity=".7"/>';
     });
-    /* 攻击点与标签避让 */
+    /* 攻击点与标签候选 */
     var used={},labelCand=[],ptsSvg=[];
     ROWS.forEach(function(s,ri){
       var ti=THEMES.findIndex(function(t){return t.name===s.theme;});
@@ -157,25 +206,44 @@
         (state.clicked===s.key?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(rr+9)+'" fill="none" stroke="'+C.cyan+'" stroke-width="2"/>':'')+
         el+'</g>');
       if(state.labels&&!dim){
-        var txt=s.name+' '+LABELS[s.key]+(s.shape?' '+s.shape:''),fs=s.isTop?10:8.8;
-        labelCand.push({ti:ti,lx:xx+rr+3,lw:txt.length*fs*0.95+5,yy:yy,txt:txt,fs:fs,s:s});
+        var txt=s.name+' '+LABELS[s.key]+(s.shape?' '+s.shape:'')+(s.note?'·'+s.note:'');
+        var fs=s.isTop?10:8.8;
+        labelCand.push({lx:xx+rr+3,lw:txt.length*fs*0.94+5,yy:yy,txt:txt,fs:fs,s:s,row:ri});
       }
     });
-    var labelUsed={};
-    labelCand.sort(function(a,b){return a.ti-b.ti||a.lx-b.lx||(b.s.isTop-a.s.isTop);});
-    var labelSvg=[];
+    /* 标签布局：同时间/附近（x 距离 ≤64px）归为同一簇，x 对齐逐行竖排 + 全局矩形碰撞检测 */
+    var placed=[],labelSvg=[],LH=13,gapX=4;
+    labelCand.sort(function(a,b){return a.lx-b.lx||a.yy-b.yy;});
+    var clusters=[];
     labelCand.forEach(function(o){
-      var gk=o.ti;
-      if(!labelUsed[gk])labelUsed[gk]=[];
-      var band=0;
-      while(labelUsed[gk].some(function(b){return b.band===band&&o.lx<b.x+b.w+4&&b.x<o.lx+o.lw+4;}))band++;
-      labelUsed[gk].push({x:o.lx,w:o.lw,band:band});
-      var ly=o.yy+3+(band===0?0:(band%2===1?1:-1)*Math.ceil(band/2)*13);
-      var lcol=o.s.isTop||o.s.earn?C.gold:(o.s.kind==='zt'?'#ffd7dd':'#a7e3da');
-      var row=ROWS.indexOf(o.s);
-      labelSvg.push('<rect class="pt" data-row="'+row+'" x="'+(o.lx-2)+'" y="'+(ly-9)+'" width="'+(o.lw+2)+'" height="12" rx="2" '+
-        (o.s.earn?'fill="rgba(240,185,11,.24)" stroke="rgba(240,185,11,.65)" stroke-width=".7"':'fill="#0e131d" opacity=".82"')+' style="cursor:pointer"/>');
-      labelSvg.push('<text class="pt" data-row="'+row+'" x="'+o.lx+'" y="'+ly+'" font-size="'+o.fs+'" font-weight="'+((o.s.isTop||o.s.earn)?'700':'400')+'" fill="'+lcol+'" style="cursor:pointer">'+esc(o.txt)+'</text>');
+      var c=clusters[clusters.length-1];
+      if(c&&o.lx-c.right<=64){c.items.push(o);c.right=Math.max(c.right,o.lx+o.lw);}
+      else clusters.push({items:[o],right:o.lx+o.lw});
+    });
+    clusters.forEach(function(cl){
+      var baseX=Math.min.apply(null,cl.items.map(function(o){return o.lx;}));
+      cl.items.sort(function(a,b){return a.yy-b.yy||((b.s.isTop||b.s.earn?1:0)-(a.s.isTop||a.s.earn?1:0));});
+      cl.items.forEach(function(o){
+        var w=o.lw+4;
+        var hits=function(y){
+          return placed.some(function(p){
+            return !(baseX+w+gapX<p.x||p.x+p.w+gapX<baseX||y+LH+2<p.y||p.y+p.h+2<y);
+          });
+        };
+        var y=null,steps=[0];
+        for(var k=1;k<=30;k++)steps.push(k*LH,-k*LH);
+        for(var si=0;si<steps.length;si++){
+          var yy=o.yy-9+steps[si];
+          if(yy<mt+3||yy+LH>mt+ih-3)continue;
+          if(!hits(yy)){y=yy;break;}
+        }
+        if(y==null)return;
+        placed.push({x:baseX,y:y,w:w,h:LH});
+        var lcol=o.s.isTop||o.s.earn?C.gold:(o.s.kind==='zt'?'#ffd7dd':'#a7e3da');
+        labelSvg.push('<rect class="pt" data-row="'+o.row+'" x="'+(baseX-2)+'" y="'+y+'" width="'+(w+2)+'" height="12" rx="2" '+
+          (o.s.earn?'fill="rgba(240,185,11,.24)" stroke="rgba(240,185,11,.65)" stroke-width=".7"':'fill="#0e131d" opacity=".82"')+' style="cursor:pointer"/>');
+        labelSvg.push('<text class="pt" data-row="'+o.row+'" x="'+baseX+'" y="'+(y+9)+'" font-size="'+o.fs+'" font-weight="'+((o.s.isTop||o.s.earn)?'700':'400')+'" fill="'+lcol+'" style="cursor:pointer">'+esc(o.txt)+'</text>');
+      });
     });
     g+=ptsSvg.join('')+labelSvg.join('');
     /* 两张个股分时轨道：与上方情绪分时逐日横向对齐 */
@@ -225,9 +293,9 @@
     g+=drawTrack(yTrack2,'② 点击个股名称分时（与上方情绪分时横向对齐）',ck?[ck]:[],function(){return C.cyan;},'点击上方圆点或明细表个股名称，在此展示该股分时');
     g+='</g>';
     svg.insertAdjacentHTML('beforeend',g);
+    /* 仅绑定点击切换分时，不绑定任何悬浮提示 */
     Array.from(svg.querySelectorAll('#atkOverlay .pt')).forEach(function(el){
       var s=ROWS[+el.dataset.row];if(!s)return;
-      bindTip(el,function(){return tipHtml(s);});
       el.addEventListener('click',function(){
         state.clicked=(state.clicked===s.key)?null:s.key;
         renderPanel();
@@ -258,8 +326,9 @@
       ?(DAYKEYS.indexOf(a.dt)-DAYKEYS.indexOf(b.dt))||(a.m-b.m)
       :(b.attempt-a.attempt)||(DAYKEYS.indexOf(a.dt)-DAYKEYS.indexOf(b.dt))||(a.m-b.m);});
     $('atkTbody').innerHTML=list.map(function(s){
-      var nd=s.nd?'<span class="'+col(s.nd[0])+'">'+pct(s.nd[0])+'</span>':'<span class="dim">待次日</span>';
-      var nc=s.nd?'<span class="'+col(s.nd[1])+'">'+pct(s.nd[1])+'</span>':'<span class="dim">待次日</span>';
+      var nd=ndOf(s);
+      var ndo=nd?'<span class="'+col(nd[0])+'">'+pct(nd[0])+'</span>':'<span class="dim">待次日</span>';
+      var ndc=nd?'<span class="'+col(nd[1])+'">'+pct(nd[1])+'</span>':'<span class="dim">待次日</span>';
       return '<tr'+(s.earn?' class="earn"':'')+'><td><input type="checkbox" data-key="'+esc(s.key)+'" '+(state.picked.has(s.key)?'checked':'')+'></td>'+
         '<td class="dim">'+fmtDate(s.dt)+(s.isAnchor?' <b class="y">当日</b>':'')+'</td><td class="dim">'+s.code+'</td>'+
         '<td'+(s.isTop?' class="y"':'')+'><b class="atk-name" data-key="'+esc(s.key)+'" style="cursor:pointer'+(s.isTop?';font-size:13px':'')+'" title="点击叠加该股分时">'+esc(s.name)+'</b>'+
@@ -267,9 +336,10 @@
         '<td>'+(s.shape?'<b style="color:'+(SHAPE_COL[s.shape]||C.txt)+'">'+esc(s.shape)+'</b>':'<span class="dim">—</span>')+'</td>'+
         '<td>'+esc(s.theme)+'</td><td>'+s.time+'</td>'+
         '<td><span class="tag '+(s.kind==='zt'?'zt':'zb')+'">'+(s.kind==='zt'?'涨停':'炸板')+'</span></td>'+
-        '<td class="y"><b'+(s.isTop?' style="font-size:13px"':'')+'>'+esc(LABELS[s.key])+(s.isTop?' ★':'')+'</b></td>'+
-        '<td class="'+(s.kind==='zt'?'r':'g')+'">'+(s.kind==='zt'?'涨停':pct(s.close))+'</td>'+
-        '<td>'+nd+'</td><td>'+nc+'</td></tr>';
+        '<td class="y"><b'+(s.isTop?' style="font-size:13px"':'')+'>'+esc(LABELS[s.key])+(s.isTop?' ★':'')+'</b>'+
+        (s.note?'<span class="nb-note" title="非连续涨停备注">'+esc(s.note)+'</span>':'')+'</td>'+
+        '<td class="'+(s.kind==='zt'?'r':col(s.close))+'">'+(s.kind==='zt'?'涨停':pct(s.close))+'</td>'+
+        '<td>'+ndo+'</td><td>'+ndc+'</td></tr>';
     }).join('');
     Array.from($('atkTbody').querySelectorAll('input[type=checkbox]')).forEach(function(cb){
       cb.addEventListener('change',function(){
@@ -283,6 +353,7 @@
       });
     });
     $('atkTblSub').textContent='当前显示 '+list.length+' 只'+(state.theme!=='ALL'?' · '+state.theme:'');
+    scheduleND();
   }
   function renderPanel(){
     var zt=ROWS.filter(function(s){return s.kind==='zt';}).length,zb=ROWS.length-zt,lb=ROWS.filter(function(s){return s.boards>=2;}).length;
@@ -295,13 +366,12 @@
     $('atkFocus').style.display=show?'':'none';
     $('atkEmpty').style.display=show?'none':'';
     renderThemes();renderTable();
-    /* 叠加到原情绪分时图 */
     drawOverlay(window.FearUI&&window.FearUI.geom);
     var pk=pickedRows(),ck=clickedRow(),codeColor={};
     pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
     var legend='';
-    if(pk.length)legend+='<span class="chip">勾选：'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(LABELS[s.key])+(s.shape?' '+esc(s.shape):'');}).join('</span> <span class="chip">')+'</span> ';
-    if(ck)legend+='<span class="chip"><i style="background:'+C.cyan+'"></i>点击：'+esc(ck.name)+' '+esc(LABELS[ck.key])+(ck.shape?' '+esc(ck.shape):'')+'</span>';
+    if(pk.length)legend+='<span class="chip">勾选：'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(LABELS[s.key])+(s.shape?' '+esc(s.shape):'')+(s.note?'·'+esc(s.note):'');}).join('</span> <span class="chip">')+'</span> ';
+    if(ck)legend+='<span class="chip"><i style="background:'+C.cyan+'"></i>点击：'+esc(ck.name)+' '+esc(LABELS[ck.key])+(ck.shape?' '+esc(ck.shape):'')+(ck.note?'·'+esc(ck.note):'')+'</span>';
     $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表或点击个股名称，分别展示两张分时叠加轨道</span>';
   }
   /* fear_ui.js 每次重绘原情绪分时图后回调，保证叠加层坐标/日期/阈值完全同步 */
@@ -336,16 +406,18 @@
     $('atkLabel').onclick=function(){state.labels=!state.labels;$('atkLabel').classList.toggle('on',state.labels);drawOverlay(window.FearUI&&window.FearUI.geom);};
     $('atkAll').onclick=function(){state.theme='ALL';renderPanel();};
     $('atkClear').onclick=function(){state.picked.clear();state.clicked=null;renderPanel();};
+    /* 勾选连板：所有 2 板及以上涨停股 */
     $('atkTop').onclick=function(){
-      state.picked.clear();
-      var top=ROWS.filter(function(s){return s.boards>=2;}).sort(function(a,b){return b.attempt-a.attempt;}).slice(0,3);
-      var zb=ROWS.find(function(s){return s.kind==='zb';});
-      top.concat(zb?[zb]:[]).forEach(function(s){state.picked.add(s.key);});
+      state.picked=new Set(ROWS.filter(function(s){return s.kind==='zt'&&s.boards>=2;}).map(function(s){return s.key;}));
+      renderPanel();
+    };
+    /* 勾选赚钱效应股：≥2 板非一字涨停 */
+    $('atkEarn').onclick=function(){
+      state.picked=new Set(ROWS.filter(function(s){return s.earn;}).map(function(s){return s.key;}));
       renderPanel();
     };
     $('atkSortTime').onclick=function(){state.sort='time';$('atkSortTime').classList.add('on');$('atkSortBoard').classList.remove('on');renderTable();};
     $('atkSortBoard').onclick=function(){state.sort='board';$('atkSortBoard').classList.add('on');$('atkSortTime').classList.remove('on');renderTable();};
-    /* FearUI 已重绘但如未触发回调（极端竞速），兜底同步一次 */
     ['selAnchor','prev','next'].forEach(function(id){
       var el=$(id);if(el)el.addEventListener('click',function(){setTimeout(function(){onFearDraw(window.FearUI&&window.FearUI.geom);},40);});
       if(el)el.addEventListener('change',function(){setTimeout(function(){onFearDraw(window.FearUI&&window.FearUI.geom);},40);});
@@ -360,6 +432,12 @@
     var F=window.FEAR,ND=window.NEXTDAY,IN=window.ATTACK_INTRA;
     if(!D||!F||!ND||!IN){setTimeout(init,300);return;}
     var dates=D.dates.slice(-7);
+    FULL_DATES=D.dates.slice();
+    ZT_HIST={};
+    FULL_DATES.forEach(function(d){
+      var zt=D.dayZT[d]||{};
+      Object.keys(zt).forEach(function(c){if(!ZT_HIST[c])ZT_HIST[c]={};ZT_HIST[c][d]=1;});
+    });
     DB={dates:dates,defaultDate:D.today,data:{
       dayZT:{},dayZB:{},themeDetail:{},themeAt:{},shapeAll:{},ladderFull:{},stockTheme:D.stockTheme||{}
     },fear:{slots:F.mf.slots,mf:{days:{}},zt:{days:{}}},nextDay:{},intraday:IN};
@@ -380,7 +458,7 @@
       '   <div class="ctrls">'+
       '    <span class="dim" style="font-size:11px">当日</span><select id="atkDateSel" title="选择当日（与原情绪分时同步）"></select>'+
       '    <span class="dim" style="font-size:11px">日数</span>'+
-      '    <button class="nd on" data-n="1">1日</button><button class="nd" data-n="2">2日</button><button class="nd" data-n="3">3日</button>'+
+      '    <button class="nd on" data-n="1">1日</button><button class="nd" data-n="2">2日</button><button class="nd" data-n="3">3日</button><button class="nd" data-n="5">5日</button>'+
       '    <button id="atkLabel" class="on">名称标记</button><button id="atkAll">全部题材</button>'+
       '   </div>'+
       '  </div>'+
@@ -392,7 +470,7 @@
       '    <span><i class="line"></i>跌超阈值家数（左轴，原情绪分时）</span><span><i class="line2"></i>昨涨停均涨%（右轴，0上红/0下绿）</span>'+
       '    <span><i class="hl"></i>高亮=赚钱效应股（≥2板非一字）</span>'+
       '    <span style="color:var(--gold);font-weight:700">金色加粗=板块最高连板</span>'+
-      '    <span>名称后：板数 + 涨停形态 / N炸=冲击N板炸板</span>'+
+      '    <span>名称后：板数 + 涨停形态 / N炸=冲击N板炸板 · 非连续涨停备注 N天M板</span>'+
       '   </div>'+
       '   <div class="selbar" id="atkSelbar" style="margin-bottom:6px"></div>'+
       '  </div>'+
@@ -404,18 +482,17 @@
       ' <div class="card atk-card">'+
       '  <div class="card-h"><h2>个股明细 <span id="atkTblSub" style="font-weight:400;color:var(--dim);font-size:12px"></span></h2>'+
       '   <div class="ctrls">'+
-      '    <button id="atkTop">勾选最高板</button><button id="atkClear">清空勾选</button>'+
+      '    <button id="atkTop">勾选连板</button><button id="atkEarn">勾选赚钱效应股</button><button id="atkClear">清空勾选</button>'+
       '    <button id="atkSortTime" class="on">按进攻时间</button><button id="atkSortBoard">按板数</button>'+
       '   </div>'+
       '  </div>'+
       '  <div class="scroll"><table><thead><tr>'+
-      '   <th style="width:28px">图</th><th>日期</th><th>代码</th><th>名称</th><th>涨停形态</th><th>题材</th><th>进攻时间</th><th>结果</th><th>标记</th>'+
+      '   <th style="width:28px">图</th><th>日期</th><th>代码</th><th>名称</th><th>涨停形态</th><th>题材</th><th>进攻时间</th><th>结果</th><th>标记/备注</th>'+
       '   <th>当日收盘</th><th>次日开盘</th><th>次日收盘</th>'+
       '  </tr></thead><tbody id="atkTbody"></tbody></table></div>'+
       ' </div>'+
       '</div>';
     bind();
-    /* 注册 FearUI 重绘回调并立即按现有坐标同步 */
     if(window.FearUI){
       window.FearUI.onDraw=onFearDraw;
       if(window.FearUI.geom)onFearDraw(window.FearUI.geom);else renderPanel();

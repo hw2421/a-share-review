@@ -1940,6 +1940,7 @@
 .atk-card .tag{font-size:10px;padding:1px 5px;border-radius:3px;border:1px solid}
 .atk-card .tag.zt{color:var(--up);border-color:#7a2937;background:#2b1119}
 .atk-card .tag.zb{color:var(--down);border-color:#1d5e57;background:#0d2522}
+.atk-card .nb-note{display:inline-block;margin-left:4px;padding:0 4px;font-size:9px;color:var(--gold);background:#2d2408;border:1px solid #6b5410;border-radius:3px;vertical-align:middle}
 .atk-card .earn-tag{font-size:9px;color:var(--gold);background:#2d2408;border:1px solid #6b5410;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:middle}
 .atk-card input[type=checkbox]{accent-color:#3d8bff;cursor:pointer;width:14px;height:14px;vertical-align:middle}
 </style>
@@ -2318,8 +2319,8 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='9ccd9a51ca32';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='9ccd9a51ca32';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__FHASH='8bc369e57b88';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__ATKHASH='8bc369e57b88';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2370,17 +2371,19 @@
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_intraday.js'); addScript('attack_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_ui.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
     var ATK=(window.__ATKHASH||'');
     if(ATK){
+      addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_nextday.js?ts='+Date.now(), null);
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_intraday.js?ts='+Date.now(), null);
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_ui.js?ts='+Date.now(), null);
-      setTimeout(function(){ if(!window.ATTACK_INTRA) addScript(GH+'attack_intraday.js?ts='+Date.now(), null);
+      setTimeout(function(){ if(!window.ATTACK_NEXTDAY) addScript(GH+'attack_nextday.js?ts='+Date.now(), null);
+                            if(!window.ATTACK_INTRA) addScript(GH+'attack_intraday.js?ts='+Date.now(), null);
                             if(!window.AttackUI) addScript(GH+'attack_ui.js?ts='+Date.now(), null); }, 6000);
-    } else { raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
+    } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
     var FH=(window.__FHASH||'');
     if(FH){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+FH+'/fear_ui.js?ts='+Date.now(), null);
@@ -2448,7 +2451,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=267';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=268';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2459,7 +2462,7 @@
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='9ccd9a51ca32';
+    var AHASH='8bc369e57b88';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
