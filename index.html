@@ -2008,9 +2008,10 @@
         <button class="navb" id="next" title="往后一个交易日">▶</button></span>
       <span class="sep"></span>
       <span class="seg"><span class="lb">显示天数</span>
-        <button class="nday on" data-n="2" title="显示昨日+今日">2日</button>
-        <button class="nday" data-n="3" title="显示前日/昨日/今日">3日</button>
-        <button class="nday" data-n="5" title="显示最近5个交易日">5日</button></span>
+        <button class="nday" data-n="1" title="仅显示锚定日">1日</button>
+        <button class="nday on" data-n="2" title="显示前一日+锚定日">2日</button>
+        <button class="nday" data-n="3" title="锚定日居中，前后各一日">3日</button>
+        <button class="nday" data-n="5" title="锚定日居中，前后各两日">5日</button></span>
     </div>
     <!-- 行2：阈值筛选项 -->
     <div class="ctrl row">
@@ -2319,8 +2320,8 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='9ee24f3ccb39';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='9ee24f3ccb39';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__FHASH='007dad99a90e';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__ATKHASH='007dad99a90e';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2451,7 +2452,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=269';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=270';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2462,7 +2463,7 @@
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='9ee24f3ccb39';
+    var AHASH='007dad99a90e';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }

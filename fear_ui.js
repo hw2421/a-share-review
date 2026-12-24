@@ -14,8 +14,8 @@ var STAGE_TXT={'节点':'#1f4f4c','补涨':'#5a4300','突破':'#fff','主升':'#
 var STAGE_IDX={};   // date -> stage 记录（来自 window.REVIEW.stages）
 var LVCOL=['#2ebd85','#5fd0a8','#f0b90b','#ff7a45','#f5455c'];
 var LVNAME=['乐观','中性偏暖','中性偏冷','悲观','恐慌'];
-var DAYLAB={2:['昨日','今日'],3:['前日','昨日','今日'],5:['前4日','前3日','前日','昨日','今日']};
-var DAYCOL={2:['#5b7aa6','#9fe8f2'],3:['#8fa3bf','#5b7aa6','#9fe8f2'],5:['#6b7c95','#7f93b0','#8fa3bf','#5b7aa6','#9fe8f2']};
+var DAYLAB={1:['锚定日'],2:['前一日','锚定日'],3:['前一日','锚定日','后一日'],5:['前2日','前一日','锚定日','后一日','后2日']};
+var DAYCOL={1:['#9fe8f2'],2:['#5b7aa6','#9fe8f2'],3:['#8fa3bf','#f0b90b','#9fe8f2'],5:['#6b7c95','#8fa3bf','#f0b90b','#8fa3bf','#9fe8f2']};
 
 function pctRank(val,arr){var c=0;for(var i=0;i<arr.length;i++)if(arr[i]<=val)c++;return c/arr.length;}
 function levelOf(d){
@@ -31,8 +31,24 @@ function fmt(d){return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);}
 function vlen(d){var rec=MF.days[d];return Math.max(1,Math.min(NS,rec.valid||NS));}
 /* v238：取数组最后一个非 null 值（盘中新建日未抓取的时点为 null）。 */
 function lastValid(a){for(var i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null;}
-function windowDays(){var out=[],i;for(i=anchorIdx-nDays+1;i<=anchorIdx;i++)if(DAYS[i])out.push(DAYS[i]);return out;}
-function minAnchor(){return Math.max(0,nDays-1);}
+/* 窗口计算：3日/5日以锚定日居中（贴边时自动平移补位），2日锚定日在右，1日仅锚定日 */
+function windowDays(){
+  if(!DAYS.length)return [];
+  var start,end,half=Math.floor(nDays/2);
+  if(nDays===2){start=anchorIdx-1;end=anchorIdx;}
+  else{start=anchorIdx-half;end=anchorIdx+half;}
+  if(end>=DAYS.length){var sh=end-(DAYS.length-1);start-=sh;end-=sh;}
+  if(start<0){var sl=-start;start+=sl;end+=sl;}
+  var out=[];for(var i=Math.max(0,start);i<=Math.min(DAYS.length-1,end);i++)out.push(DAYS[i]);
+  return out;
+}
+function minAnchor(){return 0;}
+function setAnchor(idx){
+  if(!DAYS.length)return;
+  anchorIdx=Math.max(0,Math.min(DAYS.length-1,+idx||0));
+  var sel=$('selAnchor');if(sel)sel.value=anchorIdx;
+  if(loaded)render();
+}
 
 /* ---------------- 盘中手动抓取·本地持久化（localStorage，按日期隔离） ----------------
    每次 ⟳ 抓到的时点存本地，刷新页面后合并回图，使手动抓取的数据累积成连续曲线；
@@ -258,12 +274,13 @@ function drawChart(days){
   zmin=Math.floor(Math.min(zmin,-2));zmax=Math.ceil(Math.max(zmax,4));if(zmax-zmin<6)zmax=zmin+6;
   var yR=function(v){return mt+ih-(v-zmin)/(zmax-zmin)*ih;};
   var g='',k,j;
-  days.forEach(function(d,k){var bx=ml+k*(dayW+gap);
-    g+='<rect x="'+bx+'" y="'+mt+'" width="'+dayW+'" height="'+ih+'" fill="'+(k===n-1?'#161f30':'#141b2b')+'"/>';
+  var anchorDay=DAYS[anchorIdx];
+  days.forEach(function(d,k){var bx=ml+k*(dayW+gap),isAnc=(d===anchorDay);
+    g+='<rect x="'+bx+'" y="'+mt+'" width="'+dayW+'" height="'+ih+'" fill="'+(isAnc?'#192338':(k===n-1?'#161f30':'#141b2b'))+'"'+(isAnc?' stroke="rgba(240,185,11,.45)" stroke-width="1"':'')+'/>';
     var dailyOnly=!!MF.days[d].daily;
     var sub='';
     if(dailyOnly)sub+='<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#c9a227">收盘口径</text>';
-    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+COLORS[k]+'">'+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
+    g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="'+(isAnc?20:18)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'　'+fmt(d)+'</text>'+sub;});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="11" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="10.5" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
   /* v220：安全线——固定左轴家数 30，白色实线。线下方＝跌幅家数少、情绪安全；线上方＝情绪转差。 */
@@ -317,7 +334,8 @@ function drawChart(days){
   /* v267：暴露原情绪分时图坐标系，供「资金攻击」把涨停个股攻击图直接叠加到本图上，
      不另起一副主图。每次重绘（切日期/阈值/日数/实时刷新）后自动通知叠加层同步。 */
   var geom={W:W,H:H,ml:ml,mr:mr,mt:mt,mb:mb,ih:ih,dayW:dayW,gap:gap,n:n,
-    days:days.slice(),SLOTS:SLOTS.slice(),NS:NS,x:x,yL:yL,yR:yR,curTh:curTh};
+    days:days.slice(),SLOTS:SLOTS.slice(),NS:NS,x:x,yL:yL,yR:yR,curTh:curTh,
+    anchor:anchorDay,anchorK:days.indexOf(anchorDay),anchorIdx:anchorIdx};
   window.FearUI.geom=geom;
   if(window.FearUI.onDraw)window.FearUI.onDraw(geom);
 }
@@ -338,7 +356,7 @@ function renderTable(days){
 
 function render(){
   if(!loaded)return;
-  var days=windowDays(),today=days[days.length-1];
+  var days=windowDays(),today=DAYS[anchorIdx]||days[days.length-1];
   renderPrevMarket(today);
   var tv=vlen(today),t5=MF.days[today].dn['5'].slice(0,tv),tclose=lastValid(t5),tpeak=Math.max.apply(null,t5.filter(function(v){return v!=null;}).concat([0]));
   if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="txt"><b>今日 '+fmt(today)+'</b> · 全市场（沪深主板非ST）收盘跌超5% <b>'+tclose+'</b> 只 · 盘中峰值 '+tpeak+' 只。</div></div>';
@@ -351,8 +369,8 @@ function bind(){
   if(prev)prev.onclick=function(){if(anchorIdx>LO){anchorIdx--;sel.value=anchorIdx;render();}};
   if(next)next.onclick=function(){if(anchorIdx<HI){anchorIdx++;sel.value=anchorIdx;render();}};
   if(sel){
-    sel.innerHTML=DAYS.map(function(d,i){return '<option value="'+i+'"'+(i<LO?' disabled':'')+'>'+fmt(d)+(i<LO?'（无前序）':'')+'</option>';}).join('');sel.value=anchorIdx;
-    sel.onchange=function(e){anchorIdx=Math.max(LO,Math.min(HI,+e.target.value));sel.value=anchorIdx;render();};
+    sel.innerHTML=DAYS.map(function(d,i){return '<option value="'+i+'">'+fmt(d)+(i===HI?'（最新）':'')+'</option>';}).join('');sel.value=anchorIdx;
+    sel.onchange=function(e){setAnchor(+e.target.value);};
   }
   document.querySelectorAll('.fearth .th').forEach(function(b){b.onclick=function(){
     document.querySelectorAll('.fearth .th').forEach(function(x){x.classList.remove('on');});b.classList.add('on');
@@ -551,5 +569,6 @@ function fearTriple(d){
   }
   return {slots:SLOTS.slice(),NS:NS,days:out};
 }
-window.FearUI={init:function(){loadData();bind();startAutoRefresh();},brief:fearBrief,triple:fearTriple,ready:function(){return loaded;}};
+window.FearUI={init:function(){loadData();bind();startAutoRefresh();},brief:fearBrief,triple:fearTriple,ready:function(){return loaded;},
+  setAnchor:setAnchor,getAnchor:function(){return DAYS[anchorIdx];},getAnchorIdx:function(){return anchorIdx;},getDays:function(){return DAYS.slice();}};
 })();
