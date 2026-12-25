@@ -32,6 +32,7 @@
     if(!ANCHOR)return;
     var all=DB.dates,di=all.indexOf(ANCHOR),prev=di>0?all[di-1]:null;
     var td=D.themeDetail[ANCHOR]||[],lf=D.ladderFull[ANCHOR]||{},ld=D.ladders[ANCHOR]||{};
+    var zt=D.dayZT[ANCHOR]||{},zb=D.dayZB[ANCHOR]||{},ta=D.themeAt[ANCHOR]||{};
     var hot={},maxBByTheme={};
     td.forEach(function(t){if((t.maxB||0)>=2){hot[t.name]=1;maxBByTheme[t.name]=Math.max(maxBByTheme[t.name]||0,t.maxB||0);}});
     Object.keys(ld).forEach(function(k){var v=ld[k];if(v&&(v.maxB||0)>=2){hot[k]=1;maxBByTheme[k]=Math.max(maxBByTheme[k]||0,v.maxB||0);}});
@@ -39,7 +40,12 @@
       var mx=0;(lf[k]||[]).forEach(function(x){mx=Math.max(mx,+x.boards||0);});
       if(mx>=2){hot[k]=1;maxBByTheme[k]=Math.max(maxBByTheme[k]||0,mx);}
     });
-    var zt=D.dayZT[ANCHOR]||{},zb=D.dayZB[ANCHOR]||{},ta=D.themeAt[ANCHOR]||{};
+    /* v274：题材炒作数据（themeDetail/ladders/ladderFull）偶有漏收当日实际连板题材，
+       如 12-23 机器人 2b 广东鸿图 / 5b 粤宏远A 未进入题材表；以 dayZT 实际连板补齐，避免漏标龙头 */
+    Object.keys(zt).forEach(function(code){
+      var v=zt[code],b=+(v&&v[3])||0,theme=ta[code]||(v&&v[4])||'';
+      if(b>=2&&theme){hot[theme]=1;maxBByTheme[theme]=Math.max(maxBByTheme[theme]||0,b);}
+    });
     var shapeAll=D.shapeAll[ANCHOR]||{},lfShape={},lfTheme={};
     Object.keys(lf).forEach(function(th){
       (lf[th]||[]).forEach(function(x){if(x&&x.code){lfShape[x.code]=x.s||'';if(!ta[x.code])lfTheme[x.code]=th;}});
@@ -88,9 +94,10 @@
     ROWS=arr;
     var tm={};
     ROWS.forEach(function(s){
-      if(!tm[s.theme])tm[s.theme]={name:s.theme,all:0,zt:0,zb:0,lb:0,maxB:0,first:999};
+      if(!tm[s.theme])tm[s.theme]={name:s.theme,all:0,zt:0,zb:0,lb:0,maxB:0,first:999,firstT:'99:99'};
       var o=tm[s.theme];o.all++;if(s.kind==='zt')o.zt++;else o.zb++;
       o.maxB=Math.max(o.maxB,s.boards);o.first=Math.min(o.first,s.m);
+      if(s.time&&s.time<o.firstT)o.firstT=s.time;
       if(s.boards>=2)o.lb++;
     });
     THEMES=Object.keys(tm).map(function(k){return tm[k];}).sort(function(a,b){return b.maxB-a.maxB||b.all-a.all;});
@@ -199,7 +206,9 @@
       bindSvg(svg);
       return;
     }
-    var slotOf=function(m){return (m-5)/5;};
+    /* v274：09:25~09:34 的早盘/一字攻击点就近归入首个可视槽（09:35），
+       不再因 ss<0 被整体丢弃（12-24 广东鸿图 09:31 3b 即因此消失） */
+    var slotOf=function(m){return Math.max(0,Math.min(NS-1,Math.round((m-5)/5)));};
     var rowH=ih/Math.max(THEMES.length,1);
     var yOf=function(i){return mt+i*rowH+rowH/2;};
     THEMES.forEach(function(t,i){
@@ -228,12 +237,15 @@
       if(state.labels&&!dim){
         var txt=s.name+' '+LABELS[s.key]+(s.shape?' '+s.shape:'')+(s.note?'·'+s.note:'');
         var fs=(s.isTop?10:8.8)*(MOBILE?1.25:1);
-        labelCand.push({lx:xx+rr+4,lw:txt.length*fs*0.94+5,px:xx,py:yy,yy:yy,txt:txt,fs:fs,s:s,row:ri,k:anchorK});
+        var tw=0;for(var ci=0;ci<txt.length;ci++)tw+=(txt.charCodeAt(ci)>255?1:0.56)*fs;
+        labelCand.push({lx:xx+rr+4,lw:tw+5,px:xx,py:yy,yy:yy,txt:txt,fs:fs,s:s,row:ri,k:anchorK});
       }
     });
-    /* v272：标签贴近各自实际攻击点（不统一到簇最左列），密集时仅纵向错开 + 细引导线 */
+    /* v272：标签贴近各自实际攻击点（不统一到簇最左列），密集时仅纵向错开 + 细引导线；
+       v274：按「板块最高板/赚钱效应/连板高度」优先占位，避免密集日龙头因排布容量被挤掉 */
     var placed=[],labelSvg=[],LH=MOBILE?15:12,gapX=3;
-    labelCand.sort(function(a,b){return a.lx-b.lx||a.yy-b.yy;});
+    var rank=function(s){return (s.isTop?40:0)+(s.earn?20:0)+(s.boards>=2?10:0)+Math.min(s.boards,10)*3+(s.kind==='zt'?1:0);};
+    labelCand.sort(function(a,b){return rank(b.s)-rank(a.s)||a.lx-b.lx||a.yy-b.yy;});
     var dayL=ml+anchorK*(dayW+gap),dayR=dayL+dayW;
     labelCand.forEach(function(o){
       var w=o.lw+4;
@@ -386,7 +398,7 @@
       return '<div class="theme-card '+(state.theme===t.name?'sel':'')+'" data-name="'+esc(t.name)+'">'+
         '<div class="tn">'+esc(t.name)+'<span class="badge">有连板</span></div>'+
         '<div class="meta"><span>冲击 '+t.all+' 只</span><span class="r">涨停 '+t.zt+'</span><span class="g">炸板 '+t.zb+'</span>'+
-        '<span class="y">最高 '+t.maxB+'b</span><span>首攻 '+fmtMin(t.first)+'</span></div>'+
+        '<span class="y">最高 '+t.maxB+'b</span><span>首攻 '+esc(t.firstT||fmtMin(t.first))+'</span></div>'+
         (t.top?'<div style="color:var(--gold);font-weight:700;font-size:11px;margin-top:4px">★ 板块最高连板：'+esc(t.top.name)+' '+t.top.boards+'b</div>':'')+
         '<div class="bar"><i style="width:'+(t.all/max*100).toFixed(0)+'%"></i></div></div>';
     }).join('');
