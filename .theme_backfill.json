@@ -15762,5 +15762,205 @@
   "src": "https://sina.cn/news/detail/5379699451890082.html",
   "via": "weibo",
   "postTime": "2026-12-24 17:16"
+ },
+ "20261225": {
+  "themes": [
+   {
+    "name": "网络安全",
+    "count": 5,
+    "amount": 80.0,
+    "stocks": [
+     {
+      "code": "002104",
+      "name": "恒宝股份",
+      "boards": 3,
+      "reason": "量子科技",
+      "time": "9:42",
+      "hunan": true
+     },
+     {
+      "code": "002212",
+      "name": "天融信",
+      "boards": 2,
+      "reason": "抗量子密码",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "600120",
+      "name": "浙江东方",
+      "boards": 1,
+      "reason": "量子科技",
+      "time": "13:08",
+      "hunan": true
+     },
+     {
+      "code": "002439",
+      "name": "启明星辰",
+      "boards": 1,
+      "reason": "AI安全",
+      "time": "13:51",
+      "hunan": true
+     },
+     {
+      "code": "603232",
+      "name": "格尔软件",
+      "boards": 1,
+      "reason": "抗量子密码",
+      "time": "14:30",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "电池产业链",
+    "count": 4,
+    "amount": 20.0,
+    "stocks": [
+     {
+      "code": "603906",
+      "name": "龙蟠科技",
+      "boards": 1,
+      "reason": "固态电池前驱体",
+      "time": "10:17",
+      "hunan": true
+     },
+     {
+      "code": "603906",
+      "name": "龙蟠科技",
+      "boards": 1,
+      "reason": "固态电池前驱体",
+      "time": "10:17",
+      "hunan": true
+     },
+     {
+      "code": "002882",
+      "name": "金龙羽",
+      "boards": 1,
+      "reason": "固态电池",
+      "time": "10:46",
+      "hunan": true
+     },
+     {
+      "code": "300340",
+      "name": "科恒股份",
+      "boards": 1,
+      "reason": "固态电池",
+      "time": "11:00",
+      "hunan": true
+     },
+     {
+      "code": "600152",
+      "name": "维科技术",
+      "boards": 1,
+      "reason": "钠电池",
+      "time": "11:04",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "数据要素",
+    "count": 3,
+    "amount": 15.0,
+    "stocks": [
+     {
+      "code": "603138",
+      "name": "海量数据",
+      "boards": 1,
+      "reason": "AI向量数据库",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "002474",
+      "name": "榕基软件",
+      "boards": 1,
+      "reason": "数据要素",
+      "time": "10:16",
+      "hunan": true
+     },
+     {
+      "code": "002235",
+      "name": "安妮股份",
+      "boards": 1,
+      "reason": "数据确权",
+      "time": "13:42",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "稀土有色",
+    "count": 3,
+    "amount": 25.0,
+    "stocks": [
+     {
+      "code": "600392",
+      "name": "盛和资源",
+      "boards": 1,
+      "reason": "稀土",
+      "time": "10:03",
+      "hunan": true
+     },
+     {
+      "code": "600058",
+      "name": "五矿发展",
+      "boards": 1,
+      "reason": "有色金属",
+      "time": "10:07",
+      "hunan": true
+     },
+     {
+      "code": "002645",
+      "name": "华宏科技",
+      "boards": 1,
+      "reason": "稀土磁材",
+      "time": "13:00",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "公告",
+    "count": 3,
+    "amount": 12.0,
+    "stocks": [
+     {
+      "code": "603221",
+      "name": "爱丽家居",
+      "boards": 3,
+      "reason": "重组方案调整",
+      "time": "9:57",
+      "hunan": true
+     },
+     {
+      "code": "600293",
+      "name": "三峡新材",
+      "boards": 2,
+      "reason": "拟收购欧康诺(存储)",
+      "time": "9:32",
+      "hunan": true
+     },
+     {
+      "code": "600868",
+      "name": "梅雁吉祥",
+      "boards": 1,
+      "reason": "锑银矿开采过审",
+      "time": "10:01",
+      "hunan": true
+     }
+    ],
+    "maxB": 3
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xOArrWedHo",
+  "via": "tgb",
+  "postTime": "12.25湖南人消息汇总+晚间消息汇总",
+  "boards": 29
  }
 }

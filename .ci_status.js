@@ -1,1 +1,1 @@
-window.CI_STATUS={"code": "E01", "code_desc": "非交易日/盘前跳过（正常）", "state": null, "ok": true, "today": "20261225", "themes": null, "ver": null, "ts": "2026-12-25 03:47:33", "step": null, "reason": null, "detail": null};
+window.CI_STATUS={"code": "E07", "code_desc": "情绪分时重建失败", "state": "selfheal", "ok": true, "today": "20261225", "themes": 5, "ver": "window.DATA_VER=\"b90ea58874cc\";", "ts": "2026-12-25 16:34:39", "step": "fear", "reason": "rebuild rc=1", "detail": null};
