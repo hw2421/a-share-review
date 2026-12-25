@@ -2019,13 +2019,10 @@
         <button class="vmod on" data-mode="desktop" title="电脑模式：小图紧凑布局">电脑模式·小图</button>
         <button class="vmod" data-mode="mobile" title="手机模式：大图放大布局">手机模式·大图</button></span>
     </div>
-    <!-- 行2：阈值筛选项 -->
+    <!-- 行2：口径说明与显示项 -->
     <div class="ctrl row">
-      <span class="seg"><span class="lb">阈值</span>
-        <button class="th" data-th="3">跌超3%</button>
-        <button class="th on" data-th="5">跌超5%</button>
-        <button class="th" data-th="7">跌超7%</button>
-        <button class="th" data-th="9">近跌停9%</button></span>
+      <span class="seg"><span class="lb">口径</span>
+        <span style="font-size:11px;color:#9fb0c8">沪深主板非ST（不含科创/创业/北交）· 时点封板家数（炸板不计，回封后重新计入）</span></span>
       <span class="sep"></span>
       <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
       <span class="sep"></span>
@@ -2035,8 +2032,8 @@
     <!-- v223：取消「昨日市场」提示条(prevMarket) 与 gauge 文字块，仅保留分时图与汇总表 -->
     <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
     <div class="legend">
-      <span><i style="border-color:#2ebd85"></i>全市场沪深主板非ST股跌超阈值家数（左轴·只）</span>
-      <span><i style="border-color:#f5455c;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
+      <span><i style="border-color:#f5455c"></i>时点涨停家数（沪深主板非ST·炸板不计，左轴·只）</span>
+      <span><i style="border-color:#3d8bff;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
       <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
       <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
     </div>
@@ -2328,7 +2325,7 @@
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
-  window.__FHASH='6809d0fb8d2f';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
+  window.__FHASH='9c85fce7d9b4';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
   window.__ATKHASH='6809d0fb8d2f';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
@@ -2471,7 +2468,7 @@
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='6809d0fb8d2f';
+    var AHASH='9c85fce7d9b4';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
