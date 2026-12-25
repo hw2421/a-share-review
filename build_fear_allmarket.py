@@ -12,7 +12,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-F0 = json.loads(open(BASE + '/fear_data.js', encoding='utf-8').read()[len('window.FEAR='):].rstrip(';'))
+F0 = json.loads(open(BASE + '/fear_data.js', encoding='utf-8').read()[len('window.FEAR='):].rstrip().rstrip().rstrip(';'))
 MF0 = json.load(open(BASE + '/market_fear_data.json'))
 KCO = json.load(open(BASE + '/.stock_kline_cache.json'))
 CODES = list(F0['codes']); CODESET = set(CODES)
