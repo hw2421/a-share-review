@@ -1,10 +1,9 @@
 # -*- coding: utf-8 -*-
 """盘后重建「今天」情绪温度（全市场口径）。
-统计对象＝全部沪深主板非ST股(F['codes'], 约3043只) —— 不再是「昨日涨停股」：
- - mf.days[今天].dn = 全市场今天跌超 3/5/7/9% 的家数(48时点横截面)
- - mf.days[今天].up = 全市场今天涨超 3/5/7/9% 的家数
- - zt.days[今天]    = 昨日涨停股今天均涨/胜率(红虚线, 独立维度, 保留)
-数据源：新浪5分钟K线(datalen=160)。与 build_fear_allmarket.py 口径一致。
+统计对象＝全部沪深主板非ST股(F['codes'], 约3043只)：
+ - mf.days[今天].dn['5'] = 时点涨停家数(该5分钟时点收盘封在涨停价的家数；炸板时点不计，回封重新计入)
+ - zt.days[今天]          = 昨日涨停股今天均涨/胜率(红虚线, 独立维度, 保留)
+数据源：新浪5分钟K线(datalen=160)。
 非交易日退出码 0；样本不足退出码 1（防脏数据）。
 """
 import json, requests, time, os, datetime, threading
@@ -59,7 +58,7 @@ if ZPOOL_PREV and not F['ztpool'].get(PREV):
 _ex = MF['days'].get(TODAY)
 if _ex and not _ex.get('valid'):
     _dn5 = (_ex.get('dn') or {}).get('5') or []
-    if sum(1 for x in _dn5 if isinstance(x, (int, float)) and x > 0) >= 40:
+    if sum(1 for x in _dn5 if isinstance(x, (int, float))) >= 40:
         print('目标日 %s 盘后完整数据已存在，跳过（幂等）' % TODAY, flush=True); raise SystemExit(0)
 
 # 盘中保护：目标日就是北京时间当天、且还没到收盘(15:10) → 抓到的是残缺分时，跳过
@@ -85,8 +84,7 @@ def fetch(c):
         time.sleep(0.3 * (a + 1))
     return c, None
 
-today_dn = {t: [0]*NS for t in TH}
-today_up = {t: [0]*NS for t in TH}
+today_zt = [0]*NS
 daychg = {}   # 全市场
 n = 0; lock = threading.Lock()
 def work(c):
@@ -106,12 +104,11 @@ def work(c):
     cd = bd.get(TODAY, {})
     if not prevc or not cd: return
     chgmap = {i: (cl/prevc-1)*100 for i, cl in cd.items()}
+    lim = round(prevc*1.1+1e-9, 2)
     with lock:
         n += 1; daychg[c] = chgmap
-        for i, chg in chgmap.items():
-            for t in TH:
-                if chg <= -t: today_dn[t][i] += 1
-                if chg >= t: today_up[t][i] += 1
+        for i, cl in cd.items():
+            if cl >= lim - 0.004: today_zt[i] += 1
 
 done = 0
 with ThreadPoolExecutor(max_workers=18) as ex:
@@ -142,12 +139,12 @@ for i in range(NS):
         win[i] = round(sum(1 for x in v if x > 0)/len(v)*100, 1)
         up5[i] = round(sum(1 for x in v if x >= 5)/len(v)*100, 1)
 
-MF['days'][TODAY] = dict(n=n, dn={str(t): today_dn[t] for t in TH},
-    up={str(t): today_up[t] for t in TH})
+MF['days'][TODAY] = dict(n=n, dn={'5': today_zt})
 ZT['days'][TODAY] = dict(n=len(ZPOOL_PREV), avg=avg, win=win, up5=up5)
 MF['meta'].update(last=TODAY, days=len(MF['days']),
-    src='全市场沪深主板非ST股跌幅家数|新浪5分钟K线(近105天)+日K(2026)|统计对象=全部主板非ST股',
-    universe='沪深主板剔除ST|统计对象=全部主板非ST股(非昨涨停股)')
+    src='沪深主板非ST · 时点涨停家数（当前封板，炸板不计）| 新浪5分钟K线逐股判定 + 同花顺涨停池(收盘口径)',
+    universe='沪深主板(000/001/002/003/600/601/603/605)剔除ST，不含科创/创业/北交',
+    rule='时点涨停家数=该5分钟时点收盘封在涨停价的个股数；炸板时点不计，回封后重新计入')
 ZT['meta'].update(last=TODAY, days=len(ZT['days']))
 out = ('window.FEAR={"mf":' + json.dumps(MF, ensure_ascii=False, separators=(',', ':')) +
        ',"zt":' + json.dumps(ZT, ensure_ascii=False, separators=(',', ':')) +
@@ -156,5 +153,5 @@ out = ('window.FEAR={"mf":' + json.dumps(MF, ensure_ascii=False, separators=(','
 open(BASE + '/fear_data.js', 'w', encoding='utf-8').write(out)
 # 同步 market_fear_data.json
 json.dump(MF, open(BASE + '/market_fear_data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('写入完成:', TODAY, '| valid', valid, '| 全市场跌超5%收盘', today_dn[5][min(lastslot, NS-1)],
+print('写入完成:', TODAY, '| valid', valid, '| 收盘涨停', today_zt[min(lastslot, NS-1)],
       '只 | 昨涨停均涨', avg[min(lastslot, NS-1)], '%', flush=True)

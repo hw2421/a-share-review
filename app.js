@@ -1353,14 +1353,14 @@ function buildThemeColors(){
   order.forEach((n,i)=>{ T_COLOR[n] = themeColor(i); });
   return order.map(n=>n);
 }
-/* v186：题材炒作明细表——每日「市场阶段」徽标下叠加当日情绪温度（档位色 + 收盘跌超5%家数） */
+/* v186：题材炒作明细表——每日「市场阶段」徽标下叠加当日情绪温度（档位色 + 收盘涨停家数） */
 function fearDayTag(d){
   try{
     if(!window.FearUI) return '';
     var b=window.FearUI.brief(d); if(!b) return '';
     var short={'乐观':'乐观','中性偏暖':'偏暖','中性偏冷':'偏冷','悲观':'悲观','恐慌':'恐慌'}[b.name]||b.name;
     var zt=(b.zt==null?'':(' · 昨涨停'+(b.zt>0?'+':'')+b.zt+'%'));
-    return '<span class="dfear" data-d="'+d+'" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘跌超5% '+b.close+' 只'+zt+' · 次日：'+b.act+'｜点击查看当日情绪分时">'+short+' '+b.close+'</span>';
+    return '<span class="dfear" data-d="'+d+'" style="color:'+b.color+'" title="'+fmtDate(d)+' 当日情绪：'+b.name+'（历史'+(b.p*100).toFixed(0)+'%分位）· 收盘涨停 '+b.close+' 只'+zt+' · 次日：'+b.act+'｜点击查看当日情绪分时">'+short+' '+b.close+'</span>';
   }catch(e){ return ''; }
 }
 function renderTheme(){
@@ -1538,7 +1538,7 @@ function brkIndex(){
 }
 function brkOf(d, nm){ return ((brkIndex()[d]||{})[tName(nm)]) || []; }
 
-/* v189：梯队弹窗顶部「昨/今/明三日情绪分时」——每日绿线(跌幅家数·左轴) + 红虚线(昨涨停股均涨·右轴) + 0%零轴。
+/* v189：梯队弹窗顶部「昨/今/明三日情绪分时」——每日红线(涨停家数·左轴) + 蓝虚线(昨涨停股均涨·右轴) + 0%零轴。
    数据来自 window.FearUI.triple(d)（情绪数据仅覆盖 2026，历史日期优雅降级）。 */
 function ladFearChartHtml(d){
   const T=(window.FearUI&&window.FearUI.triple)?window.FearUI.triple(d):null;
@@ -1577,32 +1577,32 @@ function ladFearChartHtml(d){
     // 0%零轴（右轴）
     const yz=yZt(0);
     g+='<line x1="'+bx+'" y1="'+yz+'" x2="'+(bx+colW)+'" y2="'+yz+'" stroke="#f0b90b" stroke-width="1" stroke-dasharray="4 3" opacity=".8"/>';
-    // 跌幅家数绿线（盘中未抓取时点为 null，跳过断笔）
+    // 涨停家数红线（盘中未抓取时点为 null，跳过断笔）
     let p='',n2=day.dn.length,pen=false;
     for(let i=0;i<n2;i++){const vv=day.dn[i];if(vv==null){pen=false;continue;}
       p+=(pen?'L':'M')+xIn(k,i).toFixed(1)+' '+yDn(vv).toFixed(1)+' ';pen=true;}
-    g+='<path d="'+p+'" fill="none" stroke="#2ebd85" stroke-width="1.9" stroke-linejoin="round"/>';
+    g+='<path d="'+p+'" fill="none" stroke="#f5455c" stroke-width="1.9" stroke-linejoin="round"/>';
     // 盘中实时日有空时点时，真实点画成圆点，避免单点画不出线而显示空白
     if(day.dn.some(v=>v==null)){for(let i=0;i<n2;i++){if(day.dn[i]==null)continue;
-      g+='<circle cx="'+xIn(k,i).toFixed(1)+'" cy="'+yDn(day.dn[i]).toFixed(1)+'" r="2.4" fill="#2ebd85"/>';}}
+      g+='<circle cx="'+xIn(k,i).toFixed(1)+'" cy="'+yDn(day.dn[i]).toFixed(1)+'" r="2.4" fill="#f5455c"/>';}}
     // 昨涨停股均涨红线
     if(day.avg&&day.avg.length){let q='',zn=day.avg.length,zpen=false;
       for(let i=0;i<zn;i++){const vv=day.avg[i];if(vv==null){zpen=false;continue;}
         q+=(zpen?'L':'M')+xIn(k,i).toFixed(1)+' '+yZt(vv).toFixed(1)+' ';zpen=true;}
-      g+='<path d="'+q+'" fill="none" stroke="#f5455c" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
+      g+='<path d="'+q+'" fill="none" stroke="#3d8bff" stroke-width="1.6" stroke-dasharray="5 3" stroke-linejoin="round"/>';}
     // 收盘数值
     const zc=day.avg&&day.avg.length?day.avg[day.avg.length-1]:null;
-    g+='<text x="'+(bx+3)+'" y="'+(mt+11)+'" font-size="8.5" fill="#7fe0ba">跌超5% '+day.close+'</text>'+
-       (zc!=null?'<text x="'+(bx+colW-3)+'" y="'+(mt+11)+'" text-anchor="end" font-size="8.5" fill="#ff8696">昨涨停 '+(zc>0?'+':'')+zc+'%</text>':'');
+    g+='<text x="'+(bx+3)+'" y="'+(mt+11)+'" font-size="8.5" fill="#ff9aa8">涨停 '+day.close+'</text>'+
+       (zc!=null?'<text x="'+(bx+colW-3)+'" y="'+(mt+11)+'" text-anchor="end" font-size="8.5" fill="#7fb2ff">昨涨停 '+(zc>0?'+':'')+zc+'%</text>':'');
     // 时间刻度（每日首尾）
     [[0,'09:35'],[NS-1,'15:00']].forEach(pair=>{
       g+='<text x="'+xIn(k,pair[0])+'" y="'+(H-7)+'" text-anchor="'+(pair[0]===0?'start':'end')+'" font-size="8.5" fill="#66748c">'+pair[1]+'</text>';});
   });
   const mid=days[1];
-  const sub=mid?('· 今日(梯队日) 收盘跌超5% '+mid.close+' 只 · 情绪 '+mid.level):'';
+  const sub=mid?('· 今日(梯队日) 收盘涨停 '+mid.close+' 只 · 情绪 '+mid.level):'';
   return '<div class="ladfear"><div class="lf-t">昨 / 今 / 明 三日情绪分时 <span>'+fmtDate(d)+' '+sub+'</span></div>'+
     '<svg viewBox="0 0 '+W+' '+H+'">'+g+'</svg>'+
-    '<div class="lf-lg"><span style="color:#2ebd85">━ 跌幅家数(左轴·只)</span> · <span style="color:#f5455c">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span> · 色块＝当日情绪档</div></div>';
+    '<div class="lf-lg"><span style="color:#f5455c">━ 涨停家数(左轴·只)</span> · <span style="color:#3d8bff">┄ 昨涨停股均涨(右轴·%)</span> · <span style="color:#f0b90b">┄ 0%零轴</span> · 色块＝当日情绪档</div></div>';
 }
 
 /* v246：点每日情绪温度徽标 → 浮层显示当日情绪分时（复用三日分时图，居中列为当日）。

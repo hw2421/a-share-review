@@ -110,17 +110,15 @@ def work(c):
     cd = bd.get(TODAY, {})
     if not prevc or not cd: return
     chgmap = {i: (cl / prevc - 1) * 100 for i, cl in cd.items()}
+    lim = round(prevc * 1.1 + 1e-9, 2)
     with lock:
         n += 1; daychg[c] = chgmap
-        for i, chg in chgmap.items():
-            for t in TH:
-                if chg <= -t: today_dn[t][i] += 1
-                if chg >= t: today_up[t][i] += 1
+        for i, cl in cd.items():
+            if cl >= lim - 0.004: today_zt[i] += 1
 
 # 每次全量重算当天（新浪K线每天返回全量5分钟序列，不依赖上次残留，更准）
 _ex_valid = _ex.get('valid', 0) if _ex else 0
-today_dn = {t: [0] * NS for t in TH}
-today_up = {t: [0] * NS for t in TH}
+today_zt = [0] * NS
 
 daychg = {}
 n = 0; lock = threading.Lock()
@@ -147,14 +145,10 @@ valid = max(_ex_valid, lastslot + 1)
 
 # 对未达覆盖门槛的时点：有旧值则保留（增量不回退），没有则置 null（不画假数据）
 _ex_dn = (_ex.get('dn') if _ex else {}) or {}
-_ex_up = (_ex.get('up') if _ex else {}) or {}
-for t in TH:
-    pdn = _ex_dn.get(str(t)) or []
-    pup = _ex_up.get(str(t)) or []
-    for i in range(NS):
-        if i not in cover or cover[i] < min_cover:
-            today_dn[t][i] = pdn[i] if i < len(pdn) and pdn[i] is not None else None
-            today_up[t][i] = pup[i] if i < len(pup) and pup[i] is not None else None
+_pzt = _ex_dn.get('5') or []
+for i in range(NS):
+    if i not in cover or cover[i] < min_cover:
+        today_zt[i] = _pzt[i] if i < len(_pzt) and _pzt[i] is not None else None
 
 # 红虚线：昨涨停股本次抓到时点的均涨/胜率（增量合并历史时点）
 _ex_zt = (ZT['days'].get(TODAY) or {}) if ZT.get('days') else {}
@@ -179,8 +173,7 @@ for i in valid_slots:
         up5[i] = round(sum(1 for x in v if x >= 5) / len(v) * 100, 1)
 
 # 增量写入当天记录（valid 标记残缺）
-newrec = dict(n=n, dn={str(t): today_dn[t] for t in TH},
-              up={str(t): today_up[t] for t in TH}, valid=valid)
+newrec = dict(n=n, dn={'5': today_zt}, valid=valid)
 MF['days'][TODAY] = newrec
 ZT['days'][TODAY] = dict(n=len(ZPOOL_PREV), avg=avg, win=win, up5=up5, valid=valid)
 # 盘中不改 meta.last 的生产语义：仅当 last 早于今天时更新为今天（让前端锚定最新日）
@@ -194,7 +187,7 @@ out = ('window.FEAR={"mf":' + json.dumps(MF, ensure_ascii=False, separators=(','
        ',"ztpool":' + json.dumps(F['ztpool'], ensure_ascii=False, separators=(',', ':')) + '};')
 open(BASE + '/fear_data.js', 'w', encoding='utf-8').write(out)
 json.dump(MF, open(BASE + '/market_fear_data.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-dn_close = next((today_dn[5][i] for i in range(NS - 1, -1, -1) if today_dn[5][i] is not None), None)
+dn_close = next((today_zt[i] for i in range(NS - 1, -1, -1) if today_zt[i] is not None), None)
 zt_close = next((avg[i] for i in range(NS - 1, -1, -1) if avg[i] is not None), None)
-print('盘中写入完成:', TODAY, '| valid', valid, '| 跌超5%(最新)', dn_close,
+print('盘中写入完成:', TODAY, '| valid', valid, '| 收盘涨停(最新)', dn_close,
       '只 | 昨涨停均涨', zt_close, '%', flush=True)

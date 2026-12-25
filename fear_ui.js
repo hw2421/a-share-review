@@ -7,7 +7,7 @@ var $=function(id){return document.getElementById(id);};
 var MF={days:{},meta:{},slots:[]},ZT={days:{}},LIVE={};
 var DAYS=[],SLOTS=[],NS=0,close5=[],neutral={},loaded=false;
 var curTh='5',nDays=2,anchorIdx=0,LO=0,HI=0,showZt=true,showAuction=true;
-var LINE_DN='#2ebd85',LINE_ZT='#f5455c',LINE_ZERO='#f0b90b';
+var LINE_DN='#f5455c',LINE_ZT='#3d8bff',LINE_ZERO='#f0b90b';
 /* 市场阶段配色，与空间情绪模块一致（突破红/主升紫/补涨黄/节点青） */
 var STAGE_SOLID={'节点':'#9fe3e0','补涨':'#ffd24a','突破':'#f5455c','主升':'#a55eea'};
 var STAGE_TXT={'节点':'#1f4f4c','补涨':'#5a4300','突破':'#fff','主升':'#fff'};
@@ -46,13 +46,13 @@ function setMode(m){
 
 function pctRank(val,arr){var c=0;for(var i=0;i<arr.length;i++)if(arr[i]<=val)c++;return c/arr.length;}
 function levelOf(d){
-  /* 取最后「有效」时点：历史收盘日=NS-1，盘中日=valid-1（收盘后 Actions 数据为全48点） */
+  /* 涨停家数口径：收盘涨停家数越高 → 情绪越好（历史分位） */
   var v=lastValid(MF.days[d].dn['5'].slice(0,Math.max(1,Math.min(NS,vlen(d))))),p=pctRank(v,close5);
-  if(p>=0.90)return {name:'恐慌',color:LVCOL[4],p:p,desc:'大跌家数处于历史最高10%',act:'空仓观望，等次日大跌家数明显回落'};
-  if(p>=0.75)return {name:'悲观',color:LVCOL[3],p:p,desc:'市场氛围差，亏钱效应明显',act:'原则不出手；如手痒只打最硬人气板、单票≤20%试错'};
-  if(p>=0.50)return {name:'中性偏冷',color:LVCOL[2],p:p,desc:'分歧较大，情绪转弱',act:'降仓30-40%，只做最强主线，避免接力后排'};
-  if(p>=0.25)return {name:'中性偏暖',color:LVCOL[1],p:p,desc:'情绪尚可，赚钱效应一般',act:'聚焦最强主线核心，正常仓位40-60%'};
-  return {name:'乐观',color:LVCOL[0],p:p,desc:'大跌家数少，氛围健康',act:'积极出手，可接人气龙头分歧做弱转强，仓位60-80%'};
+  if(p>=0.90)return {name:'乐观',color:LVCOL[0],p:p,desc:'涨停家数处于历史最高10%',act:'接力意愿强，聚焦最强主线核心，仓位60-80%'};
+  if(p>=0.75)return {name:'中性偏暖',color:LVCOL[1],p:p,desc:'涨停家数高于历史中位',act:'聚焦最强主线核心，正常仓位40-60%'};
+  if(p>=0.50)return {name:'中性偏冷',color:LVCOL[2],p:p,desc:'涨停家数中位偏少，分歧较大',act:'降仓30-40%，只做最强主线，避免接力后排'};
+  if(p>=0.25)return {name:'悲观',color:LVCOL[3],p:p,desc:'涨停家数明显偏少，赚钱效应弱',act:'原则不出手；如手痒只打最硬人气板、单票≤20%试错'};
+  return {name:'恐慌',color:LVCOL[4],p:p,desc:'涨停家数处于历史最低10%',act:'空仓观望，等涨停家数明显回升'};
 }
 function fmt(d){return d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);}
 function vlen(d){var rec=MF.days[d];return Math.max(1,Math.min(NS,rec.valid||NS));}
@@ -110,7 +110,7 @@ function anchorFromYMD(){
 /* ---------------- 盘中手动抓取·本地持久化（localStorage，按日期隔离） ----------------
    每次 ⟳ 抓到的时点存本地，刷新页面后合并回图，使手动抓取的数据累积成连续曲线；
    盘后 Actions 用K线回填 fear_data.js 为权威：服务端已有值的时点不覆盖。 */
-var LS_PRE='fear_live_';
+var LS_PRE='fear_live_zt_';
 function bjToday(){
   var _bj=new Date(Date.now()+(new Date().getTimezoneOffset()+480)*60000);
   return _bj.getFullYear()+('0'+(_bj.getMonth()+1)).slice(-2)+('0'+_bj.getDate()).slice(-2);
@@ -133,11 +133,8 @@ function restoreLive(){
     if(!L.slots[s])continue;
     i=+s;if(i<0||i>=n)continue;
     if(i>mx)mx=i;
-    if(!((rec.dn&&rec.dn['5']&&rec.dn['5'][i])||0)&&L.dn){ // 服务端该点为空才用本地
-      ['3','5','7','9'].forEach(function(t){
-        if(L.dn[t]&&rec.dn[t])rec.dn[t][i]=L.dn[t][i];
-        if(L.up&&L.up[t]&&rec.up[t])rec.up[t][i]=L.up[t][i];
-      });
+    if(rec.dn&&rec.dn['5']&&rec.dn['5'][i]==null&&L.dn&&L.dn['5']){ // 服务端该点为空才用本地
+      rec.dn['5'][i]=L.dn['5'][i];
     }
     if(zr&&zr.avg&&L.zt&&!((zr.avg[i])||0)){
       zr.avg[i]=L.zt.avg[i]||0;zr.win[i]=L.zt.win[i]||0;
@@ -155,11 +152,9 @@ function restoreLive(){
 }
 /* 存一个手动抓取时点 */
 function saveLive(slot,rec,zr){
-  var d=bjToday(),L=lsGet(d)||{slots:{},dn:{},up:{},zt:{}};
-  ['3','5','7','9'].forEach(function(t){
-    if(!L.dn[t])L.dn[t]=[];if(!L.up[t])L.up[t]=[];
-    L.dn[t][slot]=rec.dn[t][slot];L.up[t][slot]=rec.up[t][slot];
-  });
+  var d=bjToday(),L=lsGet(d)||{slots:{},dn:{},zt:{}};
+  if(!L.dn['5'])L.dn['5']=[];
+  L.dn['5'][slot]=rec.dn['5'][slot];
   L.slots[slot]=true;
   if(zr){
     if(!L.zt.avg)L.zt.avg=[];if(!L.zt.win)L.zt.win=[];
@@ -354,12 +349,6 @@ function drawChart(days){
     }});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="'+CF.fsAxis+'" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="'+CF.fsAxis+'" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}
-  /* v220：安全线——固定左轴家数 30，白色实线。线下方＝跌幅家数少、情绪安全；线上方＝情绪转差。 */
-  var sv=30, ySafe=yL(sv);
-  if(sv>0&&ySafe>=mt&&ySafe<=mt+ih){
-    g+='<line x1="'+ml+'" y1="'+ySafe+'" x2="'+(W-mr)+'" y2="'+ySafe+'" stroke="#ffffff" stroke-width="1.5" opacity=".9"/>';
-    g+='<text x="'+(ml+6)+'" y="'+(ySafe-5)+'" font-size="'+CF.fsSafe+'" fill="#ffffff" font-weight="700" opacity=".95">安全线 '+sv+'</text>';
-  }
   var yZero=yR(0);
   g+='<line x1="'+ml+'" y1="'+yZero+'" x2="'+(W-mr)+'" y2="'+yZero+'" stroke="'+LINE_ZERO+'" stroke-width="1.4" stroke-dasharray="6 4" opacity=".85"/>';
   g+='<text x="'+(W-mr+6)+'" y="'+(yZero-6)+'" text-anchor="start" font-size="'+CF.fs+'" fill="'+LINE_ZERO+'" font-weight="800">0%</text>';
@@ -395,11 +384,11 @@ function drawChart(days){
   days.forEach(function(d,k){var nn=vlen(d),i;for(i=0;i<nn;i++){
     var dn=MF.days[d].dn[curTh][i],z=ZT.days[d];
     if(dn==null)return; // 盘中未抓取时点不画悬浮点
-    var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n跌超'+curTh+'%：'+dn+'只';
+    var tip=LABELS[k]+' '+fmt(d)+' '+SLOTS[i]+(MF.days[d].daily?'（收盘口径）':'')+'\n涨停家数：'+dn+' 只';
     if(z&&z.avg[i]!=null)tip+='\n昨涨停股均涨：'+z.avg[i]+'%（胜率'+z.win[i]+'%）';
     g+='<rect x="'+(x(k,i)-step/2)+'" y="'+mt+'" width="'+step+'" height="'+ih+'" fill="transparent"><title>'+tip+'</title></rect>';}});
-  g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="'+CF.fs+'" fill="'+LINE_DN+'" font-weight="700">全市场跌幅家数(只)</text>';
-  g+='<text x="'+(W-mr+8)+'" y="'+(mt-26)+'" font-size="'+CF.fs+'" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
+  g+='<text x="'+(ml-8)+'" y="'+(mt-26)+'" font-size="'+CF.fs+'" fill="'+LINE_DN+'" font-weight="700">时点涨停家数(只)</text>';
+  g+='<text x="'+(W-6)+'" y="'+(mt-26)+'" text-anchor="end" font-size="'+CF.fs+'" fill="'+LINE_ZT+'" font-weight="700">昨涨停均涨(%)</text>';
   var svg=$('fearChart');if(!svg)return;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=g;
   /* v267：暴露原情绪分时图坐标系，供「资金攻击」把涨停个股攻击图直接叠加到本图上，
@@ -416,7 +405,7 @@ function lvBadge(d){
   return '<span class="lvbadge" style="background:'+lv.color+'" title="历史 '+(lv.p*100).toFixed(0)+'% 分位">'+lv.name+'</span>';
 }
 function renderTable(days){
-  var h='<thead><tr><th>位置</th><th>日期</th><th>收盘跌超'+curTh+'%</th><th>盘中峰值</th><th>昨涨停收盘均涨</th><th>昨涨停收盘胜率</th></tr></thead><tbody>';
+  var h='<thead><tr><th>位置</th><th>日期</th><th>收盘涨停</th><th>盘中峰值</th><th>昨涨停收盘均涨</th><th>昨涨停收盘胜率</th></tr></thead><tbody>';
   days.forEach(function(d,k){var rec=MF.days[d],nn=vlen(d),dn=rec.dn[curTh].slice(0,nn);
     var close=lastValid(dn),peak=Math.max.apply(null,dn.filter(function(v){return v!=null;}).concat([0])),z=ZT.days[d],zv=z?lastValid(z.avg.slice(0,nn)):null,zw=z?lastValid(z.win.slice(0,nn)):null;
     var cls=zv==null?'':(zv>0?'pos':'neg');
@@ -429,7 +418,7 @@ function render(){
   var days=windowDays(),today=DAYS[anchorIdx]||days[days.length-1];
   renderPrevMarket(today);
   var tv=vlen(today),t5=MF.days[today].dn['5'].slice(0,tv),tclose=lastValid(t5),tpeak=Math.max.apply(null,t5.filter(function(v){return v!=null;}).concat([0]));
-  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="txt"><b>今日 '+fmt(today)+'</b> · 全市场（沪深主板非ST）收盘跌超5% <b>'+tclose+'</b> 只 · 盘中峰值 '+tpeak+' 只。</div></div>';
+  if($('gauge'))$('gauge').innerHTML='<div class="gauge"><div class="txt"><b>今日 '+fmt(today)+'</b> · 沪深主板非ST（炸板不计）收盘涨停 <b>'+tclose+'</b> 只 · 盘中峰值 '+tpeak+' 只。</div></div>';
   drawChart(days);renderTable(days);
 }
 
@@ -462,7 +451,7 @@ function bind(){
 /* ============ 真·实时刷新：浏览器直连腾讯行情(JSONP式<script>) ============
    腾讯 qt.gtimg.cn 无 Referer 限制，返回 v_代码="字段~..." 全局变量，
    可用<script charset=GBK>跨域加载，绕开 CORS。抓沪深主板(剔除ST)现价涨跌幅 → 实时统计
-   跌超阈值家数 + 昨涨停股盘中均涨/胜率，覆盖"今日"最新时点后原地重绘。
+   时点涨停家数 + 昨涨停股盘中均涨/胜率，覆盖"今日"最新时点后原地重绘。
    仅更新情绪温度模块，不触碰复盘站其它模块。 */
 function symOf(c){return (c.charAt(0)==='6'?'sh':(c.charAt(0)==='0'||c.charAt(0)==='3'||c.charAt(0)==='1'?'sz':'bj'))+c;}
 function slotOfNow(){
@@ -495,11 +484,12 @@ function refreshFear(){
       forceReloadData('实时覆盖不足');
       return;
     }
-    // 统计各阈值跌超/涨超家数
-    var dn={},up={},t;
-    [3,5,7,9].forEach(function(t){dn[t]=0;up[t]=0;});
-    for(var c in vals){var v=vals[c];
-      [3,5,7,9].forEach(function(t){if(v<=-t)dn[t]++;if(v>=t)up[t]++;});
+    // 统计当前封板（涨停）家数：现价 >= round(昨收*1.10,2) - 0.004；炸板不计
+    var zt=0;
+    for(var c in vals){var q=vals[c];
+      if(!q||!(q.prev>0)||!q.price)continue;
+      var lim=Math.round((q.prev*1.1+1e-9)*100)/100;
+      if(q.price>=lim-0.004)zt++;
     }
     // 「今天」=北京时间；数据最后一天若不是今天且行情日期确为今天 → 自动新建今天交易日
     var _bj=new Date(Date.now()+(new Date().getTimezoneOffset()+480)*60000);
@@ -515,8 +505,7 @@ function refreshFear(){
          0 铺底会让未抓取时段画成贴地直线、且 restoreLive 用「值为0」判断空洞时
          会把这些伪0当成有效值，掩盖真实盘中数据。null 表示"无数据"，绘制时跳过。 */
       var nil=[];for(i=0;i<NS;i++)nil.push(null);
-      var rec={n:n,dn:{},up:{},valid:0};
-      ['3','5','7','9'].forEach(function(tt){rec.dn[tt]=nil.slice();rec.up[tt]=nil.slice();});
+      var rec={n:n,dn:{'5':nil.slice()},valid:0};
       // v222b修复：昨涨停池必须取"更新DAYS之前"的最后一个交易日(=昨天)，
       // 否则 DAYS 尚未加入今天时虽恰好是昨天，逻辑也写死明确，避免歧义。
       var pool0=window.FEAR.ztpool||{},pd0=DAYS[DAYS.length-1],pl0=pool0[pd0]||[];
@@ -540,8 +529,7 @@ function refreshFear(){
     if(hasServer){
       // 服务端已完整：只覆盖尾点(15:00)为当前读数，valid 保持缺失(=48槽全显)，历史时点一律不动
       var tail=NS-1;
-      [3,5,7,9].forEach(function(t){var a=rec.dn[String(t)],b=rec.up[String(t)];
-        a[tail]=dn[t];b[tail]=up[t];});
+      rec.dn['5'][tail]=zt;
     }else{
       /* v238 关键修复：盘中实时只写「当前这一个时点」，绝不回填历史槽位。
          旧逻辑 for(s2=v0..slot) a[s2]=当前快照，把开盘到当前整段铺成同一值 →
@@ -549,13 +537,12 @@ function refreshFear(){
          只更新当前 slot 一个点，其余时点保持 null 或上次抓到的真实值，
          曲线由逐次抓取的真实点自然连成；localStorage(saveLive)逐点持久化，
          刷新页面后 restoreLive 把这些离散真实点合并回来，不会退化成平线。 */
-      [3,5,7,9].forEach(function(t){var a=rec.dn[String(t)],b=rec.up[String(t)];
-        a[slot]=dn[t];b[slot]=up[t];});
+      rec.dn['5'][slot]=zt;
       rec.valid=Math.max(rec.valid||0,slot+1);
     }
     // 昨涨停股盘中表现：从涨停池取前一日名单算实时均涨/胜率
     var pool=window.FEAR.ztpool||{},pd=DAYS[DAYS.length-2],pl=pool[pd]||[],pv=[];
-    for(var k=0;k<pl.length;k++)if(vals[pl[k]]!=null)pv.push(vals[pl[k]]);
+    for(var k=0;k<pl.length;k++)if(vals[pl[k]]&&vals[pl[k]].pct!=null)pv.push(vals[pl[k]].pct);
     if(pv.length&&ZT.days[today]){
       var avg=pv.reduce(function(a,b){return a+b;},0)/pv.length;
       var win=pv.filter(function(v){return v>0;}).length/pv.length*100;
@@ -564,7 +551,7 @@ function refreshFear(){
         // 服务端完整日：只更新尾点，不动 valid
         zr.avg[NS-1]=+avg.toFixed(2);zr.win[NS-1]=+win.toFixed(1);
       }else{
-        // v238：同样只写当前 slot，不回填历史（与跌幅家数口径一致，避免红虚线平线）
+        // v238：同样只写当前 slot，不回填历史（与涨停家数口径一致，避免红虚线平线）
         zr.avg[slot]=+avg.toFixed(2);zr.win[slot]=+win.toFixed(1);
         zr.valid=Math.max(zr.valid||0,slot+1);
       }
@@ -588,7 +575,8 @@ function refreshFear(){
     s.onload=function(){
       for(var j=0;j<grp.length;j++){var g=window['v_'+symOf(grp[j])];
         if(g){var f=g.split('~');if(f.length>32){
-          var v=parseFloat(f[32]);if(!isNaN(v))vals[grp[j]]=v;
+          var v=parseFloat(f[32]),pr=parseFloat(f[3]),pc=parseFloat(f[4]);
+          if(!isNaN(v))vals[grp[j]]={pct:v,price:pr,prev:pc};
           if(!quoteDay&&f.length>30)quoteDay=String(f[30]).slice(0,8); // 行情日期 yyyymmdd
         }}}
       cleanup();};
