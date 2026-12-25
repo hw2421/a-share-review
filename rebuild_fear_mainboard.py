@@ -193,7 +193,7 @@ mfjs=json.dumps(newMF,ensure_ascii=False,separators=(',',':'))
 ztjs=json.dumps(newZT,ensure_ascii=False,separators=(',',':'))
 codejs=json.dumps(MAIN,ensure_ascii=False,separators=(',',':'))
 # ztpool: 从原fear_data取涨停池，按主板池过滤
-F0=json.loads(open(BASE+'/fear_data.js',encoding='utf-8').read()[len('window.FEAR='):].rstrip(';'))
+F0=json.loads(open(BASE+'/fear_data.js',encoding='utf-8').read()[len('window.FEAR='):].rstrip().rstrip().rstrip(';'))
 ztpool={d:[c for c in lst if c in MAINSET] for d,lst in F0['ztpool'].items()}
 pooljs=json.dumps(ztpool,ensure_ascii=False,separators=(',',':'))
 open(BASE+'/fear_data.js','w',encoding='utf-8').write(
