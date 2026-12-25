@@ -52,6 +52,11 @@ jobs:
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
           exit ${PIPESTATUS[0]}
 
+      - name: 补当日开盘涨幅（资金攻击明细表用）
+        if: steps.run.outputs.exit_code == '0'
+        run: |
+          python build_attack_open.py 2>&1 | tee attack_open.log || true
+
       # v259 交叉触发兜底：ci_daily 只管主数据（主贴没发就 E03 跳过），
       # 这里再跑一次自愈，把情绪分时/次日溢价等它没覆盖的落后数据一并补齐。
       # selfheal 幂等+文件锁，数据已今日则秒级跳过；失败不影响主流程。
@@ -69,7 +74,7 @@ jobs:
           git add data.js data.json version.js .site_meta.json \
                   .pool_cache.json .theme_backfill.json .hunan_boards.json \
                   .ocr_cache.json klines/ README.md \
-                  fear_data.js market_fear_data.json next_day.js .ci_status.js 2>/dev/null || true
+                  fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "数据无变化，无需提交"
             exit 0

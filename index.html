@@ -2381,17 +2381,19 @@
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
+    /* v279：attack_open.js 是每日增长的数据文件，不能 pin 在固定 commit，改由 GH 主源 + jsDelivr 兜底 */
+    addScript(GH+'attack_open.js?ts='+Date.now(), null);
+    setTimeout(function(){ if(!window.ATTACK_OPEN) addScript(CDNS[0]+'attack_open.js?ts='+Date.now(), null); }, 3500);
     var ATK=(window.__ATKHASH||'');
     if(ATK){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_nextday.js?ts='+Date.now(), null);
             addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_intraday.js?ts='+Date.now(), null);
-      addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_open.js?ts='+Date.now(), null);
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_ui.js?ts='+Date.now(), null);
       setTimeout(function(){ if(!window.ATTACK_NEXTDAY) addScript(GH+'attack_nextday.js?ts='+Date.now(), null);
                             if(!window.ATTACK_INTRA) addScript(GH+'attack_intraday.js?ts='+Date.now(), null);
                             if(!window.ATTACK_OPEN) addScript(GH+'attack_open.js?ts='+Date.now(), null);
                             if(!window.AttackUI) addScript(GH+'attack_ui.js?ts='+Date.now(), null); }, 6000);
-    } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_open.js'); raceAux('attack_ui.js'); }
+    } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
     var FH=(window.__FHASH||'');
     if(FH){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+FH+'/fear_ui.js?ts='+Date.now(), null);
