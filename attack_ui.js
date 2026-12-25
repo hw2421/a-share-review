@@ -88,6 +88,8 @@
       s.isAnchor=true;
       s.note=s.kind==='zt'?boardNote(s.code,s.dt,s.boards):'';
       s.nd=ND[s.code]&&ND[s.code][ANCHOR]?ND[s.code][ANCHOR]:null;
+      var _ao=window.ATTACK_OPEN&&window.ATTACK_OPEN[s.code];
+      s.openpct=(_ao&&_ao[ANCHOR]!=null)?+_ao[ANCHOR]:null;
       s.intra=(IN[s.code]&&IN[s.code][ANCHOR])||null;
     });
     arr.sort(function(a,b){return a.m-b.m;});
@@ -425,6 +427,7 @@
         '<td><span class="tag '+(s.kind==='zt'?'zt':'zb')+'">'+(s.kind==='zt'?'涨停':'炸板')+'</span></td>'+
         '<td class="y"><b'+(s.isTop?' style="font-size:13px"':'')+'>'+esc(LABELS[s.key])+(s.isTop?' ★':'')+'</b>'+
         (s.note?'<span class="nb-note" title="非连续涨停备注">'+esc(s.note)+'</span>':'')+'</td>'+
+        '<td class="'+(s.openpct==null?'dim':col(s.openpct))+'">'+(s.openpct==null?'—':pct(s.openpct))+'</td>'+
         '<td class="'+(s.kind==='zt'?'r':col(s.close))+'">'+(s.kind==='zt'?'涨停':pct(s.close))+'</td>'+
         '<td>'+ndo+'</td><td>'+ndc+'</td></tr>';
     }).join('');
@@ -479,11 +482,13 @@
     $('atkSortTime').onclick=function(){state.sort='time';$('atkSortTime').classList.add('on');$('atkSortBoard').classList.remove('on');renderTable();};
     $('atkSortBoard').onclick=function(){state.sort='board';$('atkSortBoard').classList.add('on');$('atkSortTime').classList.remove('on');renderTable();};
   }
+  var openWait=0;
   function init(){
     var host=$('attackPanel');if(!host)return;
     var D=window.REVIEW;
     var F=window.FEAR,ND=window.NEXTDAY,IN=window.ATTACK_INTRA;
     if(!D||!F||!ND||!IN){setTimeout(init,300);return;}
+    if(!window.ATTACK_OPEN&&openWait++<22){setTimeout(init,300);return;}
     var dates=D.dates.slice(-7);
     FULL_DATES=D.dates.slice();
     ZT_HIST={};
@@ -528,7 +533,7 @@
       '  </div>'+
       '  <div class="scroll"><table><thead><tr>'+
       '   <th style="width:28px">图</th><th>日期</th><th>代码</th><th>名称</th><th>涨停形态</th><th>题材</th><th>进攻时间</th><th>结果</th><th>标记/备注</th>'+
-      '   <th>当日收盘</th><th>次日开盘</th><th>次日收盘</th>'+
+      '   <th title="当日开盘价 / 前收盘 − 1，即集合竞价开盘涨幅">开盘涨幅</th><th>当日收盘</th><th>次日开盘</th><th>次日收盘</th>'+
       '  </tr></thead><tbody id="atkTbody"></tbody></table></div>'+
       ' </div>'+
       '</div>';
