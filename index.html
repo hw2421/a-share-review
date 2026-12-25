@@ -1943,6 +1943,56 @@
 .atk-card .nb-note{display:inline-block;margin-left:4px;padding:0 4px;font-size:9px;color:var(--gold);background:#2d2408;border:1px solid #6b5410;border-radius:3px;vertical-align:middle}
 .atk-card .earn-tag{font-size:9px;color:var(--gold);background:#2d2408;border:1px solid #6b5410;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:middle}
 .atk-card input[type=checkbox]{accent-color:#3d8bff;cursor:pointer;width:14px;height:14px;vertical-align:middle}
+/* ===== 寻龙诀（测试版） ===== */
+.dec-subtabs button[data-sub="dragon"]{background:rgba(240,185,11,.16);border-color:rgba(240,185,11,.5);color:#ffe08a}
+.dec-subtabs button.on[data-sub="dragon"]{background:#8a6a00;color:#fff;border-color:#ffd24a;box-shadow:0 0 9px rgba(240,185,11,.5)}
+.dg-rule{margin:8px 0 10px;background:rgba(240,185,11,.05);border:1px solid rgba(240,185,11,.28);border-radius:8px;padding:8px 12px;font-size:11.5px;color:var(--dim)}
+.dg-rule summary{cursor:pointer;color:var(--gold);font-weight:700}
+.dg-rule .body{margin-top:8px;line-height:1.8}
+.dg-calib{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.dg-calib button{background:#152033;border:1px solid #2a3650;color:var(--dim);padding:7px 14px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700}
+.dg-calib button.on{background:rgba(240,185,11,.15);border-color:var(--gold);color:#fff}
+.dg-calib-hint{font-size:11px;color:var(--dim);margin:4px 0 10px}
+.dg-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:10px 0 14px}
+.dg-kpi{background:linear-gradient(180deg,#16223a,#101a2b);border:1px solid #26324a;border-top:3px solid var(--gold);border-radius:9px;padding:10px 8px;text-align:center}
+.dg-kpi .lab{font-size:11px;color:var(--dim)}
+.dg-kpi .val{font-size:21px;font-weight:800;margin-top:3px;line-height:1.15}
+.dg-kpi .hint{font-size:9.5px;color:var(--dim2);margin-top:4px;line-height:1.4}
+.r{color:var(--up)}.g{color:var(--down)}.y{color:var(--gold)}.dim{color:var(--dim)}
+.dg-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.dg-filters select,.dg-filters input{background:#152033;border:1px solid #2a3650;color:#e6ecf5;padding:5px 8px;border-radius:6px;font-size:11.5px;outline:none}
+.dg-filters input{min-width:160px}
+.dg-filters button{background:#152033;border:1px solid #2a3650;color:var(--gold);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11.5px;font-weight:700}
+.dg-filters .cnt{margin-left:auto;font-size:11px;color:var(--dim)}
+.dg-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.dg-panel{background:#101828;border:1px solid #26324a;border-radius:9px;overflow:hidden}
+.dg-panel h3{font-size:12px;color:var(--gold);padding:7px 10px;background:#16223a;border-bottom:1px solid #26324a;margin:0}
+.dg-panel table{width:100%;border-collapse:collapse;font-size:11px}
+.dg-panel th,.dg-panel td{padding:5px 7px;border-bottom:1px solid #1d2635;text-align:center;white-space:nowrap}
+.dg-panel th.l,.dg-panel td.l{text-align:left}
+.dg-panel th{color:var(--dim);font-weight:600}
+.dg-wrap{border:1px solid #26324a;border-radius:9px;overflow:auto;max-height:760px;background:#101828}
+.dg-wrap table{width:100%;border-collapse:collapse;font-size:11px;min-width:1320px}
+.dg-wrap th{position:sticky;top:0;z-index:2;background:#16223a;color:var(--dim);padding:7px 6px;border-bottom:1px solid #2a3650;white-space:nowrap;text-align:center}
+.dg-wrap td{padding:6px 6px;border-bottom:1px solid #1b2432;vertical-align:top;text-align:center;white-space:nowrap}
+.dg-wrap th.l,.dg-wrap td.l{text-align:left;white-space:normal}
+.dg-wrap tr.dg-row:hover{background:rgba(91,157,255,.07);cursor:pointer}
+.dg-sm{display:block;font-size:9.5px;color:var(--dim);line-height:1.45}
+.dg-wrap .atk-name{white-space:nowrap;font-size:12px}
+.dg-tag{display:inline-block;font-size:9.5px;padding:1px 5px;border-radius:4px;background:rgba(240,185,11,.14);color:#ffe08a}
+.dg-ladbtn{background:#1b2a42;border:1px solid #35486a;color:#a8ccff;border-radius:4px;padding:1px 6px;font-size:10px;cursor:pointer}
+.dg-ladrow td{background:#0c1320;text-align:left;font-size:10.5px;line-height:1.7;padding:8px 12px}
+.dg-lstk{display:inline-block;margin:2px 6px 2px 0;padding:1px 6px;border-radius:4px;background:#182236;border:1px solid #2a3650;color:#c9d6ea}
+.dg-lstk.lead{background:rgba(240,185,11,.18);border-color:var(--gold);color:#ffe08a}
+@media(max-width:900px){.dg-kpis{grid-template-columns:repeat(3,1fr)}.dg-stats{grid-template-columns:1fr}}
+
+#dgStats{max-height:440px;overflow:auto;padding-right:2px}
+#kpop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:999}
+#kpop .box{background:var(--card);border:1px solid var(--gold);border-radius:10px;padding:16px;max-width:680px;width:92%;max-height:70vh;overflow:auto}
+#kpop h4{color:var(--gold);margin-bottom:8px}
+#kpop table{width:100%;border-collapse:collapse;font-size:11px}
+#kpop th,#kpop td{padding:4px 6px;border-bottom:1px solid #1f2937;text-align:center}
+#kpop .x{float:right;cursor:pointer;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -2108,6 +2158,7 @@
     <div class="dec-subtabs" role="tablist">
       <button data-sub="decision" class="on">今日复盘</button>
       <button data-sub="hist">历史复盘</button>
+      <button data-sub="dragon">寻龙诀</button>
     </div>
     <h3>今日复盘 <span id="dp-stg-decision"></span><span class="sub" id="ep-hd">近 1 个交易日 · 赚钱效应股：3 板或以上 · 连续两日换手涨停 · 当日最低价＞昨日涨停价（昨日买入者全部获利）</span></h3>
     <div id="dec-stage-pane">
@@ -2202,6 +2253,7 @@
     <div class="dec-subtabs" role="tablist">
       <button data-sub="decision">今日复盘</button>
       <button data-sub="hist" class="on">历史复盘</button>
+      <button data-sub="dragon">寻龙诀</button>
     </div>
     <h3>历史复盘 <span class="sub">赚钱效应股逐日归档 · 同日按题材分组 · 点题材看当日梯队 · 点个股看日K（空间龙头 / 昨日赚钱效应今表现已移至「今日复盘」顶部）</span></h3>
     <div id="hist-intro"></div>
@@ -2233,6 +2285,52 @@
       </div>
     </details>
     <div class="scroll" id="hist-list" style="max-height:none"></div>
+  </div>
+</section>
+
+<!-- ============ 寻龙诀（测试版）：山顶洞人体系选股逐笔 + 次日卖出统计 ============ -->
+<section class="page" id="page-dragon">
+  <div class="card">
+    <div class="dec-subtabs" role="tablist">
+      <button data-sub="decision">今日复盘</button>
+      <button data-sub="hist">历史复盘</button>
+      <button data-sub="dragon" class="on">寻龙诀</button>
+    </div>
+    <h3>寻龙诀 <span class="sub" id="dgSub"></span></h3>
+    <details class="dg-rule"><summary>体系口径与统计说明（测试版 v2 · 按确认口径重做，点击展开）</summary>
+      <div class="body">
+        <b>时机</b>：市场节点＝空间龙头整批断板当日（沿用页面「节点」阶段）；节点日不买，从 <b>T+1 起首个符合体系的新龙头</b>涨停价打板买入。<br>
+        <b>选股</b>：买入日 <b>≥3 连板</b>，且<b>昨日、今日都是换手板</b>（非一字、有真实成交）；板块<b>有本股之外 ≥2 连板助攻</b>，<b>或昨日 2 连板助攻今日红盘不亏钱</b>；助攻及跟风股<b>红盘率 ≥50% 且平均涨跌幅 &gt;0</b>（龙头独涨、跟风亏钱不算赚钱效应）。<br>
+        <b>炸板</b>：符合上述选股条件但收盘炸板的当日最高触板龙头，同样按涨停价模拟买入，单列炸板组与封板组对照。<br>
+        <b>指标</b>：<b>盈利比例</b>＝每笔盈亏幅度（均盈 / 均亏 / 笔均）；<b>胜率（成功率）</b>＝盈利笔数 ÷ 总笔数；<b>盈亏比</b>＝平均盈利 ÷ 平均亏损绝对值。<br>
+        <b>默认卖出</b>：次日不连板则尾盘卖出；<b>连板持有至断板、不设止损</b>。可切换「体系原卖出（含 -7% 止损）」「次日无条件尾盘卖」对照。<br>
+        <b>盘口评分卡</b>：封单金额（≥1亿 2分 / 2000万–1亿 1分 / &lt;2000万 0分）、换手率（&lt;10% 2分 / 10–20% 1分 / &gt;20% 0分）、开板次数（0次 2分 / 1–2次 1分 / ≥3次 0分），<b>≥5分可打、3–4分减半仓、≤2分放弃</b>。历史数据来自同花顺涨停池，<b>仅覆盖 2026 年</b>，2025 年标「—」。<br>
+        <b>数据区间</b>：<span id="dgMeta"></span>；逐笔按日期降序，不含滑点与手续费。
+      </div>
+    </details>
+    <div class="dg-calib" id="dgCalib">
+      <button data-c="default" class="on">连板持有至断板不止损 · 不连板次日尾盘卖</button>
+      <button data-c="orig">体系原卖出（含 -7% 止损）</button>
+      <button data-c="nextSell">次日无条件尾盘卖</button>
+    </div>
+    <div class="dg-calib-hint" id="dgCalibHint"></div>
+    <div class="dg-kpis" id="dgKpis"></div>
+    <div class="dg-filters">
+      <select id="dgFStage"><option value="ALL">全部市场阶段</option><option>突破</option><option>主升</option><option>节点</option><option>补涨</option></select>
+      <select id="dgFBoard"><option value="ALL">全部板数</option><option>3板</option><option>4板</option><option>5板及以上</option></select>
+      <select id="dgFTheme"><option value="ALL">全部题材</option></select>
+      <select id="dgFBurst"><option value="ALL">封板+炸板</option><option value="0">仅封板</option><option value="1">仅炸板</option></select>
+      <select id="dgFCard"><option value="ALL">全部评分</option><option>≥5分（可打）</option><option>3–4分（减半仓）</option><option>≤2分（放弃）</option><option>无评分卡</option></select>
+      <input id="dgFkw" placeholder="搜索个股 / 代码 / 题材 / 节点日">
+      <button id="dgCopy">复制明细</button>
+      <span class="cnt" id="dgCnt"></span>
+    </div>
+    <div class="dg-stats" id="dgStats"></div>
+    <div class="dg-wrap"><table><thead><tr>
+      <th>日期 / 节点</th><th class="l">市场阶段 · 情绪</th><th class="l">题材 · 梯队 · 赚钱效应</th><th class="l">龙头</th>
+      <th>板位 / 首封 / 形态</th><th>打板价</th><th>盘口评分卡</th><th>封/炸</th>
+      <th>当前口径收益</th><th>体系原卖出</th><th>次日无条件卖</th><th class="l">梯队</th>
+    </tr></thead><tbody id="dgTbody"></tbody></table></div>
   </div>
 </section>
 
@@ -2460,7 +2558,7 @@
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=275';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=276';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2586,6 +2684,25 @@
   },true);
 })();
 
+</script>
+
+<div id="kpop"><div class="box"><span class="x">✕</span><h4 id="kpop-title"></h4><div id="kpop-body"></div></div></div>
+<!-- 寻龙诀 v2 -->
+<script src="dragon_data.js"></script>
+<script src="dragon_ui.js"></script>
+<script>
+window.showK=function(code){
+  var rows=(window.DRAGON_DATA&&window.DRAGON_DATA.rows||[]).filter(function(r){return r.code===code;});
+  var box=document.getElementById('kpop'),bb=document.getElementById('kpop-body');
+  document.getElementById('kpop-title').textContent='体系入选记录 · '+code+' · '+(rows[0]?rows[0].name:'');
+  bb.innerHTML='<table><thead><tr><th>日期</th><th>节点</th><th>题材</th><th>板位</th><th>封/炸</th><th>评分</th><th>当前口径</th><th>体系原卖出</th></tr></thead><tbody>'+
+    rows.map(function(r){return '<tr><td>'+r.date+'</td><td>'+r.node+'</td><td>'+r.theme+'</td><td>'+r.boards+'板</td><td>'+(r.burst?'炸板':'封板')+'</td><td>'+(r.card?r.card.score+'分':'—')+'</td><td>'+(r.ret!=null?r.ret.toFixed(2)+'%':'—')+'</td><td>'+(r.retOrig!=null?r.retOrig.toFixed(2)+'%':'—')+'</td></tr>';}).join('')+
+    '</tbody></table>';
+  box.style.display='flex';
+};
+document.addEventListener('click',function(e){
+  if(e.target.id==='kpop'||e.target.classList.contains('x'))document.getElementById('kpop').style.display='none';
+});
 </script>
 </body>
 </html>
