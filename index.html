@@ -2326,7 +2326,7 @@
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
   window.__FHASH='9c85fce7d9b4';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='6809d0fb8d2f';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__ATKHASH='7cb66fdb76df';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2377,7 +2377,7 @@
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
@@ -2385,11 +2385,13 @@
     if(ATK){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_nextday.js?ts='+Date.now(), null);
             addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_intraday.js?ts='+Date.now(), null);
+      addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_open.js?ts='+Date.now(), null);
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_ui.js?ts='+Date.now(), null);
       setTimeout(function(){ if(!window.ATTACK_NEXTDAY) addScript(GH+'attack_nextday.js?ts='+Date.now(), null);
                             if(!window.ATTACK_INTRA) addScript(GH+'attack_intraday.js?ts='+Date.now(), null);
+                            if(!window.ATTACK_OPEN) addScript(GH+'attack_open.js?ts='+Date.now(), null);
                             if(!window.AttackUI) addScript(GH+'attack_ui.js?ts='+Date.now(), null); }, 6000);
-    } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
+    } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_open.js'); raceAux('attack_ui.js'); }
     var FH=(window.__FHASH||'');
     if(FH){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+FH+'/fear_ui.js?ts='+Date.now(), null);
