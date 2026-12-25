@@ -185,7 +185,7 @@ def _snapshot_card(_src):
     for _d0, _ts0 in _src.items():
         for _t0 in (_ts0 or []):
             _nm0 = _TA_v94.ALIAS.get(_t0.get("name", ""), _t0.get("name", ""))
-            if _nm0 in _SKIP_V94:
+            if fd.is_non_theme(_nm0) or _nm0 in _FAKE_V94:
                 continue
             for _s0 in (_t0.get("stocks") or []):
                 _c0 = str(_s0.get("code") or "").strip()
@@ -238,7 +238,7 @@ for d in list(theme_detail.keys()):
     ts = theme_detail[d]
     agg = {}
     for t in ts:
-        if t["name"] in fd.NON_THEME:      # 旧缓存里残留的非题材块（其他个股等）
+        if fd.is_non_theme(t["name"]):     # 旧缓存残留的非题材块 + 资产重组/公告/股权类伪题材
             continue
         t["name"] = THEME_ALIAS.get(t["name"], t["name"])
         maxb = max([s["boards"] for s in t.get("stocks", [])] or [0])
@@ -482,7 +482,7 @@ for d in dates:
     for nm, e in lad.items():
         if allowed is not None and nm not in allowed:
             continue
-        if nm in fd.NON_THEME:
+        if fd.is_non_theme(nm):
             continue
         # v130：当日（湖南人最新抓取日）若题材来自复盘文章且文章明确列出，
         # 信任人工归类——只要池内真实涨停 >=3 只即保留，不强卡 maxB>=2。
@@ -716,13 +716,13 @@ for i in range(1, len(dates)):
     today_grp, prev_grp = {}, {}
     for s in pool_map[d].values():
         nm = mt.get(s["code"])
-        if nm and nm not in fd.NON_THEME:
+        if nm and not fd.is_non_theme(nm):
             today_grp.setdefault(nm, []).append(s)
     for s in pool_map[pd_].values():
         # 昨日个股也按「当日题材归属」分组：避免题材跨日改名导致 2 板+ 个股
         # 被算到旧题材名下，出现明明有 3 板龙头却 avg2 为空
         nm = mt.get(s["code"])
-        if nm and nm not in fd.NON_THEME and (s["boards"] or 1) >= 2:
+        if nm and not fd.is_non_theme(nm) and (s["boards"] or 1) >= 2:
             prev_grp.setdefault(nm, []).append(s)
     rows = []
     for nm, ss in today_grp.items():

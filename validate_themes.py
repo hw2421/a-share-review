@@ -38,10 +38,10 @@ def _canon_day(themes, known, pool_codes=None):
     out = {}
     for t in themes or []:
         n = t.get("name")
-        if not n or n in fd.NON_THEME:
+        if not n or fd.is_non_theme(n):
             continue
         n = fd.canon_theme_name(theme_alias.ALIAS.get(n, n), known)
-        if n in fd.NON_THEME:
+        if fd.is_non_theme(n):
             continue
         if pool_codes is None:
             hit = len(t.get("stocks") or [])

@@ -27,6 +27,13 @@ function dayColor(d,anchorDay){
   var dist=Math.abs(DAYS.indexOf(d)-DAYS.indexOf(anchorDay));
   return dist<=1?'#9fe8f2':'#8fa3bf';
 }
+/* 日期旁标当日市场阶段（节点/补涨/突破/主升，与首页阶段徽标同色） */
+function stageTag(d,fs){
+  var r=STAGE_IDX[d],st=r&&r.stage||'';
+  if(!st)return '';
+  var col=STAGE_SOLID[st]||'#9fe8f2';
+  return '<tspan fill="'+col+'" font-size="'+Math.max(9,fs*0.68).toFixed(1)+'"> · '+st+'</tspan>';
+}
 /* v271：手机模式（大图）/电脑模式（小图）——同一页可切换，持久化到 localStorage。
    手机模式用更窄 viewBox + 更高画布 + 更大字号，在窄屏上等比放大可读；电脑模式保持紧凑。 */
 var VIEW_MODE='desktop';
@@ -342,10 +349,13 @@ function drawChart(days){
     if(dailyOnly&&dayW>=170)sub+='<text x="'+(bx+dayW/2)+'" y="'+(mt+7)+'" text-anchor="middle" font-size="'+CF.fs+'" font-weight="700" fill="#c9a227">收盘口径</text>';
     if(dayW<170){
       g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-24)+'" text-anchor="middle" font-size="'+Math.max(11,CF.fsDay*0.72)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'</text>';
-      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-8)+'" text-anchor="middle" font-size="'+Math.max(10,CF.fsDay*0.62)+'" font-weight="800" fill="'+COLORS[k]+'">'+fmt(d)+'</text>';
+      var _fsn=Math.max(10,CF.fsDay*0.62);
+      if((STAGE_IDX[d]&&STAGE_IDX[d].stage)&&_fsn>12)_fsn=12;
+      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-8)+'" text-anchor="middle" font-size="'+_fsn+'" font-weight="800" fill="'+COLORS[k]+'">'+fmt(d)+stageTag(d,_fsn)+'</text>';
     }else{
       var dfs=Math.min(isAnc?CF.fsDay+2:CF.fsDay,dayW/8.2);
-      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="'+dfs.toFixed(1)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'　'+fmt(d)+'</text>'+sub;
+      if(VIEW_MODE==='mobile'&&STAGE_IDX[d]&&STAGE_IDX[d].stage)dfs=dfs*0.82;
+      g+='<text x="'+(bx+dayW/2)+'" y="'+(mt-10)+'" text-anchor="middle" font-size="'+dfs.toFixed(1)+'" font-weight="800" fill="'+COLORS[k]+'">'+(isAnc?'★ ':'')+LABELS[k]+'　'+fmt(d)+stageTag(d,dfs)+'</text>'+sub;
     }});
   for(k=0;k<=4;k++){var v=maxDn*k/4;g+='<line x1="'+ml+'" y1="'+yL(v)+'" x2="'+(W-mr)+'" y2="'+yL(v)+'" stroke="#1f2937"/><text x="'+(ml-8)+'" y="'+(yL(v)+4)+'" text-anchor="end" font-size="'+CF.fsAxis+'" fill="#78849a">'+Math.round(v)+'</text>';}
   for(k=0;k<=4;k++){var zv=zmax-(zmax-zmin)*k/4;if(Math.abs(zv)<0.05)continue;g+='<text x="'+(W-mr+8)+'" y="'+(yL(maxDn*(4-k)/4)+4)+'" text-anchor="start" font-size="'+CF.fsAxis+'" fill="'+LINE_ZT+'">'+zv.toFixed(1)+'%</text>';}

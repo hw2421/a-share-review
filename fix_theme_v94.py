@@ -33,7 +33,7 @@ def snapshot(src):
     for dt, ts in (src or {}).items():
         for t in (ts or []):
             nm = theme_alias.ALIAS.get(t.get("name", ""), t.get("name", ""))
-            if nm in _skip:
+            if fd.is_non_theme(nm) or nm in _skip:
                 continue
             for s in (t.get("stocks") or []):
                 c = str(s.get("code") or "").strip()

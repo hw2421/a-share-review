@@ -38,7 +38,7 @@ def pick_themes(blocks):
     """题材块筛选（与主流程一致）：排除非题材块，涨停≥5 且最高连板≥2"""
     ts = []
     for b in blocks:
-        if b["name"] in fd.NON_THEME:
+        if fd.is_non_theme(b["name"]):
             continue
         stocks = b.get("stocks") or []
         maxb = max([s["boards"] for s in stocks] or [0])

@@ -90,7 +90,7 @@ def post_text(url, retry=1):
 def pick(blocks):
     ts = []
     for b in blocks:
-        if b["name"] in fd.NON_THEME:
+        if fd.is_non_theme(b["name"]):
             continue
         stocks = b.get("stocks") or []
         maxb = max([s["boards"] for s in stocks] or [0])

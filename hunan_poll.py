@@ -182,7 +182,7 @@ def filter_themes(blocks, fd):
     ts = []
     for b in blocks:
         name = b["name"]
-        if name in fd.NON_THEME:
+        if fd.is_non_theme(name):
             continue
         if name.endswith("热的") or _re.match(r"^\d{1,2}\.\d{1,2}", name):
             continue  # 「其他热的」「12.4星期五」等表头/汇总块

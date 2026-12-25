@@ -58,7 +58,7 @@ for k, a in enumerate(arts, 1):
                     _a[s["code"]] = s["boards"]
     ts = []
     for b in blocks:
-        if b["name"] in fd.NON_THEME:
+        if fd.is_non_theme(b["name"]):
             continue
         max_bs = max([s["boards"] for s in b["stocks"]] or [0])
         if b["count"] >= 5 and max_bs >= 2:

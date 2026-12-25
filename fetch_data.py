@@ -776,6 +776,29 @@ NON_THEME = {"市场连板股", "涨停炸板", "炸板", "跌停", "跌停股",
              "三季报增长", "半年报增长", "一季报增长", "年报增长",
              "业绩扭亏", "业绩预增", "扭亏", "增持", "回购", "重组"}
 
+# 伪题材：资产重组 / 公告 / 股权类事件不是「题材」，不列为题材归类。
+# 列表 + 规则双保险：组合块（如「国产芯片+重组」「重组和股权」）也一并剔除。
+PSEUDO_THEME = {"公告", "资产重组", "泛股权", "股权转让", "股权变更", "股权变动",
+                "股权激励", "并购重组", "借壳", "重组", "重组相关",
+                "重组和股权", "重组和股权变动", "重组+股权",
+                "公告+泛股权", "泛股权/公告", "国产芯片+重组"}
+_PSEUDO_KW = ("公告", "资产重组", "泛股权", "股权转让", "股权变更", "股权变动",
+              "并购重组", "借壳", "重组相关")
+_PSEUDO_PARTS = {"公告", "重组", "泛股权", "股权", "股权转让", "股权变更", "股权变动", "资产重组"}
+
+
+def is_non_theme(name):
+    """True = 不是题材归类（汇总块 / 业绩类 / 资产重组、公告、股权类伪题材）。"""
+    n = str(name or "").strip()
+    if not n:
+        return True
+    if n in NON_THEME or n in PSEUDO_THEME:
+        return True
+    if any(k in n for k in _PSEUDO_KW):
+        return True
+    parts = [p.strip() for p in re.split(u"[+＋/／和]", n) if p.strip()]
+    return any(p in _PSEUDO_PARTS for p in parts)
+
 
 def _edit_dist(a, b):
     if abs(len(a) - len(b)) > 1:
@@ -1256,7 +1279,7 @@ def ths_fallback_themes(pool, topn=6):
             maxb[t] = max(maxb.get(t, 0), s["boards"])
     out = []
     for name, c in cnt.items():
-        if name in NON_THEME:
+        if is_non_theme(name):
             continue
         if c >= 5 and maxb[name] >= 2:
             stocks = []
@@ -1483,7 +1506,7 @@ def main(n_days=45, start=None):
         ov, blocks = parse_article(lines, pool_map_by_date[d])
         themes_today = []
         for b in blocks:
-            if b["name"] in NON_THEME:
+            if is_non_theme(b["name"]):
                 continue
             max_bs = max([s["boards"] for s in b["stocks"]] or [0])
             if b["count"] >= 5 and max_bs >= 2:

@@ -18,12 +18,44 @@
   var lastValid=function(arr){for(var i=arr.length-1;i>=0;i--)if(arr[i]!=null&&isFinite(arr[i]))return arr[i];return null;};
 
   var state={end:'',days:1,th:'5',theme:'ALL',labels:true,sort:'time',picked:new Set()};
-  var ROWS=[],THEMES=[],ANCHOR='',LABELS={},DB=null,ZT_HIST={},FULL_DATES=[];
+  var ROWS=[],THEMES=[],ANCHOR='',LABELS={},DB=null,ZT_HIST={},FULL_DATES=[],STAGE={},THEME_MAP={};
+  /* 伪题材（资产重组/公告等）不列为题材归类：数据层已清，前端再兜底一层 */
+  var PSEUDO_TH={'公告':1,'资产重组':1,'泛股权':1,'股权转让':1,'股权变更':1,'股权变动':1,'股权激励':1,'并购重组':1,'借壳':1,'重组':1,'重组相关':1,'重组和股权':1,'重组和股权变动':1,'重组+股权':1,'公告+泛股权':1,'泛股权/公告':1,'国产芯片+重组':1};
+  function badTheme(n){if(!n||PSEUDO_TH[n])return true;if(/公告|资产重组|泛股权|股权转让|股权变更|股权变动|并购重组|借壳|重组相关/.test(n))return true;return /(^|[+＋\/／和])(公告|重组|泛股权|股权)([+＋\/／和]|$)/.test(n);}
+  function stageOf(d){return STAGE[d]||'';}
+  function stageColor(st){return st==='主升'?'#f5455c':st==='突破'?'#f0b90b':st==='补涨'?'#3d8bff':st==='节点'?'#a78bfa':'#8b97ab';}
   var LIVE_ND=window.ATTACK_ND_LIVE=window.ATTACK_ND_LIVE||{};
   var ndQueue=[],ndKnown={},ndRunning=0,ndSeq=0;
 
   try{var oldTip=document.getElementById('atk-tip');if(oldTip)oldTip.remove();}catch(e){}
 
+  /* 某日各题材最高连板（dayZT 真实连板为主，ladderFull 兜底；剔除伪题材） */
+  function dayThemeTop(day){
+    var D=DB.data,zt=D.dayZT[day]||{},ta=D.themeAt[day]||{},lf=D.ladderFull[day]||{},out={},seen={};
+    function add(theme,code,name,boards,time){
+      if(badTheme(theme))return;
+      var b=+boards||1,t=time||'99:99';
+      if(!(theme in out))out[theme]={code:code,name:name,boards:b,time:t,codes:[code]};
+      else{
+        var o=out[theme];
+        if(b>o.boards){o.code=code;o.name=name;o.boards=b;o.time=t;o.codes=[code];}
+        else if(b===o.boards){o.codes.push(code);if(t<o.time){o.code=code;o.name=name;o.time=t;}}
+      }
+    }
+    Object.keys(zt).forEach(function(c){
+      var v=zt[c],theme=ta[c]||(v&&v[4])||'';
+      if(badTheme(theme))return;
+      seen[c]=1;add(theme,c,v[0],v[3],v[1]);
+    });
+    Object.keys(lf).forEach(function(th){
+      if(badTheme(th))return;
+      (lf[th]||[]).forEach(function(x){
+        if(!x||!x.code||seen[x.code])return;
+        seen[x.code]=1;add(th,x.code,x.name||D.nameMap[x.code]||x.code,x.boards,x.t);
+      });
+    });
+    return out;
+  }
   /* 构建锚定日当天数据：全年题材/涨停梯队由 ladderFull + themeDetail 提供，近期 dayZT/dayZB 精化 */
   function buildRows(anchor){
     var D=DB.data,ND=DB.nextDay,IN=DB.intraday;
@@ -34,9 +66,10 @@
     var td=D.themeDetail[ANCHOR]||[],lf=D.ladderFull[ANCHOR]||{},ld=D.ladders[ANCHOR]||{};
     var zt=D.dayZT[ANCHOR]||{},zb=D.dayZB[ANCHOR]||{},ta=D.themeAt[ANCHOR]||{};
     var hot={},maxBByTheme={};
-    td.forEach(function(t){if((t.maxB||0)>=2){hot[t.name]=1;maxBByTheme[t.name]=Math.max(maxBByTheme[t.name]||0,t.maxB||0);}});
-    Object.keys(ld).forEach(function(k){var v=ld[k];if(v&&(v.maxB||0)>=2){hot[k]=1;maxBByTheme[k]=Math.max(maxBByTheme[k]||0,v.maxB||0);}});
+    td.forEach(function(t){if(!badTheme(t.name)&&(t.maxB||0)>=2){hot[t.name]=1;maxBByTheme[t.name]=Math.max(maxBByTheme[t.name]||0,t.maxB||0);}});
+    Object.keys(ld).forEach(function(k){var v=ld[k];if(!badTheme(k)&&v&&(v.maxB||0)>=2){hot[k]=1;maxBByTheme[k]=Math.max(maxBByTheme[k]||0,v.maxB||0);}});
     Object.keys(lf).forEach(function(k){
+      if(badTheme(k))return;
       var mx=0;(lf[k]||[]).forEach(function(x){mx=Math.max(mx,+x.boards||0);});
       if(mx>=2){hot[k]=1;maxBByTheme[k]=Math.max(maxBByTheme[k]||0,mx);}
     });
@@ -44,6 +77,7 @@
        如 12-23 机器人 2b 广东鸿图 / 5b 粤宏远A 未进入题材表；以 dayZT 实际连板补齐，避免漏标龙头 */
     Object.keys(zt).forEach(function(code){
       var v=zt[code],b=+(v&&v[3])||0,theme=ta[code]||(v&&v[4])||'';
+      if(badTheme(theme))theme='';
       if(b>=2&&theme){hot[theme]=1;maxBByTheme[theme]=Math.max(maxBByTheme[theme]||0,b);}
     });
     var shapeAll=D.shapeAll[ANCHOR]||{},lfShape={},lfTheme={};
@@ -57,7 +91,7 @@
     Object.keys(zt).forEach(function(code){
       var v=zt[code],name=v[0],time=v[1],boards=v[3],th=v[4];
       var theme=ta[code]||th||lfTheme[code]||'';
-      if(!hot[theme])return;
+      if(badTheme(theme)||!hot[theme])return;
       ztMap[code]={key:ANCHOR+'|'+code,dt:ANCHOR,code:code,name:name,time:time,m:mins(time),kind:'zt',theme:theme,
         boards:+boards||1,attempt:+boards||1,shape:shapeOf(code),close:null};
     });
@@ -75,7 +109,7 @@
     Object.keys(zb).forEach(function(code){
       var v=zb[code],name=v[0],time=v[1],close=v[2];
       var theme=ta[code]||D.stockTheme[code]||lfTheme[code]||'';
-      if(!hot[theme])return;
+      if(badTheme(theme)||!hot[theme])return;
       var attempt=(prevZT[code]?(+prevZT[code][3]||1):0)+1;
       zbMap[code]={key:ANCHOR+'|'+code,dt:ANCHOR,code:code,name:name,time:time,m:mins(time),kind:'zb',theme:theme,
         boards:0,attempt:attempt,shape:'',close:+close};
@@ -107,6 +141,22 @@
       var cand=ROWS.filter(function(s){return s.theme===t.name&&s.kind==='zt'&&s.boards===t.maxB;});
       t.top=cand[0]||null;
     });
+    /* 上一交易日各题材最高连板股；今日最高连板换人（且昨日龙头≥2板、今日≥2板）→ 卡位 */
+    var prevTop=prev?dayThemeTop(prev):{};
+    THEMES.forEach(function(t){
+      var pt=prevTop[t.name]||null;
+      t.prevTop=pt;t.kw=false;t.kwNames=[];
+      var cur=ROWS.filter(function(s){return s.theme===t.name&&s.kind==='zt'&&s.boards===t.maxB;});
+      if(pt&&pt.boards>=2&&t.maxB>=2&&cur.length){
+        var overlap=cur.some(function(s){return pt.codes.indexOf(s.code)>=0;});
+        if(!overlap){
+          t.kw=true;
+          t.kwNames=cur.map(function(s){return s.name;});
+          cur.forEach(function(s){s.kw=true;});
+        }
+      }
+    });
+    THEME_MAP={};THEMES.forEach(function(t){THEME_MAP[t.name]=t;});
     /* v272：名称后标记 1b / 2b / 2b炸 */
     ROWS.forEach(function(s){LABELS[s.key]=(s.kind==='zt'?s.attempt+'b':s.attempt+'b炸');});
   }
@@ -323,7 +373,8 @@
     var tickIdx=narrow?[0,Math.round(NI*0.5),NI-1]:(dayW<260?[0,Math.round(NI*0.25),Math.round(NI*0.5),Math.round(NI*0.75),NI-1]:
       [0,Math.round(NI*0.25),Math.round(NI*0.5),Math.round(NI*0.75),NI-1]);
     for(var k2=0;k2<n;k2++){
-      var dk=days[k2],isAnc=(k2===anchorK);
+      var dk=days[k2],isAnc=(k2===anchorK),stg=stageOf(dk);
+      var stTsp=stg?'<tspan fill="'+stageColor(stg)+'" font-size="'+(narrow?9.5:9)+'"> · '+esc(stg)+'</tspan>':'';
       var bx=ml+k2*(dayW+gap),yTop=yTrack;
       var tx=function(i){return bx+(i/(NI-1))*dayW;};
       var yPf=function(v){return plotBot-((v+lim)/(2*lim))*plotH;};
@@ -332,9 +383,9 @@
       var hcol=isAnc?C.gold:'#9fe8f2';
       if(narrow){
         po+='<text x="'+(bx+dayW/2)+'" y="'+(yTop+14)+'" text-anchor="middle" font-size="'+Math.max(10,dayFs*0.78)+'" font-weight="800" fill="'+hcol+'">'+(isAnc?'★ ':'')+esc(lbls[k2])+'</text>';
-        po+='<text x="'+(bx+dayW/2)+'" y="'+(yTop+27)+'" text-anchor="middle" font-size="'+Math.max(9.5,dayFs*0.72)+'" font-weight="800" fill="'+hcol+'">'+fmtDate(dk)+'</text>';
+        po+='<text x="'+(bx+dayW/2)+'" y="'+(yTop+27)+'" text-anchor="middle" font-size="'+Math.max(9.5,dayFs*0.72)+'" font-weight="800" fill="'+hcol+'">'+fmtDate(dk)+stTsp+'</text>';
       }else{
-        po+='<text x="'+(bx+dayW/2)+'" y="'+(yTop+17)+'" text-anchor="middle" font-size="'+Math.min(dayFs,dayW/8.2).toFixed(1)+'" font-weight="800" fill="'+hcol+'">'+(isAnc?'★ ':'')+esc(lbls[k2])+'　'+fmtDate(dk)+'</text>';
+        po+='<text x="'+(bx+dayW/2)+'" y="'+(yTop+17)+'" text-anchor="middle" font-size="'+Math.min(dayFs,dayW/8.2).toFixed(1)+'" font-weight="800" fill="'+hcol+'">'+(isAnc?'★ ':'')+esc(lbls[k2])+'　'+fmtDate(dk)+stTsp+'</text>';
       }
       tickIdx.forEach(function(si,ti3){
         var xx=tx(si);
@@ -421,6 +472,7 @@
       return '<tr'+(s.earn?' class="earn"':'')+'><td><input type="checkbox" data-key="'+esc(s.key)+'" '+(state.picked.has(s.key)?'checked':'')+'></td>'+
         '<td class="dim">'+fmtDate(s.dt)+'</td><td class="dim">'+s.code+'</td>'+
         '<td'+(s.isTop?' class="y"':'')+'><b class="atk-name" data-key="'+esc(s.key)+'" style="cursor:pointer'+(s.isTop?';font-size:13px':'')+'" title="点击叠加/取消该股分时">'+esc(s.name)+'</b>'+
+        (s.kw?'<span class="kw-tag" title="卡位：连板龙头易主（今日最高连板换人）">卡位</span>':'')+
         (s.earn?'<span class="earn-tag" title="赚钱效应股：≥2板非一字涨停">赚</span>':'')+'</td>'+
         '<td>'+(s.shape?'<b style="color:'+(SHAPE_COL[s.shape]||C.txt)+'">'+esc(s.shape)+'</b>':'<span class="dim">—</span>')+'</td>'+
         '<td>'+esc(s.theme)+'</td><td>'+s.time+'</td>'+
@@ -440,7 +492,13 @@
     Array.from($('atkTbody').querySelectorAll('.atk-name')).forEach(function(el){
       el.addEventListener('click',function(){toggleStock(el.dataset.key);});
     });
-    $('atkTblSub').textContent='仅 '+fmtDate(ANCHOR)+' · 当前显示 '+list.length+' 只'+(state.theme!=='ALL'?' · '+state.theme:'');
+    var sub='仅 '+fmtDate(ANCHOR)+' · 当前显示 '+list.length+' 只';
+    if(state.theme!=='ALL'){
+      sub+=' · '+state.theme;
+      var _tm=THEME_MAP[state.theme];
+      if(_tm&&_tm.prevTop)sub+=' ｜ 上一日最高 '+_tm.prevTop.name+' '+_tm.prevTop.boards+'b'+(+(_tm.prevTop.codes||[]).length>1?' 等'+_tm.prevTop.codes.length+'只':'')+(_tm.kw?'（今日卡位：'+_tm.kwNames.join('/')+'）':'');
+    }
+    $('atkTblSub').textContent=sub;
     scheduleND();
   }
   function renderPanel(){
@@ -498,6 +556,7 @@
       var lf=D.ladderFull[d]||{};
       Object.keys(lf).forEach(function(th){(lf[th]||[]).forEach(function(x){if(x&&x.code){if(!ZT_HIST[x.code])ZT_HIST[x.code]={};ZT_HIST[x.code][d]=1;}});});
     });
+    STAGE={};(D.stages||[]).forEach(function(x){if(x&&x.date)STAGE[x.date]=x.stage||'';});
     DB={dates:FULL_DATES,defaultDate:D.today,data:{
       dayZT:D.dayZT||{},dayZB:D.dayZB||{},themeDetail:D.themeDetail||{},themeAt:D.themeAt||{},
       shapeAll:D.shapeAll||{},ladderFull:D.ladderFull||{},ladders:D.ladders||{},stockTheme:D.stockTheme||{},
@@ -520,6 +579,7 @@
       '    <span><i class="hl"></i>高亮=赚钱效应股（≥2b非一字）</span>'+
       '    <span style="color:var(--gold);font-weight:700">金色加粗=板块最高连板</span>'+
       '    <span>名称后：1b/2b=连板数，2b炸=冲击2板炸板 · 非连续涨停备注 N天M板</span>'+
+      '    <span style="color:#ff8a97;font-weight:700">卡位=连板龙头易主（同题材最高连板换人）</span>'+
       '  </div>'+
       '  <div id="atkFocus" style="display:none"><div class="selbar" id="atkSelbar" style="margin-bottom:6px"></div></div>'+
       '  <div class="theme-grid" id="atkThemes"></div>'+
