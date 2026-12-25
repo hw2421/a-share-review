@@ -14,11 +14,11 @@ var STAGE_TXT={'节点':'#1f4f4c','补涨':'#5a4300','突破':'#fff','主升':'#
 var STAGE_IDX={};   // date -> stage 记录（来自 window.REVIEW.stages）
 var LVCOL=['#2ebd85','#5fd0a8','#f0b90b','#ff7a45','#f5455c'];
 var LVNAME=['乐观','中性偏暖','中性偏冷','悲观','恐慌'];
-var DAYLAB={1:['锚定日'],2:['前一日','锚定日'],3:['前一日','锚定日','后一日'],5:['前2日','前一日','锚定日','后一日','后2日']};
+var DAYLAB={1:['当天'],2:['前一日','当天'],3:['前一日','当天','后一日'],5:['前2日','前一日','当天','后一日','后2日']};
 var DAYCOL={1:['#9fe8f2'],2:['#5b7aa6','#9fe8f2'],3:['#8fa3bf','#f0b90b','#9fe8f2'],5:['#6b7c95','#8fa3bf','#f0b90b','#8fa3bf','#9fe8f2']};
 /* v271：日期标签按锚定日实际相对位置生成（贴边平移时不会把「锚定日」标错到相邻日） */
 function dayLabel(d,anchorDay){
-  if(d===anchorDay)return '锚定日';
+  if(d===anchorDay)return '当天';
   var diff=DAYS.indexOf(d)-DAYS.indexOf(anchorDay),a=Math.abs(diff);
   return (diff<0?'前':'后')+(a===1?'一':a)+'日';
 }

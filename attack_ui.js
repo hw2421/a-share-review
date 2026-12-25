@@ -312,7 +312,7 @@
     if(pk.length>8)out+='<text x="'+(cx+4)+'" y="'+(yTrack-6)+'" font-size="'+(MOBILE?12:10)+'" fill="'+C.dim2+'">等 '+pk.length+' 只</text>';
     g+=out;
 
-    var lbls=geom.labels||days.map(function(d){return d===ANCHOR?'锚定日':fmtDate(d);});
+    var lbls=geom.labels||days.map(function(d){return d===ANCHOR?'当天':fmtDate(d);});
     var fsXml=MOBILE?11:9.5,fsTick=MOBILE?11:9,dayFs=MOBILE?15:11.5;
     var narrow=dayW<170,plotTop=yTrack+(narrow?36:26),plotBot=yTrack+trackH-22,plotH=plotBot-plotTop;
     var intraSlots=useAuc?['09:30'].concat(geom.SLOTS):geom.SLOTS.slice();
@@ -379,7 +379,7 @@
         (z0?'0%':(vv>0?'+':'')+(+vv.toFixed(1))+'%')+'</text>';
     }
     g+='<text x="'+(ml+6)+'" y="'+(yTrack+trackH+15)+'" font-size="'+fsXml+'" fill="'+C.dim2+'">'+
-      '情绪分时 '+n+' 日 ⇔ 个股分时 '+n+' 日逐一对应'+(n%2===1&&anchorK===Math.floor(n/2)?'（中位＝锚定日）':'（★＝锚定日）')+' · 涨跌停 ±'+lim+'%'+(useAuc?' · 含 09:30 竞价起点':'')+'</text>';
+      '情绪分时 '+n+' 日 ⇔ 个股分时 '+n+' 日逐一对应'+(n%2===1&&anchorK===Math.floor(n/2)?'（中位＝当天）':'（★＝当天）')+' · 涨跌停 ±'+lim+'%'+(useAuc?' · 含 09:30 竞价起点':'')+'</text>';
     g+='</g>';
     svg.insertAdjacentHTML('beforeend',g);
     bindSvg(svg);
@@ -442,7 +442,7 @@
   }
   function renderPanel(){
     var zt=ROWS.filter(function(s){return s.kind==='zt';}).length,zb=ROWS.length-zt,lb=ROWS.filter(function(s){return s.boards>=2;}).length;
-    $('atkChartSub').textContent='· 锚定 '+fmtDate(ANCHOR)+' · 冲击涨停 '+ROWS.length+' / 封住 '+zt+' / 炸板 '+zb+' / 连板 '+lb+' / 有连板题材 '+THEMES.length;
+    $('atkChartSub').textContent='· 当天 '+fmtDate(ANCHOR)+' · 冲击涨停 '+ROWS.length+' / 封住 '+zt+' / 炸板 '+zb+' / 连板 '+lb+' / 有连板题材 '+THEMES.length;
     var show=active();
     $('atkFocus').style.display=show?'':'none';
     renderThemes();renderTable();
