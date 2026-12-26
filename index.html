@@ -2417,18 +2417,19 @@
     if(window.__monLoading) return;
     window.__monLoading=true;
     var v=Date.now();
+    /* 固定 commit 的 CDN 快照：@main 边缘缓存对 2.3MB 大文件可能滞后，禁止旧版抢先写入 */
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@919a12c85ecf/';
     function boot(){
       if(!window.MONITOR){ setTimeout(boot,60); return; }
       if(window.MonitorUI&&window.MonitorUI.init){ window.MonitorUI.init(); window.__monLoading=false; }
       else setTimeout(boot,60);
     }
-    /* 2.3MB 数据下载可能超过 CDN 竞速窗口，禁止 CDN 旧缓存抢先写入 window.MONITOR */
     function fallback(){
-      if(!window.MONITOR) addScript(CDNS[0]+'monitor_data.js?v='+v, null);
-      if(!window.MonitorUI) addScript(CDNS[0]+'monitor_ui.js?v='+v, null);
+      if(!window.MONITOR) addScript(GH+'monitor_data.js?v='+v, null);
+      if(!window.MonitorUI) addScript(GH+'monitor_ui.js?v='+v, null);
     }
-    addScript(GH+'monitor_data.js?v='+v, null).onerror=fallback;
-    addScript(GH+'monitor_ui.js?v='+v, null).onerror=fallback;
+    addScript(MC+'monitor_data.js?v='+v, null).onerror=fallback;
+    addScript(MC+'monitor_ui.js?v='+v, null).onerror=fallback;
     setTimeout(fallback, 12000);
     boot();
   };
