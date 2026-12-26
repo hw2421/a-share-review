@@ -90,6 +90,8 @@
   nav button[data-t="relay"]{background:rgba(255,150,60,.18);border-color:rgba(255,150,60,.55);color:#ffc58a}
   nav button.on[data-t="relay"]{background:#8a4a12;color:#fff;border-color:#ffb15c;box-shadow:0 0 9px rgba(255,150,60,.55)}
   /* ===== v186：情绪温度（首页内嵌）===== */
+  nav button[data-t="monitor"]{background:rgba(255,180,90,.16);border-color:rgba(255,180,90,.48);color:#ffd5a8}
+  nav button.on[data-t="monitor"]{background:#8a4b12;color:#fff;border-color:#ffb45c;box-shadow:0 0 9px rgba(255,180,90,.5)}
   nav button[data-t="fear"]{background:rgba(240,185,11,.14);border-color:rgba(240,185,11,.42);color:#ffe08a}
   nav button.on[data-t="fear"]{background:#8a6a00;color:#fff;border-color:#ffd24a;box-shadow:0 0 9px rgba(240,185,11,.5)}
   .fearth .card h2{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:3px;letter-spacing:.5px}
@@ -555,7 +557,7 @@
   #ladpop .s em.st{font-style:normal;font-size:9px;margin-left:3px;
         font-variant-numeric:tabular-nums;color:var(--gold)}
   #ladpop .s em.st.late{color:var(--dim2)}
-  /* 个股次日：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 延续金标（跨模块通用） */
+  /* 个股次日：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 延续金标 + 触板炸板无回封「炸」标（跨模块通用） */
   em.nxday,em.nxflat{font-style:normal;font-size:9px;font-weight:700;
         font-variant-numeric:tabular-nums;border-radius:2px;padding:0 3px;white-space:nowrap;
         color:var(--dim2);background:rgba(120,132,154,.12)}
@@ -564,6 +566,8 @@
   em.nxday span.nxdn{color:#6fe0ad;font-weight:800}
   em.nxday span.nxext{color:#ffd24a;font-weight:800;margin-left:4px;
         background:rgba(255,210,74,.16);border-radius:2px;padding:0 3px}
+  em.nxday span.nxzb{color:#6fe0ad;font-weight:800;margin-left:4px;
+        background:rgba(111,224,173,.16);border-radius:2px;padding:0 3px}
   .lbstk-r em.nxday{margin-left:auto;font-size:8.5px}
   .lbstk .stime{font-size:9px;color:var(--gold);font-variant-numeric:tabular-nums;
         flex:0 0 auto;margin-left:2px}
@@ -1975,6 +1979,7 @@
       <button data-t="market">接力情绪</button>
       <button data-t="theme">题材炒作</button>
       <button data-t="ladder">连板梯队</button>
+      <button data-t="monitor">市场监控</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -2099,6 +2104,11 @@
     </div>
     <div class="scroll" id="ladder-list"></div>
   </div>
+</section>
+
+<!-- ============ 市场监控模块（接力情绪明细表 × 题材炒作横向卡片合并） ============ -->
+<section class="page" id="page-monitor">
+  <div class="mwrap" id="monitor-root"></div>
 </section>
 
 <section class="page" id="page-decision">
@@ -2378,7 +2388,7 @@
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('monitor_data.js'); addScript('monitor_ui.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
@@ -2401,6 +2411,23 @@
       setTimeout(function(){ if(!window.FearUI) addScript(GH+'fear_ui.js?ts='+Date.now(), null); }, 6000);
     } else raceAux('fear_ui.js');
   }
+  /* 市场监控模块：首次切入时按需加载数据(约2.3MB)与UI，避免拖慢首页 */
+  window.__loadMonitor=function(){
+    if(window.MonitorUI&&window.MonitorUI.ready) return;
+    if(window.__monLoading) return;
+    window.__monLoading=true;
+    var v=Date.now();
+    function boot(){
+      if(!window.MONITOR){ setTimeout(boot,60); return; }
+      if(window.MonitorUI&&window.MonitorUI.init){ window.MonitorUI.init(); window.__monLoading=false; }
+      else setTimeout(boot,60);
+    }
+    addScript(GH+'monitor_data.js?v='+v, null);
+    setTimeout(function(){ if(!window.MONITOR) addScript(CDNS[0]+'monitor_data.js?v='+v, null); }, 3500);
+    addScript(GH+'monitor_ui.js?v='+v, null);
+    setTimeout(function(){ if(!window.MonitorUI) addScript(CDNS[0]+'monitor_ui.js?v='+v, null); }, 3500);
+    boot();
+  };
   loadAux();
   var verGot = false, DATA_VER = '', dataStarted = false;
   function startData(){
