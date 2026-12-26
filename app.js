@@ -1628,12 +1628,12 @@ function showFearPop(d, ev){
 function nextDayInfo(code, d){
   const N=window.NEXTDAY||{};
   const v=N[String(code)] && N[String(code)][d];
-  return v ? {o:v[0], c:v[1], ext:v[2]} : null;
+  return v ? {o:v[0], c:v[1], ext:v[2], brk:v[3]||0} : null;
 }
 function ladNextChg(code, d){
   const n=nextDayInfo(code,d); return n? n.c : null;
 }
-/* 个股次日标签：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 高开非一字「延续」金标 */
+/* 个股次日标签：开盘涨幅 + 收盘涨幅（红涨绿跌）+ 高开非一字「延续」金标 + 触板炸板无回封「炸」标（v282） */
 function ladNextTag(code, d){
   const n=nextDayInfo(code,d);
   if(!n) return '<em class="nxflat" title="次日行情：无数据">次日—</em>';
@@ -1641,9 +1641,10 @@ function ladNextTag(code, d){
   const nd=di>=0&&di<dates.length-1 ? fmtDate(dates[di+1]) : '次日';
   const fmtv=v=>(v>0?'+':'')+v.toFixed(1);
   const oCls=n.o>=0?'nxup':'nxdn', cCls=n.c>=0?'nxup':'nxdn';
-  return '<em class="nxday" title="'+nd+' 次日：开盘 '+(n.o>0?'+':'')+n.o+'% · 收盘 '+(n.c>0?'+':'')+n.c+'%'+(n.ext?' · 高开非一字涨停(延续)':'')+'">'+
+  return '<em class="nxday" title="'+nd+' 次日：开盘 '+(n.o>0?'+':'')+n.o+'% · 收盘 '+(n.c>0?'+':'')+n.c+'%'+(n.ext?' · 高开非一字涨停(延续)':'')+(n.brk?' · 盘中触及涨停后炸板无回封':'')+'">'+
     '开<span class="'+oCls+'">'+fmtv(n.o)+'</span> 收<span class="'+cCls+'">'+fmtv(n.c)+'</span>'+
-    (n.ext?'<span class="nxext" title="次日高开且非一字涨停＝延续">延续</span>':'')+'</em>';
+    (n.ext?'<span class="nxext" title="次日高开且非一字涨停＝延续">延续</span>':'')+
+    (n.brk?'<span class="nxzb" title="次日盘中触及涨停、收盘未封＝炸板无回封">炸</span>':'')+'</em>';
 }
 function openLadPop(nm, d, ev){
   const R = window.REVIEW;
@@ -6640,6 +6641,7 @@ function switchTab(t){
   /* 同步两个页面的子 tab 高亮：decision→今日复盘，hist→历史复盘 */
   document.querySelectorAll('.dec-subtabs button').forEach(b=>b.classList.toggle('on', b.dataset.sub===t));
   /* v183：接力系统作为页内子模块，首次切入时才加载 iframe（避免首页多下 24MB） */
+  if(t==='monitor'&&window.__loadMonitor){ window.__loadMonitor(); }
   if(t==='relay'){ var rf=document.getElementById('relay-frame'); if(rf && !rf.getAttribute('src')) rf.setAttribute('src', rf.dataset.src||'relay.html?v=15'); }
   hideK();
   /* v82：切页关闭 v81 通用查找面板并清高亮（个股搜索已删除） */
