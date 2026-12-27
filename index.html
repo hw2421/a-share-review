@@ -2337,7 +2337,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor')se
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
   window.__FHASH='8d637072a71a';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='8d637072a71a';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__ATKHASH='17213788d35a8b4c407532d209f3dfb1a4181e54';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2388,7 +2388,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor')se
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('monitor_data.js'); addScript('monitor_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('monitor_data_2026.js'); addScript('monitor_ui.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
@@ -2434,7 +2434,8 @@ window.__loadMonitor=function(){
     window.__monLoading=true;
     var v=window.__MON_V||'2027';
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@8dafcce1cffd0caeba3e530d4d7d59bcb82ce61c/';
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@17213788d35a8b4c407532d209f3dfb1a4181e54/';
+    window.__MON_CDN=MC;
     var loaded={};
     var FILES=['monitor_data_2026.js','monitor_ui.js','monitor_kline_2026_1.js','monitor_kline_2026_2.js','monitor_intraday.js'];
     function boot(){
