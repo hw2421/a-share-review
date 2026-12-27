@@ -335,6 +335,71 @@ function openThPop(th,ev){
   document.querySelectorAll('#mpop [data-c]').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,th);};});
 }
 /* 当日板块梯队浮窗 */
+/* ===== 题材梯队导出图片：极简竖排「题材名 + 个股名」，参照原题材炒作模块 =====
+   仅显示题材名与个股名，不含代码/板数/形态/时间/日期；微信内长按图片保存，普通浏览器自动下载。 */
+function monPngDeliver(blob, filename, okMsg){
+  if(!blob){ if(window.toast)window.toast('导出失败：图片生成异常'); return; }
+  var wx=/MicroMessenger/i.test(navigator.userAgent||'');
+  function dl(u){var a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);}
+  var show=function(url){
+    var pop=document.getElementById('mmpngpop');
+    if(!pop){
+      pop=document.createElement('div');pop.id='mmpngpop';
+      pop.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px;font-family:sans-serif';
+      pop.innerHTML='<div style="background:#131c2c;border:1px solid #33415c;border-radius:8px;padding:12px 16px;max-width:92vw;max-height:92vh;overflow:auto;text-align:center;color:#fff">'+
+        '<div style="display:flex;justify-content:space-between;gap:16px;align-items:center;font-size:13px;margin-bottom:8px"><b id="mmpng-t"></b><button id="mmpng-x" style="background:#2a3750;color:#fff;border:0;border-radius:4px;padding:3px 9px;cursor:pointer">✕ 关闭</button></div>'+
+        '<div id="mmpng-tip" style="font-size:11px;color:#cbd5e1;margin-bottom:8px"></div>'+
+        '<img id="mmpng-img" style="max-width:100%;max-height:68vh;background:#fff;display:block;margin:0 auto">'+
+        '<div style="margin-top:8px"><button id="mmpng-dl" style="background:#2d6ac0;color:#fff;border:0;border-radius:4px;padding:5px 14px;font-size:12px;cursor:pointer">下载图片</button></div></div>';
+      document.body.appendChild(pop);
+    }
+    document.getElementById('mmpng-t').textContent=okMsg||'图片已生成';
+    document.getElementById('mmpng-tip').innerHTML=wx
+      ? '当前在微信内打开 · 请<strong>长按下方图片 → 保存到相册</strong>'
+      : '已自动下载，也可<strong>右键/长按图片另存</strong>；如未下载请点下方按钮';
+    document.getElementById('mmpng-img').src=url;
+    document.getElementById('mmpng-x').onclick=function(){pop.style.display='none';};
+    pop.onclick=function(e){if(e.target===pop)pop.style.display='none';};
+    document.getElementById('mmpng-dl').onclick=function(){
+      if(wx){if(window.toast)window.toast('微信内请长按图片保存到相册');return;}
+      dl(url);
+    };
+    pop.style.display='flex';
+    if(!wx)setTimeout(function(){dl(url);},80);
+  };
+  try{var fr=new FileReader();fr.onload=function(){show(fr.result);};fr.readAsDataURL(blob);}
+  catch(e){show(URL.createObjectURL(blob));}
+}
+function monExportNameList(groups, filename, okMsg){
+  groups=(groups||[]).filter(function(g){return g&&g.nm&&g.names&&g.names.length;});
+  if(!groups.length){if(window.toast)window.toast('无可导出的个股');return;}
+  var W=560,PAD=28,dpr=2,TITLE_H=40,ROW_H=40,GAP=16;
+  var FONT='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  var totalH=PAD;
+  groups.forEach(function(g){totalH+=TITLE_H+g.names.length*ROW_H+GAP;});
+  totalH+=PAD-TITLE_H;
+  var cv=document.createElement('canvas');cv.width=W*dpr;cv.height=totalH*dpr;
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,totalH);
+  ctx.textBaseline='middle';ctx.textAlign='left';
+  var y=PAD;
+  groups.forEach(function(g){
+    ctx.fillStyle='#eef2f8';ctx.fillRect(PAD,y,W-PAD*2,TITLE_H-6);
+    ctx.fillStyle='#2d6ac0';ctx.fillRect(PAD,y+4,4,TITLE_H-14);
+    ctx.fillStyle='#1f2733';ctx.font='bold 19px '+FONT;
+    ctx.fillText(g.nm,PAD+14,y+(TITLE_H-6)/2,W-PAD*2-28);
+    y+=TITLE_H;
+    g.names.forEach(function(nm,i){
+      var cy=y+i*ROW_H;
+      ctx.fillStyle=(i%2===0)?'#fafbfc':'#ffffff';ctx.fillRect(PAD,cy,W-PAD*2,ROW_H);
+      ctx.fillStyle='#2b3442';ctx.font='17px '+FONT;
+      ctx.fillText(nm,PAD+30,cy+ROW_H/2,W-PAD*2-40);
+    });
+    y+=g.names.length*ROW_H+GAP;
+  });
+  try{cv.toBlob(function(blob){monPngDeliver(blob,filename,okMsg);},'image/png');}
+  catch(e){if(window.toast)window.toast('导出失败：'+e.message);}
+}
 function openLad(d,th,code,ev){
   var day=getDay(d);if(!day)return;
   var lad=day.lad[th],c=col(th);
@@ -356,9 +421,18 @@ function openLad(d,th,code,ev){
           '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b><em class="rlt" style="color:'+rc+'">'+rl+'</em>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+(s.sh?'<em class="sp '+shCls(s.sh)+'">'+esc(s.sh)+'</em>':'')+
           (s.t?'<span style="color:var(--dim2);font-size:9px;margin-left:3px">'+esc(s.t)+'</span>':'')+
           '<span style="font-size:9px;color:var(--dim);margin-left:3px">今开'+numPct(s.op)+' 今收'+numPct(s.cl)+nxtTxt(s)+'</span></span>';}).join('')+'</span></div>';
-    }).join('')+'<div class="lfoot">按板位降序、同板位按涨停时间升序；虚线红框＝<b>炸板股</b>；<b>加粗</b>＝次日继续连板并往前追溯；点击个股看详情。</div>';
+    }).join('')+'<div class="lfoot">按板位降序、同板位按涨停时间升序；虚线红框＝<b>炸板股</b>；<b>加粗</b>＝次日继续连板并往前追溯；点击个股看详情。'+
+      '<button class="mc-floatbtn" id="mm-lad-exp" style="margin-left:8px" title="导出题材名与个股名（竖排极简图片，微信可长按保存）">⬇ 导出图片</button></div>';
   showPop(html,ev);
   document.querySelectorAll('#mpop .lstk .s').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
+  var _ex=document.getElementById('mm-lad-exp');
+  if(_ex)_ex.onclick=function(e){
+    e.stopPropagation();
+    var arr=lad.lst.slice().sort(function(a,b){return (b.b||1)-(a.b||1)||String(a.t||'99:99').localeCompare(String(b.t||'99:99'));});
+    var names=arr.filter(function(s){return !s.zb;}).map(function(s){return s.n;}).filter(Boolean);
+    if(!names.length)names=arr.map(function(s){return s.n;}).filter(Boolean);
+    monExportNameList([{nm:th,names:names}], th+'_当日梯队_'+d+'.png', '已生成「'+th+'」个股清单');
+  };
 }
 /* 统计列点击 */
 function openStat(ev,T,g,k){
