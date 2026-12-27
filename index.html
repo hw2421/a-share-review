@@ -2412,32 +2412,54 @@
     } else raceAux('fear_ui.js');
   }
   /* 市场监控模块：首次切入时按需加载数据(约2.3MB)与UI，避免拖慢首页 */
-  window.__loadMonitor=function(){
-    if(window.MonitorUI&&window.MonitorUI.ready) return;
+window.__mergeKL=function(target,part){
+  if(!target.d.length){target.d=part.d;target.k=part.k;return;}
+  var same=(target.d.length===part.d.length);
+  if(same)for(var i=0;i<target.d.length;i++)if(target.d[i]!==part.d[i]){same=false;break;}
+  if(same){Object.keys(part.k).forEach(function(c){target.k[c]=part.k[c];});return;}
+  var idx={},nd=target.d.slice();
+  target.d.forEach(function(d,i){idx[d]=i;});
+  part.d.forEach(function(d){if(idx[d]==null){idx[d]=nd.length;nd.push(d);}});
+  var mapOld=target.d.map(function(d){return idx[d];});
+  Object.keys(target.k).forEach(function(c){
+    var a=new Array(nd.length);target.k[c].forEach(function(v,i){if(v)a[mapOld[i]]=v;});target.k[c]=a;
+  });
+  Object.keys(part.k).forEach(function(c){
+    var a=target.k[c]||new Array(nd.length);part.k[c].forEach(function(v,i){if(v)a[idx[part.d[i]]]=v;});target.k[c]=a;
+  });
+  target.d=nd;
+};
+window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=Date.now();
-    /* 固定 commit CDN 快照（内容寻址，永久缓存）+ Pages 实时源双源竞速，避免 Pages 慢导致白屏 */
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@76be10e94d/';
+    var v=window.__MON_V||'2027';
+    var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@93dd5a4c509a8b15dce36e40baec66161372852b/';
+    var loaded={};
+    var FILES=['monitor_data_2026.js','monitor_ui.js','monitor_kline_2026_1.js','monitor_kline_2026_2.js','monitor_intraday.js'];
     function boot(){
-      if(!window.MONITOR||!window.MonitorUI){ setTimeout(boot,60); return; }
+      var hasData=!!((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR);
+      if(!hasData||!window.MonitorUI){ setTimeout(boot,60); return; }
       try{ window.MonitorUI.init(); }catch(e){ console.error('MonitorUI init',e); }
       window.__monLoading=false;
+      try{
+        var y=localStorage.getItem('mon_year');
+        if(y&&y!=='2026'&&window.__monLoadYear) window.__monLoadYear(y);
+      }catch(e){}
     }
-    /* 表格必需：双源并行，谁先到谁生效 */
-    addScript(GH+'monitor_data.js?v='+v, null);
-    addScript(MC+'monitor_data.js?v='+v, null);
-    addScript(GH+'monitor_ui.js?v='+v, null);
-    addScript(MC+'monitor_ui.js?v='+v, null);
-    /* 图表缓存：先 Pages，7 秒未到自动切 CDN */
-    addScript(GH+'monitor_kline.js?v='+v, null);
-    addScript(GH+'monitor_intraday.js?v='+v, null);
+    function add(u){ if(loaded[u])return;loaded[u]=1;
+      window.__monFiles=window.__monFiles||{};
+      var m=u.match(/([^/?]+\.js)(\?|$)/);if(m)window.__monFiles[m[1]]=1;
+      addScript(u,null); }
+    FILES.forEach(function(f){ add(GH+f+'?v='+v); add(MC+f+'?v='+v); });
     setTimeout(function(){
-      if(!window.MONITOR) addScript(MC+'monitor_data.js?v='+v, null);
-      if(!window.MonitorUI) addScript(MC+'monitor_ui.js?v='+v, null);
-      if(!window.MONKL) addScript(MC+'monitor_kline.js?v='+v, null);
-      if(!window.MONINTRA) addScript(MC+'monitor_intraday.js?v='+v, null);
-    }, 7000);
+      FILES.forEach(function(f){
+        if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
+        if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
+        if(f.indexOf('kline_')>=0 && !(window.MONKL_YEAR&&window.MONKL_YEAR['2026']&&window.MONKL_YEAR['2026'].d.length)) add(GH+f+'?v='+v);
+        if(f.indexOf('intraday')>=0 && !window.MONINTRA) add(GH+f+'?v='+v);
+      });
+    },7000);
     boot();
   };
   /* 兜底：主站数据或 app.js 慢/失败时，12 秒后移除骨架屏，并让「市场监控」可独立加载 */
