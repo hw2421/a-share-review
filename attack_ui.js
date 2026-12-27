@@ -202,6 +202,8 @@
   /* 市场监控 v10 严格赚钱股：连续两日换手板，≥2b非一字，剔ST */
   function dayEarnList(day){
     if(!day)return null;
+    var ae=window.ATTACK_EARN;
+    if(ae&&ae[day])return ae[day].map(function(c){return {c:c};});
     var mo=monYear(String(day).slice(0,4));
     if(!mo||!mo.days)return null;
     for(var i=0;i<mo.days.length;i++)if(mo.days[i].d===day)return mo.days[i].earn||[];
@@ -219,11 +221,12 @@
     if(!p||!DB)return [];
     var arr=dayEarnList(p);
     if(!arr)return [];
-    var D=DB.data,zp=D.dayZT[p]||{};
+    var D=DB.data,zp=D.dayZT[p]||{},ta=D.themeAt[p]||{};
     return arr.map(function(e){
-      var c=String(e.c||e.code||''),nm=e.n||D.nameMap[c]||c;
-      return {code:c,name:nm,time:(zp[c]&&zp[c][1])||'',boards:+e.b||0,theme:e.th||'',shape:e.sh||'',
-        dt:p,label:(+e.b||0)+'b',note:'昨赚'};
+      var c=String(e.c||e.code||''),z=zp[c],b=+(e.b||(z&&z[3]))||0;
+      var nm=e.n||(z&&z[0])||D.nameMap[c]||c;
+      return {code:c,name:nm,time:(z&&z[1])||'',boards:b,theme:e.th||ta[c]||(z&&z[4])||'',shape:e.sh||(z&&z[2])||'',
+        dt:p,label:b+'b',note:'昨赚'};
     }).filter(function(x){return x.code&&!/ST/i.test(x.name);});
   }
   function pickedStocks(){
