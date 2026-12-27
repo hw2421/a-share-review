@@ -559,6 +559,7 @@ initBar();render();
 
   function renderCharts(){
     var root=document.getElementById('mmc-charts');if(!root||!ST.cand)return;
+    if(!KL()||!KL().k||!KL().k[ST.cand.code]){var b0=root.querySelector('#mmc-canvas');if(b0)b0.innerHTML='<div class="mc-sub">该年日K数据加载中，稍后再点个股即可显示图表…</div>';return;}
     var d=ST.cand.d,idx=KL()?KL().d.indexOf(d):-1;
     var sel=ST.sel.filter(function(c){return ST.cand.list.some(function(x){return x.c===c;});});
     if(!sel.length)sel=[ST.cand.code];
