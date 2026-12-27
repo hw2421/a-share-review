@@ -1,17 +1,17 @@
-/* 市场监控模块 · 山顶洞人复盘（页内子模块，自包含作用域） */
+/* 市场监控模块 · 山顶洞人复盘（页内子模块，2015-2026） */
 (function(){
   var READY=false;
   function init(){
-    if(READY || !window.MONITOR) return;
-    READY=true;
+    if(READY) return;
     var host=document.getElementById('page-monitor');
     if(!host) return;
-    var css="#page-monitor .wrap{\nmax-width:100%;padding:10px 12px 30px\n}\n#page-monitor .sub{\ncolor:var(--dim);font-size:10.5px;margin-bottom:8px\n}\n#page-monitor .sub b{\ncolor:var(--gold)\n}\n#page-monitor .bar{\ndisplay:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin-bottom:7px\n}\n#page-monitor .bar button, #page-monitor .bar select, #page-monitor .bar input{\nbackground:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 9px;font-size:10.5px;outline:none\n}\n#page-monitor .bar button.on{\nbackground:#2a4d82;border-color:#4d84cc;color:#fff;font-weight:700\n}\n#page-monitor .bar input{\nwidth:130px\n}\n#page-monitor .bar label{\ndisplay:flex;align-items:center;gap:3px;color:var(--dim);font-size:10.5px;cursor:pointer\n}\n#page-monitor .bar .spacer{\nflex:1\n}\n#page-monitor .legend{\nbackground:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin-bottom:7px;max-height:82px;overflow:auto\n}\n#page-monitor .legend .lh{\ncolor:var(--dim);font-size:10px;margin-bottom:4px\n}\n#page-monitor .legend button{\nbackground:transparent;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:1px 6px;margin:0 4px 4px 0;font-size:9.5px;cursor:pointer\n}\n#page-monitor .legend button.on{\nborder-color:var(--gold);background:rgba(240,185,11,.14)\n}\n#page-monitor .legend i{\ndisplay:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle\n}\n#page-monitor .note{\ncolor:var(--dim2);font-size:9.5px;margin-bottom:7px;line-height:1.6\n}\n#page-monitor .tblbox{\noverflow:auto;border:1px solid var(--line);border-radius:7px;background:var(--card);max-height:82vh\n}\n#page-monitor .mtable{\nwidth:1654px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:9.5px\n}\n#page-monitor .mtable th{\nposition:sticky;top:0;z-index:20;color:var(--dim);font-weight:600;text-align:left;padding:5px 4px;\n  border:1px solid var(--line);border-bottom:2px solid #35507a;background:var(--card2);white-space:nowrap\n}\n#page-monitor .mtable td{\npadding:3px 4px;border:1px solid rgba(120,140,170,.22);white-space:normal;word-break:break-word;\n  overflow-wrap:anywhere;line-height:1.45;vertical-align:top\n}\n#page-monitor .mtable td.num, #page-monitor .mtable td.stk-cell{\nwhite-space:nowrap\n}\n#page-monitor .mtable .num{\nfont-variant-numeric:tabular-nums\n}\n#page-monitor tr:nth-child(even) td{\nbackground:rgba(255,255,255,.01)\n}\n#page-monitor tr:hover td{\nbackground:rgba(61,139,255,.05)\n}\n#page-monitor .mtable thead th.fcol, #page-monitor .mtable tbody td.fcol{\nposition:sticky;left:0;z-index:5;background:var(--card)\n}\n#page-monitor .mtable thead th.fcol{\nz-index:25\n}\n#page-monitor .mtable td.fcol{\ntext-align:center\n}\n#page-monitor .mtable .dt{\ncolor:var(--text);font-weight:800;font-size:10.5px;font-variant-numeric:tabular-nums\n}\n#page-monitor .mtable .stg2{\ndisplay:inline-block;margin-left:3px;border-radius:3px;padding:0 3px;font-size:8.5px;font-weight:700;white-space:nowrap\n}\n#page-monitor .mtable .stg2.hot{\ncolor:#fff\n}\n#page-monitor .mtable .stg2.cold{\nbackground:transparent;border:1px solid var(--line);color:var(--dim)\n}\n#page-monitor .tdate .dfear, #page-monitor .dt-cell .dfear{\ndisplay:block;font-size:8px;line-height:1.2;margin-top:1px;font-weight:800;white-space:nowrap;cursor:pointer\n}\n#page-monitor .tdate .dfear:hover{\ntext-decoration:underline;filter:brightness(1.2)\n}\n#page-monitor .mtable .sup-cell{\ncursor:pointer\n}\n#page-monitor .mtable td.sup-cell:hover{\nbackground:rgba(240,185,11,.10)\n}\n#page-monitor .mtable .sup-compress{\ndisplay:inline-block;margin-left:3px;padding:0 3px;border:1px solid rgba(46,189,133,.5);border-radius:3px;color:#2ebd85;font-size:8.5px;font-weight:800\n}\n#page-monitor .mtable td.stk-cell{\ncursor:pointer\n}\n#page-monitor .mtable td.stk-cell:hover{\nbackground:rgba(61,139,255,.12)\n}\n#page-monitor .mtable td.stat-cell{\nfont-size:9px;line-height:1.5\n}\n#page-monitor .mtable .stat-lg{\ncolor:var(--dim2);margin-right:2px\n}\n#page-monitor .mtable .stat-v{\ncursor:pointer;border-bottom:1px dotted transparent;padding:0 1px;border-radius:2px\n}\n#page-monitor .mtable .stat-v:hover{\nborder-bottom-color:currentColor;background:rgba(255,255,255,.08)\n}\n#page-monitor .mtable .stat-sep{\ncolor:var(--dim2);margin:0 2px\n}\n#page-monitor .mtable .stat-row{\ndisplay:inline-block\n}\n#page-monitor .mtable .pe-v{\ncursor:pointer;border-bottom:1px dotted transparent\n}\n#page-monitor .mtable .pe-v:hover{\nborder-bottom-color:currentColor\n}\n#page-monitor .c-up{\ncolor:var(--up)\n}\n#page-monitor .c-down{\ncolor:var(--down)\n}\n#page-monitor .c-gold{\ncolor:var(--gold)\n}\n#page-monitor .lead-name{\ncolor:#f5455c!important;font-weight:800\n}\n#page-monitor em.sp{\nfont-style:normal;font-size:8.5px;margin-left:2px;border-radius:2px;padding:0 3px;font-weight:700;white-space:nowrap;display:inline-block\n}\n#page-monitor .sp.sp-yz{\nbackground:rgba(245,69,92,.24);color:#ff9aa8\n}\n#page-monitor .sp.sp-yz-star{\nbackground:rgba(245,69,92,.34);color:#ffc2cc;border:1px solid var(--gold);font-weight:800\n}\n#page-monitor .sp.sp-dt{\nbackground:rgba(165,94,234,.24);color:#d9b8ff\n}\n#page-monitor .sp.sp-pt{\nbackground:rgba(61,139,255,.2);color:#9fc6ff\n}\n#page-monitor .sp.sp-lt{\nbackground:rgba(46,189,133,.22);color:#8ce3bf\n}\n#page-monitor .sp.sp-zq{\nbackground:rgba(255,122,69,.22);color:#ffbd9e\n}\n#page-monitor .sp.sp-dk{\nbackground:#26303f;color:#ffffff\n}\n#page-monitor .sp.sp-zt{\nbackground:rgba(240,185,11,.22);color:#f6db86\n}\n#page-monitor .sp.sp-zb{\nbackground:rgba(245,69,92,.18);color:#ff8b9a;border:1px solid rgba(245,69,92,.45)\n}\n#page-monitor .nmlist{\ndisplay:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline\n}\n#page-monitor .nm{\ndisplay:inline-block;cursor:pointer;white-space:nowrap;line-height:1.45\n}\n#page-monitor .nm.bold{\nfont-weight:800;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:2px\n}\n#page-monitor .nm.hit{\nbackground:rgba(240,185,11,.18);border-radius:3px;padding:0 2px\n}\n#page-monitor .nm .hb{\nfont-style:normal;font-size:8px;font-weight:700;margin-left:2px;color:var(--gold)\n}\n#page-monitor .nm .zb{\nfont-style:normal;font-size:8px;font-weight:800;margin-left:2px;color:#ff8b9a\n}\n#page-monitor .empty{\ncolor:var(--dim2);font-size:9px\n}\n#page-monitor .eg{\ndisplay:block;margin:0 0 3px 0;line-height:1.55\n}\n#page-monitor .eg .gt{\nfont-weight:800;font-size:9px;display:inline-block;margin-right:2px;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35)\n}\n#page-monitor .eg .ztc{\nfont-weight:700;font-size:8.5px;margin-left:3px;padding:0 3px;border-radius:2px;background:rgba(0,0,0,.28);color:#fff;white-space:nowrap\n}\n#page-monitor .lim-cell{\ntext-align:center;font-size:9.5px;white-space:nowrap\n}\n#page-monitor .lim-cell b{\nfont-size:10.5px;color:var(--text)\n}\n#page-monitor .lim-cell span{\nfont-size:8.5px\n}\n#page-monitor .eg .es{\ndisplay:inline-block;margin:0 5px 1px 0;font-size:9.5px;cursor:pointer;white-space:nowrap\n}\n#page-monitor .eg .es.bold{\nfont-weight:800\n}\n#page-monitor .sep{\ncolor:var(--dim2);margin:0 1px\n}\n#page-monitor .tcards{\ndisplay:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;padding:1px 0;cursor:grab\n}\n#page-monitor .tcards::-webkit-scrollbar{\nheight:4px\n}\n#page-monitor .tcards::-webkit-scrollbar-thumb{\nbackground:#26314a;border-radius:2px\n}\n#page-monitor .tcards.dragging{\ncursor:grabbing;user-select:none\n}\n#page-monitor .tcard{\ndisplay:inline-flex;flex-direction:column;align-items:flex-start;flex:0 0 auto;box-sizing:border-box;width:66px;\n  border-radius:4px;padding:2px 4px;cursor:pointer;border:1px solid rgba(255,255,255,.14);\n  font-size:8.5px;line-height:1.2;color:#151a21;transition:opacity .15s\n}\n#page-monitor .tcard.earn{\nbox-shadow:inset 0 0 0 2px #f0b90b,0 0 8px rgba(240,185,11,.35)\n}\n#page-monitor .tcard.full{\nborder-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold),0 0 8px rgba(240,185,11,.45)\n}\n#page-monitor .tcard.dim{\nopacity:.14\n}\n#page-monitor .tcard .r1, #page-monitor .tcard .r2, #page-monitor .tcard .r3, #page-monitor .tcard .r4{\ndisplay:flex;align-items:center;gap:2px;max-width:100%;line-height:1.25;flex-wrap:wrap\n}\n#page-monitor .tcard .nm{\nfont-weight:700;font-size:9px;max-width:100%;white-space:normal;word-break:break-all;line-height:1.25;\n  letter-spacing:.2px;border-bottom:1px solid rgba(21,26,33,.26);padding-bottom:1px\n}\n#page-monitor .tcard .ct{\nfont-weight:600;font-size:8px;white-space:nowrap\n}\n#page-monitor .tcard .stt{\ndisplay:inline-block;background:rgba(0,0,0,.28);color:#fff;border-radius:3px;padding:0 3px;font-size:7.5px;white-space:nowrap\n}\n#page-monitor .tcard .brkt{\ndisplay:inline-block;background:rgba(46,189,133,.9);color:#06281c;border-radius:3px;padding:0 3px;font-size:7.5px;font-weight:800;white-space:nowrap;margin-left:2px\n}\n#page-monitor .tcard .ld{\nfont-weight:800;font-size:8px;max-width:100%;white-space:normal;word-break:break-all;line-height:1.25\n}\n#page-monitor .tcard .ld em{\nfont-style:normal;font-weight:500;font-size:7.5px;margin-left:1px\n}\n#page-monitor .tcard .lad{\nfont-variant-numeric:tabular-nums;font-weight:700;font-size:7.5px;white-space:normal;word-break:break-all;\n  cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:2px\n}\n#page-monitor .tcard .lad:hover{\ncolor:#fff\n}\n#page-monitor .tcard .src-ths{\nfont-size:7px\n}\n#page-monitor .mmask{\ndisplay:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:98\n}\n#page-monitor .mpop{\ndisplay:none;position:fixed;z-index:99;background:#131c2c;border:1px solid #46629a;border-radius:9px;\n  box-shadow:0 18px 52px rgba(0,0,0,.72);width:min(1020px,96vw);max-height:88vh;overflow:auto;padding:12px 14px;font-size:11px\n}\n#page-monitor .bw-close{\nposition:absolute;top:8px;right:10px;z-index:5;background:#8a2233;border:1px solid #f5455c;color:#fff;\n  font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px;cursor:pointer\n}\n#page-monitor .mpop h4{\nmargin:0 0 6px;font-size:14px;color:#fff;padding-right:70px\n}\n#page-monitor .mpop .ph{\ncolor:var(--dim);font-size:10px;margin-bottom:8px;line-height:1.65\n}\n#page-monitor .mpop .ph b{\ncolor:var(--text)\n}\n#page-monitor .kv{\ndisplay:flex;flex-wrap:wrap;gap:5px;margin:6px 0 9px\n}\n#page-monitor .kv span{\nbackground:var(--card2);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:10px\n}\n#page-monitor .kv span b{\ncolor:#fff\n}\n#page-monitor .lrow{\ndisplay:flex;align-items:flex-start;gap:8px;border-top:1px solid #25334d;padding:5px 0\n}\n#page-monitor .lbd{\nwidth:78px;flex:none;color:var(--gold);font-weight:700;font-size:10.5px\n}\n#page-monitor .lbd em{\ndisplay:inline-block;font-style:normal;font-size:9px;color:var(--dim);margin-left:3px\n}\n#page-monitor .lbd em.lead{\ncolor:var(--up)\n}\n#page-monitor .lstk{\nflex:1;display:flex;flex-wrap:wrap;gap:4px\n}\n#page-monitor .lstk .s{\npadding:2px 6px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid currentColor;font-size:10.5px;cursor:pointer;white-space:nowrap\n}\n#page-monitor .lstk .s.zb{\nborder-style:dashed;background:rgba(245,69,92,.09)\n}\n#page-monitor .lstk .s.hit{\nbox-shadow:0 0 0 2px rgba(240,185,11,.8);background:rgba(240,185,11,.12)\n}\n#page-monitor .lstk .s b{\nfont-weight:400\n}\n#page-monitor .lstk .s b.bold{\nfont-weight:800\n}\n#page-monitor .lfoot{\nmargin-top:8px;padding-top:6px;border-top:1px solid #25334d;color:var(--dim);font-size:9.5px;line-height:1.6\n}\n#page-monitor .tline{\nwidth:100%;border-collapse:collapse;font-size:10px;margin-top:6px\n}\n#page-monitor .tline th, #page-monitor .tline td{\nborder-bottom:1px solid #25334d;padding:4px 6px;text-align:left\n}\n#page-monitor .tline th{\ncolor:var(--dim);background:var(--card2)\n}\n#page-monitor .stg4{\ndisplay:inline-block;border-radius:3px;padding:0 4px;font-size:9.5px;font-weight:700;white-space:nowrap\n}\n#page-monitor .stg-启动{\ncolor:#f2f6ff\n}\n#page-monitor .stg-加强{\ncolor:#f5455c\n}\n#page-monitor .stg-转弱{\ncolor:#2ebd85\n}\n#page-monitor .stg-反复{\ncolor:#f0b90b\n}\n#page-monitor .lstk .s.hi5{\nbackground:rgba(240,185,11,.16);box-shadow:0 0 0 1px rgba(240,185,11,.72);border-radius:3px;padding:0 3px\n}\n#page-monitor .h5b{\ncolor:#ffd24a;font-size:8.5px;margin-left:2px;font-weight:800;white-space:nowrap\n}\n#page-monitor .tcard .hi5t{\nbackground:rgba(0,0,0,.3);color:#ffe08a;border:1px solid rgba(240,185,11,.72);border-radius:2px;padding:0 3px;font-size:8px;font-weight:800;margin-left:3px;white-space:nowrap\n}\n#page-monitor .hi5-sum{\ndisplay:inline-block;background:rgba(240,185,11,.15);border:1px solid rgba(240,185,11,.55);color:#ffd24a;border-radius:3px;padding:1px 6px;font-size:10px;margin-left:5px\n}\n#page-monitor .mc{\nmargin-top:10px;border-top:1px solid #35507a;padding-top:9px\n}\n#page-monitor .mc-hd{\nfont-size:12px;color:#fff;font-weight:800;margin-bottom:7px\n}\n#page-monitor .mc-tag{\nfont-size:9px;color:var(--dim);font-weight:400;margin-left:6px\n}\n#page-monitor .mc-bar{\ndisplay:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:7px\n}\n#page-monitor .mc-bar button, #page-monitor .mc-quick{\nbackground:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:10px;cursor:pointer\n}\n#page-monitor .mc-bar button.on{\nbackground:#2a4d82;border-color:#4d84cc;color:#fff;font-weight:700\n}\n#page-monitor .mc-lb{\ncolor:var(--dim);font-size:10px;margin-right:2px\n}\n#page-monitor .mc-sep{\nwidth:1px;height:14px;background:var(--line);margin:0 4px\n}\n#page-monitor .mc-kopt{\ndisplay:inline-flex;gap:5px;align-items:center\n}\n#page-monitor .mc-pick{\ndisplay:flex;flex-wrap:wrap;gap:5px;align-items:center;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:5px;padding:5px 7px;margin-bottom:7px\n}\n#page-monitor .mc-picklist{\ndisplay:flex;flex-wrap:wrap;gap:4px;flex:1\n}\n#page-monitor .mc-item{\ndisplay:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:3px;padding:2px 5px;cursor:pointer\n}\n#page-monitor .mc-item.main{\nborder-color:#ffd24a;color:#ffd24a\n}\n#page-monitor .mc-item.hi5{\nborder-color:rgba(240,185,11,.65);background:rgba(240,185,11,.1)\n}\n#page-monitor .mc-item em{\ncolor:var(--dim2);font-style:normal;font-size:8.5px\n}\n#page-monitor .mc-h5{\ncolor:#ffd24a;font-size:8px\n}\n#page-monitor .mc-zb{\ncolor:#f5455c;font-size:8px\n}\n#page-monitor .mc-sub{\ncolor:var(--dim);font-size:9.5px;margin:4px 0 2px\n}\n#page-monitor .mc canvas{\ndisplay:block;background:#0e1623;border:1px solid #25334d;border-radius:4px\n}\n#page-monitor .mc-foot{\ncolor:var(--dim2);font-size:9px;margin-top:4px\n}\n#page-monitor .wrap, #page-monitor .mwrap{\n--dim:#ffffff;--dim2:#ffffff;--text:#ffffff\n}\n#page-monitor .mc-modebar{\nposition:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;\n  background:#0f1a2c;border:1px solid #35507a;border-radius:7px;padding:7px 10px;margin-bottom:8px;\n  box-shadow:0 4px 14px rgba(0,0,0,.45)\n}\n#page-monitor .mc-modebar .mc-mtt{\nfont-size:12px;font-weight:800;color:#fff;margin-right:4px\n}\n#page-monitor .mc-modebar .mc-modebtn{\nbackground:#172033;color:#fff;border:1px solid #35507a;border-radius:5px;\n  padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer\n}\n#page-monitor .mc-modebar .mc-modebtn.on{\nbackground:#2a4d82;border-color:#6aa6ff;color:#fff;box-shadow:0 0 0 1px #6aa6ff\n}\n#page-monitor .mc-modebar .mc-mhint{\nmargin-left:auto;font-size:11px;color:#fff\n}\n#page-monitor .mode-pc{\nfont-size:14px\n}\n#page-monitor .mode-pc h1{\nfont-size:23px\n}\n#page-monitor .mode-pc h1 small{\nfont-size:13px\n}\n#page-monitor .mode-pc .sub{\nfont-size:13px\n}\n#page-monitor .mode-pc .bar{\npadding:9px 12px;gap:8px\n}\n#page-monitor .mode-pc .bar button, #page-monitor .mode-pc .bar select, #page-monitor .mode-pc .bar input{\nfont-size:13px;padding:6px 12px\n}\n#page-monitor .mode-pc .bar input{\nwidth:170px\n}\n#page-monitor .mode-pc .bar label{\nfont-size:13px\n}\n#page-monitor .mode-pc #cnt{\nfont-size:13px!important\n}\n#page-monitor .mode-pc .legend{\npadding:8px 12px;max-height:120px\n}\n#page-monitor .mode-pc .legend .lh{\nfont-size:12px\n}\n#page-monitor .mode-pc .legend button{\nfont-size:12px;padding:3px 9px;margin:0 6px 6px 0\n}\n#page-monitor .mode-pc .note{\nfont-size:12px\n}\n#page-monitor .mode-pc .mtable{\nfont-size:12.5px\n}\n#page-monitor .mode-pc .mtable th{\nfont-size:12.5px;padding:8px 6px\n}\n#page-monitor .mode-pc .mtable td{\nfont-size:12.5px;padding:6px 6px;line-height:1.55\n}\n#page-monitor .mode-pc .mtable .dt{\nfont-size:13px\n}\n#page-monitor .mode-pc .mtable .stg2{\nfont-size:11px\n}\n#page-monitor .mode-pc .tdate .dfear, #page-monitor .mode-pc .dt-cell .dfear{\nfont-size:10.5px\n}\n#page-monitor .mode-pc .mtable .sup-compress{\nfont-size:10.5px\n}\n#page-monitor .mode-pc .mtable td.stat-cell{\nfont-size:12px\n}\n#page-monitor .mode-pc .mtable .stat-lg, #page-monitor .mode-pc .mtable .stat-sep{\nfont-size:11px\n}\n#page-monitor .mode-pc .nm .hb, #page-monitor .mode-pc .nm .zb, #page-monitor .mode-pc em.sp{\nfont-size:10.5px\n}\n#page-monitor .mode-pc .eg .gt, #page-monitor .mode-pc .eg .ztc, #page-monitor .mode-pc .eg .es{\nfont-size:11.5px\n}\n#page-monitor .mode-pc .lim-cell{\nfont-size:12.5px\n}\n#page-monitor .mode-pc .lim-cell b{\nfont-size:13.5px\n}\n#page-monitor .mode-pc .lim-cell span{\nfont-size:11px\n}\n#page-monitor .mode-pc .tcard{\nwidth:92px;font-size:11px;padding:4px 6px\n}\n#page-monitor .mode-pc .tcard .nm{\nfont-size:12px\n}\n#page-monitor .mode-pc .tcard .ct, #page-monitor .mode-pc .tcard .ld, #page-monitor .mode-pc .tcard .lad{\nfont-size:10px\n}\n#page-monitor .mode-pc .tcard .stt, #page-monitor .mode-pc .tcard .brkt, #page-monitor .mode-pc .tcard .hi5t{\nfont-size:9.5px\n}\n#page-monitor .mode-pc .mpop{\nfont-size:13px;width:min(1100px,97vw)\n}\n#page-monitor .mode-pc .mpop h4{\nfont-size:17px\n}\n#page-monitor .mode-pc .mpop .ph, #page-monitor .mode-pc .kv span, #page-monitor .mode-pc .lbd, #page-monitor .mode-pc .lstk .s, #page-monitor .mode-pc .lfoot, #page-monitor .mode-pc .tline{\nfont-size:12.5px\n}\n#page-monitor .mode-pc .mc-hd{\nfont-size:15px\n}\n#page-monitor .mode-pc .mc-tag, #page-monitor .mode-pc .mc-lb, #page-monitor .mode-pc .mc-sub, #page-monitor .mode-pc .mc-bar button, #page-monitor .mode-pc .mc-quick, #page-monitor .mode-pc .mc-item, #page-monitor .mode-pc .mc-foot, #page-monitor .mode-pc .hi5-sum{\nfont-size:12px\n}\n#page-monitor .mode-mobile .wrap{\npadding:6px 6px 24px\n}\n#page-monitor .mode-mobile h1{\nfont-size:17px\n}\n#page-monitor .mode-mobile h1 small{\nfont-size:10px\n}\n#page-monitor .mode-mobile .sub{\nfont-size:11px\n}\n#page-monitor .mode-mobile .bar{\npadding:6px;gap:4px\n}\n#page-monitor .mode-mobile .bar button, #page-monitor .mode-mobile .bar select, #page-monitor .mode-mobile .bar input{\nfont-size:11px;padding:4px 6px\n}\n#page-monitor .mode-mobile .bar input{\nwidth:96px\n}\n#page-monitor .mode-mobile .bar label{\nfont-size:11px\n}\n#page-monitor .mode-mobile .legend{\npadding:5px 7px;max-height:70px\n}\n#page-monitor .mode-mobile .legend .lh, #page-monitor .mode-mobile .legend button{\nfont-size:10px\n}\n#page-monitor .mode-mobile .note{\nfont-size:10px\n}\n#page-monitor .mode-mobile .tblbox{\nmax-height:78vh;-webkit-overflow-scrolling:touch\n}\n#page-monitor .mode-mobile .mtable{\nfont-size:10.5px\n}\n#page-monitor .mode-mobile .mtable th{\nfont-size:10px;padding:4px 3px\n}\n#page-monitor .mode-mobile .mtable td{\nfont-size:10.5px;padding:3px 3px\n}\n#page-monitor .mode-mobile .tcard{\nwidth:62px;font-size:8.5px\n}\n#page-monitor .mode-mobile .tcard .nm{\nfont-size:9.5px\n}\n#page-monitor .mode-mobile .mpop{\nwidth:98vw;max-height:94vh;left:1vw;top:3vh;padding:10px;font-size:11px\n}\n#page-monitor .mode-mobile .mpop h4{\nfont-size:14px\n}\n#page-monitor .mode-mobile .mc canvas{\nmax-width:100%\n}\n#page-monitor .bar input::placeholder{\ncolor:#fff;opacity:1\n}\n#page-monitor .mode-mobile .mc-picklist{\nwidth:100%;flex:1 1 100%\n}\n#page-monitor .mode-mobile .mc-modebar .mc-mhint{\nmargin-left:0\n}";
+    READY=true;
+    var css="#page-monitor .wrap{\nmax-width:100%;padding:10px 12px 30px\n}\n#page-monitor .sub{\ncolor:var(--dim);font-size:10.5px;margin-bottom:8px\n}\n#page-monitor .sub b{\ncolor:var(--gold)\n}\n#page-monitor .bar{\ndisplay:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin-bottom:7px\n}\n#page-monitor .bar button, #page-monitor .bar select, #page-monitor .bar input{\nbackground:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:4px 9px;font-size:10.5px;outline:none\n}\n#page-monitor .bar button.on{\nbackground:#2a4d82;border-color:#4d84cc;color:#fff;font-weight:700\n}\n#page-monitor .bar input{\nwidth:130px\n}\n#page-monitor .bar label{\ndisplay:flex;align-items:center;gap:3px;color:var(--dim);font-size:10.5px;cursor:pointer\n}\n#page-monitor .bar .spacer{\nflex:1\n}\n#page-monitor .legend{\nbackground:var(--card);border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin-bottom:7px;max-height:82px;overflow:auto\n}\n#page-monitor .legend .lh{\ncolor:var(--dim);font-size:10px;margin-bottom:4px\n}\n#page-monitor .legend button{\nbackground:transparent;border:1px solid var(--line);border-radius:3px;color:var(--text);padding:1px 6px;margin:0 4px 4px 0;font-size:9.5px;cursor:pointer\n}\n#page-monitor .legend button.on{\nborder-color:var(--gold);background:rgba(240,185,11,.14)\n}\n#page-monitor .legend i{\ndisplay:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle\n}\n#page-monitor .note{\ncolor:var(--dim2);font-size:9.5px;margin-bottom:7px;line-height:1.6\n}\n#page-monitor .tblbox{\noverflow:auto;border:1px solid var(--line);border-radius:7px;background:var(--card);max-height:82vh\n}\n#page-monitor .mtable{\nwidth:1654px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:9.5px\n}\n#page-monitor .mtable th{\nposition:sticky;top:0;z-index:20;color:var(--dim);font-weight:600;text-align:left;padding:5px 4px;\n  border:1px solid var(--line);border-bottom:2px solid #35507a;background:var(--card2);white-space:nowrap\n}\n#page-monitor .mtable td{\npadding:3px 4px;border:1px solid rgba(120,140,170,.22);white-space:normal;word-break:break-word;\n  overflow-wrap:anywhere;line-height:1.45;vertical-align:top\n}\n#page-monitor .mtable td.num, #page-monitor .mtable td.stk-cell{\nwhite-space:nowrap\n}\n#page-monitor .mtable .num{\nfont-variant-numeric:tabular-nums\n}\n#page-monitor tr:nth-child(even) td{\nbackground:rgba(255,255,255,.01)\n}\n#page-monitor tr:hover td{\nbackground:rgba(61,139,255,.05)\n}\n#page-monitor .mtable thead th.fcol, #page-monitor .mtable tbody td.fcol{\nposition:sticky;left:0;z-index:5;background:var(--card)\n}\n#page-monitor .mtable thead th.fcol{\nz-index:25\n}\n#page-monitor .mtable td.fcol{\ntext-align:center\n}\n#page-monitor .mtable .dt{\ncolor:var(--text);font-weight:800;font-size:10.5px;font-variant-numeric:tabular-nums\n}\n#page-monitor .mtable .stg2{\ndisplay:inline-block;margin-left:3px;border-radius:3px;padding:0 3px;font-size:8.5px;font-weight:700;white-space:nowrap\n}\n#page-monitor .mtable .stg2.hot{\ncolor:#fff\n}\n#page-monitor .mtable .stg2.cold{\nbackground:transparent;border:1px solid var(--line);color:var(--dim)\n}\n#page-monitor .tdate .dfear, #page-monitor .dt-cell .dfear{\ndisplay:block;font-size:8px;line-height:1.2;margin-top:1px;font-weight:800;white-space:nowrap;cursor:pointer\n}\n#page-monitor .tdate .dfear:hover{\ntext-decoration:underline;filter:brightness(1.2)\n}\n#page-monitor .mtable .sup-cell{\ncursor:pointer\n}\n#page-monitor .mtable td.sup-cell:hover{\nbackground:rgba(240,185,11,.10)\n}\n#page-monitor .mtable .sup-compress{\ndisplay:inline-block;margin-left:3px;padding:0 3px;border:1px solid rgba(46,189,133,.5);border-radius:3px;color:#2ebd85;font-size:8.5px;font-weight:800\n}\n#page-monitor .mtable td.stk-cell{\ncursor:pointer\n}\n#page-monitor .mtable td.stk-cell:hover{\nbackground:rgba(61,139,255,.12)\n}\n#page-monitor .mtable td.stat-cell{\nfont-size:9px;line-height:1.5\n}\n#page-monitor .mtable .stat-lg{\ncolor:var(--dim2);margin-right:2px\n}\n#page-monitor .mtable .stat-v{\ncursor:pointer;border-bottom:1px dotted transparent;padding:0 1px;border-radius:2px\n}\n#page-monitor .mtable .stat-v:hover{\nborder-bottom-color:currentColor;background:rgba(255,255,255,.08)\n}\n#page-monitor .mtable .stat-sep{\ncolor:var(--dim2);margin:0 2px\n}\n#page-monitor .mtable .stat-row{\ndisplay:inline-block\n}\n#page-monitor .mtable .pe-v{\ncursor:pointer;border-bottom:1px dotted transparent\n}\n#page-monitor .mtable .pe-v:hover{\nborder-bottom-color:currentColor\n}\n#page-monitor .c-up{\ncolor:var(--up)\n}\n#page-monitor .c-down{\ncolor:var(--down)\n}\n#page-monitor .c-gold{\ncolor:var(--gold)\n}\n#page-monitor .lead-name{\ncolor:#f5455c!important;font-weight:800\n}\n#page-monitor em.sp{\nfont-style:normal;font-size:8.5px;margin-left:2px;border-radius:2px;padding:0 3px;font-weight:700;white-space:nowrap;display:inline-block\n}\n#page-monitor .sp.sp-yz{\nbackground:rgba(245,69,92,.24);color:#ff9aa8\n}\n#page-monitor .sp.sp-yz-star{\nbackground:rgba(245,69,92,.34);color:#ffc2cc;border:1px solid var(--gold);font-weight:800\n}\n#page-monitor .sp.sp-dt{\nbackground:rgba(165,94,234,.24);color:#d9b8ff\n}\n#page-monitor .sp.sp-pt{\nbackground:rgba(61,139,255,.2);color:#9fc6ff\n}\n#page-monitor .sp.sp-lt{\nbackground:rgba(46,189,133,.22);color:#8ce3bf\n}\n#page-monitor .sp.sp-zq{\nbackground:rgba(255,122,69,.22);color:#ffbd9e\n}\n#page-monitor .sp.sp-dk{\nbackground:#26303f;color:#ffffff\n}\n#page-monitor .sp.sp-zt{\nbackground:rgba(240,185,11,.22);color:#f6db86\n}\n#page-monitor .sp.sp-zb{\nbackground:rgba(245,69,92,.18);color:#ff8b9a;border:1px solid rgba(245,69,92,.45)\n}\n#page-monitor .nmlist{\ndisplay:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline\n}\n#page-monitor .nm{\ndisplay:inline-block;cursor:pointer;white-space:nowrap;line-height:1.45\n}\n#page-monitor .nm.bold{\nfont-weight:800;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:2px\n}\n#page-monitor .nm.hit{\nbackground:rgba(240,185,11,.18);border-radius:3px;padding:0 2px\n}\n#page-monitor .nm .hb{\nfont-style:normal;font-size:8px;font-weight:700;margin-left:2px;color:var(--gold)\n}\n#page-monitor .nm .zb{\nfont-style:normal;font-size:8px;font-weight:800;margin-left:2px;color:#ff8b9a\n}\n#page-monitor .empty{\ncolor:var(--dim2);font-size:9px\n}\n#page-monitor .eg{\ndisplay:block;margin:0 0 3px 0;line-height:1.55\n}\n#page-monitor .eg .gt{\nfont-weight:800;font-size:9px;display:inline-block;margin-right:2px;cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35)\n}\n#page-monitor .eg .ztc{\nfont-weight:700;font-size:8.5px;margin-left:3px;padding:0 3px;border-radius:2px;background:rgba(0,0,0,.28);color:#fff;white-space:nowrap\n}\n#page-monitor .lim-cell{\ntext-align:center;font-size:9.5px;white-space:nowrap\n}\n#page-monitor .lim-cell b{\nfont-size:10.5px;color:var(--text)\n}\n#page-monitor .lim-cell span{\nfont-size:8.5px\n}\n#page-monitor .eg .es{\ndisplay:inline-block;margin:0 5px 1px 0;font-size:9.5px;cursor:pointer;white-space:nowrap\n}\n#page-monitor .eg .es.bold{\nfont-weight:800\n}\n#page-monitor .sep{\ncolor:var(--dim2);margin:0 1px\n}\n#page-monitor .tcards{\ndisplay:flex;flex-wrap:nowrap;gap:3px;overflow-x:auto;padding:1px 0;cursor:grab\n}\n#page-monitor .tcards::-webkit-scrollbar{\nheight:4px\n}\n#page-monitor .tcards::-webkit-scrollbar-thumb{\nbackground:#26314a;border-radius:2px\n}\n#page-monitor .tcards.dragging{\ncursor:grabbing;user-select:none\n}\n#page-monitor .tcard{\ndisplay:inline-flex;flex-direction:column;align-items:flex-start;flex:0 0 auto;box-sizing:border-box;width:66px;\n  border-radius:4px;padding:2px 4px;cursor:pointer;border:1px solid rgba(255,255,255,.14);\n  font-size:8.5px;line-height:1.2;color:#151a21;transition:opacity .15s\n}\n#page-monitor .tcard.earn{\nbox-shadow:inset 0 0 0 2px #f0b90b,0 0 8px rgba(240,185,11,.35)\n}\n#page-monitor .tcard.full{\nborder-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold),0 0 8px rgba(240,185,11,.45)\n}\n#page-monitor .tcard.dim{\nopacity:.14\n}\n#page-monitor .tcard .r1, #page-monitor .tcard .r2, #page-monitor .tcard .r3, #page-monitor .tcard .r4{\ndisplay:flex;align-items:center;gap:2px;max-width:100%;line-height:1.25;flex-wrap:wrap\n}\n#page-monitor .tcard .nm{\nfont-weight:700;font-size:9px;max-width:100%;white-space:normal;word-break:break-all;line-height:1.25;\n  letter-spacing:.2px;border-bottom:1px solid rgba(21,26,33,.26);padding-bottom:1px\n}\n#page-monitor .tcard .ct{\nfont-weight:600;font-size:8px;white-space:nowrap\n}\n#page-monitor .tcard .stt{\ndisplay:inline-block;background:rgba(0,0,0,.28);color:#fff;border-radius:3px;padding:0 3px;font-size:7.5px;white-space:nowrap\n}\n#page-monitor .tcard .brkt{\ndisplay:inline-block;background:rgba(46,189,133,.9);color:#06281c;border-radius:3px;padding:0 3px;font-size:7.5px;font-weight:800;white-space:nowrap;margin-left:2px\n}\n#page-monitor .tcard .ld{\nfont-weight:800;font-size:8px;max-width:100%;white-space:normal;word-break:break-all;line-height:1.25\n}\n#page-monitor .tcard .ld em{\nfont-style:normal;font-weight:500;font-size:7.5px;margin-left:1px\n}\n#page-monitor .tcard .lad{\nfont-variant-numeric:tabular-nums;font-weight:700;font-size:7.5px;white-space:normal;word-break:break-all;\n  cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.45);text-underline-offset:2px\n}\n#page-monitor .tcard .lad:hover{\ncolor:#fff\n}\n#page-monitor .tcard .src-ths{\nfont-size:7px\n}\n#page-monitor .mmask{\ndisplay:none!important\n}\n#page-monitor .mpop{\ndisplay:none;position:fixed;z-index:120;background:#131c2c;border:1px solid #46629a;border-radius:9px;\n  box-shadow:0 18px 52px rgba(0,0,0,.72);width:min(980px,94vw);max-height:86vh;overflow:auto;font-size:11px\n}\n#page-monitor .mc-floatbar{\nposition:sticky;top:0;z-index:10;display:flex;align-items:center;gap:8px;padding:7px 10px;\n  cursor:move;user-select:none;background:#1d2d49;border-bottom:1px solid #46629a;border-radius:8px 8px 0 0\n}\n#page-monitor .mc-floatgrip{\nfont-size:14px;color:#ffd24a;letter-spacing:1px\n}\n#page-monitor .mc-floattitle{\nfont-size:12px;font-weight:800;color:#fff;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\n}\n#page-monitor .mc-floatbtn{\nbackground:#172033;color:#fff;border:1px solid #46629a;border-radius:4px;padding:2px 8px;font-size:10.5px;font-weight:700;cursor:pointer\n}\n#page-monitor .mc-floatbtn.close{\nbackground:#8a2233;border-color:#f5455c\n}\n#page-monitor .mc-floatbody{\npadding:10px 14px 12px\n}\n#page-monitor .bw-close{\ndisplay:none\n}\n#page-monitor .mpop h4{\nmargin:0 0 6px;font-size:14px;color:#fff;padding-right:70px\n}\n#page-monitor .mpop .ph{\ncolor:var(--dim);font-size:10px;margin-bottom:8px;line-height:1.65\n}\n#page-monitor .mpop .ph b{\ncolor:var(--text)\n}\n#page-monitor .kv{\ndisplay:flex;flex-wrap:wrap;gap:5px;margin:6px 0 9px\n}\n#page-monitor .kv span{\nbackground:var(--card2);border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:10px\n}\n#page-monitor .kv span b{\ncolor:#fff\n}\n#page-monitor .lrow{\ndisplay:flex;align-items:flex-start;gap:8px;border-top:1px solid #25334d;padding:5px 0\n}\n#page-monitor .lbd{\nwidth:78px;flex:none;color:var(--gold);font-weight:700;font-size:10.5px\n}\n#page-monitor .lbd em{\ndisplay:inline-block;font-style:normal;font-size:9px;color:var(--dim);margin-left:3px\n}\n#page-monitor .lbd em.lead{\ncolor:var(--up)\n}\n#page-monitor .lstk{\nflex:1;display:flex;flex-wrap:wrap;gap:4px\n}\n#page-monitor .lstk .s{\npadding:2px 6px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid currentColor;font-size:10.5px;cursor:pointer;white-space:nowrap\n}\n#page-monitor .lstk .s.zb{\nborder-style:dashed;background:rgba(245,69,92,.09)\n}\n#page-monitor .lstk .s.hit{\nbox-shadow:0 0 0 2px rgba(240,185,11,.8);background:rgba(240,185,11,.12)\n}\n#page-monitor .lstk .s b{\nfont-weight:400\n}\n#page-monitor .lstk .s b.bold{\nfont-weight:800\n}\n#page-monitor .lfoot{\nmargin-top:8px;padding-top:6px;border-top:1px solid #25334d;color:var(--dim);font-size:9.5px;line-height:1.6\n}\n#page-monitor .tline{\nwidth:100%;border-collapse:collapse;font-size:10px;margin-top:6px\n}\n#page-monitor .tline th, #page-monitor .tline td{\nborder-bottom:1px solid #25334d;padding:4px 6px;text-align:left\n}\n#page-monitor .tline th{\ncolor:var(--dim);background:var(--card2)\n}\n#page-monitor .stg4{\ndisplay:inline-block;border-radius:3px;padding:0 4px;font-size:9.5px;font-weight:700;white-space:nowrap\n}\n#page-monitor .stg-启动{\ncolor:#f2f6ff\n}\n#page-monitor .stg-加强{\ncolor:#f5455c\n}\n#page-monitor .stg-转弱{\ncolor:#2ebd85\n}\n#page-monitor .stg-反复{\ncolor:#f0b90b\n}\n#page-monitor .lstk .s.hi5{\nbackground:rgba(240,185,11,.16);box-shadow:0 0 0 1px rgba(240,185,11,.72);border-radius:3px;padding:0 3px\n}\n#page-monitor .h5b{\ncolor:#ffd24a;font-size:8.5px;margin-left:2px;font-weight:800;white-space:nowrap\n}\n#page-monitor .tcard .hi5t{\nbackground:rgba(0,0,0,.3);color:#ffe08a;border:1px solid rgba(240,185,11,.72);border-radius:2px;padding:0 3px;font-size:8px;font-weight:800;margin-left:3px;white-space:nowrap\n}\n#page-monitor .hi5-sum{\ndisplay:inline-block;background:rgba(240,185,11,.15);border:1px solid rgba(240,185,11,.55);color:#ffd24a;border-radius:3px;padding:1px 6px;font-size:10px;margin-left:5px\n}\n#page-monitor .mc{\nmargin-top:10px;border-top:1px solid #35507a;padding-top:9px\n}\n#page-monitor .mc-hd{\nfont-size:12px;color:#fff;font-weight:800;margin-bottom:7px\n}\n#page-monitor .mc-tag{\nfont-size:9px;color:var(--dim);font-weight:400;margin-left:6px\n}\n#page-monitor .mc-bar{\ndisplay:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:7px\n}\n#page-monitor .mc-bar button, #page-monitor .mc-quick{\nbackground:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:10px;cursor:pointer\n}\n#page-monitor .mc-bar button.on{\nbackground:#2a4d82;border-color:#4d84cc;color:#fff;font-weight:700\n}\n#page-monitor .mc-lb{\ncolor:var(--dim);font-size:10px;margin-right:2px\n}\n#page-monitor .mc-sep{\nwidth:1px;height:14px;background:var(--line);margin:0 4px\n}\n#page-monitor .mc-kopt{\ndisplay:inline-flex;gap:5px;align-items:center\n}\n#page-monitor .mc-pick{\ndisplay:flex;flex-wrap:wrap;gap:5px;align-items:center;background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:5px;padding:5px 7px;margin-bottom:7px\n}\n#page-monitor .mc-picklist{\ndisplay:flex;flex-wrap:wrap;gap:4px;flex:1\n}\n#page-monitor .mc-item{\ndisplay:inline-flex;align-items:center;gap:3px;font-size:9.5px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:3px;padding:2px 5px;cursor:pointer\n}\n#page-monitor .mc-item.main{\nborder-color:#ffd24a;color:#ffd24a\n}\n#page-monitor .mc-item.hi5{\nborder-color:rgba(240,185,11,.65);background:rgba(240,185,11,.1)\n}\n#page-monitor .mc-item em{\ncolor:var(--dim2);font-style:normal;font-size:8.5px\n}\n#page-monitor .mc-h5{\ncolor:#ffd24a;font-size:8px\n}\n#page-monitor .mc-zb{\ncolor:#f5455c;font-size:8px\n}\n#page-monitor .mc-sub{\ncolor:var(--dim);font-size:9.5px;margin:4px 0 2px\n}\n#page-monitor .mc canvas{\ndisplay:block;background:#0e1623;border:1px solid #25334d;border-radius:4px\n}\n#page-monitor .mc-foot{\ncolor:var(--dim2);font-size:9px;margin-top:4px\n}\n#page-monitor .wrap, #page-monitor .mwrap{\n--dim:#ffffff;--dim2:#ffffff;--text:#ffffff\n}\n#page-monitor .mc-modebar{\nposition:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:6px;align-items:center;\n  background:#0f1a2c;border:1px solid #35507a;border-radius:7px;padding:7px 10px;margin-bottom:8px;\n  box-shadow:0 4px 14px rgba(0,0,0,.45)\n}\n#page-monitor .mc-modebar .mc-mtt{\nfont-size:12px;font-weight:800;color:#fff;margin-right:4px\n}\n#page-monitor .mc-modebar .mc-modebtn{\nbackground:#172033;color:#fff;border:1px solid #35507a;border-radius:5px;\n  padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer\n}\n#page-monitor .mc-modebar .mc-modebtn.on{\nbackground:#2a4d82;border-color:#6aa6ff;color:#fff;box-shadow:0 0 0 1px #6aa6ff\n}\n#page-monitor .mc-modebar .mc-mhint{\nmargin-left:auto;font-size:11px;color:#fff\n}\n#page-monitor .mode-pc{\nfont-size:14px\n}\n#page-monitor .mode-pc h1{\nfont-size:23px\n}\n#page-monitor .mode-pc h1 small{\nfont-size:13px\n}\n#page-monitor .mode-pc .sub{\nfont-size:13px\n}\n#page-monitor .mode-pc .bar{\npadding:9px 12px;gap:8px\n}\n#page-monitor .mode-pc .bar button, #page-monitor .mode-pc .bar select, #page-monitor .mode-pc .bar input{\nfont-size:13px;padding:6px 12px\n}\n#page-monitor .mode-pc .bar input{\nwidth:170px\n}\n#page-monitor .mode-pc .bar label{\nfont-size:13px\n}\n#page-monitor .mode-pc #cnt{\nfont-size:13px!important\n}\n#page-monitor .mode-pc .legend{\npadding:8px 12px;max-height:120px\n}\n#page-monitor .mode-pc .legend .lh{\nfont-size:12px\n}\n#page-monitor .mode-pc .legend button{\nfont-size:12px;padding:3px 9px;margin:0 6px 6px 0\n}\n#page-monitor .mode-pc .note{\nfont-size:12px\n}\n#page-monitor .mode-pc .mtable{\nfont-size:12.5px\n}\n#page-monitor .mode-pc .mtable th{\nfont-size:12.5px;padding:8px 6px\n}\n#page-monitor .mode-pc .mtable td{\nfont-size:12.5px;padding:6px 6px;line-height:1.55\n}\n#page-monitor .mode-pc .mtable .dt{\nfont-size:13px\n}\n#page-monitor .mode-pc .mtable .stg2{\nfont-size:11px\n}\n#page-monitor .mode-pc .tdate .dfear, #page-monitor .mode-pc .dt-cell .dfear{\nfont-size:10.5px\n}\n#page-monitor .mode-pc .mtable .sup-compress{\nfont-size:10.5px\n}\n#page-monitor .mode-pc .mtable td.stat-cell{\nfont-size:12px\n}\n#page-monitor .mode-pc .mtable .stat-lg, #page-monitor .mode-pc .mtable .stat-sep{\nfont-size:11px\n}\n#page-monitor .mode-pc .nm .hb, #page-monitor .mode-pc .nm .zb, #page-monitor .mode-pc em.sp{\nfont-size:10.5px\n}\n#page-monitor .mode-pc .eg .gt, #page-monitor .mode-pc .eg .ztc, #page-monitor .mode-pc .eg .es{\nfont-size:11.5px\n}\n#page-monitor .mode-pc .lim-cell{\nfont-size:12.5px\n}\n#page-monitor .mode-pc .lim-cell b{\nfont-size:13.5px\n}\n#page-monitor .mode-pc .lim-cell span{\nfont-size:11px\n}\n#page-monitor .mode-pc .tcard{\nwidth:92px;font-size:11px;padding:4px 6px\n}\n#page-monitor .mode-pc .tcard .nm{\nfont-size:12px\n}\n#page-monitor .mode-pc .tcard .ct, #page-monitor .mode-pc .tcard .ld, #page-monitor .mode-pc .tcard .lad{\nfont-size:10px\n}\n#page-monitor .mode-pc .tcard .stt, #page-monitor .mode-pc .tcard .brkt, #page-monitor .mode-pc .tcard .hi5t{\nfont-size:9.5px\n}\n#page-monitor .mode-pc .mpop{\nfont-size:13px;width:min(1060px,96vw)\n}\n#page-monitor .mode-pc .mc-floattitle{\nfont-size:14px\n}\n#page-monitor .mode-pc .mc-floatbtn{\nfont-size:12px\n}\n#page-monitor .mode-pc .mpop h4{\nfont-size:17px\n}\n#page-monitor .mode-pc .mpop .ph, #page-monitor .mode-pc .kv span, #page-monitor .mode-pc .lbd, #page-monitor .mode-pc .lstk .s, #page-monitor .mode-pc .lfoot, #page-monitor .mode-pc .tline{\nfont-size:12.5px\n}\n#page-monitor .mode-pc .mc-hd{\nfont-size:15px\n}\n#page-monitor .mode-pc .mc-tag, #page-monitor .mode-pc .mc-lb, #page-monitor .mode-pc .mc-sub, #page-monitor .mode-pc .mc-bar button, #page-monitor .mode-pc .mc-quick, #page-monitor .mode-pc .mc-item, #page-monitor .mode-pc .mc-foot, #page-monitor .mode-pc .hi5-sum{\nfont-size:12px\n}\n#page-monitor .mode-mobile .wrap{\npadding:6px 6px 24px\n}\n#page-monitor .mode-mobile h1{\nfont-size:17px\n}\n#page-monitor .mode-mobile h1 small{\nfont-size:10px\n}\n#page-monitor .mode-mobile .sub{\nfont-size:11px\n}\n#page-monitor .mode-mobile .bar{\npadding:6px;gap:4px\n}\n#page-monitor .mode-mobile .bar button, #page-monitor .mode-mobile .bar select, #page-monitor .mode-mobile .bar input{\nfont-size:11px;padding:4px 6px\n}\n#page-monitor .mode-mobile .bar input{\nwidth:96px\n}\n#page-monitor .mode-mobile .bar label{\nfont-size:11px\n}\n#page-monitor .mode-mobile .legend{\npadding:5px 7px;max-height:70px\n}\n#page-monitor .mode-mobile .legend .lh, #page-monitor .mode-mobile .legend button{\nfont-size:10px\n}\n#page-monitor .mode-mobile .note{\nfont-size:10px\n}\n#page-monitor .mode-mobile .tblbox{\nmax-height:78vh;-webkit-overflow-scrolling:touch\n}\n#page-monitor .mode-mobile .mtable{\nfont-size:10.5px\n}\n#page-monitor .mode-mobile .mtable th{\nfont-size:10px;padding:4px 3px\n}\n#page-monitor .mode-mobile .mtable td{\nfont-size:10.5px;padding:3px 3px\n}\n#page-monitor .mode-mobile .tcard{\nwidth:62px;font-size:8.5px\n}\n#page-monitor .mode-mobile .tcard .nm{\nfont-size:9.5px\n}\n#page-monitor .mode-mobile .mpop{\nwidth:98vw;max-height:94vh;padding:0;font-size:11px\n}\n#page-monitor .mode-mobile .mc-floatbody{\npadding:8px 10px 10px\n}\n#page-monitor .mode-mobile .mpop h4{\nfont-size:14px\n}\n#page-monitor .mode-mobile .mc canvas{\nmax-width:100%\n}\n#page-monitor .sf-item{\nmargin-bottom:4px;white-space:nowrap;line-height:1.5\n}\n#page-monitor .sf-opcl{\nfont-size:8.5px;color:#fff;margin-left:3px;white-space:nowrap\n}\n#page-monitor .sup-names{\nmargin-top:2px;font-size:9px;line-height:1.45\n}\n#page-monitor .sup-names>div{\nwhite-space:nowrap\n}\n#page-monitor .stat-line{\ndisplay:block;line-height:1.65;white-space:nowrap\n}\n#page-monitor .stat-line .stat-lg{\ndisplay:inline-block;min-width:62px\n}\n#page-monitor .cand-sum{\nmargin-top:3px;font-size:8.5px;line-height:1.45;color:#fff;white-space:nowrap\n}\n#page-monitor .mc-wait{\ndisplay:inline-block;background:rgba(240,185,11,.18);border:1px solid rgba(240,185,11,.6);color:#ffd24a;border-radius:3px;padding:0 3px;font-size:9px\n}\n#page-monitor .mode-pc .sf-opcl, #page-monitor .mode-pc .sup-names, #page-monitor .mode-pc .cand-sum{\nfont-size:11px\n}\n#page-monitor .mode-pc .stat-line{\nline-height:1.8\n}\n#page-monitor .mode-pc .mc-wait{\nfont-size:11px\n}\n#page-monitor .bar input::placeholder{\ncolor:#fff;opacity:1\n}\n#page-monitor .mode-mobile .mc-picklist{\nwidth:100%;flex:1 1 100%\n}\n#page-monitor .mode-mobile .mc-modebar .mc-mhint{\nmargin-left:0\n}\n#page-monitor .mc-yearsel{\nbackground:#172033;color:#fff;border:1px solid #35507a;border-radius:5px;padding:5px 8px;font-size:12px;font-weight:700;cursor:pointer\n}\n#page-monitor .mc-yearsel option{\nbackground:#172033;color:#fff\n}\n#page-monitor .mc-yl{\nfont-size:11px;color:#ffd24a;white-space:nowrap\n}\n#page-monitor .mode-mobile .mc-yearsel{\nfont-size:11px;padding:4px 5px\n}";
     var st=document.createElement('style'); st.id='monitor-ui-css'; st.textContent=css;
     document.head.appendChild(st);
-    host.innerHTML="<div class=\"mwrap\">\n<div class=\"mc-modebar\"><span class=\"mc-mtt\">显示模式</span><button class=\"mc-modebtn on\" data-mode=\"pc\">电脑模式（大字）</button><button class=\"mc-modebtn\" data-mode=\"mobile\">手机模式（适配手机屏幕）</button><span class=\"mc-mhint\">切换后自动记住选择 · 日K/分时随窗口自适应</span></div>\n<h1>市场监控明细表 <small>接力情绪 × 题材炒作合并 · 涨跌停统计</small></h1>\n<div class=\"sub\">同花顺官方API口径（涨跌停/炸板池剔除ST + 不复权日K）· 覆盖 <b id=\"mrng\"></b> · 点击任意个股浮窗显示日K(含成交量)/分时图/勾选叠加与题材梯队；题材卡片角标 ↑5% N 为该题材当日高开≥5%个股数，明细内金色高亮</div>\n<div class=\"bar\">\n  <span id=\"mrngbtns\"></span>\n  <select id=\"mthemeSel\"><option value=\"\">全部题材</option></select>\n  <input id=\"mq\" placeholder=\"搜索个股/代码\">\n  <label><input type=\"checkbox\" id=\"monlyBold\"> 只看次日连板加粗</label>\n  <span class=\"spacer\"></span>\n  <span id=\"mcnt\" style=\"color:var(--dim);font-size:10.5px\"></span>\n</div>\n<div class=\"legend\"><div class=\"lh\">题材固定色图例（点击只看该题材，再点取消）</div><div id=\"mlg\"></div></div>\n<div class=\"note\">日期右侧 <b>2 列</b>为同花顺当日涨停/跌停家数（括号为较上一交易日增减）；其后复制山顶洞人接力情绪明细表（阶段/情绪温度、空间压制、空间龙头、当日板数、昨板晋级率、昨板均溢价、昨赚钱均涨）；再后为 2板 / 3板 / 4板及以上 / 每日赚钱效应股，个股以<b>顿号</b>隔开、先按高度再按涨停时间升序，<b>4板及以上与赚钱效应股名称后标连板高度</b>，赚钱效应题材后仅写该题材涨停数，次日继续连板加粗并往前追溯；最后一列为题材炒作横向卡片（一个题材一个单元格，★赚=有赚钱效应题材，金框=梯队完整）。<b>炸板股在题材梯队列表中展示</b>（点击个股/梯队查看，带「炸板」标记与开收涨幅）。所有个股颜色跟随题材固定色。</div>\n<div class=\"tblbox\"><table class=\"mtable\" id=\"mT\">\n<colgroup>\n<col style=\"width:74px\"><col style=\"width:76px\"><col style=\"width:76px\"><col style=\"width:66px\"><col style=\"width:112px\"><col style=\"width:94px\">\n<col style=\"width:110px\"><col style=\"width:110px\"><col style=\"width:66px\"><col style=\"width:108px\">\n<col style=\"width:108px\"><col style=\"width:128px\"><col style=\"width:190px\"><col style=\"width:430px\">\n</colgroup>\n<thead><tr>\n<th class=\"fcol\">日期</th><th>涨停（较昨）</th><th>跌停（较昨）</th><th>空间压制</th><th>空间龙头（连板）</th><th>当日板数</th>\n<th>昨板晋级率</th><th>昨板均溢价</th><th>昨赚钱均涨</th>\n<th>2板</th><th>3板</th><th>4板及以上</th><th>每日赚钱效应股</th><th>题材炒作（横向 · 一题材一格）</th>\n</tr></thead><tbody id=\"mtb\"></tbody></table></div>\n</div>\n<div class=\"mmask\" id=\"mmask\"></div>\n<div class=\"mpop\" id=\"mpop\"><button class=\"bw-close\" id=\"mpopx\">✕ 关闭</button><div id=\"popc\"></div></div>";
+    host.innerHTML="<div class=\"mwrap\">\n<div class=\"mc-modebar\"><span class=\"mc-mtt\">年份</span><select id=\"mmc-year\" class=\"mc-yearsel\"></select><span id=\"mmc-yload\" class=\"mc-yl\"></span><span class=\"mc-sep\" style=\"width:1px;height:20px;background:#35507a;margin:0 3px\"></span><span class=\"mc-mtt\">显示模式</span><button class=\"mc-modebtn on\" data-mode=\"pc\">电脑模式（大字）</button><button class=\"mc-modebtn\" data-mode=\"mobile\">手机模式（适配手机屏幕）</button><span class=\"mc-mhint\">切换后自动记住选择 · 日K/分时随窗口自适应</span></div>\n<h1>市场监控明细表 <small>接力情绪 × 题材炒作合并 · 涨跌停统计</small></h1>\n<div class=\"sub\">同花顺官方API口径（涨跌停/炸板池剔除ST + 不复权日K）· 覆盖 <b id=\"mrng\"></b> · 点击任意个股浮窗显示日K(含成交量)/分时图/勾选叠加与题材梯队；题材卡片角标 ↑5% N 为该题材当日高开≥5%个股数，明细内金色高亮</div>\n<div class=\"bar\">\n  <span id=\"mrngbtns\"></span>\n  <select id=\"mthemeSel\"><option value=\"\">全部题材</option></select>\n  <input id=\"mq\" placeholder=\"搜索个股/代码\">\n  <label><input type=\"checkbox\" id=\"monlyBold\"> 只看次日连板加粗</label>\n  <span class=\"spacer\"></span>\n  <span id=\"mcnt\" style=\"color:var(--dim);font-size:10.5px\"></span>\n</div>\n<div class=\"legend\"><div class=\"lh\">题材固定色图例（点击只看该题材，再点取消）</div><div id=\"mlg\"></div></div>\n<div class=\"note\">日期右侧 <b>2 列</b>为同花顺当日涨停/跌停家数（括号为较上一交易日增减）；其后为接力情绪明细（阶段/情绪温度、空间压制含压制股当日开收、空间龙头（连板）可换行、当日板数/昨板晋级率/昨板均溢价按 2板·3板·4板及以上逐行显示、昨赚钱均涨按开收盘双口径）。所有个股与涨停溢价均统计<b>今日开/收盘涨跌幅</b>与<b>次日开/收盘涨跌幅</b>（最新一日待下个交易日收盘后补充）。再后为 2板 / 3板 / 4板及以上 / 每日赚钱效应股 / <b>明日赚钱效应候选</b>（含次日开收盘与兑现统计），个股以<b>顿号</b>隔开、先按高度再按涨停时间升序，4板及以上与赚钱效应股名称后标连板高度；最后一列为题材炒作横向卡片（一个题材一个单元格，★赚=有赚钱效应题材，金框=梯队完整，↑5% N=当日高开≥5%个股数并金色高亮）。<b>炸板股在题材梯队列表中展示</b>。点击任意个股弹出<b>可鼠标拖动悬浮窗</b>查看个股情况与日K(含成交量)/分时图/勾选叠加。</div>\n<div class=\"tblbox\"><table class=\"mtable\" id=\"mT\">\n<colgroup>\n<col style=\"width:74px\"><col style=\"width:76px\"><col style=\"width:76px\"><col style=\"width:116px\"><col style=\"width:168px\"><col style=\"width:96px\">\n<col style=\"width:96px\"><col style=\"width:154px\"><col style=\"width:130px\"><col style=\"width:108px\">\n<col style=\"width:108px\"><col style=\"width:128px\"><col style=\"width:190px\"><col style=\"width:196px\"><col style=\"width:430px\">\n</colgroup>\n<thead><tr>\n<th class=\"fcol\">日期</th><th>涨停（较昨）</th><th>跌停（较昨）</th><th>空间压制（含压制股开收）</th><th>空间龙头（连板）</th><th>当日板数</th>\n<th>昨板晋级率</th><th>昨板均溢价（开/收）</th><th>昨赚钱均涨（开/收）</th>\n<th>2板</th><th>3板</th><th>4板及以上</th><th>每日赚钱效应股</th><th>明日赚钱效应候选</th><th>题材炒作（横向 · 一题材一格）</th>\n</tr></thead><tbody id=\"mtb\"></tbody></table></div>\n</div>\n<div class=\"mmask\" id=\"mmask\"></div>\n<div class=\"mpop\" id=\"mpop\"></div>";
     
-var MON=window.MONITOR;;
+var MON=(window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR;;
 var DAYS=MON.days,COLORS=MON.colors,RANKS=MON.ranks,C=MON.color;
 var STAGE_SOLID={'节点':'#9fe3e0','补涨':'#ffd24a','突破':'#f5455c','主升':'#a55eea'};
 var STAGE_TXT={'节点':'#1f4f4c','补涨':'#5a4300','突破':'#fff','主升':'#fff'};
@@ -24,10 +24,18 @@ function limCell(n,diff){if(n==null)return '<td class="lim-cell num" style="colo
 var SP_CLS={'一字':'sp-yz-star','赚T':'sp-zq','赚钱':'sp-zq','地天':'sp-dt','普通':'sp-pt','长腿':'sp-lt','低开':'sp-dk','炸板':'sp-zb'};
 function shCls(s){return SP_CLS[s]||'sp-pt';}
 function shName(s){return s==='赚T'?'赚钱':(s||'');}
-function fmtDate(d){return d.slice(5);}
+function fmtDate(d){return d?String(d).slice(5):'';}
+function numPct(v){if(v==null||isNaN(v))return '—';var c=v>0?'c-up':(v<0?'c-down':'');return '<span class="'+c+'">'+(v>0?'+':'')+Number(v).toFixed(2)+'%</span>';}
+function nextPct(r,isCl){var v=isCl?r.ncl:r.nop;
+  if(v!=null)return pct(v);
+  if(DAYS.length&&r.d===DAYS[DAYS.length-1].d)return '<span class="mc-wait">待下个交易日收盘后补充</span>';
+  return '<span style="color:var(--dim2)">—</span>';
+}
+function waitNext(){return '<span class="mc-wait">待下个交易日收盘后补充</span>';}
+function nxtTxt(s){return (s.nop!=null||s.ncl!=null)?' 次开'+numPct(s.nop)+' 次收'+numPct(s.ncl):'';}
 function initBar(){
   document.getElementById('mrng').textContent=DAYS[0].f+' ~ '+DAYS[DAYS.length-1].f+'（'+DAYS.length+'个交易日）';
-  var bs=[[30,'近30日'],[60,'近60日'],[90,'近90日'],[9999,'2026全年']];
+  var bs=[[30,'近30日'],[60,'近60日'],[90,'近90日'],[9999,'全年']];
   document.getElementById('mrngbtns').innerHTML=bs.map(function(x){return '<button data-n="'+x[0]+'" class="'+(RANGE===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('');
   document.querySelectorAll('#mrngbtns button').forEach(function(b){b.onclick=function(){RANGE=+b.dataset.n;render();};});
   var sel=document.getElementById('mthemeSel');
@@ -35,8 +43,9 @@ function initBar(){
   sel.onchange=function(){THEME=sel.value;render();};
   document.getElementById('mq').oninput=function(){QUERY=this.value.trim();render();};
   document.getElementById('monlyBold').onchange=function(){ONLYBOLD=this.checked;render();};
-  document.getElementById('mpopx').onclick=closePop;document.getElementById('mmask').onclick=closePop;
+  var px=document.getElementById('mpopx');if(px)px.onclick=closePop;document.getElementById('mmask').onclick=closePop;
 }
+window.__monApplyYear=function(m){MON=m;DAYS=m.days;COLORS=m.colors;RANKS=m.ranks;C=m.color;RANGE=30;THEME='';var q=document.getElementById('mq');if(q)q.value='';QUERY='';var ts=document.getElementById('mthemeSel');if(ts)ts.value='';if(window.__monModeApply)window.__monModeApply();initBar();render();};
 function mkLegend(list){
   var m={};list.forEach(function(d){d.tcards.forEach(function(t){m[t.n]=(m[t.n]||0)+1;});});
   var keys=Object.keys(m).sort(function(a,b){return m[b]-m[a]||RANKS[a]-RANKS[b];}).slice(0,60);
@@ -65,15 +74,37 @@ function joinNm(arr,d,allHb){
 }
 function statCells(d){
   if(!d.cur)return '<td>—</td><td>—</td><td>—</td>';
-  var f=(obj,cls,k)=>['2','3','4p'].map(function(g,i){
-    var lb=['2板','3板','4+'][i],v=obj[g],c=cls?(cls[g]||''):'';
-    return '<span class="stat-row">'+(i?'<span class="stat-sep">·</span>':'')+
-      '<span class="stat-lg" style="color:'+RELAY_LB_COLOR[g]+'">'+lb+'</span>'+
-      '<span class="stat-v '+c+'" data-t="'+d.d+'" data-g="'+g+'" data-k="'+k+'" title="点击看个股明细">'+esc(v)+'</span></span>';
-  }).join('');
-  return '<td class="stat-cell">'+f(d.cur,'','cur')+'</td>'+
-         '<td class="stat-cell">'+f(d.promo,d.promoC,'promo')+'</td>'+
-         '<td class="stat-cell">'+f(d.avg,d.avgC,'avg')+'</td>';
+  function lines(fn){return ['2','3','4p'].map(function(g,i){
+    var lb=['2板','3板','4板及以上'][i];
+    return '<div class="stat-line"><span class="stat-lg" style="color:'+RELAY_LB_COLOR[g]+'">'+lb+'</span>'+fn(g)+'</div>';
+  }).join('');}
+  return '<td class="stat-cell">'+lines(function(g){
+      return '<span class="stat-v" data-t="'+d.d+'" data-g="'+g+'" data-k="cur" title="点击看当日'+g+'板个股">'+esc(d.cur[g])+'</span>';})+'</td>'+
+    '<td class="stat-cell">'+lines(function(g){
+      return '<span class="stat-v '+(d.promoC&&d.promoC[g]||'')+'" data-t="'+d.d+'" data-g="'+g+'" data-k="promo" title="点击看昨日板位晋级明细">'+esc(d.promo[g])+'</span>';})+'</td>'+
+    '<td class="stat-cell">'+lines(function(g){
+      var ao=(d.avgOp&&d.avgOp[g])||'—',ac=(d.avgCl&&d.avgCl[g])||(d.avg&&d.avg[g])||'—';
+      return '<span class="stat-v" data-t="'+d.d+'" data-g="'+g+'" data-k="avg" title="昨板均溢价（开收盘双口径）· 点击查看个股明细">开 '+esc(ao)+' / 收 '+esc(ac)+'</span>';})+'</td>';
+}
+function candHtml(d){
+  var arr=d.cand||[];
+  if(!arr.length)return '<span class="empty">—</span>';
+  var body=arr.map(function(x){
+    var tip=esc(x.n)+' · '+x.b+'板 · '+esc(x.th||'未归类')+
+      ' · 今日开'+(x.op==null?'—':x.op+'%')+' 收'+(x.cl==null?'—':x.cl+'%')+
+      ' · 次日开'+(x.nop==null?'待补充':x.nop+'%')+' 收'+(x.ncl==null?'待补充':x.ncl+'%')+
+      '｜点击查看个股详情与日K/分时';
+    return '<span class="nm" style="color:'+col(x.th)+'" data-c="'+x.c+'" data-n="'+esc(x.n)+'" data-d="'+d.d+'" data-th="'+esc(x.th||'未归类')+'" title="'+tip+'">'+
+      esc(x.n)+'<em class="hb">'+x.b+'板</em>'+(x.nx&&x.nx.zt?'<em class="zb">兑现</em>':'')+'</span>';
+  }).join('<span class="sep">、</span>');
+  var ops=arr.map(function(x){return x.nop;}).filter(function(v){return v!=null;});
+  var cls=arr.map(function(x){return x.ncl;}).filter(function(v){return v!=null;});
+  if(!ops.length&&!cls.length)return body+'<div class="cand-sum">次日情况：'+waitNext()+'</div>';
+  function av(a){return a.length?('<span class="'+(a.reduce(function(p,q){return p+q;},0)/a.length>=0?'c-up':'c-down')+'">'+
+    (a.reduce(function(p,q){return p+q;},0)/a.length>=0?'+':'')+(a.reduce(function(p,q){return p+q;},0)/a.length).toFixed(2)+'%</span>'):'—';}
+  var hit=arr.filter(function(x){return x.nx&&x.nx.zt;}).length;
+  return body+'<div class="cand-sum">次日 开 '+av(ops)+' / 收 '+av(cls)+' · 兑现 <b>'+hit+'</b>/'+arr.length+
+    ' <span style="color:var(--dim2)">('+esc(d.candSrc||'同口径推算')+')</span></div>';
 }
 function fearTag(d){
   var f=d.fear; if(!f)return '';
@@ -106,10 +137,15 @@ function render(){
     if(hot) sup='<span style="color:'+(d.stage==='突破'?C.up:'#b07cf0')+';font-weight:bold">'+esc(d.stage)+' '+(d.space||0)+'板</span>';
     else if(d.sup!=null) sup='<span class="c-gold">'+d.sup+'板 ▾</span>'+(d.supTrend==='compress'?'<span class="sup-compress">压缩</span>':'');
     else sup='<span style="color:var(--dim2)">—</span>';
+    var supHtml='<div>'+sup+'</div>';
+    if((d.supStocks||[]).length)supHtml+='<div class="sup-names">'+d.supStocks.map(function(s){
+      return '<div data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d.d+'" data-th="'+esc(s.th||'未归类')+'" style="cursor:pointer" title="点击看压制股详情">'+
+        esc(s.n)+'<span class="sf-opcl">开'+numPct(s.op)+' 收'+numPct(s.cl)+'</span></div>';}).join('')+'</div>';
     var sf=d.sf.map(function(s){
       var sh=s.s?(s.s==='一字'?'<em class="sp sp-yz-star">一字</em>':'<em class="sp '+shCls(s.s)+'">'+esc(s.s)+'</em>'):'';
-      return '<span class="nm" style="color:'+(s.th?col(s.th):'#fff')+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d.d+'" data-th="'+esc(s.th||'未归类')+'"><b>'+esc(s.n)+'</b><em class="hb" style="color:'+C.up+'">'+s.b+'板</em></span>'+sh;
-    }).join(' ') || '<span class="empty">—</span>';
+      return '<div class="sf-item"><span class="nm" style="color:'+(s.th?col(s.th):'#fff')+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d.d+'" data-th="'+esc(s.th||'未归类')+'" title="'+esc(s.n)+' '+s.b+'板 · 今日开'+(s.op==null?'—':s.op+'%')+' 收'+(s.cl==null?'—':s.cl+'%')+' · 次日开'+(s.nop==null?'待补充':s.nop+'%')+' 收'+(s.ncl==null?'待补充':s.ncl+'%')+'"><b>'+esc(s.n)+'</b><em class="hb" style="color:'+C.up+'">'+s.b+'板</em></span>'+
+        '<span class="sf-opcl">开'+numPct(s.op)+' 收'+numPct(s.cl)+'</span>'+sh+'</div>';
+    }).join('') || '<span class="empty">—</span>';
     var eg={};earn.forEach(function(r){(eg[r.th]||(eg[r.th]=[])).push(r);});
     var earnHtml=Object.keys(eg).sort(function(a,b){return RANKS[a]-RANKS[b];}).map(function(th){
       var arr=eg[th].sort(function(a,b){return b.b-a.b||(a.t||'99:99').localeCompare(b.t||'99:99');});
@@ -120,18 +156,19 @@ function render(){
     html+='<tr data-dt="'+d.d+'">'+
       '<td class="fcol dt-cell"><div class="dt">'+fmtDate(d.f)+'</div>'+stg+fearTag(d)+'</td>'+
       limCell(d.ztN,d.ztDiff)+limCell(d.dtN,d.dtDiff)+
-      '<td class="sup-cell num" data-di="'+d.d+'">'+sup+'</td>'+
+      '<td class="sup-cell num" data-di="'+d.d+'">'+supHtml+'</td>'+
       '<td class="stk-cell">'+sf+'</td>'+
       statCells(d)+
-      '<td class="stat-cell">'+(d.pe&&d.pe.n?'<span class="pe-v '+d.pe.cls+'" data-d="'+d.d+'" title="点击看昨日('+fmtDate(d.pe.prev)+')赚钱效应股明细">'+esc(d.pe.txt)+'</span>':'<span style="color:var(--dim2)">—</span>')+'</td>'+
+      '<td class="stat-cell">'+(d.pe&&d.pe.n?'<span class="pe-v '+d.pe.cls+'" data-d="'+d.d+'" title="点击看昨日('+fmtDate(d.pe.prev)+')赚钱效应股今日开收明细">开 '+esc(d.pe.opTxt||'—')+' / 收 '+esc(d.pe.txt)+'</span>':'<span style="color:var(--dim2)">—</span>')+'</td>'+
       '<td>'+joinNm(r2,d.d)+'</td>'+
       '<td>'+joinNm(r3,d.d)+'</td>'+
       '<td>'+joinNm(r4,d.d)+'</td>'+
       '<td>'+earnHtml+'</td>'+
+      '<td>'+candHtml(d)+'</td>'+
       '<td>'+(tc.length?'<div class="tcards">'+tc.map(function(t){return tcardHtml(t,d);}).join('')+'</div>':'<span class="empty">无</span>')+'</td>'+
       '</tr>';
   });
-  document.getElementById('mtb').innerHTML=html||'<tr><td colspan="14" style="text-align:center;padding:30px;color:var(--dim2)">当前筛选无数据</td></tr>';
+  document.getElementById('mtb').innerHTML=html||'<tr><td colspan="15" style="text-align:center;padding:30px;color:var(--dim2)">当前筛选无数据</td></tr>';
   document.getElementById('mcnt').textContent='显示 '+shown+' / '+list.length+' 个交易日';
   bind();
 }
@@ -149,7 +186,9 @@ function bind(){
   document.querySelectorAll('.stat-v').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openStat(ev,el.dataset.t,el.dataset.g,el.dataset.k);};});
   document.querySelectorAll('.pe-v').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openPrevEarn(ev,el.dataset.d);};});
   document.querySelectorAll('.dfear').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openFear(ev,el.dataset.d);};});
-  document.querySelectorAll('.sup-cell').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openSup(ev,el.dataset.di);};});
+  document.querySelectorAll('.sup-cell').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();
+    if(ev.target&&ev.target.dataset&&ev.target.dataset.c){openStock(ev,ev.target.dataset.d,ev.target.dataset.c,ev.target.dataset.n,ev.target.dataset.th);return;}
+    openSup(ev,el.dataset.di);};});
   // 题材卡横向拖动
   document.querySelectorAll('.tcards').forEach(function(box){
     var sx=0,sl=0,moved=false;
@@ -159,28 +198,67 @@ function bind(){
   });
 }
 function getDay(d){return DAYS.find(function(x){return x.d===d;});}
-function showPop(html,ev){
-  var pop=document.getElementById('mpop');pop.innerHTML='<button class="bw-close" id="mpopx">✕ 关闭</button>'+html;pop.style.display='block';
-  document.getElementById('mmask').style.display='block';
-  document.getElementById('mpopx').onclick=closePop;
+var POPST={x:null,y:null,drag:null};
+function placePop(pop,ev){
   var W=window.innerWidth,H=window.innerHeight;
-  var x=(ev&&ev.clientX?ev.clientX:W/2)+12,y=(ev&&ev.clientY?ev.clientY:H/2)-30;
-  pop.style.left=Math.max(8,Math.min(x,W-pop.offsetWidth-10))+'px';
-  pop.style.top=Math.max(8,Math.min(y,H-pop.offsetHeight-10))+'px';
+  var x=(ev&&ev.clientX?ev.clientX:W/2)+16,y=(ev&&ev.clientY?ev.clientY:H/2)-30;
+  if(POPST.x!=null){x=POPST.x;y=POPST.y;}
+  x=Math.max(4,Math.min(x,W-pop.offsetWidth-6));
+  y=Math.max(4,Math.min(y,H-pop.offsetHeight-6));
+  pop.style.left=x+'px';pop.style.top=y+'px';POPST.x=x;POPST.y=y;
 }
-function closePop(){document.getElementById('mpop').style.display='none';document.getElementById('mmask').style.display='none';}
+function bindDrag(){
+  var pop=document.getElementById('mpop'),bar=document.getElementById('mmc-popdrag');if(!bar)return;
+  bar.onpointerdown=function(e){
+    if(e.target&&e.target.tagName==='BUTTON')return;
+    e.preventDefault();
+    var r=pop.getBoundingClientRect();
+    POPST.drag={sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top};
+    try{bar.setPointerCapture(e.pointerId);}catch(err){}
+  };
+  bar.onpointermove=function(e){
+    var d=POPST.drag;if(!d)return;
+    var x=Math.max(2,Math.min(d.ox+e.clientX-d.sx,window.innerWidth-pop.offsetWidth-2));
+    var y=Math.max(2,Math.min(d.oy+e.clientY-d.sy,window.innerHeight-pop.offsetHeight-2));
+    pop.style.left=x+'px';pop.style.top=y+'px';POPST.x=x;POPST.y=y;
+  };
+  bar.onpointerup=bar.onpointercancel=function(){POPST.drag=null;};
+  bar.ondblclick=function(){POPST.x=null;POPST.y=null;placePop(pop,null);};
+}
+function showPop(html,ev){
+  var pop=document.getElementById('mpop');
+  var m=String(html).match(/<h4[^>]*>([\s\S]*?)<\/h4>/);
+  var ttl=m?m[1].replace(/<[^>]+>/g,'').trim():'详情悬浮窗';
+  pop.innerHTML='<div class="mc-floatbar" id="mmc-popdrag"><span class="mc-floatgrip">☰</span>'+
+    '<span class="mc-floattitle">'+esc(ttl)+'</span>'+
+    '<span style="font-size:10px;color:#fff;white-space:nowrap">按住此处拖动</span>'+
+    '<button class="mc-floatbtn" id="mmc-popreset" title="回到初始位置">复位</button>'+
+    '<button class="mc-floatbtn close" id="mpopx">✕ 关闭</button></div>'+
+    '<div class="mc-floatbody">'+html+'</div>';
+  pop.style.display='block';
+  document.getElementById('mmask').style.display='none';
+  placePop(pop,ev);
+  document.getElementById('mpopx').onclick=closePop;
+  document.getElementById('mmc-popreset').onclick=function(){POPST.x=null;POPST.y=null;placePop(pop,ev);};
+  bindDrag();
+}
+function closePop(){document.getElementById('mpop').style.display='none';document.getElementById('mmask').style.display='none';POPST.drag=null;}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePop();});
 /* 个股详情 + 所属题材当日梯队 */
 function openStock(ev,d,code,name,th){
   var day=getDay(d);if(!day)return;
   var rec=null;
-  ['rows','zbs','earn'].forEach(function(k){day[k].forEach(function(r){if(r.c===code&&!rec)rec=r;});});
-  if(!rec)rec={c:code,n:name,b:0,t:'',th:th||'未归类',sh:'',op:null,cl:null,bold:0,zb:0};
+  ['rows','zbs','earn','sf'].forEach(function(k){(day[k]||[]).forEach(function(r){if(r.c===code&&!rec)rec=r;});});
+  if(!rec)rec={c:code,n:name,b:0,t:'',th:th||'未归类',sh:'',op:null,cl:null,nop:null,ncl:null,bold:0,zb:0,d:d};
+  rec.d=d;
   var c=col(rec.th),info='<h4>'+esc(rec.n)+' <span style="font-size:10px;color:var(--dim)">'+esc(code)+'</span></h4>'+
     '<div class="ph">'+fmtDate(d)+' · 所属题材：<b style="color:'+c+'">'+esc(rec.th)+'</b>'+(day.stage?' · 市场阶段 <b>'+esc(day.stage)+'</b>':'')+' · 空间高度 <b>'+(day.space||'—')+'板</b>'+(day.note?' · '+esc(day.note):'')+'</div>'+
     '<div class="kv"><span>冲击板位 <b>'+rec.b+'板</b></span><span>涨停时间 <b>'+esc(rec.t||'—')+'</b></span>'+
     '<span>涨停形态 <b>'+esc(rec.sh||'—')+(rec.zb?'（炸板）':'')+'</b></span>'+
-    '<span>开盘涨幅 <b>'+pct(rec.op)+'</b></span><span>收盘涨幅 <b>'+pct(rec.cl)+'</b></span>'+
-    '<span>次日继续连板 <b>'+(rec.bold?'是（已往前追溯加粗）':'否')+'</b></span></div>';
+    '<span>今日开盘 <b>'+pct(rec.op)+'</b></span><span>今日收盘 <b>'+pct(rec.cl)+'</b></span>'+
+    '<span>次日开盘 <b>'+nextPct(rec,false)+'</b></span><span>次日收盘 <b>'+nextPct(rec,true)+'</b></span>'+
+    '<span>次日继续连板 <b>'+(rec.bold?'是（已往前追溯加粗）':'否')+'</b></span></div>'+
+    '<div class="ph">最新一日的次日开收盘数据待下个交易日收盘后补充；个股情况含<b>今日开收盘</b>与<b>次日开收盘</b>涨跌幅。</div>';
   var hi5n=(day.lad&&day.lad[rec.th]&&day.lad[rec.th].hi5!=null)?day.lad[rec.th].hi5:
     (day.rows.filter(function(x){return x.th===rec.th&&x.op!=null&&x.op>=5;}).length+
      day.zbs.filter(function(x){return x.th===rec.th&&x.op!=null&&x.op>=5;}).length);
@@ -205,7 +283,7 @@ function openStock(ev,d,code,name,th){
         arr.map(function(s){return '<span class="s'+(s.c===code?' hit':'')+(s.zb?' zb':'')+(s.op!=null&&s.op>=5?' hi5':'')+'" style="color:'+c+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d+'" data-th="'+esc(rec.th)+'" title="'+esc(s.n)+' '+s.b+'板 '+esc(s.sh||'—')+' · 开'+s.op+'% 收'+s.cl+'%">'+
           '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+(s.sh?'<em class="sp '+shCls(s.sh)+'">'+esc(s.sh)+'</em>':'')+
           (s.t?'<span style="color:var(--dim2);font-size:9px;margin-left:3px">'+esc(s.t)+'</span>':'')+
-          '<span style="font-size:9px;color:var(--dim);margin-left:3px">开'+pct(s.op)+' 收'+pct(s.cl)+'</span></span>';}).join('')+'</span></div>';
+          '<span style="font-size:9px;color:var(--dim);margin-left:3px">今开'+numPct(s.op)+' 今收'+numPct(s.cl)+nxtTxt(s)+'</span></span>';}).join('')+'</span></div>';
     }).join('');
     info+='<div class="lfoot">按板位降序、同板位按涨停时间升序；虚线红框＝<b>炸板股</b>；<b>加粗+金下划线</b>＝次日继续连板并往前追溯；一字标注买不进。</div>';
   }else{
@@ -249,7 +327,7 @@ function openLad(d,th,code,ev){
         arr.map(function(s){return '<span class="s'+(s.c===code?' hit':'')+(s.zb?' zb':'')+(s.op!=null&&s.op>=5?' hi5':'')+'" style="color:'+c+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d+'" data-th="'+esc(th)+'" title="开'+(s.op==null?'—':s.op+'%')+' 收'+(s.cl==null?'—':s.cl+'%')+'">'+
           '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+(s.sh?'<em class="sp '+shCls(s.sh)+'">'+esc(s.sh)+'</em>':'')+
           (s.t?'<span style="color:var(--dim2);font-size:9px;margin-left:3px">'+esc(s.t)+'</span>':'')+
-          '<span style="font-size:9px;color:var(--dim);margin-left:3px">开'+pct(s.op)+' 收'+pct(s.cl)+'</span></span>';}).join('')+'</span></div>';
+          '<span style="font-size:9px;color:var(--dim);margin-left:3px">今开'+numPct(s.op)+' 今收'+numPct(s.cl)+nxtTxt(s)+'</span></span>';}).join('')+'</span></div>';
     }).join('')+'<div class="lfoot">按板位降序、同板位按涨停时间升序；虚线红框＝<b>炸板股</b>；<b>加粗</b>＝次日继续连板并往前追溯；点击个股看详情。</div>';
   showPop(html,ev);
   document.querySelectorAll('#mpop .lstk .s').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
@@ -261,12 +339,12 @@ function openStat(ev,T,g,k){
   var html='<h4>'+fmtDate(day.f)+' · '+lb+(k==='cur'?' 当日板数':(k==='promo'?' 昨板晋级率':' 昨板均溢价'))+'</h4>';
   if(k==='cur'){
     var arr=day.rows.filter(function(r){return (g==='4p'?r.b>=4:r.b===Number(g));});
-    html+='<div class="ph">共 <b>'+arr.length+'</b> 只（按板位降序、涨停时间升序）：</div><div class="lstk">'+
-      arr.map(function(r){return '<span class="s" style="color:'+col(r.th)+'" data-c="'+r.c+'" data-n="'+esc(r.n)+'" data-d="'+T+'" data-th="'+esc(r.th)+'"><b class="'+(r.bold?'bold':'')+'">'+esc(r.n)+'</b> '+r.b+'板</span>';}).join('')+'</div>';
+    html+='<div class="ph">共 <b>'+arr.length+'</b> 只（按板位降序、涨停时间升序；含今日/次日开收盘）：</div><div class="lstk">'+
+      arr.map(function(r){return '<span class="s" style="color:'+col(r.th)+'" data-c="'+r.c+'" data-n="'+esc(r.n)+'" data-d="'+T+'" data-th="'+esc(r.th)+'"><b class="'+(r.bold?'bold':'')+'">'+esc(r.n)+'</b> '+r.b+'板 · 今开'+numPct(r.op)+' 今收'+numPct(r.cl)+' · 次开'+numPct(r.nop)+' 次收'+numPct(r.ncl)+'</span>';}).join('')+'</div>';
   }else{
     var st=(day.statNames||{})[g]||{};
-    html+='<div class="ph">昨日（'+fmtDate(day.d)+' 的前一交易日）'+lb+'共 <b>'+(st.n||0)+'</b> 只，今日继续涨停 <b>'+(st.promo||0)+'</b> 只，晋级率 <b>'+(st.promoPct==null?'—':Math.round(st.promoPct)+'%')+'</b>，平均溢价 <b>'+(st.avg==null?'—':(st.avg>=0?'+':'')+st.avg.toFixed(1)+'%')+'</b></div><div class="lstk">'+
-      (st.names||[]).map(function(x){return '<span class="s" style="color:'+col(x.th)+'" data-c="'+x.c+'" data-n="'+esc(x.n)+'" data-d="'+T+'" data-th="'+esc(x.th||'未归类')+'"><b class="'+(st.names.find(function(y){return y.c===x.c&&y.p})?'':'')+'">'+esc(x.n)+'</b> '+x.b+'板 · 今收'+pct(x.chg)+' · '+(x.p?'晋级':'断板')+'</span>';}).join('')+'</div>';
+    html+='<div class="ph">昨日（'+fmtDate(day.d)+' 的前一交易日）'+lb+'共 <b>'+(st.n||0)+'</b> 只，今日继续涨停 <b>'+(st.promo||0)+'</b> 只，晋级率 <b>'+(st.promoPct==null?'—':Math.round(st.promoPct)+'%')+'</b>，均溢价 <b>开 '+esc(st.avgOp||'—')+' / 收 '+esc(st.avgCl||(st.avg==null?'—':(st.avg>=0?'+':'')+st.avg.toFixed(1)+'%'))+'</b>（按开收盘统计）</div><div class="lstk">'+
+      (st.names||[]).map(function(x){return '<span class="s" style="color:'+col(x.th)+'" data-c="'+x.c+'" data-n="'+esc(x.n)+'" data-d="'+T+'" data-th="'+esc(x.th||'未归类')+'"><b class="'+(st.names.find(function(y){return y.c===x.c&&y.p})?'':'')+'">'+esc(x.n)+'</b> '+x.b+'板 · 今开'+numPct(x.op)+' 今收'+numPct(x.cl)+' · 次开'+numPct(x.nop)+' 次收'+numPct(x.ncl)+' · '+(x.p?'晋级':'断板')+'</span>';}).join('')+'</div>';
   }
   showPop(html,ev);
   document.querySelectorAll('#mpop .lstk .s').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
@@ -274,8 +352,8 @@ function openStat(ev,T,g,k){
 function openPrevEarn(ev,d){
   var day=getDay(d),pe=day.pe;if(!pe||!pe.n)return;
   var html='<h4>'+fmtDate(day.f)+' · 昨日（'+fmtDate(pe.prev)+'）赚钱效应股今日表现</h4>'+
-    '<div class="ph">共 <b>'+pe.n+'</b> 只 · 平均涨幅 <b>'+esc(pe.txt)+'</b></div><div class="lstk">'+
-    (pe.list||[]).map(function(x){return '<span class="s" style="color:'+col(x.theme)+'" data-c="'+x.code+'" data-n="'+esc(x.name)+'" data-d="'+d+'" data-th="'+esc(x.theme||'未归类')+'"><b>'+esc(x.name)+'</b> '+x.boards+'板 · '+pct(x.chg)+'</span>';}).join('')+'</div>';
+    '<div class="ph">共 <b>'+pe.n+'</b> 只 · 均涨幅 <b>开 '+esc(pe.opTxt||'—')+' / 收 '+esc(pe.txt)+'</b>（按开收盘统计）</div><div class="lstk">'+
+    (pe.list||[]).map(function(x){return '<span class="s" style="color:'+col(x.theme)+'" data-c="'+x.code+'" data-n="'+esc(x.name)+'" data-d="'+d+'" data-th="'+esc(x.theme||'未归类')+'"><b>'+esc(x.name)+'</b> '+x.boards+'板 · 今开'+numPct(x.op)+' 今收'+numPct(x.cl)+'</span>';}).join('')+'</div>';
   showPop(html,ev);
   document.querySelectorAll('#mpop .lstk .s').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
 }
@@ -288,9 +366,16 @@ function openFear(ev,d){
 }
 function openSup(ev,d){
   var day=getDay(d);
-  showPop('<h4>'+fmtDate(day.f)+' · 空间压制</h4><div class="ph">压制高度：<b style="color:var(--gold)">'+(day.sup==null?'—':day.sup+'板')+'</b>'+
+  var html='<h4>'+fmtDate(day.f)+' · 空间压制与压制股</h4><div class="ph">压制高度：<b style="color:var(--gold)">'+(day.sup==null?'—':day.sup+'板')+'</b>'+
     (day.supTrend==='compress'?' <span class="sup-compress">压缩</span>':'')+' · 当日空间高度 <b>'+(day.space||'—')+'板</b> · 市场阶段 <b>'+esc(day.stage||'—')+'</b></div>'+
-    '<div class="ph">'+esc(day.note||'')+'</div><div class="lfoot">空间压制＝截至目前断板空间龙头的最高高度；压缩＝最新断板高度低于上一个压制高度（突破的反向）。</div>',ev);
+    '<div class="ph">'+esc(day.note||'')+'</div>';
+  if((day.supStocks||[]).length){
+    html+='<div class="ph"><b>空间压制股（含当日开收盘涨跌幅）：</b></div><div class="lstk">'+
+      day.supStocks.map(function(s){return '<span class="s" style="color:'+col(s.th)+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+s.bd+'" data-th="'+esc(s.th||'未归类')+'"><b>'+esc(s.n)+'</b> '+s.b+'板 · 断板 '+fmtDate(s.bd)+' · 今开'+numPct(s.op)+' 今收'+numPct(s.cl)+' · 次开'+numPct(s.nop)+' 次收'+numPct(s.ncl)+'</span>';}).join('')+'</div>';
+  }else html+='<div class="ph">当日无明确压制股记录。</div>';
+  html+='<div class="lfoot">空间压制＝截至目前断板空间龙头的最高高度；压缩＝最新断板高度低于上一个压制高度（突破的反向）。压制股统计当日开收盘与次日开收盘涨跌幅。</div>';
+  showPop(html,ev);
+  document.querySelectorAll('#mpop .lstk .s').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
 }
 initBar();render();
 /* 市场监控模块 · 个股日K / 分时图 + 勾选叠加 */
@@ -583,7 +668,7 @@ initBar();render();
 (function(){
   var wrap=document.querySelector('.wrap,.mwrap')||document.body;
   var bar=document.querySelector('.mc-modebar');if(!bar)return;
-  var BASEW=[74,76,76,66,112,94,110,110,66,108,108,128,190,430];
+  var BASEW=[74,76,76,116,168,96,96,154,130,108,108,128,190,196,430];
   function apply(m){
     m=(m==='mobile')?'mobile':'pc';
     wrap.classList.toggle('mode-pc',m==='pc');
@@ -598,6 +683,80 @@ initBar();render();
   var saved='pc';try{saved=localStorage.getItem('mon_view_mode')||'pc';}catch(e){}
   apply(saved);
   bar.querySelectorAll('.mc-modebtn').forEach(function(b){b.onclick=function(){apply(b.dataset.mode);};});
+})();
+
+/* 置顶年份选择：2015-2026 按需加载年度分片 */
+window.__mergeKL=function(target,part){
+  if(!target.d.length){target.d=part.d;target.k=part.k;return;}
+  var same=(target.d.length===part.d.length);
+  if(same)for(var i=0;i<target.d.length;i++)if(target.d[i]!==part.d[i]){same=false;break;}
+  if(same){Object.keys(part.k).forEach(function(c){target.k[c]=part.k[c];});return;}
+  var idx={},nd=target.d.slice();
+  target.d.forEach(function(d,i){idx[d]=i;});
+  part.d.forEach(function(d){if(idx[d]==null){idx[d]=nd.length;nd.push(d);}});
+  var mapOld=target.d.map(function(d){return idx[d];});
+  Object.keys(target.k).forEach(function(c){
+    var a=new Array(nd.length);
+    target.k[c].forEach(function(v,i){if(v)a[mapOld[i]]=v;});
+    target.k[c]=a;
+  });
+  Object.keys(part.k).forEach(function(c){
+    var a=target.k[c]||new Array(nd.length);
+    part.k[c].forEach(function(v,i){if(v)a[idx[part.d[i]]]=v;});
+    target.k[c]=a;
+  });
+  target.d=nd;
+};
+(function(){
+  var YEARS=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+  var sel=document.getElementById('mmc-year');if(!sel)return;
+  var tip=document.getElementById('mmc-yload');
+  sel.innerHTML=YEARS.map(function(y){return '<option value="'+y+'">'+y+'年</option>';}).join('');
+  var cur='2026';
+  try{var sv=localStorage.getItem('mon_year');if(sv&&YEARS.indexOf(+sv)>=0)cur=sv;}catch(e){}
+  sel.value=cur;
+  var PREFIX=(location.protocol==='file:')?'mon_shards/':'';
+  function load(src,cb){
+    var fn=src.split('/').pop().split('?')[0];
+    window.__monKFiles=window.__monKFiles||{};window.__monKFiles[fn]=1;
+    var s=document.createElement('script');s.src=src+(src.indexOf('?')<0?'?':'&')+'v='+(window.__MON_V||'1');
+    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);
+  }
+  function apply(y){
+    var m=window.MONITOR_YEAR&&window.MONITOR_YEAR[y];
+    if(!m){if(tip)tip.textContent='加载 '+y+' 年数据…';return false;}
+    window.MONKL=(window.MONKL_YEAR&&window.MONKL_YEAR[y])||{d:[],k:{}};
+    window.MONINTRA=(y==='2026')?(window.MONINTRA||{a:[],i:{}}):{a:[],i:{}};
+    if(window.__monApplyYear)window.__monApplyYear(m);
+    try{localStorage.setItem('mon_year',y);}catch(e){}
+    if(tip)tip.textContent='';
+    return true;
+  }
+  window.__monLoadYear=function(y){
+    y=String(y);
+    var klReady=window.MONKL_YEAR&&window.MONKL_YEAR[y]&&window.MONKL_YEAR[y].d.length>0;
+    if(y==='2026'&&!klReady&&window.__monFiles&&window.__monFiles['monitor_kline_2026_1.js']){
+      if(tip)tip.textContent='加载 2026 年日K…';
+      setTimeout(function(){window.__monLoadYear(y);},200);return;
+    }
+    var need=[],m=window.MONITOR_YEAR&&window.MONITOR_YEAR[y];
+    if(!m)need.push(PREFIX+'monitor_data_'+y+'.js');
+    if(!klReady){
+      ['1','2'].forEach(function(h){
+        var f='monitor_kline_'+y+'_'+h+'.js';
+        if(!(window.__monKFiles&&window.__monKFiles[f]))need.push(PREFIX+f);
+      });
+    }
+    if(!need.length){apply(y);return;}
+    if(tip)tip.textContent='加载 '+y+' 年数据…';
+    var left=need.length,fail=0;
+    need.forEach(function(u){load(u,function(ok){if(!ok)fail++;if(--left===0){
+      if(fail){if(tip)tip.textContent=y+'年数据加载失败';return;}
+      apply(y);
+    }});});
+  };
+  sel.onchange=function(){window.__monLoadYear(sel.value);};
+  window.__monLoadYear(cur);
 })();
 
   }
