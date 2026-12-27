@@ -2337,7 +2337,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor')se
   window.__ASSET_MAIN = GH;
   window.__ASSET_RAW  = CDNS[0];
   window.__FHASH='8d637072a71a';   // v237：fear_ui.js 固定 commit hash（部署脚本会更新为新 commit）
-  window.__ATKHASH='1d23a4348c0842d0a5c9d734d118b3b00853faeb';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
+  window.__ATKHASH='e4fc34cb4a20ba7beb7535d4e7e97fc03be20ad7';   // v266：attack_ui.js / attack_intraday.js 固定 commit hash
   /* 并行加 script；onload 回调。动态 script 天然 async，不阻塞彼此。 */
   function addScript(src, onload){
     var s = document.createElement('script');
@@ -2432,9 +2432,9 @@ window.__mergeKL=function(target,part){
 window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=window.__MON_V||'2031';
+    var v=window.__MON_V||'2032';
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@756275e3990911646e2196174dae7923ed8482e9/';
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@e4fc34cb4a20ba7beb7535d4e7e97fc03be20ad7/';
     window.__MON_CDN=MC;
     var loaded={};
     var FILES=['monitor_data_2026.js','monitor_ui.js','monitor_kline_2026_1.js','monitor_kline_2026_2.js','monitor_intraday.js'];
