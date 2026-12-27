@@ -1948,6 +1948,7 @@
 .atk-card .earn-tag{font-size:9px;color:var(--gold);background:#2d2408;border:1px solid #6b5410;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:middle}
 .atk-card .kw-tag{font-size:9px;color:#fff;background:#a52a37;border:1px solid #e05260;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:middle;font-weight:700}
 .atk-card input[type=checkbox]{accent-color:#3d8bff;cursor:pointer;width:14px;height:14px;vertical-align:middle}
+#page-decision,#page-market,#page-theme,#page-ladder,#page-hist,#page-chance,#page-relay,#page-spec{display:none!important}
 </style>
 </head>
 <body>
@@ -1970,15 +1971,14 @@
     </div>
   </div>
 </div>
+<script>
+try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor')sessionStorage.setItem('sd_tab','fear');}catch(e){}
+</script>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
       <button data-t="fear" class="on">资金攻击</button>
-      <button data-t="decision">今日复盘</button>
-      <button data-t="market">接力情绪</button>
-      <button data-t="theme">题材炒作</button>
-      <button data-t="ladder">连板梯队</button>
       <button data-t="monitor">市场监控</button>
     </nav>
     <span class="upd" id="upd">--</span>
@@ -2434,13 +2434,13 @@ window.__loadMonitor=function(){
     window.__monLoading=true;
     var v=window.__MON_V||'2027';
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@bd5b4efc9eb9c9754dde1cbad2b520d6c092dad4/';
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@8dafcce1cffd0caeba3e530d4d7d59bcb82ce61c/';
     var loaded={};
     var FILES=['monitor_data_2026.js','monitor_ui.js','monitor_kline_2026_1.js','monitor_kline_2026_2.js','monitor_intraday.js'];
     function boot(){
       var hasData=!!((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR);
       if(!hasData||!window.MonitorUI){ setTimeout(boot,60); return; }
-      try{ window.MonitorUI.init(); }catch(e){ console.error('MonitorUI init',e); }
+      try{ if(typeof window.switchTab==='function'&&!window.__tabGuarded){window.__tabGuarded=1;var _st=window.switchTab;window.switchTab=function(t){return _st(t==='monitor'?'monitor':'fear');};} window.MonitorUI.init(); }catch(e){ console.error('MonitorUI init',e); }
       window.__monLoading=false;
       try{
         var y=localStorage.getItem('mon_year');
