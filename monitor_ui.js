@@ -23,7 +23,8 @@ function pct(v){if(v==null||isNaN(v))return '<span style="color:var(--dim2)">—
 function limCell(n,diff){if(n==null)return '<td class="lim-cell num" style="color:var(--dim2)">—</td>';var dd=(diff==null?'':'(<span class="'+(diff>0?'c-up':(diff<0?'c-down':''))+'">'+(diff>0?'+':'')+diff+'</span>)');return '<td class="lim-cell num" title="同花顺口径 · 较上一交易日 '+(diff==null?'无对比':(diff>0?'+':'')+diff)+' 家"><b>'+n+'</b> '+dd+'</td>';}
 var SP_CLS={'一字':'sp-yz-star','赚T':'sp-zq','赚钱':'sp-zq','地天':'sp-dt','普通':'sp-pt','长腿':'sp-lt','低开':'sp-dk','炸板':'sp-zb'};
 function shCls(s){return SP_CLS[s]||'sp-pt';}
-function shName(s){return s==='赚T'?'赚钱':(s||'');}
+function shName(s,b){var nm=(s==='赚T')?'赚钱':(s||'');return (nm==='赚钱'&&(b==null||Number(b)<=1))?'':nm;}
+function spTag(s,b){var nm=shName(s,b);return nm?'<em class="sp '+shCls(s)+'">'+esc(nm)+'</em>':'';}
 function fmtDate(d){return d?String(d).slice(5):'';}
 var ROLE_COL={'龙头':'#ff4d6d','前龙头':'#ffd24a','助攻':'#4da3ff','跟风':'#5be0b0'};
 function roleOf(s,b,mx){return s.role||(b===mx?'龙头':(b>=2?'助攻':'跟风'));}
@@ -77,7 +78,7 @@ function match(r){
 /* 列表个股：只显示名称（4板及以上、赚钱效应股附连板高度标记） */
 function nmHtml(r,d,extra,allHb){
   var c=col(r.th),b=r.bold?' bold':'';
-  var tip=r.n+' · '+r.b+'板 · '+r.th+(r.t?' · '+r.t:'')+' · 形态 '+(r.sh||'—')+
+  var tip=r.n+' · '+r.b+'板 · '+r.th+(r.t?' · '+r.t:'')+' · 形态 '+(shName(r.sh,r.b)||'—')+
           ' · 开'+(r.op==null?'—':r.op+'%')+' 收'+(r.cl==null?'—':r.cl+'%')+(r.bold?' · 次日继续连板':'')+'｜点击查看个股详情与当日题材梯队';
   return '<span class="nm'+b+(extra||'')+'" style="color:'+c+'" data-c="'+r.c+'" data-n="'+esc(r.n)+'" data-d="'+d+'" data-th="'+esc(r.th)+'" title="'+esc(tip)+'">'+
     esc(r.n)+((allHb||r.b>=4)?'<em class="hb">'+r.b+'板</em>':'')+(r.zb?'<em class="zb">炸</em>':'')+'</span>';
@@ -131,7 +132,7 @@ function fearTag(d){
 }
 function tcardHtml(t,d){
   var full=t.full?' full':'',earn=t.earn?' earn':'';
-  var lead=t.leader?'<span class="r3"><span class="ld lad" data-lad="1" data-th="'+esc(t.n)+'" data-d="'+d.d+'" title="点击查看 '+fmtDate(d.d)+'「'+esc(t.n)+'」当日板块梯队">'+esc(t.leader.n)+(t.leader.b>=2?'<em>'+t.leader.b+'板</em>':'<em>首板</em>')+(t.leader.s?'<em class="sp '+shCls(t.leader.s)+'">'+esc(t.leader.s)+'</em>':'')+'</span></span>':'';
+  var lead=t.leader?'<span class="r3"><span class="ld lad" data-lad="1" data-th="'+esc(t.n)+'" data-d="'+d.d+'" title="点击查看 '+fmtDate(d.d)+'「'+esc(t.n)+'」当日板块梯队">'+esc(t.leader.n)+(t.leader.b>=2?'<em>'+t.leader.b+'板</em>':'<em>首板</em>')+spTag(t.leader.s,t.leader.b)+'</span></span>':'';
   return '<div class="tcard'+earn+full+(THEME&&THEME!==t.n?' dim':'')+'" data-th="'+esc(t.n)+'" data-d="'+d.d+'" style="background:'+t.col+'" title="【'+esc(t.n)+'】'+(t.earn?'★赚钱效应题材 · ':'')+'点击查看连续炒作线路图 · '+(t.lad||'—')+(t.full?'（龙头+中位+首板齐全）':'')+'">'+
     '<span class="r1"><span class="nm">'+esc(t.n)+'</span>'+(t.earn?'<em style="color:#ffd24a;font-weight:800;font-size:9px">★赚</em>':'')+'</span>'+
     '<span class="r2"><span class="ct">'+t.cnt+'只</span>'+(t.st?'<span class="stt">'+esc(t.st)+'</span>':'')+(t.brkN?'<span class="brkt">断'+t.brkN+'</span>':'')+(t.hi5?'<span class="hi5t" title="该题材当日高开≥5%个股数">↑5% '+t.hi5+'</span>':'')+'</span>'+
@@ -161,7 +162,7 @@ function render(){
       return '<div data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d.d+'" data-th="'+esc(s.th||'未归类')+'" style="cursor:pointer" title="点击看压制股详情">'+
         '<span class="nm" style="color:'+(s.th?col(s.th):'#fff')+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d.d+'" data-th="'+esc(s.th||'未归类')+'">'+esc(s.n)+'</span></div>';}).join('')+'</div>';
     var sf=d.sf.map(function(s){
-      var sh=s.s?(s.s==='一字'?'<em class="sp sp-yz-star">一字</em>':'<em class="sp '+shCls(s.s)+'">'+esc(s.s)+'</em>'):'';
+      var sh=spTag(s.s,s.b);
       return '<div class="sf-item"><span class="nm" style="color:'+(s.th?col(s.th):'#fff')+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d.d+'" data-th="'+esc(s.th||'未归类')+'" title="'+esc(s.n)+' '+s.b+'板 · 今日开'+(s.op==null?'—':s.op+'%')+' 收'+(s.cl==null?'—':s.cl+'%')+' · 次日开'+(s.nop==null?'待补充':s.nop+'%')+' 收'+(s.ncl==null?'待补充':s.ncl+'%')+'"><b>'+esc(s.n)+'</b><em class="hb" style="color:'+C.up+'">'+s.b+'板</em></span>'+
         sh+'</div>';
     }).join('') || '<span class="empty">—</span>';
@@ -304,8 +305,8 @@ function openStock(ev,d,code,name,th){
         arr.map(function(s){return roleOf(s,b,mx);}).filter(function(r){return r==='前龙头';})[0]||roleOf(arr[0],b,mx);
       return '<div class="lrow"><span class="lbd">'+b+'板<em class="'+(role==='龙头'?'lead':'')+'" style="color:'+(ROLE_COL[role]||'#fff')+'">'+role+'</em></span><span class="lstk">'+
         arr.map(function(s){var rl=roleOf(s,b,mx),rc=ROLE_COL[rl]||c;
-          return '<span class="s'+(s.c===code?' hit':'')+(s.zb?' zb':'')+(s.op!=null&&s.op>=5?' hi5':'')+'" style="color:'+rc+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d+'" data-th="'+esc(rec.th)+'" title="'+esc(s.n)+' '+s.b+'板 '+esc(s.sh||'—')+' · 开'+s.op+'% 收'+s.cl+'%">'+
-          '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b><em class="rlt" style="color:'+rc+'">'+rl+'</em>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+(s.sh?'<em class="sp '+shCls(s.sh)+'">'+esc(s.sh)+'</em>':'')+
+          return '<span class="s'+(s.c===code?' hit':'')+(s.zb?' zb':'')+(s.op!=null&&s.op>=5?' hi5':'')+'" style="color:'+rc+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d+'" data-th="'+esc(rec.th)+'" title="'+esc(s.n)+' '+s.b+'板 '+esc(shName(s.sh,s.b)||'—')+' · 开'+s.op+'% 收'+s.cl+'%">'+
+          '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b><em class="rlt" style="color:'+rc+'">'+rl+'</em>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+spTag(s.sh,s.b)+
           (s.t?'<span style="color:var(--dim2);font-size:9px;margin-left:3px">'+esc(s.t)+'</span>':'')+
           '<span style="font-size:9px;color:var(--dim);margin-left:3px">今开'+numPct(s.op)+' 今收'+numPct(s.cl)+nxtTxt(s)+'</span></span>';}).join('')+'</span></div>';
     }).join('');
@@ -418,7 +419,7 @@ function openLad(d,th,code,ev){
       return '<div class="lrow"><span class="lbd">'+b+'板<em class="'+(role==='龙头'?'lead':'')+'" style="color:'+(ROLE_COL[role]||'#fff')+'">'+role+'</em></span><span class="lstk">'+
         arr.map(function(s){var rl=roleOf(s,b,mx),rc=ROLE_COL[rl]||c;
           return '<span class="s'+(s.c===code?' hit':'')+(s.zb?' zb':'')+(s.op!=null&&s.op>=5?' hi5':'')+'" style="color:'+rc+'" data-c="'+s.c+'" data-n="'+esc(s.n)+'" data-d="'+d+'" data-th="'+esc(th)+'" title="开'+(s.op==null?'—':s.op+'%')+' 收'+(s.cl==null?'—':s.cl+'%')+'">'+
-          '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b><em class="rlt" style="color:'+rc+'">'+rl+'</em>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+(s.sh?'<em class="sp '+shCls(s.sh)+'">'+esc(s.sh)+'</em>':'')+
+          '<b class="'+(s.bold?'bold':'')+'">'+esc(s.n)+'</b><em class="rlt" style="color:'+rc+'">'+rl+'</em>'+(s.op!=null&&s.op>=5?'<b class="h5b">↑'+s.op+'%</b>':'')+spTag(s.sh,s.b)+
           (s.t?'<span style="color:var(--dim2);font-size:9px;margin-left:3px">'+esc(s.t)+'</span>':'')+
           '<span style="font-size:9px;color:var(--dim);margin-left:3px">今开'+numPct(s.op)+' 今收'+numPct(s.cl)+nxtTxt(s)+'</span></span>';}).join('')+'</span></div>';
     }).join('')+'<div class="lfoot">按板位降序、同板位按涨停时间升序；虚线红框＝<b>炸板股</b>；<b>加粗</b>＝次日继续连板并往前追溯；点击个股看详情。'+

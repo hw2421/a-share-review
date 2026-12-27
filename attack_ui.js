@@ -7,6 +7,7 @@
 (function(){
   var C={bg:'#0d1320',up:'#f5455c',down:'#2ebd85',gold:'#f0b90b',blue:'#3d8bff',purple:'#a78bfa',cyan:'#22d3ee',dim2:'#6b7a92',dim:'#8b97ab',txt:'#e6ecf5'};
   var PAL=['#3d8bff','#f0b90b','#a78bfa','#22d3ee','#fb923c','#f472b6','#4ade80','#facc15','#818cf8','#2dd4bf'];
+  function shapeShow(s,b){var nm=(s==='赚T')?'赚钱':(s||'');return (nm==='赚钱'&&(b==null||Number(b)<=1))?'':nm;}
   var SHAPE_COL={'一字':'#f0b90b','赚钱':'#f5455c','长腿':'#fb923c','普通':'#3d8bff','低开':'#2ebd85','地天':'#a78bfa'};
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -356,7 +357,7 @@
         (state.picked.has(s.key)?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(rr+9)+'" fill="none" stroke="'+C.cyan+'" stroke-width="2"/>':'')+
         el+'</g>');
       if(state.labels&&!dim){
-        var txt=s.name+' '+(s.time||'')+' '+LABELS[s.key]+(s.shape?' '+s.shape:'')+(s.note?'·'+s.note:'');
+        var _sh=shapeShow(s.shape,s.boards);var txt=s.name+' '+(s.time||'')+' '+LABELS[s.key]+(_sh?' '+_sh:'')+(s.note?'·'+s.note:'');
         var fs=(s.isTop?10:8.8)*(MOBILE?1.25:1);
         var tw=0;for(var ci=0;ci<txt.length;ci++)tw+=(txt.charCodeAt(ci)>255?1:0.56)*fs;
         labelCand.push({lx:xx+rr+4,lw:tw+5,px:xx,py:yy,yy:yy,txt:txt,fs:fs,s:s,row:ri,k:anchorK});
@@ -549,7 +550,7 @@
         '<td'+(s.isTop?' class="y"':'')+'><b class="atk-name" data-key="'+esc(s.key)+'" style="cursor:pointer'+(s.isTop?';font-size:13px':'')+'" title="点击叠加/取消该股分时">'+esc(s.name)+'</b>'+
         (s.kw?'<span class="kw-tag" title="卡位：连板龙头易主（今日最高连板换人）">卡位</span>':'')+
         (s.earn?'<span class="earn-tag" title="赚钱效应股：≥2板非一字涨停">赚</span>':'')+'</td>'+
-        '<td>'+(s.shape?'<b style="color:'+(SHAPE_COL[s.shape]||C.txt)+'">'+esc(s.shape)+'</b>':'<span class="dim">—</span>')+'</td>'+
+        '<td>'+(shapeShow(s.shape,s.boards)?'<b style="color:'+(SHAPE_COL[s.shape]||C.txt)+'">'+esc(shapeShow(s.shape,s.boards))+'</b>':'<span class="dim">—</span>')+'</td>'+
         '<td>'+esc(s.theme)+'</td><td>'+s.time+'</td>'+
         '<td><span class="tag '+(s.kind==='zt'?'zt':'zb')+'">'+(s.kind==='zt'?'涨停':'炸板')+'</span></td>'+
         '<td class="y"><b'+(s.isTop?' style="font-size:13px"':'')+'>'+esc(LABELS[s.key])+(s.isTop?' ★':'')+'</b>'+
@@ -587,7 +588,7 @@
     drawOverlay(window.FearUI&&window.FearUI.geom);
     var pk=pickedStocks(),codeColor={};
     pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
-    var legend=pk.length?'<span class="chip">'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(s.label||'')+(s.shape?' '+esc(s.shape):'')+(s.isPrevEarn?'·昨赚':(s.note?'·'+esc(s.note):''));}).join('</span> <span class="chip">')+'</span> ':'';
+    var legend=pk.length?'<span class="chip">'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(s.label||'')+(shapeShow(s.shape,s.boards)?' '+esc(shapeShow(s.shape,s.boards)):'')+(s.isPrevEarn?'·昨赚':(s.note?'·'+esc(s.note):''));}).join('</span> <span class="chip">')+'</span> ':'';
     var _pbe=$('atkPrevEarn');if(_pbe)_pbe.classList.toggle('on',state.prevEarn);
     $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表、点击个股名称，或点「昨日赚钱股分时」，均在同一张个股分时副图叠加显示</span>';
   }
