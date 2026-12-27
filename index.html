@@ -2418,7 +2418,7 @@
     window.__monLoading=true;
     var v=Date.now();
     /* 固定 commit 的 CDN 快照：@main 边缘缓存对 2.3MB 大文件可能滞后，禁止旧版抢先写入 */
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@919a12c85ecf/';
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@2699cedc943c/';
     function boot(){
       if(!window.MONITOR){ setTimeout(boot,60); return; }
       if(window.MonitorUI&&window.MonitorUI.init){ window.MonitorUI.init(); window.__monLoading=false; }
