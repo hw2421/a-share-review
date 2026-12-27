@@ -17,7 +17,8 @@
   var fmtMin=function(v){var m=v<=120?(570+v):(780+(v-120));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
   var lastValid=function(arr){for(var i=arr.length-1;i>=0;i--)if(arr[i]!=null&&isFinite(arr[i]))return arr[i];return null;};
 
-  var state={end:'',days:1,th:'5',theme:'ALL',labels:true,sort:'time',picked:new Set()};
+  var state={end:'',days:1,th:'5',theme:'ALL',labels:true,sort:'time',picked:new Set(),prevEarn:false};
+  var monLoading={},monApplied={};
   var ROWS=[],THEMES=[],ANCHOR='',LABELS={},DB=null,ZT_HIST={},FULL_DATES=[],STAGE={},THEME_MAP={};
   /* 伪题材（资产重组/公告等）不列为题材归类：数据层已清，前端再兜底一层 */
   var PSEUDO_TH={'公告':1,'资产重组':1,'泛股权':1,'股权转让':1,'股权变更':1,'股权变动':1,'股权激励':1,'并购重组':1,'借壳':1,'重组':1,'重组相关':1,'重组和股权':1,'重组和股权变动':1,'重组+股权':1,'公告+泛股权':1,'泛股权/公告':1,'国产芯片+重组':1};
@@ -86,6 +87,8 @@
     });
     var shapeOf=function(code){return (zt[code]&&zt[code][2])||lfShape[code]||shapeAll[code]||'';};
     var prevZT=prev?(D.dayZT[prev]||{}):{};
+    var prevShape=D.shapeAll[prev]||{},prevLF=prev?(D.ladderFull[prev]||{}):{},prevShapeMap={};
+    Object.keys(prevLF).forEach(function(th){(prevLF[th]||[]).forEach(function(x){if(x&&x.code&&x.s)prevShapeMap[x.code]=x.s;});});
     var ztMap={},zbMap={};
     /* 1) 精确首封时间/形态（近 25 日） */
     Object.keys(zt).forEach(function(code){
@@ -116,9 +119,12 @@
     });
     var arr=Object.keys(ztMap).map(function(c){return ztMap[c];})
       .concat(Object.keys(zbMap).map(function(c){return zbMap[c];}));
+    var earnSet=dayEarnSet(ANCHOR);
     arr.forEach(function(s){
       s.isTop=s.kind==='zt'&&s.boards>=(maxBByTheme[s.theme]||0);
-      s.earn=s.kind==='zt'&&s.boards>=2&&s.shape!=='一字';
+      var psh=prevShape[s.code]||prevShapeMap[s.code]||(prevZT[s.code]&&prevZT[s.code][2])||'';
+      var prevHand=!!(prevZT[s.code]||prevShapeMap[s.code])&&psh!=='一字'&&psh!=='';
+      s.earn=earnSet?earnSet.has(s.code):(s.kind==='zt'&&s.boards>=2&&s.shape!=='一字'&&prevHand);
       s.isAnchor=true;
       s.note=s.kind==='zt'?boardNote(s.code,s.dt,s.boards):'';
       s.nd=ND[s.code]&&ND[s.code][ANCHOR]?ND[s.code][ANCHOR]:null;
@@ -175,7 +181,67 @@
     return span+'天'+m+'板';
   }
   var pickedRows=function(){return ROWS.filter(function(s){return state.picked.has(s.key);});};
-  var active=function(){return state.theme!=='ALL'||state.picked.size>0;};
+  var monYear=function(y){return (window.MONITOR_YEAR&&window.MONITOR_YEAR[y])||null;};
+  function ensureMonYear(y,cb){
+    if(monYear(y)){cb();return;}
+    if(monLoading[y]){monLoading[y].push(cb);return;}
+    monLoading[y]=[cb];
+    var v=window.__MON_V||'2027',GH=(window.LOCAL?'':location.origin+'/a-share-review/'),MC=window.__MON_CDN||'',done=false;
+    var f='monitor_data_'+y+'.js';
+    var finish=function(){if(done)return;done=true;var q=monLoading[y]||[];delete monLoading[y];q.forEach(function(fn){try{fn();}catch(e){}});};
+    function add(u){
+      if(done)return;
+      var sc=document.createElement('script');sc.src=u+'?v='+v;
+      sc.onload=function(){if(monYear(y))finish();};
+      sc.onerror=function(){};
+      document.head.appendChild(sc);
+    }
+    add(GH+f);if(MC&&MC.indexOf('__COMMIT__')<0)add(MC+f);
+    setTimeout(finish,15000);
+  }
+  /* 市场监控 v10 严格赚钱股：连续两日换手板，≥2b非一字，剔ST */
+  function dayEarnList(day){
+    if(!day)return null;
+    var mo=monYear(String(day).slice(0,4));
+    if(!mo||!mo.days)return null;
+    for(var i=0;i<mo.days.length;i++)if(mo.days[i].d===day)return mo.days[i].earn||[];
+    return [];
+  }
+  function dayEarnSet(day){
+    var arr=dayEarnList(day);
+    if(!arr)return null;
+    var s=new Set();
+    arr.forEach(function(e){var c=String(e.c||e.code||'');if(c)s.add(c);});
+    return s;
+  }
+  function prevEarnStocks(){
+    var di=DB?DB.dates.indexOf(ANCHOR):-1,p=di>0?DB.dates[di-1]:null;
+    if(!p||!DB)return [];
+    var arr=dayEarnList(p);
+    if(!arr)return [];
+    var D=DB.data,zp=D.dayZT[p]||{};
+    return arr.map(function(e){
+      var c=String(e.c||e.code||''),nm=e.n||D.nameMap[c]||c;
+      return {code:c,name:nm,time:(zp[c]&&zp[c][1])||'',boards:+e.b||0,theme:e.th||'',shape:e.sh||'',
+        dt:p,label:(+e.b||0)+'b',note:'昨赚'};
+    }).filter(function(x){return x.code&&!/ST/i.test(x.name);});
+  }
+  function pickedStocks(){
+    var out=[],seen={};
+    pickedRows().forEach(function(s){
+      if(seen[s.code])return;seen[s.code]=1;
+      out.push({code:s.code,name:s.name,time:s.time,label:LABELS[s.key],shape:s.shape,note:s.note,intra:s.intra,isPrevEarn:false});
+    });
+    if(state.prevEarn){
+      prevEarnStocks().forEach(function(s){
+        if(seen[s.code])return;seen[s.code]=1;
+        s.intra=(DB.intraday[s.code]&&DB.intraday[s.code][ANCHOR])||null;
+        s.isPrevEarn=true;out.push(s);
+      });
+    }
+    return out;
+  }
+  var active=function(){return state.theme!=='ALL'||state.picked.size>0||state.prevEarn;};
   function toggleStock(key){
     if(state.picked.has(key))state.picked.delete(key);else state.picked.add(key);
     renderPanel();
@@ -287,7 +353,7 @@
         (state.picked.has(s.key)?'<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(rr+9)+'" fill="none" stroke="'+C.cyan+'" stroke-width="2"/>':'')+
         el+'</g>');
       if(state.labels&&!dim){
-        var txt=s.name+' '+LABELS[s.key]+(s.shape?' '+s.shape:'')+(s.note?'·'+s.note:'');
+        var txt=s.name+' '+(s.time||'')+' '+LABELS[s.key]+(s.shape?' '+s.shape:'')+(s.note?'·'+s.note:'');
         var fs=(s.isTop?10:8.8)*(MOBILE?1.25:1);
         var tw=0;for(var ci=0;ci<txt.length;ci++)tw+=(txt.charCodeAt(ci)>255?1:0.56)*fs;
         labelCand.push({lx:xx+rr+4,lw:tw+5,px:xx,py:yy,yy:yy,txt:txt,fs:fs,s:s,row:ri,k:anchorK});
@@ -327,7 +393,7 @@
     g+=ptsSvg.join('')+labelSvg.join('');
 
     /* ============ 唯一一张个股分时副图：情绪分时 N 日 → 逐一对应 N 日 ============ */
-    var pk=pickedRows(),codeColor={};
+    var pk=pickedStocks(),codeColor={};
     pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
     var useAuc=geom.showAuction!==false;
     function trackLimit(list){
@@ -338,7 +404,8 @@
           var arr=DB.intraday[s.code]&&DB.intraday[s.code][d];
           if(!arr)return;
           var full=useAuc?arr:arr.slice(1);
-          full.forEach(function(v){if(v!=null&&isFinite(v))maxAbs=Math.max(maxAbs,Math.abs(v));});
+          var cap=stockLim(s.code,s.name);
+          full.forEach(function(v){if(v!=null&&isFinite(v))maxAbs=Math.max(maxAbs,Math.min(Math.abs(v),cap));});
         });
       });
       return Math.ceil(Math.max(base,Math.ceil(maxAbs/2.5)*2.5)/2.5)*2.5;
@@ -350,11 +417,12 @@
     svg.setAttribute('viewBox','0 0 '+W+' '+totalH);
 
     var titleFs=MOBILE?14:11;
-    var tx0=ml+6,title='个股分时（勾选/点击同图叠加）';
+    var peStocks=prevEarnStocks();
+    var tx0=ml+6,title=state.prevEarn?('个股分时（含昨日赚钱股 '+peStocks.length+' 只 + 勾选叠加）'):'个股分时（勾选/点击同图叠加）';
     var out='<text x="'+tx0+'" y="'+(yTrack-6)+'" font-size="'+titleFs+'" font-weight="700" fill="'+C.txt+'">'+title+'</text>';
     var cx=tx0+title.length*titleFs*0.95+16;
     pk.slice(0,8).forEach(function(st){
-      var nm=st.name+' '+LABELS[st.key]+(st.shape?' '+st.shape:'');
+      var nm=st.name+' '+(st.time||'')+' '+(st.label||'')+(st.shape?' '+st.shape:'')+(st.isPrevEarn?'·昨赚':'');
       var w=nm.length*(MOBILE?9:7.4)+18,clr=codeColor[st.code];
       if(cx+w>ml+spanW-4)return;
       out+='<circle cx="'+cx+'" cy="'+(yTrack-10)+'" r="3" fill="'+clr+'"/>'+
@@ -400,6 +468,9 @@
           (isZero?C.gold:(isEdge?(v>0?'#7a2a34':'#1e5a48'):'#1b2432'))+'" stroke-width="'+(isZero?1.2:0.7)+'"'+
           (isZero?' stroke-dasharray="5 4"':'')+' opacity="'+(isZero?'.9':'.8')+'"/>';
       }
+      var y5=yPf(5);
+      po+='<line x1="'+bx+'" y1="'+y5.toFixed(1)+'" x2="'+(bx+dayW)+'" y2="'+y5.toFixed(1)+'" stroke="'+C.gold+'" stroke-width="1" opacity=".9"/>'+
+          '<text x="'+(bx+dayW-4)+'" y="'+(y5-3).toFixed(1)+'" text-anchor="end" font-size="'+(narrow?9:fsTick)+'" fill="'+C.gold+'">+5%</text>';
       var hasCurve=false;
       pk.forEach(function(s){
         var color=codeColor[s.code],arr=DB.intraday[s.code]&&DB.intraday[s.code][dk];
@@ -432,7 +503,8 @@
         (z0?'0%':(vv>0?'+':'')+(+vv.toFixed(1))+'%')+'</text>';
     }
     g+='<text x="'+(ml+6)+'" y="'+(yTrack+trackH+15)+'" font-size="'+fsXml+'" fill="'+C.dim2+'">'+
-      '情绪分时 '+n+' 日 ⇔ 个股分时 '+n+' 日逐一对应'+(n%2===1&&anchorK===Math.floor(n/2)?'（中位＝当天）':'（★＝当天）')+' · 涨跌停 ±'+lim+'%'+(useAuc?' · 含 09:30 竞价起点':'')+'</text>';
+      '情绪分时 '+n+' 日 ⇔ 个股分时 '+n+' 日逐一对应'+(n%2===1&&anchorK===Math.floor(n/2)?'（中位＝当天）':'（★＝当天）')+' · 涨跌停 ±'+lim+'%'+(useAuc?' · 含 09:30 竞价起点':'')+
+      (state.prevEarn?' · 昨日赚钱股 '+peStocks.length+' 只（连续两日换手板）':'')+'</text>';
     g+='</g>';
     svg.insertAdjacentHTML('beforeend',g);
     bindSvg(svg);
@@ -452,7 +524,7 @@
         '<div class="tn">'+esc(t.name)+'<span class="badge">有连板</span></div>'+
         '<div class="meta"><span>冲击 '+t.all+' 只</span><span class="r">涨停 '+t.zt+'</span><span class="g">炸板 '+t.zb+'</span>'+
         '<span class="y">最高 '+t.maxB+'b</span><span>首攻 '+esc(t.firstT||fmtMin(t.first))+'</span></div>'+
-        (t.top?'<div style="color:var(--gold);font-weight:700;font-size:11px;margin-top:4px">★ 板块最高连板：'+esc(t.top.name)+' '+t.top.boards+'b</div>':'')+
+        (t.top?'<div style="color:var(--gold);font-weight:700;font-size:11px;margin-top:4px">★ 板块最高连板：'+esc(t.top.name)+' '+(t.top.time||'')+' '+t.top.boards+'b</div>':'')+
         '<div class="bar"><i style="width:'+(t.all/max*100).toFixed(0)+'%"></i></div></div>';
     }).join('');
     Array.from($('atkThemes').children).forEach(function(el){
@@ -502,21 +574,24 @@
     scheduleND();
   }
   function renderPanel(){
+    var _y=ANCHOR?ANCHOR.slice(0,4):'',_m=monYear(_y);
+    if(_m&&!monApplied[_y]){monApplied[_y]=1;buildRows(ANCHOR);}
     var zt=ROWS.filter(function(s){return s.kind==='zt';}).length,zb=ROWS.length-zt,lb=ROWS.filter(function(s){return s.boards>=2;}).length;
     $('atkChartSub').textContent='· 当天 '+fmtDate(ANCHOR)+' · 冲击涨停 '+ROWS.length+' / 封住 '+zt+' / 炸板 '+zb+' / 连板 '+lb+' / 有连板题材 '+THEMES.length;
     var show=active();
     $('atkFocus').style.display=show?'':'none';
     renderThemes();renderTable();
     drawOverlay(window.FearUI&&window.FearUI.geom);
-    var pk=pickedRows(),codeColor={};
+    var pk=pickedStocks(),codeColor={};
     pk.forEach(function(s){if(!(s.code in codeColor))codeColor[s.code]=PAL[Object.keys(codeColor).length%PAL.length];});
-    var legend=pk.length?'<span class="chip">'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(LABELS[s.key])+(s.shape?' '+esc(s.shape):'')+(s.note?'·'+esc(s.note):'');}).join('</span> <span class="chip">')+'</span> ':'';
-    $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表或点击个股名称，均在同一张个股分时副图叠加显示</span>';
+    var legend=pk.length?'<span class="chip">'+pk.map(function(s){return '<i style="background:'+codeColor[s.code]+'"></i>'+esc(s.name)+' '+esc(s.label||'')+(s.shape?' '+esc(s.shape):'')+(s.isPrevEarn?'·昨赚':(s.note?'·'+esc(s.note):''));}).join('</span> <span class="chip">')+'</span> ':'';
+    var _pbe=$('atkPrevEarn');if(_pbe)_pbe.classList.toggle('on',state.prevEarn);
+    $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表、点击个股名称，或点「昨日赚钱股分时」，均在同一张个股分时副图叠加显示</span>';
   }
   function onFearDraw(geom){
     if(!DB||!geom||!geom.days||!geom.days.length)return;
     var newAnchor=geom.anchor||geom.days[geom.days.length-1];
-    if(newAnchor!==state.end){state.theme='ALL';state.picked.clear();}
+    if(newAnchor!==state.end){state.theme='ALL';state.picked.clear();state.prevEarn=false;}
     state.end=newAnchor;
     state.days=geom.n;state.th=geom.curTh;
     buildRows(state.end);
@@ -526,7 +601,15 @@
   function bind(){
     $('atkLabel').onclick=function(){state.labels=!state.labels;$('atkLabel').classList.toggle('on',state.labels);drawOverlay(window.FearUI&&window.FearUI.geom);};
     $('atkAll').onclick=function(){state.theme='ALL';renderPanel();};
-    $('atkClear').onclick=function(){state.picked.clear();renderPanel();};
+    $('atkClear').onclick=function(){state.picked.clear();state.prevEarn=false;renderPanel();};
+    $('atkPrevEarn').onclick=function(){
+      state.prevEarn=!state.prevEarn;
+      if(state.prevEarn){
+        var _i=DB.dates.indexOf(ANCHOR),_p=_i>0?DB.dates[_i-1]:'';
+        if(_p&&!monYear(_p.slice(0,4)))ensureMonYear(_p.slice(0,4),function(){monApplied={};buildRows(ANCHOR);renderPanel();});
+      }
+      renderPanel();
+    };
     $('atkTop').onclick=function(){
       var pool=ROWS.filter(function(s){return state.theme==='ALL'||s.theme===state.theme;});
       state.picked=new Set(pool.filter(function(s){return s.kind==='zt'&&s.boards>=2;}).map(function(s){return s.key;}));
@@ -576,7 +659,7 @@
       '  </div>'+
       '  <div class="legend" style="margin-bottom:6px">'+
       '    <span><i class="dot zt"></i>涨停</span><span><i class="dot zb"></i>炸板</span>'+
-      '    <span><i class="hl"></i>高亮=赚钱效应股（≥2b非一字）</span>'+
+      '    <span><i class="hl"></i>高亮=赚钱效应股（连续两日换手板≥2b非一字）</span>'+
       '    <span style="color:var(--gold);font-weight:700">金色加粗=板块最高连板</span>'+
       '    <span>名称后：1b/2b=连板数，2b炸=冲击2板炸板 · 非连续涨停备注 N天M板</span>'+
       '    <span style="color:#ff8a97;font-weight:700">卡位=连板龙头易主（同题材最高连板换人）</span>'+
@@ -587,7 +670,7 @@
       ' <div class="card atk-card">'+
       '  <div class="card-h"><h2>个股明细 <span id="atkTblSub" style="font-weight:400;color:var(--dim);font-size:12px"></span></h2>'+
       '   <div class="ctrls">'+
-      '    <button id="atkTop" title="仅勾选当前所选题材内的连板梯队（≥2b涨停）">勾选连板</button><button id="atkEarn" title="仅勾选当前所选题材内的赚钱效应梯队">勾选赚钱效应股</button><button id="atkClear">清空勾选</button>'+
+      '    <button id="atkTop" title="仅勾选当前所选题材内的连板梯队（≥2b涨停）">勾选连板</button><button id="atkEarn" title="仅勾选当前所选题材内的赚钱效应梯队">勾选赚钱效应股</button><button id="atkPrevEarn" title="一键显示上一交易日赚钱效应股（连续两日换手板，≥2b非一字）在昨日与当日的分时">昨日赚钱股分时</button><button id="atkClear">清空勾选</button>'+
       '    <button id="atkSortTime" class="on">按进攻时间</button><button id="atkSortBoard">按板数</button>'+
       '   </div>'+
       '  </div>'+
