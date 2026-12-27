@@ -2440,6 +2440,21 @@
     }, 7000);
     boot();
   };
+  /* 兜底：主站数据或 app.js 慢/失败时，12 秒后移除骨架屏，并让「市场监控」可独立加载 */
+  setTimeout(function(){
+    var bs=document.getElementById('boot-splash');
+    if(bs && bs.parentNode) bs.parentNode.removeChild(bs);
+  }, 12000);
+  document.querySelectorAll('nav button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(btn.dataset.t==='monitor'){
+        document.querySelectorAll('section.page').forEach(function(s){s.classList.remove('on');});
+        var pm=document.getElementById('page-monitor');
+        if(pm) pm.classList.add('on');
+        if(typeof window.__loadMonitor==='function') window.__loadMonitor();
+      }
+    });
+  });
   loadAux();
   var verGot = false, DATA_VER = '', dataStarted = false;
   function startData(){
