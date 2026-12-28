@@ -1004,8 +1004,16 @@ window.__mergeKL=function(target,part){
   function load(src,cb){
     var fn=src.split('/').pop().split('?')[0];
     window.__monKFiles=window.__monKFiles||{};window.__monKFiles[fn]=1;
-    var s=document.createElement('script');s.src=src+(src.indexOf('?')<0?'?':'&')+'v='+(window.__MON_V||'1');
-    s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);
+    var ver=(window.__MON_V||'1');
+    var urls=[src+(src.indexOf('?')<0?'?':'&')+'v='+ver];
+    if(!PREFIX&&window.__MON_CDN&&src.indexOf('cdn.jsdelivr.net')<0)urls.push(window.__MON_CDN+fn+'?v='+ver);
+    var done=false,failed=0;
+    urls.forEach(function(u){
+      var s=document.createElement('script');s.src=u;s.async=true;
+      s.onload=function(){if(done)return;done=true;cb(true);};
+      s.onerror=function(){if(!done&&++failed>=urls.length){done=true;cb(false);}};
+      document.head.appendChild(s);
+    });
   }
   function apply(y){
     sel.value=String(y);
