@@ -592,15 +592,29 @@
     var _pbe=$('atkPrevEarn');if(_pbe)_pbe.classList.toggle('on',state.prevEarn);
     $('atkSelbar').innerHTML=legend||'<span class="dim">勾选明细表、点击个股名称，或点「昨日赚钱股分时」，均在同一张个股分时副图叠加显示</span>';
   }
+  function hasDetail(d){
+    var D=DB.data;
+    return !!(Object.keys(D.dayZT[d]||{}).length||Object.keys(D.ladderFull[d]||{}).length||(D.themeDetail[d]||[]).length);
+  }
   function onFearDraw(geom){
     if(!DB||!geom||!geom.days||!geom.days.length)return;
     var newAnchor=geom.anchor||geom.days[geom.days.length-1];
+    var fallbackUsed=false;
+    if(!hasDetail(newAnchor)){
+      for(var i=DB.dates.length-1;i>=0;i--){
+        if(hasDetail(DB.dates[i])){newAnchor=DB.dates[i];fallbackUsed=true;break;}
+      }
+    }
     if(newAnchor!==state.end){state.theme='ALL';state.picked.clear();state.prevEarn=false;}
     state.end=newAnchor;
     state.days=geom.n;state.th=geom.curTh;
     buildRows(state.end);
     Array.from(document.querySelectorAll('.fearth .nday')).forEach(function(b){b.classList.toggle('on',+b.dataset.n===geom.n);});
     renderPanel();
+    if(fallbackUsed){
+      var cs=$('atkChartSub');
+      if(cs)cs.textContent='· 当日明细未生成，回退最近交易日 '+fmtDate(newAnchor)+' · 冲击涨停 '+ROWS.length+' / 封住 '+ROWS.filter(function(s){return s.kind==='zt';}).length+' / 炸板 '+ROWS.filter(function(s){return s.kind!=='zt';}).length+' / 连板 '+ROWS.filter(function(s){return s.boards>=2;}).length+' / 有连板题材 '+THEMES.length;
+    }
   }
   function bind(){
     $('atkLabel').onclick=function(){state.labels=!state.labels;$('atkLabel').classList.toggle('on',state.labels);drawOverlay(window.FearUI&&window.FearUI.geom);};
