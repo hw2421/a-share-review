@@ -71,10 +71,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # 只提交数据产物与缓存，不提交脚本（脚本改动走人工 review）
-          git add data.js data.json version.js .site_meta.json \
-                  .pool_cache.json .theme_backfill.json .hunan_boards.json \
-                  .ocr_cache.json klines/ README.md \
-                  fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js 2>/dev/null || true
+          # 逐个添加已存在的文件：任一 pathspec 不存在会让整条 git add 失败，
+          # 原来被 2>/dev/null || true 吞掉后出现「数据无变化」假成功，导致 20261228 数据从未推送。
+          for f in data.js data.json version.js .site_meta.json \
+                   .pool_cache.json .theme_backfill.json .hunan_boards.json \
+                   .ocr_cache.json README.md \
+                   fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js; do
+            [ -e "$f" ] && git add -- "$f"
+          done
+          if [ -d klines ]; then git add -- klines/; fi
           if git diff --cached --quiet; then
             echo "数据无变化，无需提交"
             exit 0
