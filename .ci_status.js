@@ -1,1 +1,1 @@
-window.CI_STATUS={"code": "E05", "code_desc": "数据重建崩溃（代码错误/脏数据）", "state": "selfheal", "ok": false, "today": "20261228", "themes": null, "ver": null, "ts": "2026-12-28 18:34:32", "step": "main", "reason": "ci_daily rc=1", "detail": null};
+window.CI_STATUS={"code": "OK", "code_desc": "更新成功", "state": "done", "ok": true, "today": "20261228", "themes": 6, "ver": "window.DATA_VER=\"ffba159fe204\";", "ts": "2026-12-28 20:40:08", "step": null, "reason": null, "detail": null};

@@ -15962,5 +15962,293 @@
   "via": "tgb",
   "postTime": "12.25湖南人消息汇总+晚间消息汇总",
   "boards": 29
+ },
+ "20261228": {
+  "themes": [
+   {
+    "name": "机器人",
+    "count": 7,
+    "amount": 39.0,
+    "stocks": [
+     {
+      "code": "002520",
+      "name": "日发精机",
+      "boards": 1,
+      "reason": "",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "605566",
+      "name": "福莱蒽特",
+      "boards": 1,
+      "reason": "柔性触觉传感器",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "002522",
+      "name": "浙江众成",
+      "boards": 1,
+      "reason": "亲密机器人",
+      "time": "9:38",
+      "hunan": true
+     },
+     {
+      "code": "000837",
+      "name": "秦川机床",
+      "boards": 1,
+      "reason": "丝杠磨床",
+      "time": "10:55",
+      "hunan": true
+     },
+     {
+      "code": "002633",
+      "name": "申科股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "10:58",
+      "hunan": true
+     },
+     {
+      "code": "603969",
+      "name": "银龙股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "603969",
+      "name": "银龙股份",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:18",
+      "hunan": true
+     },
+     {
+      "code": "301053",
+      "name": "远信工业",
+      "boards": 1,
+      "reason": "机器人",
+      "time": "13:22",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "网络安全",
+    "count": 6,
+    "amount": 78.0,
+    "stocks": [
+     {
+      "code": "002212",
+      "name": "天融信",
+      "boards": 3,
+      "reason": "网络安全",
+      "time": "9:42",
+      "hunan": true
+     },
+     {
+      "code": "600120",
+      "name": "浙江东方",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002235",
+      "name": "安妮股份",
+      "boards": 2,
+      "reason": "量子科技",
+      "time": "13:13",
+      "hunan": true
+     },
+     {
+      "code": "002474",
+      "name": "榕基软件",
+      "boards": 2,
+      "reason": "数据确权",
+      "time": "14:12",
+      "hunan": true
+     },
+     {
+      "code": "600135",
+      "name": "乐凯胶片",
+      "boards": 1,
+      "reason": "量子通信",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "000555",
+      "name": "神州信息",
+      "boards": 1,
+      "reason": "",
+      "time": "14:10",
+      "hunan": false
+     }
+    ],
+    "maxB": 3
+   },
+   {
+    "name": "PCB",
+    "count": 5,
+    "amount": 20.0,
+    "stocks": [
+     {
+      "code": "605006",
+      "name": "山东玻纤",
+      "boards": 1,
+      "reason": "玻纤纱 (电子级玻纤布上",
+      "time": "9:51",
+      "hunan": true
+     },
+     {
+      "code": "003036",
+      "name": "泰坦股份",
+      "boards": 1,
+      "reason": "电子布喷气织机",
+      "time": "10:09",
+      "hunan": true
+     },
+     {
+      "code": "002579",
+      "name": "中京电子",
+      "boards": 1,
+      "reason": "PCB",
+      "time": "10:09",
+      "hunan": true
+     },
+     {
+      "code": "603256",
+      "name": "宏和科技",
+      "boards": 1,
+      "reason": "电子布",
+      "time": "10:18",
+      "hunan": true
+     },
+     {
+      "code": "603115",
+      "name": "海星股份",
+      "boards": 1,
+      "reason": "电极箔",
+      "time": "10:24",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "可控核聚变",
+    "count": 4,
+    "amount": 9.0,
+    "stocks": [
+     {
+      "code": "603169",
+      "name": "兰石重装",
+      "boards": 1,
+      "reason": "可控核聚变",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "603169",
+      "name": "兰石重装",
+      "boards": 1,
+      "reason": "可控核聚变",
+      "time": "9:49",
+      "hunan": true
+     },
+     {
+      "code": "001332",
+      "name": "锡装股份",
+      "boards": 1,
+      "reason": "可控核聚变",
+      "time": "10:00",
+      "hunan": true
+     },
+     {
+      "code": "002255",
+      "name": "海陆重工",
+      "boards": 1,
+      "reason": "可控核聚变",
+      "time": "10:01",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "电池产业链",
+    "count": 3,
+    "amount": 7.0,
+    "stocks": [
+     {
+      "code": "000695",
+      "name": "滨海能源",
+      "boards": 1,
+      "reason": "负极材料",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "600241",
+      "name": "时代万恒",
+      "boards": 1,
+      "reason": "锂电池",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "603026",
+      "name": "石大胜华",
+      "boards": 1,
+      "reason": "电解液溶剂供应商",
+      "time": "13:36",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "光通信",
+    "count": 3,
+    "amount": 35.0,
+    "stocks": [
+     {
+      "code": "000890",
+      "name": "法尔胜",
+      "boards": 1,
+      "reason": "光通信",
+      "time": "9:35",
+      "hunan": true
+     },
+     {
+      "code": "002491",
+      "name": "通鼎互联",
+      "boards": 1,
+      "reason": "光纤/光棒",
+      "time": "10:19",
+      "hunan": true
+     },
+     {
+      "code": "600105",
+      "name": "永鼎股份",
+      "boards": 1,
+      "reason": "光纤",
+      "time": "13:38",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xTH8zlint7",
+  "via": "tgb",
+  "postTime": "12.28湖南人消息汇总+晚间消息汇总",
+  "boards": 49
  }
 }
