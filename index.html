@@ -2462,11 +2462,16 @@ window.__loadMonitor=function(){
       window.__monFiles=window.__monFiles||{};
       var m=u.match(/([^/?]+\.js)(\?|$)/);if(m)window.__monFiles[m[1]]=1;
       addScript(u,null); }
-    FILES.forEach(function(f){ add(GH+f+'?v='+v); add(MC+f+'?v='+v); });
+    FILES.forEach(function(f){
+      if(f==='monitor_ui.js'||f==='monitor_data_2026.js'){ add(MC+f+'?v='+v); return; }
+      add(GH+f+'?v='+v); add(MC+f+'?v='+v);
+    });
     setTimeout(function(){
       FILES.forEach(function(f){
-        if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
-        if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
+        if(f==='monitor_data_2026.js' && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(MC+f+'?v='+v+'&r=1');
+        else if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
+        if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1');
+        else if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
         if(f.indexOf('kline_')>=0 && !(window.MONKL_YEAR&&window.MONKL_YEAR['2026']&&window.MONKL_YEAR['2026'].d.length)) add(GH+f+'?v='+v);
         if(f.indexOf('intraday')>=0 && !window.MONINTRA) add(GH+f+'?v='+v);
       });
