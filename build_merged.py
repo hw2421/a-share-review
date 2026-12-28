@@ -10,12 +10,13 @@ import bisect
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_data as fd
+import excel_cache
 
 OUT = os.path.dirname(os.path.abspath(__file__))
 CUT = "20260101"          # 2025/2026 分界
 
 D = json.load(open(os.path.join(OUT, "data.json"), encoding="utf-8"))
-ec = json.load(open(os.path.join(OUT, ".excel_cache.json"), encoding="utf-8"))
+ec = excel_cache.load()
 pool_cache = fd.load_pool_cache()
 
 # ---- 1. 合并涨停池 ----

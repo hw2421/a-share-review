@@ -20,11 +20,11 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OUT)
 import fetch_data as fd
 import theme_alias
+import excel_cache
 
 
 def _raw_sources():
-    ec = json.load(open(os.path.join(OUT, ".excel_cache.json"),
-                        encoding="utf-8"))["themes"]
+    ec = excel_cache.load().get("themes", {})
     art = json.load(open(os.path.join(OUT, ".theme_articles.json"),
                          encoding="utf-8"))
     bf = json.load(open(os.path.join(OUT, ".theme_backfill.json"),
