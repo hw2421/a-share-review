@@ -6643,7 +6643,7 @@ function switchTab(t){
   /* v183：接力系统作为页内子模块，首次切入时才加载 iframe（避免首页多下 24MB） */
   if(t==='monitor'&&window.__loadMonitor){ window.__loadMonitor(); }
   if(t==='relay'){ var rf=document.getElementById('relay-frame'); if(rf && !rf.getAttribute('src')) rf.setAttribute('src', rf.dataset.src||'relay.html?v=15'); }
-  if(t==='shigu'){ var sf=document.getElementById('shigu-frame'); if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=2'); }
+  if(t==='shigu'){ var sf=document.getElementById('shigu-frame'); if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=3'); }
   hideK();
   /* v82：切页关闭 v81 通用查找面板并清高亮（个股搜索已删除） */
   (function(){

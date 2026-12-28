@@ -2118,7 +2118,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=2" title="识股寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=3" title="识股寻龙"></iframe>
 </section>
 
 <section class="page" id="page-decision">
@@ -2442,9 +2442,9 @@ window.__mergeKL=function(target,part){
 window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=window.__MON_V||'2044';window.__MON_V=v;
+    var v=window.__MON_V||'2045';window.__MON_V=v;
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@2cf342e98a6b965f9fe9a6b573f923face09bf56/';
+    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@a4c149634d6b3ad73e28dee889b56325f49adc73/';
     window.__MON_CDN=MC;
     var loaded={};
     var FILES=['monitor_data_2026.js','monitor_ui.js','monitor_kline_2026_1.js','monitor_kline_2026_2.js','monitor_intraday.js'];
@@ -2497,7 +2497,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=2');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=3');
       }
     });
   });
