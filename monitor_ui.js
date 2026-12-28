@@ -106,7 +106,7 @@ window.__monJumpDate=function(v){
   if(!v){if(tip)tip.textContent='请先选择日期';return;}
   var cy=DAYS.length?DAYS[0].d.slice(0,4):'';
   if(v.slice(0,4)!==cy){
-    if(window.__monLoadYear){window.__monPendingJump=v;window.__monLoadYear(v.slice(0,4));}
+    if(window.__monLoadYear){window.__monPendingJump=v;if(tip)tip.textContent='加载 '+v.slice(0,4)+' 年数据…';window.__monLoadYear(v.slice(0,4));}
     else if(tip)tip.textContent='当前数据仅含 '+cy+' 年';
     return;
   }
@@ -1009,20 +1009,29 @@ window.__mergeKL=function(target,part){
       if(tip)tip.textContent='加载 2026 年日K…';
       setTimeout(function(){window.__monLoadYear(y);},200);return;
     }
-    var need=[],m=window.MONITOR_YEAR&&window.MONITOR_YEAR[y];
-    if(!m)need.push(PREFIX+'monitor_data_'+y+'.js');
+    var needData=[],needK=[],m=window.MONITOR_YEAR&&window.MONITOR_YEAR[y];
+    if(!m)needData.push(PREFIX+'monitor_data_'+y+'.js');
     if(!klReady){
       ['1','2'].forEach(function(h){
         var f='monitor_kline_'+y+'_'+h+'.js';
-        if(!(window.__monKFiles&&window.__monKFiles[f]))need.push(PREFIX+f);
+        if(!(window.__monKFiles&&window.__monKFiles[f]))needK.push(PREFIX+f);
       });
     }
-    if(!need.length){apply(y);return;}
+    if(!needData.length&&!needK.length){apply(y);return;}
     if(tip)tip.textContent='加载 '+y+' 年数据…';
-    var left=need.length,fail=0;
-    need.forEach(function(u){load(u,function(ok){if(!ok)fail++;if(--left===0){
+    function loadK(){
+      if(!needK.length)return;
+      var kl=needK.length;
+      needK.forEach(function(u){load(u,function(){if(--kl===0){
+        if(window.MONKL_YEAR&&window.MONKL_YEAR[y])window.MONKL=window.MONKL_YEAR[y];
+        if(tip)tip.textContent='';
+      }});});
+    }
+    if(!needData.length){apply(y);loadK();return;}
+    var left=needData.length,fail=0;
+    needData.forEach(function(u){load(u,function(ok){if(!ok)fail++;if(--left===0){
       if(fail){if(tip)tip.textContent=y+'年数据加载失败';return;}
-      apply(y);
+      apply(y);loadK();
     }});});
   };
   sel.onchange=function(){window.__monLoadYear(sel.value);};
