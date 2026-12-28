@@ -1984,7 +1984,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
     <nav id="nav">
       <button data-t="fear" class="on">资金攻击</button>
       <button data-t="monitor">市场监控</button>
-      <button data-t="shigu">识骨寻龙</button>
+      <button data-t="shigu">识股寻龙</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -2116,9 +2116,9 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
   <div class="mwrap" id="monitor-root"></div>
 </section>
 
-<!-- ============ 识骨寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
+<!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=1" title="识骨寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=2" title="识股寻龙"></iframe>
 </section>
 
 <section class="page" id="page-decision">
@@ -2492,7 +2492,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=1');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=2');
       }
     });
   });
