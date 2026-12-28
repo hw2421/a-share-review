@@ -64,7 +64,7 @@ function fmtIn(d){return d?(d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)):'';}
 function initJump(){
   var di=document.getElementById('mmc-jumpdate'),go=document.getElementById('mmc-jumpgo');
   if(!di||!go)return;
-  if(DAYS.length){di.min=DAYS[0].f;di.max=DAYS[DAYS.length-1].f;}
+  di.min='2015-01-01';di.max=DAYS.length?DAYS[DAYS.length-1].f:'';
   if(!di.value||di.value<di.min||di.value>di.max)di.value=(DAYS.length?DAYS[DAYS.length-1].f:'');
   go.onclick=function(){window.__monJumpDate&&window.__monJumpDate(di.value);};
   di.onkeydown=function(e){if(e.key==='Enter')go.click();};
