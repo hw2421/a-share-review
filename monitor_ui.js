@@ -598,6 +598,25 @@ initBar();render();
   var PAL=['#ffd24a','#4da3ff','#ff7a90','#5be0b0','#c58cff','#ff9f43','#5ad6e8','#f6a5ff'];
   var ST={mode:'dual',kstyle:'same',win:40,sel:[],cand:null,txCache:{},seq:0};
   function KL(){return window.MONKL||null;}
+  var POST=5;
+  function kRange(idx,N,win){
+    var end=Math.min(N-1,Math.max(idx,0)+POST);
+    var start=Math.max(0,end-win+1);
+    return {start:start,end:end};
+  }
+  function postShade(ctx,X,idx,start,end,padT,topH){
+    var a=Math.max(start,idx+1),b=Math.min(end,idx+POST);
+    if(a<=b){
+      var st=(X(1)-X(0))||0,x1=X(a)-st/2,x2=X(b)+st/2;
+      ctx.save();
+      ctx.fillStyle='rgba(240,185,11,.07)';ctx.fillRect(x1,padT,Math.max(0,x2-x1),topH);
+      ctx.strokeStyle='rgba(240,185,11,.4)';ctx.setLineDash([3,3]);
+      var xd=X(idx)+st/2;
+      ctx.beginPath();ctx.moveTo(xd,padT);ctx.lineTo(xd,padT+topH);ctx.stroke();
+      ctx.restore();
+      txt(ctx,'后'+(b-a+1)+'日',(x1+x2)/2,padT+10,'#f0b90b','center',9);
+    }
+  }
   function INTRA(){return window.MONINTRA||null;}
   function sym(c){return (c[0]==='5'||c[0]==='6'?'sh':(c[0]==='4'||c[0]==='8'||c[0]==='9'?'bj':'sz'))+c;}
   function lim(c){return c.startsWith('300')||c.startsWith('301')||c.startsWith('688')||c.startsWith('689')?20:(c.startsWith('43')||c.startsWith('83')||c.startsWith('87')||c.startsWith('92')?30:10);}
@@ -665,7 +684,7 @@ initBar();render();
   function drawCandle(cv,code,idx,win,color,title){
     var g=setupCanvas(cv,200);if(!g)return;
     var ctx=g.ctx,W=g.w,H=g.h,K=KL().k[code],N=K.length;
-    var end=Math.min(N-1,Math.max(idx,0));var start=Math.max(0,end-win+1);
+    var rg=kRange(idx,N,win),start=rg.start,end=rg.end;
     var padL=44,padR=12,padT=18,padB=18,volH=44,gap=8;
     var topH=H-padT-padB-volH-gap,volY=padT+topH+gap;
     var lo=1e12,hi=-1e12,maxV=0;
@@ -678,6 +697,7 @@ initBar();render();
     var step=(W-padL-padR)/(end-start+1),bw=Math.max(1.5,Math.min(9,step*0.62));
     txt(ctx,title,padL,11,color||'#fff','left',10);
     for(var t=0;t<=4;t++){var p=lo+(hi-lo)*t/4,y=Y(p);line(ctx,padL,y,W-padR,y,GRID,1);txt(ctx,p.toFixed(2),padL-5,y+3,DIM,'right',8);}
+    postShade(ctx,X,idx,start,end,padT,topH);
     if(idx>=start&&idx<=end)dayArrow(ctx,X(idx),padT+topH+1);
     for(var i=start;i<=end;i++){
       var b=K[i];if(!b)continue;
@@ -700,7 +720,7 @@ initBar();render();
   function drawSameChart(cv,idx,win,list){
     var g=setupCanvas(cv,254);if(!g)return;
     var ctx=g.ctx,W=g.w,H=g.h,K=KL();
-    var end=Math.min(K.d.length-1,Math.max(idx,0)),start=Math.max(0,end-win+1);
+    var rg=kRange(idx,K.d.length,win),start=rg.start,end=rg.end;
     var padL=48,padR=14,padT=34,padB=18,volH=40,gap=10;
     var topH=H-padT-padB-volH-gap,volY=padT+topH+gap;
     var n=list.length,slot=(W-padL-padR)/(end-start+1);
@@ -722,11 +742,12 @@ initBar();render();
     var sp=(hi-lo)*0.08;lo-=sp;hi+=sp;
     var X=function(i){return padL+(i-start+0.5)*slot;};
     var Y=function(p){return padT+(hi-p)/(hi-lo)*topH;};
-    txt(ctx,'同一主图叠加 · 各股窗口首日收盘=0% · 空心=涨 / 实体=跌 · 金色箭头=当日',padL,11,'#fff','left',10);
+    txt(ctx,'同一主图叠加 · 各股窗口首日收盘=0% · 空心=涨 / 实体=跌 · 金色箭头=查询日 · 右侧=后5交易日',padL,11,'#fff','left',10);
     var lx=padL;
     series.forEach(function(se){txt(ctx,'■ '+se.s.n,lx,24,se.col,'left',9);lx+=Math.min(104,22+se.s.n.length*10);});
     for(var t=0;t<=4;t++){var p=lo+(hi-lo)*t/4,y=Y(p);line(ctx,padL,y,W-padR,y,GRID,1);txt(ctx,(p>=0?'+':'')+p.toFixed(1)+'%',padL-5,y+3,'#ffffff','right',8);}
     if(lo<0&&hi>0)line(ctx,padL,Y(0),W-padR,Y(0),'rgba(180,195,220,.35)',1);
+    postShade(ctx,X,idx,start,end,padT,topH);
     var bw=Math.max(1.2,Math.min(8,slot*0.74/n));
     series.forEach(function(se){
       var sub=slot*0.74/n;
@@ -756,7 +777,7 @@ initBar();render();
   function drawNorm(cv,idx,win,list){
     var g=setupCanvas(cv,230);if(!g)return;
     var ctx=g.ctx,W=g.w,H=g.h,K=KL(),N=K.d.length;
-    var end=Math.min(N-1,Math.max(idx,0)),start=Math.max(0,end-win+1);
+    var rg=kRange(idx,N,win),start=rg.start,end=rg.end;
     var padL=44,padR=12,padT=30,padB=18,topH=H-padT-padB;
     var series=list.map(function(s,i){
       var b=K.k[s.c];if(!b)return null;
@@ -773,9 +794,10 @@ initBar();render();
     var sp=(hi-lo)*0.1;lo-=sp;hi+=sp;
     var X=function(i){return padL+(i-start+0.5)*(W-padL-padR)/(end-start+1);};
     var Y=function(p){return padT+(hi-p)/(hi-lo)*topH;};
-    txt(ctx,'归一化涨幅叠加（窗口首日收盘=0，%）',padL,11,'#fff','left',10);
+    txt(ctx,'归一化涨幅叠加（窗口首日收盘=0，% · 金色箭头=查询日 · 右侧=后5交易日）',padL,11,'#fff','left',10);
     for(var t=0;t<=4;t++){var p=lo+(hi-lo)*t/4,y=Y(p);line(ctx,padL,y,W-padR,y,GRID,1);txt(ctx,p.toFixed(1)+'%',padL-5,y+3,DIM,'right',8);}
     if(lo<0&&hi>0)line(ctx,padL,Y(0),W-padR,Y(0),'rgba(180,195,220,.35)',1);
+    postShade(ctx,X,idx,start,end,padT,topH);
     if(idx>=start&&idx<=end)dayArrow(ctx,X(idx),padT+topH+1);
     series.forEach(function(s){
       ctx.save();ctx.strokeStyle=s.col;ctx.lineWidth=s.s.main?2.2:1.5;ctx.beginPath();var started=false;
@@ -834,29 +856,31 @@ initBar();render();
 
   function renderCharts(){
     var root=document.getElementById('mmc-charts');if(!root||!ST.cand)return;
-    if(!KL()||!KL().k||!KL().k[ST.cand.code]){var b0=root.querySelector('#mmc-canvas');if(b0)b0.innerHTML='<div class="mc-sub">该年日K数据加载中，稍后再点个股即可显示图表…</div>';return;}
+    if(!KL()||!KL().k||!KL().k[ST.cand.code]){var b0=root.querySelector('#mmc-canvas');if(b0)b0.innerHTML='<div class="mc-sub">该年日K数据加载中，稍后再点个股即可显示图表（含查询日后5交易日）…</div>';return;}
     var d=ST.cand.d,idx=KL()?KL().d.indexOf(d):-1;
+    var postN=(idx>=0)?Math.min(POST,KL().d.length-1-idx):0;
+    var postTip=postN>0?('含查询日后'+postN+'个交易日'):'后续交易日尚未收盘/产生';
     var sel=ST.sel.filter(function(c){return ST.cand.list.some(function(x){return x.c===c;});});
     if(!sel.length)sel=[ST.cand.code];
     var list=sel.map(function(c){var x=ST.cand.list.find(function(y){return y.c===c;})||{c:c,n:c};return Object.assign({},x,{main:c===ST.cand.code});});
     var main=list.find(function(x){return x.main;})||list[0];
     var box=root.querySelector('#mmc-canvas');if(!box)return;
     if(ST.mode==='dual'){
-      box.innerHTML='<div class="mc-sub">日K（含成交量）· 同花顺不复权 · 红涨绿跌</div><canvas id="mmc-k"></canvas>'+
+      box.innerHTML='<div class="mc-sub">日K（含成交量）· 同花顺不复权 · 红涨绿跌 · '+postTip+'</div><canvas id="mmc-k"></canvas>'+
         '<div class="mc-sub" style="margin-top:8px">当日分时（'+(INTRA()&&INTRA().i[main.c]&&INTRA().i[main.c][d]?'5分钟线缓存':'尝试实时分钟分时')+'）</div><canvas id="mmc-i"></canvas>'+
         '<div class="mc-foot" id="mmc-src"></div>';
-      drawCandle(document.getElementById('mmc-k'),main.c,idx,ST.win,PAL[0],main.n+' '+main.c+' · 近'+ST.win+'日');
+      drawCandle(document.getElementById('mmc-k'),main.c,idx,ST.win,PAL[0],main.n+' '+main.c+' · 查询日前后共'+ST.win+'日（'+postTip+'）');
       getIntraday(main.c,d,function(dd){var m={};m[main.c]=dd;
         if(document.getElementById('mmc-i'))drawIntraday(document.getElementById('mmc-i'),[main],m);
         var s=document.getElementById('mmc-src');if(s)s.textContent=dd?'分时来源：'+dd.src+'；前收 '+dd.pc.toFixed(2):'分时来源：无可用数据';
       });
     }else if(ST.mode==='kline'){
       if(ST.kstyle==='same'){
-        box.innerHTML='<div class="mc-sub">同一主图叠加（异股异色 · 空心K线=涨、实体K线=跌 · 下方金色箭头=当日）</div><canvas id="mmc-same"></canvas>';
+        box.innerHTML='<div class="mc-sub">同一主图叠加（异股异色 · 空心K线=涨、实体K线=跌 · 金色箭头=查询日 · '+postTip+'）</div><canvas id="mmc-same"></canvas>';
         drawSameChart(document.getElementById('mmc-same'),idx,ST.win,list);
       }else{
         box.innerHTML=list.map(function(s,i){return '<div class="mc-sub"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+PAL[i%PAL.length]+';margin-right:4px"></i>'+esc(s.n)+' '+esc(s.c)+' · 日K+成交量（独立主图 · 下方金色箭头=当日）</div><canvas class="mc-km" data-c="'+esc(s.c)+'" data-n="'+esc(s.n)+'" data-col="'+PAL[list.findIndex(function(x){return x.c===s.c;})%PAL.length]+'"></canvas>';}).join('');
-        box.querySelectorAll('canvas.mc-km').forEach(function(cv){drawCandle(cv,cv.dataset.c,idx,ST.win,cv.dataset.col,cv.dataset.n+' '+cv.dataset.c);});
+        box.querySelectorAll('canvas.mc-km').forEach(function(cv){drawCandle(cv,cv.dataset.c,idx,ST.win,cv.dataset.col,cv.dataset.n+' '+cv.dataset.c+' · '+postTip);});
       }
     }else{
       box.innerHTML='<div class="mc-sub">分时涨跌幅叠加（勾选个股，基准＝各自同花顺前收）</div><canvas id="mmc-i"></canvas>'+
