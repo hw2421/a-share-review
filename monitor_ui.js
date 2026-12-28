@@ -991,6 +991,7 @@ window.__mergeKL=function(target,part){
     s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);
   }
   function apply(y){
+    sel.value=String(y);
     var m=window.MONITOR_YEAR&&window.MONITOR_YEAR[y];
     if(!m){if(tip)tip.textContent='加载 '+y+' 年数据…';return false;}
     window.MONKL=(window.MONKL_YEAR&&window.MONKL_YEAR[y])||{d:[],k:{}};
