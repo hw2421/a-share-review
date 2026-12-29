@@ -22,6 +22,8 @@ h1 .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow
 .dayrow:hover{background:rgba(255,255,255,.015)}
 .daylbl{flex:0 0 76px;color:var(--gold2);font-size:13px;font-weight:700;padding-top:10px;line-height:1.2}
 .daylbl small{display:block;color:var(--sub);font-size:10px;font-weight:400;margin-top:3px}
+.dayexp{margin-top:6px;background:rgba(240,185,11,.12);color:var(--gold2);border:1px solid rgba(240,185,11,.45);border-radius:4px;padding:2px 9px;font-size:10.5px;font-weight:700;cursor:pointer}
+.dayexp:hover{background:rgba(240,185,11,.26)}
 .daycards{flex:1;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:#334054 transparent}
 .card{flex:0 0 214px;height:104px;border-radius:6px;padding:6px 9px;color:#fff;border:1px solid rgba(255,255,255,.2);position:relative;overflow:hidden;transition:transform .1s,box-shadow .1s}
 .card:hover{transform:translateY(-2px);box-shadow:0 5px 16px rgba(0,0,0,.5)}
@@ -116,9 +118,6 @@ h1 .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow
     <label>当日最高 <select id="fh"><option value="">全部</option><option value="3">≥3板</option><option value="1">仅首板</option></select></label>
     <label><select id="fw"><option value="">全部强弱</option><option value="1">仅走弱</option><option value="0">仅未走弱</option></select></label>
     <input type="text" id="fk" placeholder="搜索题材 / 个股">
-    <span class="sep"></span>
-    <label>导出日 <select id="fd"></select></label>
-    <button class="btn" id="expDay" title="按当前筛选条件导出所选日期全部题材的梯队股（仅今日涨停，不含炸板）">导出</button>
     <span style="color:var(--sub);font-size:11px;margin-left:auto" id="cnt"></span>
   </div>
   <div id="root"></div>
@@ -152,7 +151,6 @@ function init(){
   var m='<option value="">全年</option>'; for(var i=12;i>=1;i--)m+='<option value="'+i+'">'+i+'月</option>';
   document.getElementById('fm').innerHTML=m;
   ['fm','ft','fh','fw','fk'].forEach(function(id){document.getElementById(id).addEventListener(id==='fk'?'input':'change',render);});
-  document.getElementById('expDay').onclick=function(){exportDay();};
   document.querySelectorAll('.bar .seg').forEach(function(btn){
     btn.addEventListener('click',function(){
       document.querySelectorAll('.bar .seg').forEach(function(z){z.classList.remove('on');});
@@ -194,7 +192,8 @@ function render(){
   var days=filteredDays(),html='',nc=0,nw=0;
   days.forEach(function(day){
     nc+=day.cards.length;
-    html+='<div class="dayrow"><div class="daylbl">'+day.f+'<small>'+day.cards.length+' 个题材</small></div><div class="daycards">'+
+    html+='<div class="dayrow"><div class="daylbl">'+day.f+'<small>'+day.cards.length+' 个题材</small>'+
+      '<button class="dayexp" data-d="'+day.d+'" title="导出该日全部题材的梯队股（仅今日涨停，不含炸板）">导出</button></div><div class="daycards">'+
       day.cards.map(function(c){
         if(c.weak)nw++;
         var yrNames=(c.yrTop||[]).length>1?((c.yrTop[0]||{}).n+' 等'+c.yrTop.length+'只'):((c.yrTop[0]||{}).n||'—');
@@ -211,10 +210,9 @@ function render(){
   });
   document.getElementById('root').innerHTML=html||'<div style="padding:40px;color:var(--sub);text-align:center">无符合条件记录</div>';
   document.getElementById('cnt').textContent='显示 '+days.length+' 天 / '+nc+' 张卡片 · 其中走弱 '+nw+' 张';
-  var fd=document.getElementById('fd'),oldD=fd.value;
-  fd.innerHTML=days.map(function(day){return '<option value="'+day.d+'">'+esc(day.f)+'</option>';}).join('');
-  if(days.some(function(day){return day.d===oldD;}))fd.value=oldD;
-  document.getElementById('expDay').disabled=!days.length;
+  document.querySelectorAll('#root .dayexp').forEach(function(btn){
+    btn.addEventListener('click',function(e){e.stopPropagation();exportDay(btn.getAttribute('data-d'));});
+  });
   document.querySelectorAll('#root .card [data-tday]').forEach(function(el){
     el.addEventListener('click',function(e){
       e.stopPropagation();
@@ -360,8 +358,7 @@ function exportLadder(o){
   catch(e){var a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='题材梯队_'+c.th+'_'+d+'.png';a.click();}
 }
 /* 按日导出：所选日期全部题材的梯队股，格式沿用市场监控题材卡片（题材名 + 按高度排列个股名），仅今日涨停、不含炸板 */
-function exportDay(){
-  var d=document.getElementById('fd').value;
+function exportDay(d){
   var days=filteredDays();
   var day=days.find(function(z){return z.d===d;})||days[0];
   if(!day)return;
