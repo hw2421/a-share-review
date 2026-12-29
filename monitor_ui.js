@@ -290,12 +290,15 @@ function openCatch(d,idx,ev){
       return '<span class="'+cls+'" data-c="'+z[0]+'" data-n="'+esc(z[1])+'" data-d="'+d.d+'" data-th="'+esc(z[2]||'未归类')+'" title="'+esc(z[2]||'未归类')+' · '+z[3]+'板 · '+z[4]+(z[5]?' · 炸板':'')+(z[6]?' · 卡位（助攻带动原板块龙头）':'')+'">'+esc(z[1])+'<em>'+esc(z[2]||'未归类')+' '+z[3]+'板 '+z[4]+(z[5]?' 炸':'')+(z[6]?' <b class="kw-tag">卡位</b>':'')+'</em></span>';
     }).join('');
   };
+  var mLb=(x[10]||[]).filter(function(z){return (z[3]||0)>=2;});
+  var rld=recentThemeLeader(x[4],d.d);
+  var leadHtml=rld?' · <span style="color:#ffd24a">该题材上一个连板断板龙头：<b>'+esc(rld.n)+' '+rld.b+'板</b>（'+esc(rld.f)+'）</span>':'';
   var html='<h4>'+fmtDate(d.f)+' · 领航股：'+esc(x[1])+'</h4>'+
-    '<div class="ph">'+esc(x[1])+' <b>'+x[3]+'板</b> · 首次涨停 <b>'+esc(x[2])+'</b> · 题材 <b>'+esc(x[4]||'未归类')+'</b>；首次涨停后 10 分钟内带动换手涨停；助攻连板股涨停后带动原板块龙头回封/涨停计为卡位（红框），一字涨停开盘不列为带动，涨停价开盘按首次涨停时间统计（炸板回封属跟风，不作领航股），不含炸板与ST</div>'+
+    '<div class="ph">'+esc(x[1])+' <b>'+x[3]+'板</b> · 首次涨停 <b>'+esc(x[2])+'</b> · 题材 <b>'+esc(x[4]||'未归类')+'</b>'+leadHtml+'；首次涨停后 10 分钟内带动换手涨停；助攻连板股涨停后带动原板块龙头回封/涨停计为卡位（红框），一字涨停开盘不列为带动，涨停价开盘按首次涨停时间统计（炸板回封属跟风，不作领航股），不含炸板与ST</div>'+
     '<div class="kv"><span>首次涨停<b>'+esc(x[2])+'</b></span><span>同题材 10分<b>'+x[5]+'</b></span><span>全市场 10分<b>'+x[6]+'</b></span><span>带动连板<b>'+x[7]+'</b>只</span></div>'+
     '<div class="ctch-sec"><h5>带动题材（同板块 · '+esc(x[4]||'未归类')+'，'+x[5]+'只）</h5>'+itemHtml(x[9])+'</div>'+
-    '<div class="ctch-sec"><h5>带动市场（全市场，'+x[6]+'只）</h5>'+itemHtml(x[10])+'</div>'+
-    '<div class="lfoot">触发口径：领涨股首次涨停后 10 分钟内，同题材≥3 只个股涨停且带动全市场≥1 只连板股涨停。一字板涨停开盘不列为带动；涨停价开盘按首次涨停时间统计，炸板回封(T字)属跟风、不作领航股；均不含炸板与ST。加粗金色为连板个股，红框「卡位」为助攻带动原板块龙头（时间取回封/涨停时间）；点击个股可看日K/分时。历史年份仅统计复盘收录的带时间个股。</div>';
+    '<div class="ctch-sec"><h5>带动市场（全市场连板股，'+mLb.length+'只）</h5>'+itemHtml(mLb)+'</div>'+
+    '<div class="lfoot">触发口径：领涨股首次涨停后 10 分钟内，同题材≥3 只个股涨停且带动全市场≥1 只连板股涨停。一字板涨停开盘不列为带动；涨停价开盘按首次涨停时间统计，炸板回封(T字)属跟风、不作领航股；均不含炸板与ST。带动市场仅统计连板个股（≥2板）；加粗金色为连板个股，红框「卡位」为助攻带动原板块龙头（时间取回封/涨停时间）；点击个股可看日K/分时。历史年份仅统计复盘收录的带时间个股。</div>';
   showPop(html,ev);
   var pop=document.getElementById('mpop');
   pop.querySelectorAll('.ctch-item[data-c]').forEach(function(el){el.onclick=function(e){
