@@ -107,7 +107,12 @@ jobs:
             echo "推送第 $i 次失败，尝试 fetch+rebase 后重试"
             git fetch origin main || true
             # rebase 到远端：若远端已含相同今日数据会为空提交，自动 drop
-            GIT_EDITOR=true git rebase origin/main || git rebase --abort
+            # 若 rebase 冲突（远端已有更新的同源数据），放弃本次重复提交，避免 5 次空转后 whole job 失败
+            if ! GIT_EDITOR=true git rebase origin/main; then
+              git rebase --abort
+              echo "rebase 冲突：远端已有更新数据，放弃本次重复推送"
+              exit 0
+            fi
             # rebase 后若已无本地改动（远端更新），直接成功退出，避免覆盖
             if git diff --quiet HEAD origin/main -- data.js data.json version.js; then
               echo "远端已是最新，放弃本次重复推送"

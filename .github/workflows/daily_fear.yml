@@ -53,7 +53,16 @@ jobs:
               echo "  本次无数据变更，跳过提交"
             else
               git commit -m "auto: 情绪温度(全市场主板非ST口径)+次日涨跌幅 $(TZ=Asia/Shanghai date +%F' '%H:%M)"
-              git push
+              for i in 1 2 3 4 5; do
+                if git push origin HEAD:main; then break; fi
+                git fetch origin main || true
+                if ! GIT_EDITOR=true git rebase origin/main; then
+                  git rebase --abort
+                  echo "  rebase 冲突：远端已有更新数据，放弃本次重复推送"
+                  git reset --hard origin/main
+                  break
+                fi
+              done
               echo "  已保存数据"
               # 清掉 jsDelivr @main 旧缓存（前端与 GH 双源竞速，不 purge 会滞后半天）
               for f in fear_data.js next_day.js; do

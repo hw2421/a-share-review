@@ -54,7 +54,16 @@ jobs:
             echo "  本次无数据变更，跳过提交"
           else
             git commit -m "auto: 盘中情绪温度增量 $(TZ=Asia/Shanghai date +%F' '%H:%M)"
-            git push
+            for i in 1 2 3 4 5; do
+              if git push origin HEAD:main; then break; fi
+              git fetch origin main || true
+              if ! GIT_EDITOR=true git rebase origin/main; then
+                git rebase --abort
+                echo "  rebase 冲突：远端已有更新数据，放弃本次重复推送"
+                git reset --hard origin/main
+                break
+              fi
+            done
             echo "  已保存盘中数据"
             # 清掉 jsDelivr @main 对 fear_data.js 的旧缓存（其忽略 ?ts=，不 purge 会滞后半天）
             curl -s -o /dev/null "https://purge.jsdelivr.net/gh/hw2421/a-share-review@main/fear_data.js" || true

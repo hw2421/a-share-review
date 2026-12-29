@@ -2305,17 +2305,14 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 <button id="backtop" title="返回顶部" aria-label="返回顶部">↑ 返回顶部</button>
 
 <script>
-/* v145：四源并行竞速——根治「jsdelivr 挂起 + Pages 太慢」双重死结。
-   背景：v143 串行回退（onerror 才切源）→ jsdelivr 国内「挂起不报错」时永不切源，卡死。
-   v144 改双源并行，但实测：掐断 jsdelivr 后 GitHub Pages 单源 12KB/s，6.2MB 要 8 分钟，
-   用户仍觉得"打不开"。
-   v145：同时发起 4 个源（不同 CDN 网络，同时挂起概率极低），谁先返回用谁：
-     - GitHub Pages（实时、权威）
-     - cdn.jsdelivr.net / gcore.jsdelivr.net / jsdelivr.b-cdn.net（三条独立 CDN，均实测 >1MB/s）
-     - data.js / echarts / version.js 全部四源并行；version.js 用 2.5s 兜底启动 data.js
-       （31 字节正常 1s 内到；这是「兜底启动」非 v138 禁止的「超时判死」，不误报失败）。
-     - data.js 各源统一带 ?v=<DATA_VER>：Pages 取实时、CDN 按指纹失效缓存，版本一致。
-   本地调试仍走相对路径。全程不判死、骨架屏常驻，REVIEW 一到 boot 立即渲染。 */
+/* v280：精简链接架构——保留 GitHub Pages 权威源 + jsDelivr 固定 commit / 失败兜底，
+   删除 gcore / b-cdn 等不可 purge 的第三方镜像与多源并行竞速。
+   根因：多源并行时旧镜像缓存（age 数小时~一天）抢先写入 REVIEW/FEAR，
+   且与 data.js 的 __DATA_FP 指纹不匹配导致数据丢失，前端诊断报 E09。
+   现在：每日变化的数据只走 Pages 单源（age=0、指纹一致），仅加载失败才切
+   可 purge 的 cdn.jsdelivr.net；静态 UI 走固定 commit hash 内容寻址源。
+   version.js 用 2.5s 兜底启动 data.js（31 字节正常 1s 内到）。
+   本地调试仍走相对路径；骨架屏常驻，REVIEW 一到 boot 立即渲染。 */
 (function(){
   /* v227 全量刷新：顶部「⟳ 刷新」= 强制整页重载，所有数据文件(data/fear_data/next_day/version)
      与所有模块(情绪/今日复盘/题材/连板梯队/次日)全部重新下载+重绘。
@@ -2339,9 +2336,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
   })();
   var GH  = 'https://hw2421.github.io/a-share-review/';
   var CDNS = [
-    'https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/',
-    'https://gcore.jsdelivr.net/gh/hw2421/a-share-review@main/',
-    'https://jsdelivr.b-cdn.net/gh/hw2421/a-share-review@main/'
+    'https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/'
   ];
   var LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   window.__ASSET_MAIN = GH;
@@ -2356,17 +2351,18 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
     document.head.appendChild(s);
     return s;
   }
-  /* 四源并行加载同一个文件：GH + 三条 CDN，谁先到谁生效 */
+  /* 静态库：GH Pages 权威源优先，仅加载失败/超时才走可 purge 的 jsDelivr 兜底 */
   function raceLoad(file, onload){
-    addScript(GH+file, onload);
-    for(var i=0;i<CDNS.length;i++) addScript(CDNS[i]+file, onload);
+    var done=false;
+    var ok=function(){ if(done)return; done=true; if(onload)onload(); };
+    var s=addScript(GH+file, ok);
+    s.onerror=function(){ addScript(CDNS[0]+file, ok); };
+    setTimeout(function(){ if(!done) addScript(CDNS[0]+file, ok); }, 6000);
   }
-  /* v219：fear_data/next_day/fear_ui 等声明脚本也走多源竞速，根治 Pages 单源 40s 卡死移动端。
-     它们都是 window.XXX= 纯赋值 / 纯声明（幂等），谁先到谁生效。只用可 purge 的可信源
-     （GH + cdn.jsdelivr.net），与 data.js 同策略，确保每日更新的数据不会读到旧缓存。 */
+  /* 每日变化的数据脚本只走 GH 权威源（不并行旧 CDN 缓存，避免覆盖新数据），失败才兜底 */
   function raceAux(file){
-    addScript(GH+file+'?ts='+Date.now(), null);
-    addScript(CDNS[0]+file+'?ts='+Date.now(), null);
+    var s=addScript(GH+file+'?ts='+Date.now(), null);
+    s.onerror=function(){ addScript(CDNS[0]+file+'?ts='+Date.now(), null); };
   }
   /* v237 情绪数据完整性拦截——根治「分时变平线、只有收盘没有盘中」天天复发。
      根因：fear_data.js 走 GH + jsDelivr@main 双源竞速、window.FEAR 纯赋值谁后到谁生效；
@@ -2402,9 +2398,9 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
-    /* v279：attack_open.js 是每日增长的数据文件，不能 pin 在固定 commit，改由 GH 主源 + jsDelivr 兜底 */
-    addScript(GH+'attack_open.js?ts='+Date.now(), null);
-    setTimeout(function(){ if(!window.ATTACK_OPEN) addScript(CDNS[0]+'attack_open.js?ts='+Date.now(), null); }, 3500);
+    /* attack_open.js 每日增长：GH 权威源，失败才走 jsDelivr 兜底 */
+    var ao=addScript(GH+'attack_open.js?ts='+Date.now(), null);
+    ao.onerror=function(){ addScript(CDNS[0]+'attack_open.js?ts='+Date.now(), null); };
     var ATK=(window.__ATKHASH||'');
     if(ATK){
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_nextday.js?ts='+Date.now(), null);
@@ -2412,7 +2408,6 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
       addScript('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+ATK+'/attack_ui.js?ts='+Date.now(), null);
       setTimeout(function(){ if(!window.ATTACK_NEXTDAY) addScript(GH+'attack_nextday.js?ts='+Date.now(), null);
                             if(!window.ATTACK_INTRA) addScript(GH+'attack_intraday.js?ts='+Date.now(), null);
-                            if(!window.ATTACK_OPEN) addScript(GH+'attack_open.js?ts='+Date.now(), null);
                             if(!window.AttackUI) addScript(GH+'attack_ui.js?ts='+Date.now(), null); }, 6000);
     } else { raceAux('attack_nextday.js'); raceAux('attack_intraday.js'); raceAux('attack_ui.js'); }
     var FH=(window.__FHASH||'');
@@ -2509,19 +2504,13 @@ window.__loadMonitor=function(){
     if(dataStarted) return; dataStarted = true;
     if(LOCAL){ addScript('data.js'); return; }
     var q = '?v=' + encodeURIComponent(DATA_VER || ('ts'+Date.now()));
-    /* v149：data.js 只用「可 purge 的可信源」——Pages（权威实时）+ cdn.jsdelivr.net
-       （purge 接口可立即失效）。gcore / b-cdn 是第三方镜像，jsdelivr 官方 purge
-       管不到，数据更新后长期返回旧缓存（带 ?v= / ?ts= 均被忽略），曾在竞速中
-       抢先把旧数据写进 window.REVIEW，导致 earnToday 停在旧值。 */
-    addScript(GH+'data.js'+q, null);
-    addScript(CDNS[0]+'data.js'+q, null);
+    /* data.js 只走 Pages 权威源（age=0、指纹一致），加载失败才走可 purge 的 jsDelivr；
+       不再多源并行，避免旧缓存抢先写入 window.REVIEW 触发 E09。 */
+    var ds=addScript(GH+'data.js'+q, null);
+    ds.onerror=function(){ addScript(CDNS[0]+'data.js'+q, null); };
   }
-  /* v149c：version.js 只用「可 purge 的可信源」——Pages + cdn.jsdelivr.net。
-     根因：version.js 由 <script> 直接执行 window.DATA_VER= 赋值，gcore / b-cdn
-     这类无法 purge 的镜像即使带 ?v=/?ts= 也返回旧缓存，其 script 会在任意时刻
-     覆盖全局 DATA_VER（回调回写也拦不住），把版本号污染成旧指纹。
-     两个可信源都能被 purge 立即失效、内容恒为新指纹；谁先到谁定版本，且不会
-     出现新旧混写。若都不可达，2.5s 兜底用时间戳启动 data.js，数据仍正常渲染。 */
+  /* version.js 只走 Pages 权威单源（age=0，DATA_VER 恒为最新指纹），
+     避免第三方镜像旧缓存污染版本号；不可达时 2.5s 兜底用时间戳启动 data.js。 */
   function onVer(){
     if(verGot) return; verGot = true;
     DATA_VER = window.DATA_VER || '';
@@ -2558,18 +2547,16 @@ window.__loadMonitor=function(){
    多源竞速：主CDN + Pages(均可 purge)，谁先到谁生效；脚本纯声明，重复加载幂等。 */
 (function(){
   var GH='https://hw2421.github.io/a-share-review/';
-  var CN='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/';
   var LOCAL=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   function load(u){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=278';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=279';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
     load(GH+'.ci_status.js?ts='+Date.now()).onload=ciDone;
-    load(CN+'.ci_status.js?ts='+Date.now()).onload=ciDone;
     /* v234：app.js 走「固定 commit hash 源」——内容寻址，jsDelivr 对 @<sha> 永久锁定该 commit 内容，
        不会再被 @main 多节点缓存污染（实测 @main 同时返回 v229/v232/v233 三种旧代码）。
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
