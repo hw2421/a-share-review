@@ -484,11 +484,16 @@ function openThPop(th,ev){
   var c=col(th);
   var html='<h4><span style="color:'+c+'">■ '+esc(th)+'</span> · 连续炒作线路图</h4>'+
     '<div class="ph">共炒作 <b>'+rows.length+'</b> 个交易日 · 点任意当日「梯队」看板块梯队与个股详情</div>'+
-    '<table class="tline"><thead><tr><th>日期</th><th>涨停</th><th>阶段</th><th>梯队</th><th>龙头</th><th>赚钱效应</th></tr></thead><tbody>'+
+    '<table class="tline"><thead><tr><th>日期</th><th>涨停</th><th>阶段</th><th>梯队</th><th>龙头</th><th>前任断板龙头</th><th>赚钱效应</th></tr></thead><tbody>'+
     rows.map(function(d){var t=d.tcards.find(function(x){return x.n===th;});
+      var p=t.prev3,bf=p?(p.bf||((p.bd||'').slice(4,6)+'-'+(p.bd||'').slice(6))):'';
+      var prevHtml=p?(p.b+'板 <b>'+esc(p.n)+'</b> <span style="color:var(--dim2)">断板 '+esc(bf)+'</span>'+
+        (p.others&&p.others.length?'<div style="color:var(--dim2);font-size:9px">同日断板：'+p.others.map(function(o){return esc(o.n)+' '+o.b+'板';}).join('、')+'</div>':''))
+        :'<span style="color:var(--dim2)">无 ≥3板前任</span>';
       return '<tr><td>'+fmtDate(d.f)+'</td><td>'+t.cnt+'只</td><td><span class="stg4 stg-'+esc(t.st||'')+'">'+esc(t.st||'—')+'</span></td>'+
       '<td><span style="color:'+c+';cursor:pointer;text-decoration:underline dotted" data-lad="'+d.d+'">'+esc(t.lad||'—')+'</span></td>'+
       '<td>'+(t.leader?'<span style="cursor:pointer" data-c="'+t.leader.c+'" data-n="'+esc(t.leader.n)+'" data-d="'+d.d+'">'+esc(t.leader.n)+' '+t.leader.b+'板</span>':'—')+'</td>'+
+      '<td>'+prevHtml+'</td>'+
       '<td>'+(t.earn?'<b style="color:var(--gold)">★赚</b>':'—')+'</td></tr>';}).join('')+'</tbody></table>';
   showPop(html,ev);
   document.querySelectorAll('#mpop [data-lad]').forEach(function(el){el.onclick=function(e){openLad(el.dataset.lad,th,'',e);};});

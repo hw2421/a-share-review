@@ -794,6 +794,76 @@ def fill_break_dates(cy_days, mon_dates):
     return n
 
 
+def compute_prev_break(cy_days):
+    """重算「上一个断板龙头」：截至该日最近断板日 → 同日断板中连板高度最高（≥3板，剔纯一字连板到断板）。
+
+    返回 {(day_d, theme): prev3 or None}；prev3 含 n/c/b/d/f/d0/bd/bf/others，
+    others 为同日断板的其它 ≥3板龙头（按高度降序），机器人 11-30 即 克来机电6板
+    （同日利君股份4板、宏达高科3板），替代旧「单日单卡最高」的错口径。
+    """
+    days = sorted(cy_days, key=lambda x: x['d'])
+    DATES = [x['d'] for x in days]
+    NEXT = {DATES[i]: DATES[i + 1] for i in range(len(DATES) - 1)}
+    by_code = collections.defaultdict(dict)
+    for day in days:
+        d = day['d']
+        for c in day['cards']:
+            for z in c.get('lst') or []:
+                if z.get('zb') or not z.get('c'):
+                    continue
+                code = z['c']
+                rec = {'d': d, 'c': code, 'n': z.get('n') or '', 'b': int(z.get('b') or 1),
+                       'th': c['th'], 't': z.get('t') or '', 'ko': z.get('ko'), 'sh': z.get('sh') or ''}
+                old = by_code[code].get(d)
+                if old is None or (rec['b'], tmin(rec['t'])) > (old['b'], tmin(old['t'])):
+                    by_code[code][d] = rec
+    segs = collections.defaultdict(list)
+    for code, mp in by_code.items():
+        cur = []
+        for d in sorted(mp) + [None]:
+            if cur and d and NEXT.get(cur[-1]) == d:
+                cur.append(d)
+            else:
+                if cur:
+                    last = mp[cur[-1]]
+                    b = max(mp[x]['b'] for x in cur)
+                    pure = (len(cur) >= 2 and
+                            all(is_lim(mp[x]['ko'], mp[x]['n']) or mp[x]['sh'] == '一字' for x in cur))
+                    bd = NEXT.get(cur[-1])
+                    if bd and b >= 3 and not pure:
+                        segs[(last['th'], bd)].append({
+                            'n': last['n'], 'c': code, 'b': b, 'd': cur[-1], 'f': fmt(cur[-1]),
+                            'd0': cur[0], 'bd': bd, 'bf': fmt(bd), 't': last['t'], 'th': last['th'], 'pure': 0})
+                cur = [d] if d else []
+    bd_by_th = collections.defaultdict(list)
+    for (th, bd), arr in segs.items():
+        arr.sort(key=lambda s: (-s['b'], tmin(s['t']), s['d0'], s['c']))
+        bd_by_th[th].append(bd)
+    for th in bd_by_th:
+        bd_by_th[th].sort()
+    out = {}
+    for day in days:
+        d = day['d']
+        for c in day['cards']:
+            bds = bd_by_th.get(c['th']) or []
+            lo, hi, pos = 0, len(bds) - 1, -1
+            while lo <= hi:
+                mid = (lo + hi) // 2
+                if bds[mid] <= d:
+                    pos = mid
+                    lo = mid + 1
+                else:
+                    hi = mid - 1
+            if pos < 0:
+                out[(d, c['th'])] = None
+            else:
+                arr = segs[(c['th'], bds[pos])]
+                p = dict(arr[0])
+                p['others'] = [{'n': x['n'], 'c': x['c'], 'b': x['b'], 'f': x['f']} for x in arr[1:]]
+                out[(d, c['th'])] = p
+    return out
+
+
 def build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy_stat):
     """按 12-28 全量题材卡口径生成当日识股寻龙卡片（含仅 1 只涨停的题材）。"""
     ZT = (D.get('dayZT') or {}).get(today) or {}
@@ -1057,14 +1127,23 @@ def main():
             shard.setdefault('ranks', {})[nm] = len(COLORS)
     shard['days'].append(day)
     shard['range'] = [shard.get('range', [None, None])[0], fmt(today)]
-    save_shard(shard_p, pref, shard)
 
     # 识股寻龙当日卡片
     TCARDS_REF = day['tcards']
     xl_day, YR, G3, G3D, SEG = build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy.get('stat') or {})
     cy_days.insert(0, xl_day)
-    nbd = fill_break_dates(cy_days, dates)
-    log('前任空间股断板日期补齐：%d 条' % nbd)
+
+    # 统一重算「上一个断板龙头」，保证市场监控线路图 / 识股寻龙线路卡 / 个股弹窗同口径
+    pb = compute_prev_break(cy_days)
+    for x in cy_days:
+        for c in x['cards']:
+            c['prev3'] = pb.get((x['d'], c['th']))
+    for x in shard['days']:
+        for t in x.get('tcards') or []:
+            t['prev3'] = pb.get((x['d'], t['n']))
+    save_shard(shard_p, pref, shard)
+    log('前任断板龙头统一重算：%d 条映射，同步 %d 天监控题材卡'
+        % (sum(1 for v in pb.values() if v), len(shard['days'])))
     cy['stat'] = {'days': len(cy_days), 'cards': sum(len(x['cards']) for x in cy_days),
                   'themes': len({c['th'] for x in cy_days for c in x['cards']}),
                   'pureYizi': (cy.get('stat') or {}).get('pureYizi', 0),
