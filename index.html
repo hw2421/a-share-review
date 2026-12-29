@@ -2459,7 +2459,7 @@ window.__loadMonitor=function(){
       var m=u.match(/([^/?]+\.js)(\?|$)/);if(m)window.__monFiles[m[1]]=1;
       addScript(u,null); }
     FILES.forEach(function(f){
-      if(f==='monitor_ui.js'||f==='monitor_data_2026.js'||f==='theme_leaders.js'){ add(MC+f+'?v='+v); return; }
+      if(f==='monitor_ui.js'||f==='monitor_data_2026.js'||f==='theme_leaders.js'){ add(MC+f+'?v='+v+(f==='monitor_ui.js'?'&ui=2':'')); return; }
       add(GH+f+'?v='+v); add(MC+f+'?v='+v);
     });
     setTimeout(function(){
@@ -2467,7 +2467,7 @@ window.__loadMonitor=function(){
         if(f==='theme_leaders.js' && !window.THEME_LEADERS) add(MC+f+'?v='+v+'&r=1');
         else if(f==='monitor_data_2026.js' && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(MC+f+'?v='+v+'&r=1');
         else if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
-        if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1');
+        if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1&ui=2');
         else if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
         if(f.indexOf('kline_')>=0 && !(window.MONKL_YEAR&&window.MONKL_YEAR['2026']&&window.MONKL_YEAR['2026'].d.length)) add(GH+f+'?v='+v);
         if(f.indexOf('intraday')>=0 && !window.MONINTRA) add(GH+f+'?v='+v);
@@ -2552,7 +2552,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=280';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=281';  // 构建戳：v281 市场监控按日导出键 + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
