@@ -1,1 +1,1 @@
-window.CI_STATUS={"code": "E01", "code_desc": "非交易日/盘前跳过（正常）", "state": null, "ok": true, "today": "20261229", "themes": null, "ver": null, "ts": "2026-12-29 07:41:03", "step": null, "reason": null, "detail": null};
+window.CI_STATUS={"code": "E03", "code_desc": "湖南人复盘主贴未发布（题材来源缺失）", "state": "waiting", "ok": false, "today": "20261229", "themes": null, "ver": null, "ts": "2026-12-29 16:32:16", "step": null, "reason": "post_not_published", "detail": null};
