@@ -2504,13 +2504,14 @@ window.__loadMonitor=function(){
     if(dataStarted) return; dataStarted = true;
     if(LOCAL){ addScript('data.js'); return; }
     var q = '?v=' + encodeURIComponent(DATA_VER || ('ts'+Date.now()));
-    /* data.js 只走 Pages 权威源（age=0、指纹一致），加载失败才走可 purge 的 jsDelivr；
-       不再多源并行，避免旧缓存抢先写入 window.REVIEW 触发 E09。 */
-    var ds=addScript(GH+'data.js'+q, null);
-    ds.onerror=function(){ addScript(CDNS[0]+'data.js'+q, null); };
+    /* 同版本双源（Pages 权威 + 可 purge 的 jsDelivr）并行加速：两源均带 ?v=<DATA_VER>，
+       且 data.js 内置 __DATA_FP 指纹校验，只有与 DATA_VER 一致的版本才会写入 window.REVIEW，
+       旧镜像缓存会被自然拒绝，既解决 Pages 单源下载慢，又不污染数据。 */
+    addScript(GH+'data.js'+q, null);
+    addScript(CDNS[0]+'data.js'+q, null);
   }
-  /* version.js 只走 Pages 权威单源（age=0，DATA_VER 恒为最新指纹），
-     避免第三方镜像旧缓存污染版本号；不可达时 2.5s 兜底用时间戳启动 data.js。 */
+  /* version.js 先走 Pages 权威源；2.5s 未到则切可 purge 的 jsDelivr 取指纹，
+     避免用时间戳启动 data.js 造成版本不一致。 */
   function onVer(){
     if(verGot) return; verGot = true;
     DATA_VER = window.DATA_VER || '';
@@ -2522,12 +2523,11 @@ window.__loadMonitor=function(){
     startData();
   } else {
     raceLoad('echarts.min.js', null);
-    /* v216：version.js 只用 Pages 权威源。根因：cdn.jsdelivr.net 对 @main 的 version.js
-       顽固缓存旧指纹（实测浏览器拿到 6916a2b29bcc，而线上真实为 642e2aa23747），
-       与新版 data.js 的 __DATA_FP 校验不符 → REVIEW 不赋值 → 永久卡骨架屏白屏。
-       Pages 源随 push 实时刷新，单源即可保证 DATA_VER 恒为最新指纹。 */
     addScript(GH+'version.js?ts='+Date.now(), onVer);
-    setTimeout(function(){ if(!verGot){ verGot = true; startData(); } }, 2500);
+    setTimeout(function(){
+      if(!verGot) addScript(CDNS[0]+'version.js?ts='+Date.now(), onVer);
+    }, 2500);
+    setTimeout(function(){ if(!dataStarted){ verGot = true; startData(); } }, 6000);
   }
   window.__bootWhenReady = function(){
     /* v219：等 REVIEW + app.js 渲染函数 + 情绪三件套到位再渲染（辅助脚本已改异步竞速） */
@@ -2552,7 +2552,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=279';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
+    var v='?v=280';  // 构建戳：v259数据自愈(任一任务跑起来就补齐所有落后数据) + 三工作流交叉触发
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2562,7 +2562,7 @@ window.__loadMonitor=function(){
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='6c6aa5cf0b035214f261aae8e2e0f22f9992ff67';
+    var AHASH='325b20e5a37e5ddbc6b14ebc8433d2847a178e78';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
