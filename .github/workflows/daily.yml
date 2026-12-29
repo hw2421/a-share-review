@@ -29,6 +29,7 @@ jobs:
     # / fromtimestamp() 都自然得到北京时间，不再依赖运行环境时区。
     env:
       TZ: Asia/Shanghai
+      THS_API_KEY: ${{ secrets.THS_API_KEY }}
     steps:
       - name: 检出仓库
         uses: actions/checkout@v4

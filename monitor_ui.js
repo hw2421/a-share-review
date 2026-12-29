@@ -284,7 +284,7 @@ function openCatch(d,idx,ev){
   };
   var mLb=(x[10]||[]).filter(function(z){return (z[3]||0)>=2;});
   var rld=recentThemeLeader(x[4],d.d);
-  var leadHtml=rld?' · <span style="color:#ffd24a">该题材上一个连板断板龙头：<b>'+esc(rld.n)+' '+rld.b+'板</b>（'+esc(rld.f)+'）</span>':'';
+  var leadHtml=rld?' · <span style="color:#ffd24a">该题材上一个连板断板龙头：<b>'+esc(rld.n)+' '+rld.b+'板</b>（断板 '+esc(rld.f)+'）</span>':'';
   var html='<h4>'+fmtDate(d.f)+' · 领航股：'+esc(x[1])+'</h4>'+
     '<div class="ph">'+esc(x[1])+' <b>'+x[3]+'板</b> · 首次涨停 <b>'+esc(x[2])+'</b> · 题材 <b>'+esc(x[4]||'未归类')+'</b>'+leadHtml+'；首次涨停后 10 分钟内带动换手涨停；助攻连板股涨停后带动原板块龙头回封/涨停计为卡位（红框），一字涨停开盘不列为带动，涨停价开盘按首次涨停时间统计（炸板回封属跟风，不作领航股），不含炸板与ST</div>'+
     '<div class="kv"><span>首次涨停<b>'+esc(x[2])+'</b></span><span>同题材 10分<b>'+x[5]+'</b></span><span>全市场 10分<b>'+x[6]+'</b></span><span>带动连板<b>'+x[7]+'</b>只</span></div>'+
@@ -431,7 +431,7 @@ function openStock(ev,d,code,name,th){
   var rld=recentThemeLeader(rec.th,d);
   var c=col(rec.th),info='<h4>'+esc(rec.n)+' <span style="font-size:10px;color:var(--dim)">'+esc(code)+'</span></h4>'+
     '<div class="ph">'+fmtDate(d)+' · 所属题材：<b style="color:'+c+'">'+esc(rec.th)+'</b>'+(day.stage?' · 市场阶段 <b>'+esc(day.stage)+'</b>':'')+' · 空间高度 <b>'+(day.space||'—')+'板</b>'+
-    (rld?' · <span style="color:#ffd24a">该题材最近一个龙头（已断板）：<b>'+esc(rld.n)+' '+rld.b+'板</b>（'+esc(rld.f)+'）</span>':'')+
+    (rld?' · <span style="color:#ffd24a">该题材最近一个龙头（已断板）：<b>'+esc(rld.n)+' '+rld.b+'板</b>（断板 '+esc(rld.f)+'）</span>':'')+
     (day.note?' · '+esc(day.note):'')+'</div>'+
     '<div class="kv"><span>冲击板位 <b>'+rec.b+'板</b></span><span>涨停时间 <b>'+esc(rec.t||'—')+'</b></span>'+
     '<span>涨停形态 <b>'+esc(rec.sh||'—')+(rec.zb?'（炸板）':'')+'</b></span>'+

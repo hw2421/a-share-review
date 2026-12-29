@@ -5,11 +5,19 @@
 但市场监控的 monitor_data_YYYY.js / theme_leaders.js 与识股寻龙的 shigu_xunlong.html
 此前是构建期静态快照，需要人工补日，导致主数据已到 T 日而这两个模块仍停在 T-1。
 
+数据源优先级（用户口径）：
+  - 行情/涨跌停/炸板/连板：优先同花顺官方 API（fuyao.aicubes.cn，X-api-key=THS_API_KEY），
+    失败才回退新浪日K / 东财跌停池；
+  - 题材归属：优先淘股吧「湖南人复盘」（themeAt / ladderFull / themeDetail / stockTheme），
+    同花顺 limit_up_reason 只作最后兜底，不覆盖湖南人复盘。
+
 本脚本只做「当日增量」，不重算历史，因此无需 372MB 全量 K 线缓存：
   1) 从 data.json 读取今日主数据（dayZT/dayZB/lb/themeDetail/themeAt/stages/...）
-  2) 从新浪日K补当日及前一日 OHLC（仅当日涨停/炸板/题材相关个股，并发约 1 分钟）
-  3) 按 build_monitor_v10 口径组装当日监控 day，追加到 monitor_data_YYYY.js
-  4) 按 12-28 补齐口径生成当日全量题材卡（含仅 1 只涨停的新题材），
+  2) 从同花顺官方批量历史K补当日及前两日 OHLC（失败回退新浪日K）
+  3) 从同花顺官方涨停/跌停/炸板池取全市场家数（全A口径，含ST/北交）
+  4) 按 build_monitor_v10 口径组装当日监控 day，追加到 monitor_data_YYYY.js
+  5) 按 12-28 补齐口径生成当日全量题材卡（含仅 1 只涨停的新题材），
+     为 prev3 补「前任空间股断板日期 bd」，
      追加到 shigu_xunlong.html 内嵌 XLDATA，并同步更新 theme_leaders.js 精确映射
 
 幂等：若年份分片最后一天 >= today 且识股寻龙已有当日，直接跳过。
@@ -62,6 +70,93 @@ def lim(c):
     if c.startswith(('43', '83', '87', '92')):
         return 30.0
     return 10.0
+
+
+THS_KEY = os.environ.get('THS_API_KEY', '')
+THS_BASE = 'https://fuyao.aicubes.cn/api/a-share/'
+TZ8 = datetime.timezone(datetime.timedelta(hours=8))
+
+
+def ths_ms(d):
+    return int(datetime.datetime.strptime(str(d), '%Y%m%d').replace(tzinfo=TZ8).timestamp() * 1000)
+
+
+def ths_api(path, params=None, key=None):
+    """同花顺官方金融数据 API（优先数据源），失败返回 None。"""
+    k = key if key is not None else THS_KEY
+    if not k:
+        return None
+    u = THS_BASE + path
+    for a in range(3):
+        try:
+            r = requests.get(u, params=params, headers={'X-api-key': k}, timeout=25)
+            if r.status_code == 429:
+                time.sleep(1.0 * (a + 1))
+                continue
+            j = r.json()
+            if r.status_code == 200 and j.get('code') == 0:
+                return j.get('data')
+            return None
+        except Exception as e:
+            if a == 2:
+                log('同花顺API失败 %s: %s' % (path, str(e)[:100]))
+            time.sleep(0.4 * (a + 1))
+    return None
+
+
+def ths_pool_total(date, kind):
+    """同花顺官方涨停/跌停/炸板池全A家数（kind: limit-up-pool / limit-down-pool / limit-break-pool）。"""
+    d = ths_api('special-data/' + kind, {'date_ms': ths_ms(date), 'size': 1})
+    if not d:
+        return None
+    v = ((d.get('pagination') or {}).get('total'))
+    return v if isinstance(v, int) and v >= 0 else None
+
+
+def ths_pool_items(date, kind, page=1):
+    d = ths_api('special-data/' + kind,
+                {'date_ms': ths_ms(date), 'size': 200, 'page': page})
+    return (d or {}).get('item') or []
+
+
+def ths_code(c):
+    return str(c) + ('.SH' if c[0] == '6' else ('.BJ' if c[0] in '48' else '.SZ'))
+
+
+def ths_kline_batch(codes, want):
+    """同花顺官方批量历史日K（不复权，10只/批），优先于新浪。"""
+    if not THS_KEY or not codes or not want:
+        return {}
+    ds = sorted(str(x) for x in want if len(str(x)) == 8 and str(x).isdigit())
+    if not ds:
+        return {}
+    d0 = (datetime.datetime.strptime(ds[0], '%Y%m%d') - datetime.timedelta(days=12)).strftime('%Y%m%d')
+    # end 不能超过服务端最新交易日，否则上游返回 5003；取所需最晚日期当日 23:59:59
+    start = ths_ms(d0)
+    end = ths_ms(ds[-1]) + 86399999
+    out = {}
+    groups = [codes[i:i + 10] for i in range(0, len(codes), 10)]
+    for g in groups:
+        data = ths_api('prices/historical-batch', {
+            'thscodes': ','.join(ths_code(c) for c in g),
+            'interval': '1d', 'start': start, 'end': end, 'adjust': 'none'})
+        if not data:
+            return {}
+        for item in (data.get('item') or []):
+            code = str(item.get('thscode') or '').split('.')[0]
+            bars = {}
+            for b in (item.get('item') or []):
+                d = datetime.datetime.fromtimestamp(b['date_ms'] / 1000, TZ8).strftime('%Y%m%d')
+                if d in want:
+                    try:
+                        bars[d] = [round(float(b[k]) * 100) for k in
+                                   ('open_price', 'high_price', 'low_price', 'close_price')] + \
+                                  [int(float(b.get('volume') or 0))]
+                    except Exception:
+                        pass
+            if bars:
+                out[code] = bars
+    return out
 
 
 def sess():
@@ -177,7 +272,10 @@ def is_lim(v, name=''):
 
 
 def fetch_dt_count(date):
-    """当日全市场跌停家数（东财跌停股池 tc，与 12-22~12-25 历史 dtN 口径完全一致）。"""
+    """当日全市场跌停家数：同花顺官方API优先（全A口径），失败回退东财跌停池。"""
+    v = ths_pool_total(date, 'limit-down-pool')
+    if v is not None:
+        return v
     u = ('https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989'
          '&dpt=wz.ztzt&Pageindex=0&pagesize=5&sort=fbt%%3Aasc&date=%s' % date)
     for a in range(3):
@@ -190,6 +288,16 @@ def fetch_dt_count(date):
             log('跌停家数抓取重试 %d %s: %s' % (a + 1, date, e))
         time.sleep(0.5 * (a + 1))
     return None
+
+
+def fetch_zt_count(date):
+    """当日全市场涨停家数：同花顺官方涨停池优先（全A口径）。"""
+    return ths_pool_total(date, 'limit-up-pool')
+
+
+def fetch_zb_count(date):
+    """当日全市场炸板家数：同花顺官方炸板池优先（全A口径）。"""
+    return ths_pool_total(date, 'limit-break-pool')
 
 
 def read_theme_fix():
@@ -239,6 +347,9 @@ def build_day(D, prev, K, prev_d, today, F, fix):
         return str(c) in ST
 
     def theme_of(c, lb_th=''):
+        # 题材优先级：人工校正 → 淘股吧湖南人复盘（themeAt/ladderFull/themeDetail）→
+        # 湖南人连板梯队 → 同花顺补充（UPMAP th）→ 历史 stockTheme。
+        # 同花顺仅作兜底，绝不覆盖湖南人复盘的题材归类。
         if c in fix:
             return tn(fix[c])
         ta = TA.get(c)
@@ -459,8 +570,11 @@ def build_day(D, prev, K, prev_d, today, F, fix):
         day_avgOp.setdefault(g, '—'); day_avgOpC.setdefault(g, None)
         day_avgCl.setdefault(g, '—'); day_avgClC.setdefault(g, None)
 
-    # ---- 昨涨停股今日表现 ----
-    ztN = len(ZT); dtN = fetch_dt_count(today)
+    # ---- 全市场涨跌停/炸板家数：同花顺官方API优先（全A口径），失败才退回湖南人表计数 ----
+    zt_api = fetch_zt_count(today)
+    ztN = zt_api if zt_api is not None else len(ZT)
+    dtN = fetch_dt_count(today)
+    zbN = fetch_zb_count(today)
     if dtN is None:
         log('警告：%s 跌停家数未取到，留空待补（不写 0，避免误报无跌停）' % today)
     fb = fear_brief(F, today)
@@ -526,7 +640,7 @@ def build_day(D, prev, K, prev_d, today, F, fix):
     day = {'d': today, 'f': fmt(today), 'stage': s.get('stage') or '',
            'space': s.get('spaceTop') or max([r['b'] for r in UPMAP.values()], default=0),
            'sup': s.get('suppress'), 'supTrend': '', 'zt': ztN, 'note': s.get('note', ''),
-           'ztN': ztN, 'dtN': dtN, 'fear': fb, 'sf': sf, 'cur': cur,
+           'ztN': ztN, 'dtN': dtN, 'zbN': zbN, 'fear': fb, 'sf': sf, 'cur': cur,
            'promo': promo, 'promoC': promoC, 'avg': avg, 'avgC': avgC,
            'pe': pe_obj, 'statNames': statNames, 'tcards': tcards, 'rows': rows,
            'zbs': zbs, 'earn': earn, 'lad': lad, 'hi5': hi5,
@@ -650,6 +764,34 @@ def default_color(nm):
     l = 63 if i < 16 else (55 if i % 2 else 69)
     sat = 70 if i < 16 else 55
     return 'hsl(%d,%d%%,%d%%)' % (round(h), sat, l)
+
+
+def fill_break_dates(cy_days, mon_dates):
+    """为每张题材卡的 prev3 补真实断板日期 bd/bf（最后涨停日之后首个未涨停交易日）。"""
+    dates = sorted(set(str(x) for x in mon_dates) | {x['d'] for x in cy_days})
+    zt = collections.defaultdict(set)
+    for day in cy_days:
+        for c in day['cards']:
+            for z in c['lst']:
+                if not z.get('zb') and z.get('c'):
+                    zt[day['d']].add(z['c'])
+    idx = {d: i for i, d in enumerate(dates)}
+    n = 0
+    for day in cy_days:
+        for c in day['cards']:
+            p = c.get('prev3')
+            if not p or not p.get('d'):
+                continue
+            i = idx.get(p['d'])
+            if i is None:
+                continue
+            for nd in dates[i + 1:]:
+                if p['c'] not in zt.get(nd, ()):
+                    p['bd'] = nd
+                    p['bf'] = nd[4:6] + '-' + nd[6:]
+                    n += 1
+                    break
+    return n
 
 
 def build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy_stat):
@@ -885,15 +1027,19 @@ def main():
         for x in (o.get('lst') or []):
             codes.append(str(x['c']))
     codes = sorted(set(c for c in codes if len(c) == 6 and c.isdigit()))
-    log('抓当日K线 %s，共 %d 只，前收日 %s/%s' % (today, len(codes), prev_d, prev2_d))
-    K = {}
-    with ThreadPoolExecutor(max_workers=16) as ex:
-        futs = [ex.submit(fetch_kline, c, {today, prev_d, prev2_d}) for c in codes]
-        for f in as_completed(futs):
-            c, mp = f.result()
-            if mp:
-                K[c] = mp
-    log('K线到手 %d 只' % len(K))
+    want = {today, prev_d, prev2_d}
+    log('抓当日K线 %s，共 %d 只，前收日 %s/%s（同花顺官方优先）' % (today, len(codes), prev_d, prev2_d))
+    K = ths_kline_batch(codes, want) if THS_KEY else {}
+    if len(K) < len(codes) * 0.5:
+        # 同花顺未覆盖部分用新浪补齐
+        miss = [c for c in codes if c not in K]
+        with ThreadPoolExecutor(max_workers=16) as ex:
+            futs = [ex.submit(fetch_kline, c, want) for c in miss]
+            for f in as_completed(futs):
+                c, mp = f.result()
+                if mp:
+                    K[c] = mp
+    log('K线到手 %d 只（同花顺优先）' % len(K))
     if not K:
         log('K线抓取为空，退出'); return 1
 
@@ -917,6 +1063,8 @@ def main():
     TCARDS_REF = day['tcards']
     xl_day, YR, G3, G3D, SEG = build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy.get('stat') or {})
     cy_days.insert(0, xl_day)
+    nbd = fill_break_dates(cy_days, dates)
+    log('前任空间股断板日期补齐：%d 条' % nbd)
     cy['stat'] = {'days': len(cy_days), 'cards': sum(len(x['cards']) for x in cy_days),
                   'themes': len({c['th'] for x in cy_days for c in x['cards']}),
                   'pureYizi': (cy.get('stat') or {}).get('pureYizi', 0),
@@ -942,7 +1090,7 @@ def main():
             for c in x['cards']:
                 p = c.get('prev3')
                 if p:
-                    P[x['d']][c['th']] = [p['d'], p.get('d0', ''), p['c'], p['n'], p['b']]
+                    P[x['d']][c['th']] = [p.get('bd') or p['d'], p.get('d0', ''), p['c'], p['n'], p['b']]
         obj['p'] = dict(P)
         with open(tl_p, 'w', encoding='utf-8') as f:
             f.write('window.THEME_LEADERS=' + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';')
