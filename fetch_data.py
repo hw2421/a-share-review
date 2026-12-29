@@ -27,6 +27,7 @@ THS_RETRY = 3
 
 TGB_REFERER = "https://www.tgb.cn/"
 TGB_BLOG = "https://www.tgb.cn/blog/444409"
+TGB_BLOG_M = "https://m.tgb.cn/blog/444409"   # 移动版列表 no-cache，更新常早于 PC 版
 
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 OCR_CACHE = os.path.join(OUT_DIR, ".ocr_cache.json")
@@ -635,21 +636,37 @@ def is_limit_down(code, name, d, tx_cache):
 # ------------------------------------------------------------------ 淘股吧：文章列表与图片
 
 def tgb_articles():
-    """湖南人博客第一页 30 篇 [{url,title,date}]"""
-    html = http(TGB_BLOG, TGB_REFERER, timeout=30)
-    if not html:
-        return []
+    """湖南人博客第一页 30 篇 [{url,title,date}]。
+    PC 博客列表（www.tgb.cn/blog/444409）时常滞后于发帖，移动版
+    （m.tgb.cn/blog/444409）更新更及时；两路合并去重，保证当日主贴不漏。"""
     arts = []
-    for block in re.split(r'class="article_tittle"', html)[1:]:
-        mu = re.search(r'href="(/a/[A-Za-z0-9_-]+)"', block)
-        mt = re.search(r'title="([^"]+)"', block)
-        md = re.search(r'tittle_fbshijian[^>]*>\s*(\d{4}-\d\d-\d\d)', block)
-        if mu and md:
-            arts.append({
-                "url": "https://www.tgb.cn" + mu.group(1),
-                "title": (mt.group(1) if mt else "").strip(),
-                "date": md.group(1).replace("-", ""),
-            })
+    seen = set()
+    html = http(TGB_BLOG, TGB_REFERER, timeout=30)
+    if html:
+        for block in re.split(r'class="article_tittle"', html)[1:]:
+            mu = re.search(r'href="(/a/[A-Za-z0-9_-]+)"', block)
+            mt = re.search(r'title="([^"]+)"', block)
+            md = re.search(r'tittle_fbshijian[^>]*>\s*(\d{4}-\d\d-\d\d)', block)
+            if mu and md:
+                u = "https://www.tgb.cn" + mu.group(1)
+                if u not in seen:
+                    seen.add(u)
+                    arts.append({
+                        "url": u,
+                        "title": (mt.group(1) if mt else "").strip(),
+                        "date": md.group(1).replace("-", ""),
+                    })
+    mhtml = http(TGB_BLOG_M, "https://m.tgb.cn/", timeout=30)
+    if mhtml:
+        for md, mu, mt in re.findall(
+                r'<span class="content_time right"><span>(\d{4}-\d\d-\d\d)[^<]*</span>.*?'
+                r'<a class="contentTitle" href="(/a/[A-Za-z0-9_-]+)">([^<]+)</a>',
+                mhtml, re.S):
+            u = "https://www.tgb.cn" + mu
+            if u not in seen:
+                seen.add(u)
+                arts.append({"url": u, "title": mt.strip(), "date": md.replace("-", "")})
+    arts.sort(key=lambda a: a["date"], reverse=True)
     return arts
 
 
