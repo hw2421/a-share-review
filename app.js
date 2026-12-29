@@ -3880,6 +3880,10 @@ async function showMinute(code, name, date, ev){
   window.addEventListener('mouseup',()=>{ drag=null; });
 })();
 async function showK(code, name, e, atDate, trade, themeInfoHtml){
+  /* 取消「点击个股弹出日K」：所有个股点击统一在此入口拦截，
+     其余模块（市场监控弹窗、交接图、接力情绪等）不受影响。 */
+  if(document.getElementById('kpop')) hideK();
+  return;
   // 切换到别的个股时清空叠加（前龙是相对当前龙头的）
   if(K_OVERLAY && K_OVERLAY.owner !== code) K_OVERLAY = null;
   let K = await stockKBars(code, atDate);
