@@ -375,21 +375,24 @@ function showPop(html,ev){
 }
 function closePop(){document.getElementById('mpop').style.display='none';document.getElementById('mmask').style.display='none';POPST.drag=null;}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closePop();});
-/* 该题材最近一个连板龙头（当日优先，向前回溯最近 80 个交易日） */
+/* 该题材最近一个龙头：仅取上一个已断板的题材连板龙头段（>=3板，剔纯一字连板到断板），口径与识股寻龙一致 */
 function recentThemeLeader(th,d){
-  if(!th)return null;
-  var idx=-1;
-  for(var i=0;i<DAYS.length;i++){if(DAYS[i].d===d){idx=i;break;}}
-  if(idx<0)idx=DAYS.length-1;
-  for(var i=idx;i>=Math.max(0,idx-80);i--){
-    var day=DAYS[i],lad=day.lad&&day.lad[th],arr=[];
-    if(lad&&lad.lst)arr=lad.lst.filter(function(z){return !z.zb&&(z.b||0)>=2;});
-    else arr=(day.rows||[]).filter(function(r){return r.th===th&&(r.b||0)>=2;});
-    if(!arr.length)continue;
-    arr.sort(function(a,b){return (b.b||0)-(a.b||0)||String(a.t||'99:99').localeCompare(String(b.t||'99:99'));});
-    return {n:arr[0].n,c:arr[0].c,b:arr[0].b,f:day.f,d:day.d};
+  if(!th||!window.THEME_LEADERS)return null;
+  var P=window.THEME_LEADERS.p||{};
+  if(d>='20260101'){
+    var e=P[d]&&P[d][th];
+    return e?{n:e[3],c:e[2],b:e[4],d:e[0],f:e[0].slice(4,6)+'-'+e[0].slice(6)}:null;
   }
-  return null;
+  var arr=(window.THEME_LEADERS.s||{})[th];
+  if(!arr||!arr.length)return null;
+  var lo=0,hi=arr.length,pos=-1;
+  while(lo<hi){
+    var mid=(lo+hi)>>1;
+    if(arr[mid][0]<d){pos=mid;lo=mid+1;}else hi=mid;
+  }
+  if(pos<0)return null;
+  var s=arr[pos];
+  return {n:s[3],c:s[2],b:s[4],d:s[0],f:s[0].slice(4,6)+'-'+s[0].slice(6)};
 }
 /* 个股详情 + 所属题材当日梯队 */
 function openStock(ev,d,code,name,th){
@@ -402,7 +405,7 @@ function openStock(ev,d,code,name,th){
   var rld=recentThemeLeader(rec.th,d);
   var c=col(rec.th),info='<h4>'+esc(rec.n)+' <span style="font-size:10px;color:var(--dim)">'+esc(code)+'</span></h4>'+
     '<div class="ph">'+fmtDate(d)+' · 所属题材：<b style="color:'+c+'">'+esc(rec.th)+'</b>'+(day.stage?' · 市场阶段 <b>'+esc(day.stage)+'</b>':'')+' · 空间高度 <b>'+(day.space||'—')+'板</b>'+
-    (rld?' · <span style="color:#ffd24a">该题材最近一个龙头：<b>'+esc(rld.n)+' '+rld.b+'板</b>（'+esc(rld.f)+'）</span>':'')+
+    (rld?' · <span style="color:#ffd24a">该题材最近一个龙头（已断板）：<b>'+esc(rld.n)+' '+rld.b+'板</b>（'+esc(rld.f)+'）</span>':'')+
     (day.note?' · '+esc(day.note):'')+'</div>'+
     '<div class="kv"><span>冲击板位 <b>'+rec.b+'板</b></span><span>涨停时间 <b>'+esc(rec.t||'—')+'</b></span>'+
     '<span>涨停形态 <b>'+esc(rec.sh||'—')+(rec.zb?'（炸板）':'')+'</b></span>'+
