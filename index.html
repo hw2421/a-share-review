@@ -2444,7 +2444,8 @@ window.__loadMonitor=function(){
     window.__monLoading=true;
     var v=window.__MON_V||'2046';window.__MON_V=v;
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
-    var MC='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@a8d9964c02eaabba0c2122464ab6ed8cc4b8b5c3/';
+    /* 仓库已超 jsDelivr 50MB 限制，固定 commit / @main 快照可能 403；监控关键文件统一走 Pages 同源 */
+    var MC=GH;
     window.__MON_CDN=MC;
     var loaded={};
     var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js','monitor_kline_2026_1.js','monitor_kline_2026_2.js','monitor_intraday.js'];
