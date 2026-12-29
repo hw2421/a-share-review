@@ -176,6 +176,20 @@ def is_lim(v, name=''):
     return v >= (4.8 if 'ST' in (name or '').upper() else 9.7)
 
 
+def fetch_dt_count(date):
+    """当日全市场跌停家数（东财跌停股池 tc，与 12-22~12-25 历史 dtN 口径完全一致）。"""
+    u = ('https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989'
+         '&dpt=wz.ztzt&Pageindex=0&pagesize=5&sort=fbt%%3Aasc&date=%s' % date)
+    try:
+        d = (requests.get(u, headers={'User-Agent': 'Mozilla/5.0'}, timeout=15).json() or {}).get('data') or {}
+        v = d.get('tc')
+        if isinstance(v, int) and v >= 0:
+            return v
+    except Exception as e:
+        log('跌停家数抓取失败 %s: %s' % (date, e))
+    return None
+
+
 def read_theme_fix():
     p = os.path.join(BASE, '.theme_fix.json')
     if os.path.exists(p):
@@ -444,7 +458,10 @@ def build_day(D, prev, K, prev_d, today, F, fix):
         day_avgCl.setdefault(g, '—'); day_avgClC.setdefault(g, None)
 
     # ---- 昨涨停股今日表现 ----
-    ztN = len(ZT); dtN = 0
+    ztN = len(ZT); dtN = fetch_dt_count(today)
+    if dtN is None:
+        dtN = 0
+        log('警告：%s 跌停家数未取到，暂记 0' % today)
     fb = fear_brief(F, today)
     z = (F.get('zt', {}).get('days') or {}).get(today)
     if z and z.get('avg'):
@@ -515,7 +532,8 @@ def build_day(D, prev, K, prev_d, today, F, fix):
            'avgOp': day_avgOp, 'avgOpC': day_avgOpC, 'avgCl': day_avgCl, 'avgClC': day_avgClC,
            'supStocks': supStocks, 'cand': cand, 'candSrc': candSrc,
            'ztDiff': (ztN - (prev or {}).get('ztN')) if (prev or {}).get('ztN') is not None else None,
-           'dtDiff': None, 'ctch': []}
+           'dtDiff': (dtN - prev.get('dtN')) if (prev and prev.get('dtN') is not None and dtN is not None) else None,
+           'ctch': []}
 
     if prev and prev.get('sup') is not None and day.get('sup') is not None:
         day['supTrend'] = 'compress' if day['sup'] < prev['sup'] else ('break' if day['sup'] > prev['sup'] else '')
@@ -881,8 +899,8 @@ def main():
     F = load_fear()
     day, _, _, _, ST = build_day(D, prev, K, prev_d, today, F, fix)
     day['ctch'] = build_ctch(day, D, K, prev_d, today, ST)
-    log('监控日 %s：涨停 %d 连板 %d 炸板 %d 题材卡 %d 领航股 %d'
-        % (today, day['ztN'], len(day['rows']), len(day['zbs']), len(day['tcards']), len(day['ctch'])))
+    log('监控日 %s：涨停 %d 跌停 %d 连板 %d 炸板 %d 题材卡 %d 领航股 %d'
+        % (today, day['ztN'], day['dtN'], len(day['rows']), len(day['zbs']), len(day['tcards']), len(day['ctch'])))
 
     # 新题材补色
     for t in day['tcards'] + list((day.get('lad') or {}).keys()):
