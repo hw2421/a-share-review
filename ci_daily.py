@@ -114,16 +114,21 @@ def main():
     try:
         import hunan_poll as hp
         ok, src, n = hp.done_today(today)
-        if ok:
-            log("今日题材已是湖南人来源（%s，%d 个），跳过抓取" % (src, n))
+        # 只有 tgb 主贴才算最终来源：weibo 是盘后兜底，主贴一旦发布仍要自动升级覆盖，
+        # 避免「兜底先写入 → 后续每班跳过抓取 → 当日题材一直是兜底的精简版」。
+        if ok and src == "tgb":
+            log("今日题材已是湖南人主贴来源（tgb，%d 个），跳过抓取" % n)
         else:
             tp = hp.tgb_post_today(today)
             wp = hp.weibo_post_today(today)
             if not tp and not wp:
-                log("湖南人复盘主贴尚未发布，等下一班 CI")
-                write_status(code="E03", state="waiting", ok=False, today=today, reason="post_not_published")
-                return 1
-            pm = hp.pool_map_for(today)
+                if ok:
+                    log("主贴尚未发布，沿用已有兜底来源（%s，%d 个）" % (src, n))
+                else:
+                    log("湖南人复盘主贴尚未发布，等下一班 CI")
+                    write_status(code="E03", state="waiting", ok=False, today=today, reason="post_not_published")
+                    return 1
+            pm = hp.pool_map_for(today) if tp else None
             cands = []
             if tp and pm:
                 g = hp.fetch_tgb(tp, today, pm)
@@ -137,15 +142,20 @@ def main():
                     cands.append(g)
             got = max(cands, key=lambda g: (len(g["themes"]), g["via"] == "tgb")) if cands else None
             if not got:
-                log("两个源都未解析出题材，等下一班 CI")
-                write_status(code="E04", state="waiting", ok=False, today=today, reason="no_theme_table")
-                return 1
-            bf = hp.read_json(hp.BF, {})
-            bf[today] = got
-            hp.write_json(hp.BF, bf)
-            log("题材抓取成功（via=%s）：%d 个题材 %s"
-                % (got["via"], len(got["themes"]),
-                   [(t["name"], t.get("maxB")) for t in got["themes"]][:8]))
+                if ok:
+                    log("本轮未解析出题材表，沿用已有兜底来源（%s，%d 个）" % (src, n))
+                else:
+                    log("两个源都未解析出题材，等下一班 CI")
+                    write_status(code="E04", state="waiting", ok=False, today=today, reason="no_theme_table")
+                    return 1
+            else:
+                bf = hp.read_json(hp.BF, {})
+                bf[today] = got
+                hp.write_json(hp.BF, bf)
+                log("题材抓取成功（via=%s）：%d 个题材 %s%s"
+                    % (got["via"], len(got["themes"]),
+                       [(t["name"], t.get("maxB")) for t in got["themes"]][:8],
+                       "（覆盖原兜底来源）" if ok else ""))
     except Exception as e:
         log("题材抓取失败：%s" % e)
         write_state_err("theme", str(e), code="E04")
