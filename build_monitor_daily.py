@@ -180,13 +180,15 @@ def fetch_dt_count(date):
     """当日全市场跌停家数（东财跌停股池 tc，与 12-22~12-25 历史 dtN 口径完全一致）。"""
     u = ('https://push2ex.eastmoney.com/getTopicDTPool?ut=7eea3edcaed734bea9cbfc24409ed989'
          '&dpt=wz.ztzt&Pageindex=0&pagesize=5&sort=fbt%%3Aasc&date=%s' % date)
-    try:
-        d = (requests.get(u, headers={'User-Agent': 'Mozilla/5.0'}, timeout=15).json() or {}).get('data') or {}
-        v = d.get('tc')
-        if isinstance(v, int) and v >= 0:
-            return v
-    except Exception as e:
-        log('跌停家数抓取失败 %s: %s' % (date, e))
+    for a in range(3):
+        try:
+            d = (requests.get(u, headers={'User-Agent': 'Mozilla/5.0'}, timeout=15).json() or {}).get('data') or {}
+            v = d.get('tc')
+            if isinstance(v, int) and v >= 0:
+                return v
+        except Exception as e:
+            log('跌停家数抓取重试 %d %s: %s' % (a + 1, date, e))
+        time.sleep(0.5 * (a + 1))
     return None
 
 
@@ -460,8 +462,7 @@ def build_day(D, prev, K, prev_d, today, F, fix):
     # ---- 昨涨停股今日表现 ----
     ztN = len(ZT); dtN = fetch_dt_count(today)
     if dtN is None:
-        dtN = 0
-        log('警告：%s 跌停家数未取到，暂记 0' % today)
+        log('警告：%s 跌停家数未取到，留空待补（不写 0，避免误报无跌停）' % today)
     fb = fear_brief(F, today)
     z = (F.get('zt', {}).get('days') or {}).get(today)
     if z and z.get('avg'):
