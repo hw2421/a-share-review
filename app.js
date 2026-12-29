@@ -3879,6 +3879,11 @@ async function showMinute(code, name, date, ev){
   });
   window.addEventListener('mouseup',()=>{ drag=null; });
 })();
+/* 取消点击个股弹日K后，同步清理动态渲染的「点击查看该股日K」悬浮提示 */
+document.addEventListener('mouseover', function(ev){
+  var el = ev.target && ev.target.closest ? ev.target.closest('[title*="点击查看该股日K"]') : null;
+  if(el) el.removeAttribute('title');
+}, true);
 async function showK(code, name, e, atDate, trade, themeInfoHtml){
   /* 取消「点击个股弹出日K」：所有个股点击统一在此入口拦截，
      其余模块（市场监控弹窗、交接图、接力情绪等）不受影响。 */
