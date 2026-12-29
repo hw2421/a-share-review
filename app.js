@@ -226,6 +226,9 @@ function renderDiag(){
     // v259：E01=非交易日/盘前跳过，属正常，显示绿色而非误报红；E07=部分告警黄色；其余错误红色
     level=(st.code==='E01')?'ok':(st.code==='E07'?'warn':'err'); code=st.code;
     desc=st.code_desc||DIAG_DESC[st.code]||'更新异常';
+  } else if(!latest){
+    // .ci_status.js 仅 243B 远快于 4.7MB 的 data.js：数据尚未就绪时不能误报 E09
+    level='warn'; code='LOADING'; desc='数据加载中（尚未就绪）';
   } else if(behind>=4){
     // CI 状态缺失/滞后时的独立兜底：数据落后≥4自然日仍未更新 → 疑似卡住
     level='err'; code='E09'; desc='数据疑似未更新（落后 '+behind+' 天）';
@@ -235,6 +238,17 @@ function renderDiag(){
                   (level==='ok'?('数据正常 '+latest.slice(4,6)+'-'+latest.slice(6,8)):(code+' '+desc));
   const info={code, desc, latest, behind, ci:st, updated:R.updated||''};
   el.onclick=()=>showDiag(info);
+}
+/* data.js 较大（约 4.7MB），加载期间诊断徽标显示「加载中」；
+   数据就绪后自动刷新一次，避免长期停留在 LOADING/E09。 */
+if(!window.__diagWatch){
+  window.__diagWatch=1;
+  let n=0;
+  const t=setInterval(()=>{
+    n++;
+    const ds=(window.REVIEW||{}).dates||[];
+    if(ds.length || n>=90){ clearInterval(t); try{ renderDiag(); }catch(e){} }
+  },2000);
 }
 function showDiag(info){
   const pop=document.getElementById('diagpop'); if(!pop) return;
