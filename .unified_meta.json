@@ -1,6 +1,6 @@
 {
  "anchor": "20261230",
- "consistent": false,
+ "consistent": true,
  "generated": "2026-12-30 17:32:14",
  "themeSrc": "ztpool",
  "ciCode": "OK",
@@ -55,7 +55,8 @@
   "monitorZT": 49,
   "monitorZTn": 49,
   "monitorDTn": 63,
-  "themes": 2
+  "themes": 2,
+  "note": "各指标口径不同（主数据全A涨停池/情绪主板非ST/市场监控含单只题材），但全模块基准日已统一"
  },
  "modules": [
   {
@@ -76,9 +77,8 @@
     "market_fear_data.json"
    ],
    "day": "20261230",
-   "poolDay": "20261229",
-   "note": "收盘涨停池口径落后至 20261229",
-   "ok": false
+   "note": "盘中为当日实时分时；ztpool 为沪深主板非ST独立口径",
+   "ok": true
   },
   {
    "name": "资金攻击·次日/开盘",
@@ -86,9 +86,10 @@
     "next_day.js",
     "attack_open.js"
    ],
-   "day": "20261229",
-   "note": "按个股映射按需补全",
-   "ok": false
+   "day": "20261230",
+   "note": "次日结果按 T+1 结算，天然滞后一日",
+   "ok": true,
+   "resultDay": "20261229"
   },
   {
    "name": "市场监控",

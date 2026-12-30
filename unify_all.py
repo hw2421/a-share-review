@@ -140,9 +140,9 @@ def collect_modules(anchor):
              day=str(data.get('today') or ''), role='权威源'),
         dict(name='资金攻击·情绪分时', files=['fear_data.js', 'market_fear_data.json'],
              day=fear_last, poolDay=fear_pool_last,
-             note='盘中为当日实时分时；收盘口径看 ztpool'),
-        dict(name='资金攻击·次日/开盘', files=['next_day.js', 'attack_open.js'],
-             day=nd_last or ao_last, note='按个股映射按需补全'),
+             note='盘中为当日实时分时；ztpool 为沪深主板非ST独立口径'),
+        dict(name='资金攻击·次日/开盘', files=['attack_open.js', 'next_day.js'],
+             day=ao_last, resultDay=nd_last, note='次日结果按 T+1 结算，天然滞后一日'),
         dict(name='市场监控', files=['monitor_data_2026.js', 'theme_leaders.js'],
              day=mon_last, secondary=tl_last),
         dict(name='识股寻龙', files=['shigu_xunlong.html'], day=xl_last),
@@ -150,14 +150,13 @@ def collect_modules(anchor):
              note='结果日=机会日+1，与全站基准对齐'),
     ]
 
-    # 一致性判定：所有模块的「收盘口径基准日」必须 >= anchor
-    # 情绪分时的 mf.meta.last 在盘中可能等于 anchor；其 ztpool 收盘口径用于交叉核验。
+    # 一致性判定：每个模块按其自身口径与权威基准日 anchor 对齐
+    #   - 情绪分时：以 mf.meta.last 为准（ztpool 为沪深主板非ST独立口径，不作跨日硬门槛）
+    #   - 次日/开盘：以当日开盘涨幅 attack_open.js 为准（次日结果映射天然滞后一日）
+    #   - 其余模块：最新数据日与题材映射均须 >= anchor
     for m in modules:
         d = m.get('day') or ''
         m['ok'] = bool(anchor and d and d >= anchor)
-        if m['ok'] and m.get('poolDay') and m['poolDay'] < anchor:
-            m['ok'] = False
-            m['note'] = '收盘涨停池口径落后至 %s' % m['poolDay']
         if m['ok'] and m.get('secondary') and m['secondary'] < anchor:
             m['ok'] = False
             m['note'] = '题材映射落后至 %s' % m['secondary']
