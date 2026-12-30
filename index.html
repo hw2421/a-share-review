@@ -2118,7 +2118,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=9" title="识股寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=10" title="识股寻龙"></iframe>
 </section>
 
 <section class="page" id="page-decision">
@@ -2394,7 +2394,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('theme_leaders.js'); addScript('monitor_data_2026.js'); addScript('monitor_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('theme_leaders.js'); addScript('monitor_data_2026.js'); addScript('monitor_ui.js'); addScript('line_view.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
@@ -2437,13 +2437,13 @@ window.__mergeKL=function(target,part){
 window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=window.__MON_V||'2051';window.__MON_V=v;
+    var v=window.__MON_V||'2052';window.__MON_V=v;
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
     /* 仓库已超 jsDelivr 50MB 限制，固定 commit / @main 快照可能 403；监控关键文件统一走 Pages 同源 */
     var MC=GH;
     window.__MON_CDN=MC;
     var loaded={};
-    var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js'];
+    var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js','line_view.js'];
     function boot(){
       var hasData=!!((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR);
       if(!hasData||!window.MonitorUI){ setTimeout(boot,60); return; }
@@ -2459,7 +2459,7 @@ window.__loadMonitor=function(){
       var m=u.match(/([^/?]+\.js)(\?|$)/);if(m)window.__monFiles[m[1]]=1;
       addScript(u,null); }
     FILES.forEach(function(f){
-      if(f==='monitor_ui.js'||f==='monitor_data_2026.js'||f==='theme_leaders.js'){ add(MC+f+'?v='+v+(f==='monitor_ui.js'?'&ui=6':'')); return; }
+      if(f==='monitor_ui.js'||f==='line_view.js'||f==='monitor_data_2026.js'||f==='theme_leaders.js'){ add(MC+f+'?v='+v+((f==='monitor_ui.js'||f==='line_view.js')?'&ui=7':'')); return; }
       add(GH+f+'?v='+v); add(MC+f+'?v='+v);
     });
     setTimeout(function(){
@@ -2467,7 +2467,8 @@ window.__loadMonitor=function(){
         if(f==='theme_leaders.js' && !window.THEME_LEADERS) add(MC+f+'?v='+v+'&r=1');
         else if(f==='monitor_data_2026.js' && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(MC+f+'?v='+v+'&r=1');
         else if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
-        if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1&ui=6');
+        if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1&ui=7');
+        else if(f==='line_view.js' && !window.LineView) add(MC+f+'?v='+v+'&r=1&ui=7');
         else if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
       });
     },7000);
@@ -2492,7 +2493,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=9');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=10');
       }
     });
   });
@@ -2550,7 +2551,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=285';  // 构建戳：v285 统一前任断板龙头口径与线路图新增列 + 三工作流交叉触发
+    var v='?v=286';  // 构建戳：v286 连续炒作线路图改版为横向按日铺开并替换两处弹窗
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
