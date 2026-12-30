@@ -2485,7 +2485,7 @@ window.__loadMonitor=function(){
     var MC=GH;
     window.__MON_CDN=MC;
     var loaded={};
-    var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js','chance_review.js'];
+    var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js'];
     function boot(){
       var hasData=!!((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR);
       if(!hasData||!window.MonitorUI){ setTimeout(boot,60); return; }
@@ -2501,7 +2501,6 @@ window.__loadMonitor=function(){
       var m=u.match(/([^/?]+\.js)(\?|$)/);if(m)window.__monFiles[m[1]]=1;
       addScript(u,null); }
     FILES.forEach(function(f){
-      if(f==='chance_review.js'){ add(MC+f+'?v='+v); return; }
       if(f==='monitor_ui.js'||f==='monitor_data_2026.js'||f==='theme_leaders.js'){ add(MC+f+'?v='+v+(f==='monitor_ui.js'?'&ui=8':'')); return; }
       add(GH+f+'?v='+v); add(MC+f+'?v='+v);
     });
@@ -2510,7 +2509,6 @@ window.__loadMonitor=function(){
         if(f==='theme_leaders.js' && !window.THEME_LEADERS) add(MC+f+'?v='+v+'&r=1');
         else if(f==='monitor_data_2026.js' && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(MC+f+'?v='+v+'&r=1');
         else if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
-        if(f==='chance_review.js' && !window.CHANCE_REVIEW) add(MC+f+'?v='+v+'&r=1');
         if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1&ui=8');
         else if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
       });
@@ -2802,7 +2800,16 @@ window.__loadMonitor=function(){
     }
     render();
   }
-  setTimeout(boot,80);
+  function loadData(){
+    var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'':'https://hw2421.github.io/a-share-review/';
+    var s=document.createElement('script');
+    s.src=base+'chance_review.js?v=288';
+    s.async=true;
+    s.onload=function(){ boot(); };
+    s.onerror=function(){ setTimeout(loadData,3000); };
+    document.head.appendChild(s);
+  }
+  if(window.CHANCE_REVIEW) boot(); else loadData();
 })();
 </script>
 </body>
