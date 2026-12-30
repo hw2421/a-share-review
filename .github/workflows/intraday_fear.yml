@@ -49,6 +49,13 @@ jobs:
           shrc=${PIPESTATUS[0]}
           echo "自愈 rc=$shrc"
           if [ "$rc" -ne 0 ] && [ "$shrc" -ne 0 ]; then exit "$rc"; fi
+          # v289 全模块统一：收盘后（>=15:00）情绪分时不单独提交，
+          # 由 daily.yml 15:20 与其余三模块同批重建、同批提交，杜绝跨日分裂。
+          NOW_HM=$(TZ=Asia/Shanghai date +%H%M)
+          if [ "$NOW_HM" -ge 1500 ]; then
+            echo "  已收盘（$NOW_HM），盘中增量不单独提交，交给 daily.yml 统一更新"
+            exit 0
+          fi
           git add fear_data.js market_fear_data.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "  本次无数据变更，跳过提交"

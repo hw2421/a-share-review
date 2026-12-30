@@ -37,6 +37,23 @@
   header .diag.ok{display:inline-block;color:#1b8f5a;border-color:#2ebd8555;background:#2ebd8515}
   header .diag.err{display:inline-block;color:#c62828;border-color:#c6282855;background:#c6282815;font-weight:700}
   header .diag.warn{display:inline-block;color:#b8860b;border-color:#b8860b55;background:#b8860b15}
+  /* v289 全模块数据统一状态徽标 */
+  header .uds{font-size:10.5px;white-space:nowrap;border-radius:10px;padding:1px 8px;
+              line-height:1.5;cursor:pointer;display:none;border:1px solid transparent}
+  header .uds.ok{display:inline-block;color:#1b8f5a;border-color:#2ebd8555;background:#2ebd8515}
+  header .uds.warn{display:inline-block;color:#c62828;border-color:#c6282855;background:#c6282815;font-weight:700}
+  #udspop{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.5);display:none}
+  #udspop .box{background:var(--card,#fff);color:var(--text,#222);border-radius:14px;
+               max-width:620px;width:92vw;margin:10vh auto;padding:18px 20px;box-shadow:0 12px 40px #0005}
+  #udspop h3{margin:0 0 8px;font-size:16px}
+  #udspop .sub{font-size:12px;color:var(--dim,#777);margin-bottom:10px}
+  #udspop table{width:100%;border-collapse:collapse;font-size:12px}
+  #udspop td,#udspop th{border-bottom:1px solid var(--line,#e5e5e5);padding:5px 6px;text-align:left}
+  #udspop .ok{color:#1b8f5a;font-weight:700}
+  #udspop .bad{color:#c62828;font-weight:700}
+  #udspop .btns{margin-top:12px;text-align:right}
+  #udspop button{border:1px solid var(--line,#ddd);background:var(--card2,#f4f6fa);
+                 border-radius:8px;padding:4px 14px;cursor:pointer}
   header .alert{background:#c62828;color:#fff;border-radius:10px;padding:1px 9px;
                 font-size:11px;white-space:nowrap;max-width:52vw;overflow:hidden;
                 text-overflow:ellipsis;display:none}
@@ -2002,6 +2019,16 @@
     </div>
   </div>
 </div>
+<!-- v289 全模块数据统一明细弹层 -->
+<div id="udspop">
+  <div class="box">
+    <h3>全模块数据统一校验</h3>
+    <div class="sub" id="uds-sub"></div>
+    <table><thead><tr><th>模块</th><th>最新数据日</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody id="uds-body"></tbody></table>
+    <div class="btns"><button id="uds-close">关闭</button></div>
+  </div>
+</div>
 <script>
 try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_sd!=='shigu'&&_sd!=='chance')sessionStorage.setItem('sd_tab','fear');}catch(e){}
 </script>
@@ -2016,6 +2043,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
+    <span class="uds" id="uds" title="全模块数据统一状态：点击查看各模块最新数据日"></span>
     <span class="diag" id="diag" title="数据更新诊断：点击查看详情并复制错误码"></span>
     <span class="alert" id="alert" title="点击查看详情"></span>
     <button id="refresh-btn" title="盘中刷新：抓取同花顺公开数据（实时涨停池）；盘后刷新：再以湖南人收盘复盘题材补充更新。每次更新后顶栏显示数据来源">⟳ 刷新</button>
@@ -2592,7 +2620,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=288';  // v288 新增「机会复盘」模块（市场替我选逐日清单，每日CI更新）
+    var v='?v=289';  // v289 全模块数据统一（unified_meta 逐日校验，所有模块同批更新）
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2802,12 +2830,50 @@ window.__loadMonitor=function(){
   }
   function loadData(){
     var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'':'https://hw2421.github.io/a-share-review/';
-    fetch(base+'chance_review.js?v=288',{cache:'no-store'})
+    fetch(base+'chance_review.js?v=289',{cache:'no-store'})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
       .then(function(t){ (new Function(t))(); boot(); })
       .catch(function(){ setTimeout(loadData,4000); });
   }
   if(window.CHANCE_REVIEW) boot(); else loadData();
+})();
+</script>
+<script>
+/* v289 全模块数据统一状态：unified_meta.js 由 unify_all.py 每日与所有模块同批生成，
+   顶栏显示基准日与一致性，点击可查看每个模块的最新数据日，杜绝跨模块口径/日期分裂。 */
+(function(){
+  var el=document.getElementById('uds'); if(!el) return;
+  var pop=document.getElementById('udspop'), tb=document.getElementById('uds-body');
+  var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'':'https://hw2421.github.io/a-share-review/';
+  function fmt(d){ return (d&&d.length===8)?(parseInt(d.slice(4,6),10)+'月'+parseInt(d.slice(6,8),10)+'日'):(d||'—'); }
+  function draw(m){
+    var ok=!!m.consistent, bad=(m.modules||[]).filter(function(x){return !x.ok;});
+    el.className='uds '+(ok?'ok':'warn');
+    el.textContent=(ok?'✓ 全模块统一 ':'⚠ 数据不一致 ')+fmt(m.anchor);
+    el.onclick=function(){
+      if(!pop||!tb) return;
+      document.getElementById('uds-sub').textContent=
+        '基准日 '+fmt(m.anchor)+' · '+(ok?'全部模块一致':'落后：'+bad.map(function(x){return x.name;}).join('、'))+
+        ' · 题材来源 '+(m.themeSrc==='ztpool'?'同花顺涨停池兜底（湖南人主贴发布后自动覆盖）':'湖南人复盘')+
+        ' · 校验时间 '+(m.generated||'—');
+      tb.innerHTML=(m.modules||[]).map(function(x){
+        return '<tr><td>'+x.name+'</td><td>'+fmt(x.day)+'</td><td class="'+(x.ok?'ok':'bad')+'">'+
+               (x.ok?'✓ 一致':'✗ 落后')+'</td><td>'+(x.note||'')+'</td></tr>';
+      }).join('');
+      pop.style.display='block';
+    };
+  }
+  if(pop){
+    document.getElementById('uds-close').onclick=function(){ pop.style.display='none'; };
+    pop.onclick=function(e){ if(e.target===pop) pop.style.display='none'; };
+  }
+  function load(){
+    fetch(base+'unified_meta.js?v=289',{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(t){ (new Function(t))(); if(window.UNIFIED_META) draw(window.UNIFIED_META); })
+      .catch(function(){ setTimeout(load,4000); });
+  }
+  load();
 })();
 </script>
 </body>

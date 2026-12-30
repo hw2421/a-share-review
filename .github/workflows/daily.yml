@@ -5,7 +5,8 @@ name: 每日复盘数据更新（云端·不休眠）
 # 湖南人复盘主贴一般盘后陆续发布，多班重试保证抓到；脚本自带幂等，抓到即止。
 on:
   schedule:
-    - cron: '0 10 * * 1-5'   # 北京 18:00
+    - cron: '20 7 * * 1-5'   # 北京 15:20（收盘后第一班，四模块同日落地）
+    - cron: '0 10 * * 1-5'   # 北京 18:00（湖南人主贴兜底覆盖）
     - cron: '0 12 * * 1-5'   # 北京 20:00
     - cron: '0 14 * * 1-5'   # 北京 22:00
   workflow_dispatch:          # 允许手动触发（测试/补抓）
@@ -53,31 +54,14 @@ jobs:
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
           exit ${PIPESTATUS[0]}
 
-      - name: 补当日开盘涨幅（资金攻击明细表用）
+      # v289 全模块数据统一入口：按固定顺序从唯一权威源 data.json 派生全部模块
+      # （开盘/次日/情绪/市场监控/识股寻龙/机会复盘/自愈），并生成 unified_meta.js
+      # 逐模块校验最新数据日与基准日一致；任何模块落后都会写入诊断并在页面可见。
+      # 幂等：重复班次自动跳过已更新模块；单个模块失败不阻断其余模块推送。
+      - name: 统一重建全部模块并校验一致性
         if: steps.run.outputs.exit_code == '0'
         run: |
-          python build_attack_open.py 2>&1 | tee attack_open.log || true
-
-      # v259 交叉触发兜底：ci_daily 只管主数据（主贴没发就 E03 跳过），
-      # 这里再跑一次自愈，把情绪分时/次日溢价等它没覆盖的落后数据一并补齐。
-      # selfheal 幂等+文件锁，数据已今日则秒级跳过；失败不影响主流程。
-      - name: 自愈补齐落后数据
-        if: always()
-        run: |
-          python selfheal.py 2>&1 | tee selfheal.log || true
-
-      # 市场监控与识股寻龙此前是静态快照，只有主数据随 CI 更新，导致两模块滞后。
-      # 这里按当日增量同步（含全量涨停题材卡、领航股、题材龙头段与缓存版本号），
-      # 幂等且失败不阻断主数据推送，下次 CI 会继续重试。
-      - name: 增量更新市场监控与识股寻龙
-        if: steps.run.outputs.exit_code == '0'
-        run: |
-          python build_monitor_daily.py 2>&1 | tee monitor_daily.log || true
-
-      - name: 重建机会复盘模块（市场替我选逐日清单）
-        if: steps.run.outputs.exit_code == '0'
-        run: |
-          python build_chance_review.py 2>&1 | tee chance_review.log || true
+          python unify_all.py 2>&1 | tee unify_all.log || true
 
       - name: 提交并推送数据
         if: steps.run.outputs.exit_code == '0'
@@ -91,8 +75,9 @@ jobs:
                    .pool_cache.json .theme_backfill.json .hunan_boards.json \
                    .ocr_cache.json README.md \
                    fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js \
+                   attack_auction.js attack_intraday.js attack_nextday.js \
                    monitor_data_2026.js theme_leaders.js shigu_xunlong.html index.html \
-                   chance_review.js; do
+                   chance_review.js unified_meta.js .unified_meta.json; do
             [ -e "$f" ] && git add -- "$f"
           done
           if [ -d klines ]; then git add -- klines/; fi

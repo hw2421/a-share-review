@@ -65,7 +65,8 @@ def write_status(code=None, **kw):
         json.dump(st, f, ensure_ascii=False, indent=1)
     # 同步写前端可读的 js（只保留诊断必要字段，控制体积）
     slim = {k: st.get(k) for k in ("code", "code_desc", "state", "ok", "today",
-                                    "themes", "ver", "ts", "step", "reason", "detail")}
+                                    "themes", "ver", "ts", "step", "reason", "detail",
+                                    "theme_src", "unified")}
     with open(STATUS_JS, "w", encoding="utf-8") as f:
         f.write("window.CI_STATUS=" + json.dumps(slim, ensure_ascii=False) + ";")
 
@@ -111,6 +112,10 @@ def main():
         return 1
 
     # ---- 2) 抓湖南人题材（tgb OCR / weibo 兜底）----
+    # v289 全模块数据统一：湖南人主贴未发布时不再中断整条链，改用同花顺真实涨停池
+    # 生成题材块（build_merged 内置 ztpool 兜底），让 4 个模块同日更新；主贴发布后
+    # 下一班 CI 自动以 tgb 覆盖并重算全部派生模块，题材口径始终以湖南人复盘为准。
+    fallback = False
     try:
         import hunan_poll as hp
         ok, src, n = hp.done_today(today)
@@ -125,9 +130,10 @@ def main():
                 if ok:
                     log("主贴尚未发布，沿用已有兜底来源（%s，%d 个）" % (src, n))
                 else:
-                    log("湖南人复盘主贴尚未发布，等下一班 CI")
-                    write_status(code="E03", state="waiting", ok=False, today=today, reason="post_not_published")
-                    return 1
+                    log("湖南人复盘主贴尚未发布，启用同花顺涨停池题材兜底，全模块继续同日更新")
+                    write_status(code="E03", state="fallback", ok=True, today=today,
+                                 reason="post_not_published_use_ztpool", theme_src="ztpool")
+                    fallback = True
             pm = hp.pool_map_for(today) if tp else None
             cands = []
             if tp and pm:
@@ -145,9 +151,10 @@ def main():
                 if ok:
                     log("本轮未解析出题材表，沿用已有兜底来源（%s，%d 个）" % (src, n))
                 else:
-                    log("两个源都未解析出题材，等下一班 CI")
-                    write_status(code="E04", state="waiting", ok=False, today=today, reason="no_theme_table")
-                    return 1
+                    log("两个源都未解析出题材，启用同花顺涨停池题材兜底，全模块继续同日更新")
+                    write_status(code="E04", state="fallback", ok=True, today=today,
+                                 reason="no_theme_table_use_ztpool", theme_src="ztpool")
+                    fallback = True
             else:
                 bf = hp.read_json(hp.BF, {})
                 bf[today] = got
@@ -193,8 +200,11 @@ def main():
         ver = ""
         if os.path.exists(os.path.join(BASE, "version.js")):
             ver = open(os.path.join(BASE, "version.js"), encoding="utf-8").read().strip()
-        log("校验：today=%s 题材=%d %s" % (got_today, themes, ver))
-        if got_today != today or themes == 0:
+        zt_today = len((d.get("dayZT") or {}).get(today) or {})
+        log("校验：today=%s 题材=%d 涨停池=%d fallback=%s %s"
+            % (got_today, themes, zt_today, fallback, ver))
+        # 兜底日允许题材块为 0（当日确无达门槛题材），但涨停池必须有真实数据
+        if got_today != today or (themes == 0 and not (fallback and zt_today > 0)):
             log("校验未通过（today 非今日或题材为空）")
             write_status(code="E06", state="verify_failed", ok=False, today=today,
                          got_today=got_today, themes=themes)
@@ -239,8 +249,9 @@ def main():
         write_status(code="E07", warn=True, reason=str(e)[:200])
 
     write_status(code="OK", state="done", ok=True, today=today, themes=themes, ver=ver,
-                 needs_push=True)
-    log("云端更新成功：%s，%d 题材，%s —— 待 workflow 提交推送" % (today, themes, ver))
+                 theme_src=("ztpool" if fallback else "hunan"), needs_push=True)
+    log("云端更新成功：%s，%d 题材，题材来源=%s，%s —— 待 workflow 统一提交推送"
+        % (today, themes, "ztpool兜底" if fallback else "湖南人复盘", ver))
     return 0
 
 

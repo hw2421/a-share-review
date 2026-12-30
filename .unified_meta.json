@@ -1,0 +1,78 @@
+{
+ "anchor": "20261229",
+ "consistent": true,
+ "generated": "2026-12-30 17:15:56",
+ "themeSrc": "hunan",
+ "ciCode": "E03",
+ "steps": [],
+ "metrics": {
+  "anchor": "20261229",
+  "mainZT": null,
+  "fearPoolZT": 52,
+  "monitorZT": 69,
+  "monitorZTn": 69,
+  "monitorDTn": 26,
+  "themes": null
+ },
+ "modules": [
+  {
+   "name": "资金攻击·主数据",
+   "files": [
+    "data.json",
+    "data.js",
+    "version.js"
+   ],
+   "day": "20261229",
+   "role": "权威源",
+   "ok": true
+  },
+  {
+   "name": "资金攻击·情绪分时",
+   "files": [
+    "fear_data.js",
+    "market_fear_data.json"
+   ],
+   "day": "20261230",
+   "poolDay": "20261229",
+   "note": "盘中为当日实时分时；收盘口径看 ztpool",
+   "ok": true
+  },
+  {
+   "name": "资金攻击·次日/开盘",
+   "files": [
+    "next_day.js",
+    "attack_open.js"
+   ],
+   "day": "20261229",
+   "note": "按个股映射按需补全",
+   "ok": true
+  },
+  {
+   "name": "市场监控",
+   "files": [
+    "monitor_data_2026.js",
+    "theme_leaders.js"
+   ],
+   "day": "20261229",
+   "secondary": "20261229",
+   "ok": true
+  },
+  {
+   "name": "识股寻龙",
+   "files": [
+    "shigu_xunlong.html"
+   ],
+   "day": "20261229",
+   "ok": true
+  },
+  {
+   "name": "机会复盘",
+   "files": [
+    "chance_review.js"
+   ],
+   "day": "20261229",
+   "note": "结果日=机会日+1，与全站基准对齐",
+   "ok": true
+  }
+ ]
+}

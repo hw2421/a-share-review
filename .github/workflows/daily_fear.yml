@@ -46,9 +46,19 @@ jobs:
       - name: 盘后重建情绪温度 + 补充次日涨跌幅
         run: |
           commit_if_changed() {
+            # v289 全模块统一：主数据尚未到今日时，不单独提交情绪/分时，
+            # 避免「情绪已是今天、其余模块还是昨天」的跨日数据分裂；
+            # 由 daily.yml 15:20 第一班统一重建并一次提交全部模块。
+            TODAY=$(TZ=Asia/Shanghai date +%F | tr -d '-')
+            DATA_TODAY=$(python -c "import json;print(json.load(open('data.json')).get('today'))" 2>/dev/null || echo '')
+            if [ "$DATA_TODAY" != "$TODAY" ]; then
+              echo "  主数据=${DATA_TODAY:-空} 未到 $TODAY，情绪数据交给 daily.yml 统一提交"
+              return 0
+            fi
             # v259：纳入主数据产物（selfheal 可能补了 ci_daily 主数据）与诊断码
             git add fear_data.js market_fear_data.json .pool_cache.json next_day.js \
-                    data.js data.json version.js .site_meta.json .ci_status.js 2>/dev/null || true
+                    data.js data.json version.js .site_meta.json .ci_status.js \
+                    unified_meta.js .unified_meta.json 2>/dev/null || true
             if git diff --cached --quiet; then
               echo "  本次无数据变更，跳过提交"
             else

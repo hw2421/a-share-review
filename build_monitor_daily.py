@@ -1041,6 +1041,8 @@ def main():
     global ALL_DAYS, TCARDS_REF, COLORS
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default=os.path.join(BASE, 'data.json'))
+    ap.add_argument('--force', action='store_true',
+                    help='当日已存在时仍覆盖重建（主贴发布后升级同花顺兜底日用）')
     args = ap.parse_args()
     D = json.load(open(args.data, encoding='utf-8'))
     today = D.get('today')
@@ -1051,6 +1053,9 @@ def main():
     ALL_DAYS = shard['days']
     COLORS = shard.get('colors') or {}
     TCARDS_REF = None
+    if args.force and ALL_DAYS and ALL_DAYS[-1]['d'] == today:
+        log('--force：移除当日切片 %s，按最新权威题材覆盖重建' % today)
+        ALL_DAYS.pop()
     prev = ALL_DAYS[-1] if ALL_DAYS and ALL_DAYS[-1]['d'] < today else None
     if prev is None:
         log('市场监控已是 %s（>= %s），跳过' % (ALL_DAYS[-1]['d'] if ALL_DAYS else '-', today))
@@ -1069,8 +1074,12 @@ def main():
     cy = json.loads(zlib.decompress(base64.b64decode(m.group(1))).decode('utf-8'))
     cy_days = cy['days']
     if cy_days and cy_days[0]['d'] == today:
-        log('识股寻龙已含 %s，跳过' % today)
-        return 0
+        if args.force:
+            log('--force：移除识股寻龙当日卡片 %s，按最新权威题材覆盖重建' % today)
+            cy_days.pop(0)
+        else:
+            log('识股寻龙已含 %s，跳过' % today)
+            return 0
 
     ZT = (D.get('dayZT') or {}).get(today) or {}
     ZB = (D.get('dayZB') or {}).get(today) or {}
