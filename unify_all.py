@@ -40,6 +40,7 @@ STEPS = [
     ('次日涨跌与延续', 'build_next_day.py', 600),
     ('情绪温度分时', 'rebuild_today_allmarket.py', 900),
     ('市场监控/识股寻龙', 'build_monitor_daily.py', 1800),
+    ('超预期判定', 'build_expect.py', 600),
     ('机会复盘', 'build_chance_review.py', 900),
     ('落后数据自愈', 'selfheal.py', 900),
 ]
@@ -123,6 +124,9 @@ def collect_modules(anchor):
     mon_last = str(mon_days[-1].get('d') or '') if mon_days else ''
     mon_day = mon_days[-1] if mon_days else {}
 
+    exp_meta = _load_js_obj(os.path.join(BASE, 'expect_data.js'), 'window.EXPECT_META=') or {}
+    exp_last = str(exp_meta.get('day') or '')
+
     cr = _load_js_obj(os.path.join(BASE, 'chance_review.js'), 'window.CHANCE_REVIEW=') or {}
     cr_last = str(cr.get('today') or '')
 
@@ -143,8 +147,8 @@ def collect_modules(anchor):
              note='盘中为当日实时分时；ztpool 为沪深主板非ST独立口径'),
         dict(name='资金攻击·次日/开盘', files=['attack_open.js', 'next_day.js'],
              day=ao_last, resultDay=nd_last, note='次日结果按 T+1 结算，天然滞后一日'),
-        dict(name='市场监控', files=['monitor_data_2026.js', 'theme_leaders.js'],
-             day=mon_last, secondary=tl_last),
+        dict(name='市场监控', files=['monitor_data_2026.js', 'theme_leaders.js', 'expect_data.js'],
+             day=mon_last, secondary=tl_last, expectDay=exp_last),
         dict(name='识股寻龙', files=['shigu_xunlong.html'], day=xl_last),
         dict(name='机会复盘', files=['chance_review.js'], day=cr_last,
              note='按机会日统计，与全站基准对齐'),
@@ -160,6 +164,13 @@ def collect_modules(anchor):
         if m['ok'] and m.get('secondary') and m['secondary'] < anchor:
             m['ok'] = False
             m['note'] = '题材映射落后至 %s' % m['secondary']
+        if m['ok'] and m.get('name') == '市场监控':
+            if not m.get('expectDay'):
+                m['ok'] = False
+                m['note'] = '超预期判定缺失'
+            elif m['expectDay'] < anchor:
+                m['ok'] = False
+                m['note'] = '超预期判定落后至 %s' % m['expectDay']
 
     metrics = dict(
         anchor=anchor,
