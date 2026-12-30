@@ -122,14 +122,15 @@ def load_bars_map(need):
                     bars[(c, d)] = (arr[k], pv)
         del obj
     miss = {(c, d) for c, ds in need.items() for d in ds if (c, d) not in bars}
-    if miss:
-        got = ths_bars_map(miss)
-        bars.update(got)
-        miss = {(c, d) for c, d in miss if (c, d) not in got}
+    # 线上无 klines 分片：先走新浪全期日K（覆盖全年），再用同花顺兜底新浪未覆盖的最新日
     if miss:
         got2 = sina_bars_map(miss)
         bars.update(got2)
         miss = {(c, d) for c, d in miss if (c, d) not in got2}
+    if miss:
+        got = ths_bars_map(miss)
+        bars.update(got)
+        miss = {(c, d) for c, d in miss if (c, d) not in got}
     return bars, miss
 
 
@@ -147,7 +148,8 @@ def ths_bars_map(miss):
 
         codes = sorted({c for c, d in miss})
         ds = sorted({d for c, d in miss})
-        d0 = (datetime.datetime.strptime(ds[0], '%Y%m%d') - datetime.timedelta(days=15)).strftime('%Y%m%d')
+        # 只补最近 35 天窗口（新浪已覆盖更早日期），避免整年范围触发接口超限
+        d0 = (datetime.datetime.strptime(ds[-1], '%Y%m%d') - datetime.timedelta(days=35)).strftime('%Y%m%d')
         start, end = ms(d0), ms(ds[-1]) + 86399999
         out = {}
         for i in range(0, len(codes), 10):
@@ -199,7 +201,7 @@ def sina_bars_map(miss):
         def one(c):
             pfx = 'sh' if c.startswith('6') else ('bj' if c[0] in '48' else 'sz')
             u = ('https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/'
-                 'CN_MarketData.getKLineData?symbol=%s%s&scale=240&ma=no&datalen=60' % (pfx, c))
+                 'CN_MarketData.getKLineData?symbol=%s%s&scale=240&ma=no&datalen=260' % (pfx, c))
             for a in range(2):
                 try:
                     arr = requests.get(u, timeout=12).json()

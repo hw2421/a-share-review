@@ -2174,7 +2174,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=12" title="识股寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=11" title="识股寻龙"></iframe>
 </section>
 
 <!-- ============ v288 机会复盘模块（市场替我选逐日清单） ============ -->
@@ -2507,7 +2507,7 @@ window.__mergeKL=function(target,part){
 window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=window.__MON_V||'2054';window.__MON_V=v;
+    var v=window.__MON_V||'2053';window.__MON_V=v;
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
     /* 仓库已超 jsDelivr 50MB 限制，固定 commit / @main 快照可能 403；监控关键文件统一走 Pages 同源 */
     var MC=GH;
@@ -2562,7 +2562,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=12');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=11');
       }
     });
   });
@@ -2788,7 +2788,8 @@ window.__loadMonitor=function(){
       if(r[0]!==last){
         last=r[0];
         var cnt=all.filter(function(z){return z[0]===r[0];}).length;
-        h+='<tr class="cr-daysep"><td colspan="10">'+md(r[0])+' · '+cnt+' 只机会（次日 '+md(r[18])+' 跟踪）</td></tr>';
+        h+='<tr class="cr-daysep"><td colspan="10">'+md(r[0])+' · '+cnt+' 只机会'+
+           (r[18]?'（次日 '+md(r[18])+' 跟踪）':'（次日待跟踪）')+'</td></tr>';
       }
       h+='<tr class="'+(r[7]?'zbrow':'')+'">'+
         '<td class="flat">'+md(r[0])+'</td>'+

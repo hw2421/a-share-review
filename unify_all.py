@@ -147,7 +147,7 @@ def collect_modules(anchor):
              day=mon_last, secondary=tl_last),
         dict(name='识股寻龙', files=['shigu_xunlong.html'], day=xl_last),
         dict(name='机会复盘', files=['chance_review.js'], day=cr_last,
-             note='结果日=机会日+1，与全站基准对齐'),
+             note='按机会日统计，与全站基准对齐'),
     ]
 
     # 一致性判定：每个模块按其自身口径与权威基准日 anchor 对齐
