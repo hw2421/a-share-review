@@ -414,6 +414,13 @@ def main():
              a['name'], a['b'], a['breakD'] or '',
              op1, cl1, zt_cnt, tier,
              op2, cl2, up, d1]
+        # v292：昨日机会 → 今日（验证日 T+1）实际是否符合（涨停或炸板均算符合，含炸板）
+        fit1 = 1 if (d1 and y) else 0
+        y_zb = 1 if (y and y.get('zb')) else 0
+        y_b = int(y.get('vb') or y.get('b') or 0) if y else 0
+        y_t = (y.get('t') or '') if y else ''
+        y_sh = ('炸板' if y_zb else (y.get('sh') or '')) if y else ''
+        r += [fit1, y_zb, y_b, y_t, y_sh]
         byday[d].append(r)
 
     for d, rows in byday.items():
@@ -442,6 +449,9 @@ def main():
            AUD['no_t1_lad'], AUD['board_day_fixed']))
     log('跟踪开收盘补齐：T+1 %d/%d 条，T+2 %d/%d 条（未来日留空待次日补齐）'
         % (t1_ok, total, t2_ok, total))
+    fit_ok = sum(1 for r in allrows if r[19])
+    fit_zb = sum(1 for r in allrows if r[19] and r[20])
+    log('昨日机会→今日符合：%d 条（含今日炸板 %d 条）' % (fit_ok, fit_zb))
     return 0
 
 
