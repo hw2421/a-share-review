@@ -74,6 +74,11 @@ jobs:
         run: |
           python build_monitor_daily.py 2>&1 | tee monitor_daily.log || true
 
+      - name: 重建机会复盘模块（市场替我选逐日清单）
+        if: steps.run.outputs.exit_code == '0'
+        run: |
+          python build_chance_review.py 2>&1 | tee chance_review.log || true
+
       - name: 提交并推送数据
         if: steps.run.outputs.exit_code == '0'
         run: |
@@ -86,7 +91,8 @@ jobs:
                    .pool_cache.json .theme_backfill.json .hunan_boards.json \
                    .ocr_cache.json README.md \
                    fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js \
-                   monitor_data_2026.js theme_leaders.js shigu_xunlong.html index.html; do
+                   monitor_data_2026.js theme_leaders.js shigu_xunlong.html index.html \
+                   chance_review.js; do
             [ -e "$f" ] && git add -- "$f"
           done
           if [ -d klines ]; then git add -- klines/; fi

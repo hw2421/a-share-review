@@ -96,6 +96,8 @@
   nav button.on[data-t="fear"]{background:#8a6a00;color:#fff;border-color:#ffd24a;box-shadow:0 0 9px rgba(240,185,11,.5)}
   nav button[data-t="shigu"]{background:rgba(192,132,252,.16);border-color:rgba(192,132,252,.48);color:#e9d5ff}
   nav button.on[data-t="shigu"]{background:#5b2c8c;color:#fff;border-color:#d8b4fe;box-shadow:0 0 9px rgba(192,132,252,.55)}
+  nav button[data-t="chance"]{background:rgba(255,210,74,.16);border-color:rgba(255,210,74,.48);color:#ffe9a8}
+  nav button.on[data-t="chance"]{background:#8a6a00;color:#fff;border-color:#ffd24a;box-shadow:0 0 9px rgba(255,210,74,.5)}
   .fearth .card h2{font-size:15px;font-weight:800;color:var(--gold);margin-bottom:3px;letter-spacing:.5px}
   /* v225：标题行改 flex——修复刷新按钮 float:right 致 h2 塌陷、被下方控件覆盖（手机点不到） */
   .fearth .card h2.fear-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;overflow:visible;position:relative;z-index:2}
@@ -1952,7 +1954,32 @@
 .atk-card .earn-tag{font-size:9px;color:var(--gold);background:#2d2408;border:1px solid #6b5410;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:middle}
 .atk-card .kw-tag{font-size:9px;color:#fff;background:#a52a37;border:1px solid #e05260;border-radius:3px;padding:0 3px;margin-left:4px;vertical-align:middle;font-weight:700}
 .atk-card input[type=checkbox]{accent-color:#3d8bff;cursor:pointer;width:14px;height:14px;vertical-align:middle}
-#page-decision,#page-market,#page-theme,#page-ladder,#page-hist,#page-chance,#page-relay,#page-spec{display:none!important}
+/* ===== v288 机会复盘模块（市场替我选逐日清单） ===== */
+#page-chance{padding:10px 14px 40px;overflow:auto}
+.cr-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:10px}
+.cr-head h2{margin:0;font-size:15px;color:var(--gold)}
+.cr-head .tip{color:var(--dim2);font-size:11.5px;line-height:1.6;flex:1 1 460px}
+.cr-head select,.cr-head button{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer}
+.cr-head button.on{background:#8a4a12;border-color:#ffb15c;color:#fff;font-weight:700}
+.cr-stat{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.cr-stat .s{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:11.5px;color:var(--dim2)}
+.cr-stat .s b{font-size:17px;color:var(--gold);margin-left:6px}
+.cr-stat .s.red b{color:var(--up)}
+.cr-wrap{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:calc(100vh - 210px)}
+.cr-wrap table{width:100%;border-collapse:collapse;font-size:11.5px}
+.cr-wrap th{position:sticky;top:0;background:#182236;color:var(--dim2);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+.cr-wrap td{padding:6px 8px;border-bottom:1px solid #212c42;white-space:nowrap}
+.cr-wrap tr:hover td{background:var(--card2)}
+.cr-wrap tr.zbrow td{background:rgba(240,185,11,.07)}
+.cr-wrap tr.zbrow:hover td{background:rgba(240,185,11,.14)}
+.cr-wrap .num{color:var(--blue);font-weight:700;cursor:pointer}
+.cr-wrap .up{color:var(--up);font-weight:700}.cr-wrap .dn{color:var(--down);font-weight:700}.cr-wrap .flat{color:var(--dim2)}
+.cr-wrap .anchor{color:#d7e2f4}
+.cr-wrap .tier{color:#9fe8f2;border-bottom:1px dashed #5fe0ef;cursor:pointer;font-weight:700}
+.cr-wrap .tier:hover{color:#fff}
+.cr-daysep td{background:#1b2740;color:var(--gold);font-weight:800;font-size:11.5px;padding:5px 8px;position:sticky;top:32px;z-index:1}
+.cr-empty{padding:24px;color:var(--dim2);text-align:center}
+#page-decision,#page-market,#page-theme,#page-ladder,#page-hist,#page-relay,#page-spec{display:none!important}
 </style>
 </head>
 <body>
@@ -1976,7 +2003,7 @@
   </div>
 </div>
 <script>
-try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_sd!=='shigu')sessionStorage.setItem('sd_tab','fear');}catch(e){}
+try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_sd!=='shigu'&&_sd!=='chance')sessionStorage.setItem('sd_tab','fear');}catch(e){}
 </script>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
@@ -1985,6 +2012,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
       <button data-t="fear" class="on">资金攻击</button>
       <button data-t="monitor">市场监控</button>
       <button data-t="shigu">识股寻龙</button>
+      <button data-t="chance">机会复盘</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -2119,6 +2147,20 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
   <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=11" title="识股寻龙"></iframe>
+</section>
+
+<!-- ============ v288 机会复盘模块（市场替我选逐日清单） ============ -->
+<section class="page" id="page-chance">
+  <div class="cr-head">
+    <h2>机会复盘 · 市场替我选</h2>
+    <span class="tip">题材有 ≥3 板龙头打出赚钱效应 → 同题材后来者走出 2/3 板（含与 3 板锚齐平）→ 次日真涨停或炸板均列入；一字加速买不进已剔除。点个股看日K，点梯队看当日梯队明细。</span>
+    <select id="cr-day"><option value="">全部交易日</option></select>
+    <button data-f="all" class="on">全部</button>
+    <button data-f="zt">只看涨停</button>
+    <button data-f="zb">只看炸板</button>
+  </div>
+  <div class="cr-stat" id="cr-stat"></div>
+  <div class="cr-wrap" id="cr-wrap"></div>
 </section>
 
 <section class="page" id="page-decision">
@@ -2394,7 +2436,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
   }
   function loadAux(){
     installFearGuard();   // 必须先装拦截，再加载数据脚本
-    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('theme_leaders.js'); addScript('monitor_data_2026.js'); addScript('monitor_ui.js'); return; }
+    if(LOCAL){ addScript('fear_data.js'); addScript('fear_ui.js'); addScript('next_day.js'); addScript('attack_nextday.js'); addScript('attack_intraday.js'); addScript('attack_open.js'); addScript('attack_ui.js'); addScript('theme_leaders.js'); addScript('monitor_data_2026.js'); addScript('monitor_ui.js'); addScript('chance_review.js'); return; }
     /* v237：fear_data.js/next_day.js 是纯数据赋值，继续竞速（完整性由 FEAR 拦截器把关）；
        fear_ui.js 含业务逻辑（自愈增强），改走固定 commit hash 源，避免 @main 缓存旧版自愈逻辑。 */
     raceAux('fear_data.js'); raceAux('next_day.js');
@@ -2443,11 +2485,11 @@ window.__loadMonitor=function(){
     var MC=GH;
     window.__MON_CDN=MC;
     var loaded={};
-    var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js'];
+    var FILES=['theme_leaders.js','monitor_data_2026.js','monitor_ui.js','chance_review.js'];
     function boot(){
       var hasData=!!((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR);
       if(!hasData||!window.MonitorUI){ setTimeout(boot,60); return; }
-      try{ if(typeof window.switchTab==='function'&&!window.__tabGuarded){window.__tabGuarded=1;var _st=window.switchTab;window.switchTab=function(t){return _st(t==='monitor'?'monitor':(t==='shigu'?'shigu':'fear'));};} window.MonitorUI.init(); }catch(e){ console.error('MonitorUI init',e); }
+      try{ if(typeof window.switchTab==='function'&&!window.__tabGuarded){window.__tabGuarded=1;var _st=window.switchTab;window.switchTab=function(t){return _st(t==='chance'?'chance':(t==='monitor'?'monitor':(t==='shigu'?'shigu':'fear')));};} window.MonitorUI.init(); }catch(e){ console.error('MonitorUI init',e); }
       window.__monLoading=false;
       try{
         var y=localStorage.getItem('mon_year');
@@ -2459,6 +2501,7 @@ window.__loadMonitor=function(){
       var m=u.match(/([^/?]+\.js)(\?|$)/);if(m)window.__monFiles[m[1]]=1;
       addScript(u,null); }
     FILES.forEach(function(f){
+      if(f==='chance_review.js'){ add(MC+f+'?v='+v); return; }
       if(f==='monitor_ui.js'||f==='monitor_data_2026.js'||f==='theme_leaders.js'){ add(MC+f+'?v='+v+(f==='monitor_ui.js'?'&ui=8':'')); return; }
       add(GH+f+'?v='+v); add(MC+f+'?v='+v);
     });
@@ -2467,6 +2510,7 @@ window.__loadMonitor=function(){
         if(f==='theme_leaders.js' && !window.THEME_LEADERS) add(MC+f+'?v='+v+'&r=1');
         else if(f==='monitor_data_2026.js' && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(MC+f+'?v='+v+'&r=1');
         else if(f.indexOf('data_')>=0 && !((window.MONITOR_YEAR&&window.MONITOR_YEAR['2026'])||window.MONITOR)) add(GH+f+'?v='+v);
+        if(f==='chance_review.js' && !window.CHANCE_REVIEW) add(MC+f+'?v='+v+'&r=1');
         if(f==='monitor_ui.js' && !window.MonitorUI) add(MC+f+'?v='+v+'&r=1&ui=8');
         else if(f.indexOf('ui')>=0 && !window.MonitorUI) add(GH+f+'?v='+v);
       });
@@ -2550,7 +2594,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=287';  // 构建戳：v287 回退市场监控与识股寻龙连续炒作线路图至上一版
+    var v='?v=288';  // v288 新增「机会复盘」模块（市场替我选逐日清单，每日CI更新）
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2675,6 +2719,91 @@ window.__loadMonitor=function(){
   },true);
 })();
 
+</script>
+<script>
+/* v288：机会复盘模块（市场替我选逐日清单） */
+(function(){
+  var cr=null, filt='all', day='', bound=false;
+  function pc(v){
+    if(v===null||v===undefined) return '<span class="flat">—</span>';
+    var n=Number(v), c=n>0?'up':(n<0?'dn':'flat');
+    return '<span class="'+c+'">'+(n>0?'+':'')+n.toFixed(2)+'%</span>';
+  }
+  function md(d){ return d?parseInt(d.slice(4,6))+'月'+parseInt(d.slice(6,8))+'日':''; }
+  function esc(s){ return String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function spTag(s, zb){
+    if(zb) return '<em class="sp sp-zt" title="符合条件但机会日炸板">炸板</em>';
+    if(!s) return '<em class="sp sp-na" title="形态待补">—</em>';
+    var cls=(typeof window.shapeCls==='function')?window.shapeCls(s):'sp-pt';
+    var nm=(typeof window.shapeName==='function')?window.shapeName(s):s;
+    return '<em class="sp '+cls+'" title="'+(typeof window.SP_TIP!=='undefined'?esc(window.SP_TIP):'涨停形态')+'">'+esc(nm)+'</em>';
+  }
+  function render(){
+    if(!cr) return;
+    var all=[];
+    cr.days.slice().reverse().forEach(function(D){
+      D.rows.forEach(function(r){
+        if(filt==='zt'&&r[7]) return;
+        if(filt==='zb'&&!r[7]) return;
+        if(day&&r[0]!==day) return;
+        all.push(r);
+      });
+    });
+    var nzt=all.filter(function(r){return !r[7];}).length, nzb=all.length-nzt;
+    document.getElementById('cr-stat').innerHTML=
+      '<div class="s">机会条目<b>'+all.length+'</b></div>'+
+      '<div class="s red">次日真涨停<b>'+nzt+'</b></div>'+
+      '<div class="s">次日炸板<b>'+nzb+'</b></div>'+
+      '<div class="s">覆盖交易日<b>'+(new Set(all.map(function(r){return r[0];})).size)+'</b></div>';
+    if(!all.length){ document.getElementById('cr-wrap').innerHTML='<div class="cr-empty">当前筛选下无机会条目</div>'; return; }
+    var last='', h='<table><thead><tr><th>今日</th><th>题材</th><th>个股</th><th>机会日涨停</th><th>空间锚</th>'+
+      '<th>当日开盘</th><th>当日收盘</th><th>板块涨停</th><th>题材梯队</th><th>跟随之后</th></tr></thead><tbody>';
+    all.forEach(function(r){
+      if(r[0]!==last){
+        last=r[0];
+        var cnt=all.filter(function(z){return z[0]===r[0];}).length;
+        h+='<tr class="cr-daysep"><td colspan="10">'+md(r[0])+' · '+cnt+' 只（机会日 '+md(r[18])+'）</td></tr>';
+      }
+      h+='<tr class="'+(r[7]?'zbrow':'')+'">'+
+        '<td class="flat">'+md(r[0])+'</td>'+
+        '<td>'+esc(r[1])+'</td>'+
+        '<td><span class="num">'+esc(r[3])+'</span> <span class="flat">'+esc(r[2])+'</span></td>'+
+        '<td><b class="up">'+r[4]+'板</b> '+esc(r[5]||'—')+' '+spTag(r[6],r[7])+'</td>'+
+        '<td class="anchor">'+esc(r[8])+' <b>'+r[9]+'板</b>'+(r[10]?' <span class="flat">'+md(r[10])+'断</span>':'')+'</td>'+
+        '<td>'+pc(r[11])+'</td><td>'+pc(r[12])+'</td>'+
+        '<td class="flat">'+r[13]+'</td>'+
+        '<td>'+(r[14]?'<span class="tier" data-th="'+esc(r[1])+'" data-d="'+r[18]+'">'+esc(r[14])+'</span>':'<span class="flat">—</span>')+'</td>'+
+        '<td>'+(r[7]?'<span class="flat">炸板未计</span>':pc(r[15])+' / '+pc(r[16])+(r[17]?' <b class="up">继续强</b>':''))+'</td>'+
+        '</tr>';
+    });
+    document.getElementById('cr-wrap').innerHTML=h+'</tbody></table>';
+    document.querySelectorAll('#cr-wrap .tier').forEach(function(el){
+      el.onclick=function(ev){
+        if(typeof window.openLadPop==='function') window.openLadPop(el.dataset.th, el.dataset.d, ev);
+      };
+    });
+  }
+  function boot(){
+    if(!window.CHANCE_REVIEW||typeof window.openLadPop!=='function'){ setTimeout(boot,100); return; }
+    if(!bound){
+      bound=true; cr=window.CHANCE_REVIEW;
+      var q=document.getElementById('cr-day');
+      (cr.days||[]).slice().reverse().forEach(function(D){
+        var o=document.createElement('option'); o.value=D.d; o.textContent=D.ds+'（'+D.rows.length+'）'; q.appendChild(o);
+      });
+      q.onchange=function(){ day=q.value; render(); };
+      document.querySelectorAll('.cr-head button[data-f]').forEach(function(b){
+        b.onclick=function(){
+          filt=b.dataset.f;
+          document.querySelectorAll('.cr-head button[data-f]').forEach(function(x){x.classList.toggle('on',x===b);});
+          render();
+        };
+      });
+    }
+    render();
+  }
+  setTimeout(boot,80);
+})();
 </script>
 </body>
 </html>
