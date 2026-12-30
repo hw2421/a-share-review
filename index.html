@@ -2174,7 +2174,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=12" title="识股寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=11" title="识股寻龙"></iframe>
 </section>
 
 <!-- ============ v288 机会复盘模块（市场替我选逐日清单） ============ -->
@@ -2507,7 +2507,7 @@ window.__mergeKL=function(target,part){
 window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=window.__MON_V||'2054';window.__MON_V=v;
+    var v=window.__MON_V||'2053';window.__MON_V=v;
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
     /* 仓库已超 jsDelivr 50MB 限制，固定 commit / @main 快照可能 403；监控关键文件统一走 Pages 同源 */
     var MC=GH;
@@ -2562,7 +2562,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=12');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=11');
       }
     });
   });
@@ -2620,7 +2620,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=289';  // v289 全模块数据统一（unified_meta 逐日校验，所有模块同批更新）
+    var v='?v=290';  // v290 机会复盘按机会日统计 + 全模块统一数据
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2747,7 +2747,7 @@ window.__loadMonitor=function(){
 
 </script>
 <script>
-/* v288：机会复盘模块（市场替我选逐日清单） */
+/* v290：机会复盘模块（按机会日统计，含炸板与跟踪开收盘） */
 (function(){
   var cr=null, filt='all', day='', bound=false;
   function pc(v){
@@ -2778,17 +2778,17 @@ window.__loadMonitor=function(){
     var nzt=all.filter(function(r){return !r[7];}).length, nzb=all.length-nzt;
     document.getElementById('cr-stat').innerHTML=
       '<div class="s">机会条目<b>'+all.length+'</b></div>'+
-      '<div class="s red">次日真涨停<b>'+nzt+'</b></div>'+
-      '<div class="s">次日炸板<b>'+nzb+'</b></div>'+
-      '<div class="s">覆盖交易日<b>'+(new Set(all.map(function(r){return r[0];})).size)+'</b></div>';
+      '<div class="s red">机会日封板<b>'+nzt+'</b></div>'+
+      '<div class="s">机会日炸板<b>'+nzb+'</b></div>'+
+      '<div class="s">覆盖机会日<b>'+(new Set(all.map(function(r){return r[0];})).size)+'</b></div>';
     if(!all.length){ document.getElementById('cr-wrap').innerHTML='<div class="cr-empty">当前筛选下无机会条目</div>'; return; }
-    var last='', h='<table><thead><tr><th>今日</th><th>题材</th><th>个股</th><th>机会日涨停</th><th>空间锚</th>'+
-      '<th>当日开盘</th><th>当日收盘</th><th>板块涨停</th><th>题材梯队</th><th>跟随之后</th></tr></thead><tbody>';
+    var last='', h='<table><thead><tr><th>机会日</th><th>题材</th><th>个股</th><th>机会日涨停</th><th>空间锚</th>'+
+      '<th>跟踪开盘</th><th>跟踪收盘</th><th>板块涨停</th><th>机会日梯队</th><th>跟踪之后</th></tr></thead><tbody>';
     all.forEach(function(r){
       if(r[0]!==last){
         last=r[0];
         var cnt=all.filter(function(z){return z[0]===r[0];}).length;
-        h+='<tr class="cr-daysep"><td colspan="10">'+md(r[0])+' · '+cnt+' 只（机会日 '+md(r[18])+'）</td></tr>';
+        h+='<tr class="cr-daysep"><td colspan="10">'+md(r[0])+' · '+cnt+' 只机会（次日 '+md(r[18])+' 跟踪）</td></tr>';
       }
       h+='<tr class="'+(r[7]?'zbrow':'')+'">'+
         '<td class="flat">'+md(r[0])+'</td>'+
@@ -2798,8 +2798,9 @@ window.__loadMonitor=function(){
         '<td class="anchor">'+esc(r[8])+' <b>'+r[9]+'板</b>'+(r[10]?' <span class="flat">'+md(r[10])+'断</span>':'')+'</td>'+
         '<td>'+pc(r[11])+'</td><td>'+pc(r[12])+'</td>'+
         '<td class="flat">'+r[13]+'</td>'+
-        '<td>'+(r[14]?'<span class="tier" data-th="'+esc(r[1])+'" data-d="'+r[18]+'">'+esc(r[14])+'</span>':'<span class="flat">—</span>')+'</td>'+
-        '<td>'+(r[7]?'<span class="flat">炸板未计</span>':pc(r[15])+' / '+pc(r[16])+(r[17]?' <b class="up">继续强</b>':''))+'</td>'+
+        '<td>'+(r[14]?'<span class="tier" data-th="'+esc(r[1])+'" data-d="'+r[0]+'">'+esc(r[14])+'</span>':'<span class="flat">—</span>')+'</td>'+
+        '<td>'+((r[11]===null||r[12]===null||r[15]===null||r[16]===null)?'<span class="flat">待跟踪</span>':
+              (pc(r[15])+' / '+pc(r[16])+(r[17]?' <b class="up">继续强</b>':'')))+'</td>'+
         '</tr>';
     });
     document.getElementById('cr-wrap').innerHTML=h+'</tbody></table>';
@@ -2830,7 +2831,7 @@ window.__loadMonitor=function(){
   }
   function loadData(){
     var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'':'https://hw2421.github.io/a-share-review/';
-    fetch(base+'chance_review.js?v=289',{cache:'no-store'})
+    fetch(base+'chance_review.js?v=290',{cache:'no-store'})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
       .then(function(t){ (new Function(t))(); boot(); })
       .catch(function(){ setTimeout(loadData,4000); });
@@ -2839,7 +2840,7 @@ window.__loadMonitor=function(){
 })();
 </script>
 <script>
-/* v289 全模块数据统一状态：unified_meta.js 由 unify_all.py 每日与所有模块同批生成，
+/* v290 全模块数据统一状态：unified_meta.js 由 unify_all.py 每日与所有模块同批生成，
    顶栏显示基准日与一致性，点击可查看每个模块的最新数据日，杜绝跨模块口径/日期分裂。 */
 (function(){
   var el=document.getElementById('uds'); if(!el) return;
@@ -2868,7 +2869,7 @@ window.__loadMonitor=function(){
     pop.onclick=function(e){ if(e.target===pop) pop.style.display='none'; };
   }
   function load(){
-    fetch(base+'unified_meta.js?v=289',{cache:'no-store'})
+    fetch(base+'unified_meta.js?v=290',{cache:'no-store'})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
       .then(function(t){ (new Function(t))(); if(window.UNIFIED_META) draw(window.UNIFIED_META); })
       .catch(function(){ setTimeout(load,4000); });
