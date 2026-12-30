@@ -1,18 +1,61 @@
 {
- "anchor": "20261229",
- "consistent": true,
- "generated": "2026-12-30 17:15:56",
- "themeSrc": "hunan",
- "ciCode": "E03",
- "steps": [],
+ "anchor": "20261230",
+ "consistent": false,
+ "generated": "2026-12-30 17:32:14",
+ "themeSrc": "ztpool",
+ "ciCode": "OK",
+ "steps": [
+  {
+   "name": "当日开盘涨幅",
+   "script": "build_attack_open.py",
+   "rc": 0,
+   "sec": 2,
+   "tail": "written 532 KB total 30851"
+  },
+  {
+   "name": "次日涨跌与延续",
+   "script": "build_next_day.py",
+   "rc": 0,
+   "sec": 25,
+   "tail": "输出 next_day.js 0.83MB | 4212 只 / 30688 对"
+  },
+  {
+   "name": "情绪温度分时",
+   "script": "rebuild_today_allmarket.py",
+   "rc": 0,
+   "sec": 1,
+   "tail": "目标日 20261230 盘后完整数据已存在，跳过（幂等）"
+  },
+  {
+   "name": "市场监控/识股寻龙",
+   "script": "build_monitor_daily.py",
+   "rc": 0,
+   "sec": 398,
+   "tail": "[mon_daily 17:27:05] 完成"
+  },
+  {
+   "name": "机会复盘",
+   "script": "build_chance_review.py",
+   "rc": 0,
+   "sec": 2,
+   "tail": "[chance_review 17:27:08] 完成：174 个交易日 / 480 条机会复盘（已剔除一字加速）"
+  },
+  {
+   "name": "落后数据自愈",
+   "script": "selfheal.py",
+   "rc": 0,
+   "sec": 304,
+   "tail": "[heal 17:32:12] 自愈完成：nextday(rc=0)"
+  }
+ ],
  "metrics": {
-  "anchor": "20261229",
-  "mainZT": null,
-  "fearPoolZT": 52,
-  "monitorZT": 69,
-  "monitorZTn": 69,
-  "monitorDTn": 26,
-  "themes": null
+  "anchor": "20261230",
+  "mainZT": 41,
+  "fearPoolZT": 0,
+  "monitorZT": 49,
+  "monitorZTn": 49,
+  "monitorDTn": 63,
+  "themes": 2
  },
  "modules": [
   {
@@ -22,7 +65,7 @@
     "data.js",
     "version.js"
    ],
-   "day": "20261229",
+   "day": "20261230",
    "role": "权威源",
    "ok": true
   },
@@ -34,8 +77,8 @@
    ],
    "day": "20261230",
    "poolDay": "20261229",
-   "note": "盘中为当日实时分时；收盘口径看 ztpool",
-   "ok": true
+   "note": "收盘涨停池口径落后至 20261229",
+   "ok": false
   },
   {
    "name": "资金攻击·次日/开盘",
@@ -45,7 +88,7 @@
    ],
    "day": "20261229",
    "note": "按个股映射按需补全",
-   "ok": true
+   "ok": false
   },
   {
    "name": "市场监控",
@@ -53,8 +96,8 @@
     "monitor_data_2026.js",
     "theme_leaders.js"
    ],
-   "day": "20261229",
-   "secondary": "20261229",
+   "day": "20261230",
+   "secondary": "20261230",
    "ok": true
   },
   {
@@ -62,7 +105,7 @@
    "files": [
     "shigu_xunlong.html"
    ],
-   "day": "20261229",
+   "day": "20261230",
    "ok": true
   },
   {
@@ -70,7 +113,7 @@
    "files": [
     "chance_review.js"
    ],
-   "day": "20261229",
+   "day": "20261230",
    "note": "结果日=机会日+1，与全站基准对齐",
    "ok": true
   }
