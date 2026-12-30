@@ -2802,12 +2802,10 @@ window.__loadMonitor=function(){
   }
   function loadData(){
     var base=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'':'https://hw2421.github.io/a-share-review/';
-    var s=document.createElement('script');
-    s.src=base+'chance_review.js?v=288';
-    s.async=true;
-    s.onload=function(){ boot(); };
-    s.onerror=function(){ setTimeout(loadData,3000); };
-    document.head.appendChild(s);
+    fetch(base+'chance_review.js?v=288',{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
+      .then(function(t){ (new Function(t))(); boot(); })
+      .catch(function(){ setTimeout(loadData,4000); });
   }
   if(window.CHANCE_REVIEW) boot(); else loadData();
 })();
