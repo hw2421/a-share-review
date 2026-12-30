@@ -16674,5 +16674,237 @@
   "via": "tgb",
   "postTime": "12.29湖南人消息汇总+晚间消息汇总",
   "boards": 59
+ },
+ "20261230": {
+  "themes": [
+   {
+    "name": "电池产业链",
+    "count": 8,
+    "amount": 71.0,
+    "stocks": [
+     {
+      "code": "600241",
+      "name": "时代万恒",
+      "boards": 1,
+      "reason": "锂电池+BBU备份电源",
+      "time": "9:42",
+      "hunan": true
+     },
+     {
+      "code": "603876",
+      "name": "鼎胜新材",
+      "boards": 1,
+      "reason": "电池铝箔+锂电池",
+      "time": "10:09",
+      "hunan": true
+     },
+     {
+      "code": "603906",
+      "name": "龙蟠科技",
+      "boards": 1,
+      "reason": "固态电池前驱体+磷酸铁锂",
+      "time": "11:11",
+      "hunan": true
+     },
+     {
+      "code": "301292",
+      "name": "海科新源",
+      "boards": 1,
+      "reason": "",
+      "time": "11:12",
+      "hunan": false
+     },
+     {
+      "code": "002805",
+      "name": "丰元股份",
+      "boards": 1,
+      "reason": "固态电池+磷酸铁锂",
+      "time": "11:15",
+      "hunan": true
+     },
+     {
+      "code": "002805",
+      "name": "丰元股份",
+      "boards": 1,
+      "reason": "固态电池+磷酸铁锂",
+      "time": "11:15",
+      "hunan": true
+     },
+     {
+      "code": "603026",
+      "name": "石大胜华",
+      "boards": 1,
+      "reason": "固态电池+电解液溶剂供应商",
+      "time": "11:24",
+      "hunan": true
+     },
+     {
+      "code": "002812",
+      "name": "恩捷股份",
+      "boards": 1,
+      "reason": "固态电池+锂电隔膜",
+      "time": "13:19",
+      "hunan": true
+     },
+     {
+      "code": "000695",
+      "name": "滨海能源",
+      "boards": 1,
+      "reason": "负极材料+固态电池",
+      "time": "14:04",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   },
+   {
+    "name": "网络安全",
+    "count": 8,
+    "amount": 90.0,
+    "stocks": [
+     {
+      "code": "002912",
+      "name": "中新赛克",
+      "boards": 2,
+      "reason": "AI安全",
+      "time": "9:25",
+      "hunan": true
+     },
+     {
+      "code": "003029",
+      "name": "吉大正元",
+      "boards": 2,
+      "reason": "抗量子密码+AI安全",
+      "time": "9:30",
+      "hunan": true
+     },
+     {
+      "code": "002439",
+      "name": "启明星辰",
+      "boards": 2,
+      "reason": "网络安全",
+      "time": "13:30",
+      "hunan": true
+     },
+     {
+      "code": "600850",
+      "name": "电科数字",
+      "boards": 1,
+      "reason": "网络安全",
+      "time": "9:31",
+      "hunan": true
+     },
+     {
+      "code": "002972",
+      "name": "科安达",
+      "boards": 1,
+      "reason": "网络安全+算力",
+      "time": "10:07",
+      "hunan": true
+     },
+     {
+      "code": "600654",
+      "name": "中安科",
+      "boards": 1,
+      "reason": "",
+      "time": "10:20",
+      "hunan": false
+     },
+     {
+      "code": "002474",
+      "name": "榕基软件",
+      "boards": 1,
+      "reason": "AI安全",
+      "time": "13:00",
+      "hunan": true
+     },
+     {
+      "code": "000839",
+      "name": "国安股份",
+      "boards": 1,
+      "reason": "AI安全+数据安全",
+      "time": "13:04",
+      "hunan": true
+     }
+    ],
+    "maxB": 2
+   },
+   {
+    "name": "中字头",
+    "count": 6,
+    "amount": 13.0,
+    "stocks": [
+     {
+      "code": "601068",
+      "name": "中铝国际",
+      "boards": 1,
+      "reason": "中字头+冶金技术 (电解铝)",
+      "time": "9:33",
+      "hunan": true
+     },
+     {
+      "code": "002116",
+      "name": "中国海诚",
+      "boards": 1,
+      "reason": "中字头 (央企)",
+      "time": "9:34",
+      "hunan": true
+     },
+     {
+      "code": "601106",
+      "name": "中国一重",
+      "boards": 1,
+      "reason": "",
+      "time": "13:33",
+      "hunan": false
+     },
+     {
+      "code": "300374",
+      "name": "中铁装配",
+      "boards": 1,
+      "reason": "",
+      "time": "13:39",
+      "hunan": false
+     },
+     {
+      "code": "000151",
+      "name": "中成股份",
+      "boards": 1,
+      "reason": "",
+      "time": "13:48",
+      "hunan": false
+     },
+     {
+      "code": "300374",
+      "name": "中铁装配",
+      "boards": 1,
+      "reason": "中字头+装配式建筑",
+      "time": "13:39",
+      "hunan": true
+     },
+     {
+      "code": "000151",
+      "name": "中成股份",
+      "boards": 1,
+      "reason": "中字头央企+光伏EPC",
+      "time": "13:48",
+      "hunan": true
+     },
+     {
+      "code": "000717",
+      "name": "中南股份",
+      "boards": 1,
+      "reason": "资产注入预期 (宝武旗下)",
+      "time": "14:54",
+      "hunan": true
+     }
+    ],
+    "maxB": 1
+   }
+  ],
+  "src": "https://www.tgb.cn/a/2xX10c45kn8",
+  "via": "tgb",
+  "postTime": "12.30湖南人消息汇总+晚间消息汇总",
+  "boards": 44
  }
 }

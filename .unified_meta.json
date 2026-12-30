@@ -1,8 +1,8 @@
 {
  "anchor": "20261230",
  "consistent": true,
- "generated": "2026-12-30 17:32:14",
- "themeSrc": "ztpool",
+ "generated": "2026-12-30 18:25:13",
+ "themeSrc": "hunan",
  "ciCode": "OK",
  "steps": [
   {
@@ -10,7 +10,7 @@
    "script": "build_attack_open.py",
    "rc": 0,
    "sec": 2,
-   "tail": "written 532 KB total 30851"
+   "tail": "无新增，不重写 attack_open.js"
   },
   {
    "name": "次日涨跌与延续",
@@ -23,29 +23,29 @@
    "name": "情绪温度分时",
    "script": "rebuild_today_allmarket.py",
    "rc": 0,
-   "sec": 1,
+   "sec": 0,
    "tail": "目标日 20261230 盘后完整数据已存在，跳过（幂等）"
   },
   {
    "name": "市场监控/识股寻龙",
    "script": "build_monitor_daily.py",
    "rc": 0,
-   "sec": 398,
-   "tail": "[mon_daily 17:27:05] 完成"
+   "sec": 13,
+   "tail": "[mon_daily 18:15:43] 完成"
   },
   {
    "name": "机会复盘",
    "script": "build_chance_review.py",
    "rc": 0,
-   "sec": 2,
-   "tail": "[chance_review 17:27:08] 完成：174 个交易日 / 480 条机会复盘（已剔除一字加速）"
+   "sec": 271,
+   "tail": "[chance_review 18:20:15] 跟踪开收盘补齐：T+1 1426/2704 条，T+2 1222/2704 条（未来日留空待次日补齐）"
   },
   {
    "name": "落后数据自愈",
    "script": "selfheal.py",
    "rc": 0,
-   "sec": 304,
-   "tail": "[heal 17:32:12] 自愈完成：nextday(rc=0)"
+   "sec": 296,
+   "tail": "[heal 18:25:12] 自愈完成：nextday(rc=0)"
   }
  ],
  "metrics": {
@@ -55,8 +55,7 @@
   "monitorZT": 49,
   "monitorZTn": 49,
   "monitorDTn": 63,
-  "themes": 2,
-  "note": "各指标口径不同（主数据全A涨停池/情绪主板非ST/市场监控含单只题材），但全模块基准日已统一"
+  "themes": 3
  },
  "modules": [
   {
@@ -77,19 +76,20 @@
     "market_fear_data.json"
    ],
    "day": "20261230",
+   "poolDay": "20261229",
    "note": "盘中为当日实时分时；ztpool 为沪深主板非ST独立口径",
    "ok": true
   },
   {
    "name": "资金攻击·次日/开盘",
    "files": [
-    "next_day.js",
-    "attack_open.js"
+    "attack_open.js",
+    "next_day.js"
    ],
    "day": "20261230",
+   "resultDay": "20261229",
    "note": "次日结果按 T+1 结算，天然滞后一日",
-   "ok": true,
-   "resultDay": "20261229"
+   "ok": true
   },
   {
    "name": "市场监控",
