@@ -478,9 +478,8 @@ function openStock(ev,d,code,name,th){
   document.querySelectorAll('#mpop .lstk .s').forEach(function(el){el.onclick=function(e){openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
   document.querySelectorAll('#mpop .ctch-item[data-c]').forEach(function(el){el.onclick=function(e){e.stopPropagation();openStock(e,el.dataset.d,el.dataset.c,el.dataset.n,el.dataset.th);};});
 }
-/* 点击题材卡 → 连续炒作线路图（v286 起改用横向按日铺开版） */
+/* 点击题材卡 → 连续炒作线路图 */
 function openThPop(th,ev){
-  if(window.LineView&&window.LineView.open){ window.LineView.open(th); return; }
   var rows=DAYS.filter(function(d){return d.tcards.some(function(t){return t.n===th;});}).slice().reverse();
   var c=col(th);
   var html='<h4><span style="color:'+c+'">■ '+esc(th)+'</span> · 连续炒作线路图</h4>'+

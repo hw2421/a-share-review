@@ -228,9 +228,8 @@ function render(){
     });
   });
 }
-/* 连续炒作线路图：横向按日铺开版（与市场监控共用同一组件） */
+/* 连续炒作线路图：该题材在当前时段窗口内所有炒作日（含仅1只涨停的日子），参照市场监控题材卡片 */
 function showThLine(th,curD){
-  if(window.LineView&&window.LineView.open){ window.LineView.open(th); return; }
   var pool=RANGE>0?DB.days.slice(0,RANGE):DB.days;
   var rows=[];
   pool.forEach(function(day){
@@ -401,6 +400,5 @@ function exportDay(d){
 }
 load();
 </script>
-<script src="line_view.js?v=10"></script>
 </body>
 </html>
