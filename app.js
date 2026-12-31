@@ -6746,7 +6746,7 @@ window.__renderAll = function(){
   var booted = false;
   /* v219：fear_data/fear_ui/next_day 改为异步竞速后，DOMContentLoaded 不再等它们。
      门闩须等三件套到位再渲染，否则情绪图(FearUI.init 读 FEAR)与次日标记(NEXTDAY)会缺失。 */
-  function auxReady(){ return !!(window.FEAR && window.FearUI && window.NEXTDAY); }
+  function auxReady(){ return true; }  // v295：仅剩三模块，不再等待已删的情绪三件套
   function doRender(){
     if(booted) return;
     booted = true;
