@@ -151,9 +151,13 @@ function loadYear(y){
     initSelects();render();showView('v-main');}
   if(window.SPACE_MAP&&window.SPACE_MAP[y]){done();return;}
   document.getElementById('f-year').disabled=true;
-  var s=document.createElement('script');s.src='space_map_'+y+'.js';
+  var s=document.createElement('script');
+  var CDN='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@d0f6d24584e01d66e6e97fe588777736d0d02659/';
+  function tryLocal(){ var t=document.createElement('script'); t.src='space_map_'+y+'.js';
+    t.onload=s.onload; t.onerror=s.onerror; document.head.appendChild(t); }
+  s.src=CDN+'space_map_'+y+'.js';
   s.onload=function(){if(window.SPACE_MAP&&window.SPACE_MAP[y])done();else{document.getElementById('f-year').disabled=false;alert('数据为空：'+y);}};
-  s.onerror=function(){document.getElementById('f-year').disabled=false;alert('加载 '+y+' 年数据失败，请确认 space_map_'+y+'.js 与本页同目录');};
+  s.onerror=function(){ if(s.dataset.local) {document.getElementById('f-year').disabled=false;alert('加载 '+y+' 年数据失败');return;} s.dataset.local='1'; tryLocal(); };
   document.head.appendChild(s);
 }
 var SCOL={'节点':'#8fd14f','补涨':'#d8ee9a','突破':'#e53935','主升':'#d7a8ff'};
