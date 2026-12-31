@@ -6667,7 +6667,7 @@ function switchTab(t){
   if(t==='monitor'&&window.__loadMonitor){ window.__loadMonitor(); }
   if(t==='relay'){ var rf=document.getElementById('relay-frame'); if(rf && !rf.getAttribute('src')) rf.setAttribute('src', rf.dataset.src||'relay.html?v=15'); }
   if(t==='shigu'){ var sf=document.getElementById('shigu-frame'); if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=3'); }
-  if(t==='xunlong'){ var xf=document.getElementById('xunlong-frame'); if(xf && !xf.getAttribute('src')) xf.setAttribute('src', xf.dataset.src||'xunlongjue.html?v=4'); }
+  if(t==='xunlong'){ var xf=document.getElementById('xunlong-frame'); if(xf && !xf.getAttribute('src')) xf.setAttribute('src', xf.dataset.src||'xunlongjue.html?v=5'); }
   hideK();
   /* v82：切页关闭 v81 通用查找面板并清高亮（个股搜索已删除） */
   (function(){
