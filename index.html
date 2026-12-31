@@ -2133,12 +2133,12 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='xunlong'&&_sd!=='monitor'
 
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=12" title="识股寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=13" title="识股寻龙"></iframe>
 </section>
 
 <!-- ============ 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致） ============ -->
 <section class="page" id="page-xunlong">
-  <iframe id="xunlong-frame" data-src="xunlongjue.html?v=7" title="寻龙诀"></iframe>
+  <iframe id="xunlong-frame" data-src="xunlongjue.html?v=8" title="寻龙诀"></iframe>
 </section>
 
 <section class="page" id="page-decision">
@@ -2494,7 +2494,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=12');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=13');
       }
     });
   });
@@ -2551,7 +2551,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=298';  // v298 删除主图上方说明条，日期行固定表头;  // v297 阶段判读依据行高收敛为 44px;  // v296 卡位「卡·」主图显示与口径修正;  // v294 寻龙诀深色主题首页，移除资金攻击/机会复盘，统一数据日更
+    var v='?v=299';  // v299 三模块统一全量更新（寻龙诀权威源优先+刷新监测含寻龙诀），识股寻龙卡片显示当日连板龙头;  // v298 删除主图上方说明条，日期行固定表头;  // v297 阶段判读依据行高收敛为 44px;  // v296 卡位「卡·」主图显示与口径修正;  // v294 寻龙诀深色主题首页，移除资金攻击/机会复盘，统一数据日更
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2579,7 +2579,7 @@ window.__loadMonitor=function(){
   var CK='sd_gh_token';
   var DISPATCH='https://api.github.com/repos/hw2421/a-share-review/actions/workflows/daily.yml/dispatches';
   var GH='https://hw2421.github.io/a-share-review/';
-  var WATCH=['version.js','monitor_data_2026.js','unified_meta.js'];
+  var WATCH=['version.js','monitor_data_2026.js','unified_meta.js','space_map_meta.js'];
   var busy=false;
 
   /* 渲染看门狗(保留)：10s 内 DATA_VER 就绪但 REVIEW 仍空 → Pages 源强制重载一次 */
@@ -2650,7 +2650,7 @@ window.__loadMonitor=function(){
     var tok=token();
     if(!tok){ tok=askToken(); if(!tok){ tip('未提供 token，云端补齐未触发；当前数据保持不变','#f0b90b'); return; } }
     busy=true;
-    tip('已触发云端全量补齐（主数据/情绪/分时/溢价），约 1-3 分钟，检测到更新后自动载入…','#4a90e2');
+    tip('已触发云端三模块全量补齐（权威主数据/市场监控/识股寻龙/寻龙诀），约 1-3 分钟，检测到更新后自动载入…','#4a90e2');
     // 先取基线 etag，再触发。捕获阶段已拦截 reload，这里异步是安全的。
     snapshot().then(function(oldSnap){
       fetch(DISPATCH,{
@@ -2707,7 +2707,7 @@ window.__loadMonitor=function(){
     pop.onclick=function(e){ if(e.target===pop) pop.style.display='none'; };
   }
   function load(){
-    fetch(base+'unified_meta.js?v=292',{cache:'no-store'})
+    fetch(base+'unified_meta.js?v=299&t='+Date.now(),{cache:'no-store'})
       .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })
       .then(function(t){ (new Function(t))(); if(window.UNIFIED_META) draw(window.UNIFIED_META); })
       .catch(function(){ setTimeout(load,4000); });

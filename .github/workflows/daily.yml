@@ -76,7 +76,8 @@ jobs:
                    .ocr_cache.json README.md \
                    fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js \
                    attack_auction.js attack_intraday.js attack_nextday.js \
-                   monitor_data_2026.js theme_leaders.js shigu_xunlong.html index.html \
+                   monitor_data_2026.js theme_leaders.js expect_data.js shigu_xunlong.html \
+                   xunlongjue.html index.html \
                    unified_meta.js .unified_meta.json space_map_2026.js space_map_meta.js; do
             [ -e "$f" ] && git add -- "$f"
           done
@@ -118,6 +119,16 @@ jobs:
       # v256：抓取/重建失败时（exit_code≠0），上面的"提交并推送"步骤会被跳过，
       # 导致最需要的错误码反而推不上去。这里单独把 .ci_status.js 推上线，
       # 让用户能在页面顶栏看到 E03/E05/E06 等错误码并反馈。
+      # v299：CI 推送的是 @main 分支，寻龙诀页面读取 jsDelivr @main 的
+      # space_map_2026.js；不主动 purge 会命中多节点旧缓存，出现「今日寻龙诀未更新」。
+      - name: 刷新 jsDelivr 缓存（寻龙诀与统一元信息）
+        if: steps.run.outputs.exit_code == '0'
+        run: |
+          for f in space_map_2026.js space_map_meta.js unified_meta.js monitor_data_2026.js version.js; do
+            curl -fsS --max-time 30 -X POST "https://purge.jsdelivr.net/gh/hw2421/a-share-review@main/$f" >/dev/null 2>&1 || true
+          done
+          echo "jsDelivr purge done"
+
       - name: 推送失败诊断码（失败时也要上线）
         if: failure() || steps.run.outputs.exit_code != '0'
         run: |

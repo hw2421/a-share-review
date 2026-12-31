@@ -35,6 +35,10 @@ h1 .dot{width:8px;height:8px;background:var(--gold);border-radius:50%;box-shadow
 .card .cl .wh{font-size:10px;opacity:.85;overflow:hidden;text-overflow:ellipsis}
 .card .cl.year .v{font-size:14px;color:var(--gold2);text-shadow:0 0 8px rgba(240,185,11,.5)}
 .card .cl.tday{cursor:pointer;background:rgba(0,0,0,.18);margin:2px -9px -6px;padding:4px 9px;border-top:1px solid rgba(255,255,255,.22)}
+.card.haslead{height:128px}
+.card.haslead .cl.tday{margin:2px -9px 0}
+.card .cl.tlead{margin:0 -9px -8px;padding:4px 9px;background:rgba(0,0,0,.26);border-top:1px solid rgba(255,255,255,.18);font-size:11px}
+.card .cl.tlead .v{color:#ffe08a;font-weight:800}
 .card .cl.tday:hover{background:rgba(240,185,11,.26)}
 .card .wk{background:#e03131;color:#fff;font-size:9px;font-weight:700;padding:0 4px;border-radius:3px;margin-left:auto;flex:0 0 auto}
 .card .ex{font-size:9px;opacity:.8;margin-left:auto;flex:0 0 auto}
@@ -199,12 +203,17 @@ function render(){
         var yrNames=(c.yrTop||[]).length>1?((c.yrTop[0]||{}).n+' 等'+c.yrTop.length+'只'):((c.yrTop[0]||{}).n||'—');
         var yrTip=(c.yrTop||[]).map(function(z){return z.n+' '+z.c+' '+z.b+'板 '+z.f+' '+z.t+' '+z.sh;}).join('\n');
         var prev=c.prev3?(c.prev3.b+'板 '+esc(c.prev3.n)+' <span style="opacity:.8">断板 '+esc(c.prev3.bf||((c.prev3.bd||'').slice(4,6)+'-'+(c.prev3.bd||'').slice(6)))+'</span>'):'<span style="opacity:.8">无 ≥3板前任</span>';
-        return '<div class="card '+colorOf(c)+'" data-d="'+day.d+'|'+esc(c.th)+'" title="'+esc(yrTip)+'">'+
+        var lds=(c.lst||[]).filter(function(z){return z.b>=2&&z.b===c.maxb;});
+        if(!lds.length&&c.top&&c.top.b>=2)lds=[c.top];
+        var leadAll=lds.map(function(z){return esc(z.n)+' '+z.b+'板';});
+        var leadStr=leadAll.length?(leadAll.slice(0,2).join('、')+(leadAll.length>2?' 等'+leadAll.length+'只':'')):'';
+        return '<div class="card '+colorOf(c)+(leadStr?' haslead':'')+'" data-d="'+day.d+'|'+esc(c.th)+'" title="'+esc(yrTip)+'">'+
           '<div class="ct"><span>'+esc(c.th)+'</span><em>'+c.n+'只'+(c.zbN?' · 炸'+c.zbN:'')+' <span class="lnk">线路▸</span></em></div>'+
           '<div class="cl year"><span class="tag">年空间</span><span class="v">'+c.yrMax+'板</span><span class="wh">'+esc(yrNames)+'</span></div>'+
           '<div class="cl"><span class="tag">前任空间</span><span class="v">'+prev+'</span></div>'+
           '<div class="cl tday" data-tday="1"><span class="tag">今日梯队</span><span class="v">'+esc(ladderStr(c))+'</span>'+
             (c.weak?'<span class="wk">走弱</span>':'<span class="ex">点图 ▸</span>')+'</div>'+
+          (leadStr?'<div class="cl tlead" title="今日连板龙头：'+leadAll.join('、')+'"><span class="tag">今日龙头</span><span class="v">'+leadStr+'</span></div>':'')+
           '</div>';
       }).join('')+'</div></div>';
   });
