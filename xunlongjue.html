@@ -3,92 +3,97 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>寻龙诀 · 空间阶梯（2015–2026 全量龙头）</title>
 <style>
-:root{--bg:#f5f6f8;--ink:#222831;--mute:#6b7280;--line:#dde2e8;--card:#fff}
+:root{--bg:#0a0e16;--ink:#e3e9f2;--mute:#94a3b8;--line:#1f2937;--card:#121826;--card2:#0e1420;--up:#f5455c;--down:#2ebd85;--gold:#f0b90b;--blue:#3d8bff}
 *{box-sizing:border-box}
 body{margin:0;font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
-h1{margin:0;font-size:19px;font-weight:800;color:#c62828;letter-spacing:1px}
+h1{margin:0;font-size:19px;font-weight:800;color:#ffb35c;letter-spacing:1px}
 h2{margin:0;font-size:17px}
-h3{font-size:13px;margin:12px 0 6px;color:#1f4e79;border-left:3px solid #1f4e79;padding-left:7px}
-.top{background:#fff;border-bottom:2px solid #e3e7ec;padding:9px 16px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+h3{font-size:13px;margin:12px 0 6px;color:#9ec5ff;border-left:3px solid #3d8bff;padding-left:7px}
+.top{background:#0f1522;border-bottom:1px solid var(--line);padding:9px 16px;position:sticky;top:0;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .sub{font-size:12px;color:var(--mute);margin-top:3px}
 .kpis{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:96px}
-.kpi .v{font-size:15px;font-weight:800;color:#111827}.kpi .k{font-size:10px;color:var(--mute)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-width:96px}
+.kpi .v{font-size:15px;font-weight:800;color:var(--ink)}.kpi .k{font-size:10px;color:var(--mute)}
 .ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .ctrl label{font-size:12px;color:var(--mute)}
-select,input[type=text],button{font:inherit;border:1px solid #cfd6df;background:#fff;border-radius:5px;padding:4px 7px;color:var(--ink);font-size:12px}
-button{cursor:pointer}button.on{background:#1f4e79;color:#fff;border-color:#1f4e79}
-button.back{background:#1f4e79;color:#fff;border-color:#1f4e79;font-weight:700;padding:5px 12px}
-.mwrap{margin:10px 14px 14px;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.hint{padding:7px 14px;background:#fbfcfd;border-bottom:1px solid var(--line);font-size:12px;color:#4b5563;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+select,input[type=text],button{font:inherit;border:1px solid var(--line);background:var(--card2);border-radius:5px;padding:4px 7px;color:var(--ink);font-size:12px}
+button{cursor:pointer}button.on{background:#1b4a90;color:#fff;border-color:#78b0ff}
+button.back{background:#1b4a90;color:#fff;border-color:#78b0ff;font-weight:700;padding:5px 12px}
+.mwrap{margin:10px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.hint{padding:7px 14px;background:var(--card2);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lg{display:inline-flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
 .sw{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.12)}
 #scroll{overflow:auto;max-height:calc(100vh - 252px)}
 table.grid{border-collapse:separate;border-spacing:0;table-layout:fixed}
-table.grid th,table.grid td{border-right:1px solid #e8ecf1;border-bottom:1px solid #e8ecf1;padding:0;vertical-align:middle}
-th.rowlab,td.rowlab{position:sticky;left:0;z-index:20;background:#f3f5f8;width:66px;min-width:66px;text-align:center;font-weight:700;color:#374151;font-size:11px;border-right:2px solid #cbd3dd}
-thead th{position:sticky;background:#fff;z-index:15}
-thead tr:nth-child(1) th{top:0;height:24px;font-size:11px;color:#374151;text-align:center}
+table.grid th,table.grid td{border-right:1px solid #1f2937;border-bottom:1px solid #1f2937;padding:0;vertical-align:middle}
+th.rowlab,td.rowlab{position:sticky;left:0;z-index:20;background:var(--card2);width:66px;min-width:66px;text-align:center;font-weight:700;color:var(--ink);font-size:11px;border-right:2px solid var(--line)}
+thead th{position:sticky;background:var(--card);z-index:15}
+thead tr:nth-child(1) th{top:0;height:24px;font-size:11px;color:var(--ink);text-align:center}
 thead tr:nth-child(2) th{top:24px;height:23px;font-size:11px;text-align:center;font-weight:700}
-thead tr:nth-child(3) th{top:47px;height:44px;font-size:9px;font-weight:400;background:#fbfcfd;line-height:1.15;padding:2px 3px;overflow:hidden;white-space:normal;word-break:break-all;color:#4b5563;text-align:left;cursor:pointer}
-thead tr:nth-child(3) th:hover{background:#f1f5f9}
-thead tr:nth-child(4) th{top:91px;height:54px;font-size:10px;text-align:center;font-weight:600;background:#fafbfc}
-table.grid tr.sp-row td{height:54px;background:#fafbfc}
+thead tr:nth-child(3) th{top:47px;height:44px;font-size:9px;font-weight:400;background:var(--card2);line-height:1.15;padding:2px 3px;overflow:hidden;white-space:normal;word-break:break-all;color:var(--mute);text-align:left;cursor:pointer}
+thead tr:nth-child(3) th:hover{background:#182235}
+thead tr:nth-child(4) th{top:91px;height:54px;font-size:10px;text-align:center;font-weight:600;background:var(--card2)}
+table.grid tr.sp-row td{height:54px;background:var(--card2)}
 thead th.rowlab{top:0;z-index:35;height:145px;text-align:center;vertical-align:middle}
 td.cell{text-align:center;position:relative;overflow:hidden;vertical-align:top}
 .cell-in{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;height:100%;padding:3px 2px}
-.spblk{font-size:10px;line-height:1.3;padding:2px 3px;border-radius:3px;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;border:1px solid #d6dce3;background:#fff}
-.spblk:hover{outline:2px solid #1f4e79}
-.spblk .sm{font-size:9px;color:#6b7280}
+.spblk{font-size:10px;line-height:1.3;padding:2px 3px;border-radius:3px;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;background:#182235;border:1px solid #334155;color:var(--ink)}
+.spblk:hover{outline:2px solid #78b0ff}
+.spblk .sm{font-size:9px;color:var(--mute)}
 .blk{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:18px;border-radius:3px;font-size:10px;font-weight:700;line-height:1;padding:0 2px;white-space:nowrap;cursor:pointer;border:1px solid rgba(0,0,0,.15);box-shadow:0 1px 1px rgba(0,0,0,.05)}
-.blk:hover{outline:2px solid #111827;z-index:5}
+.blk:hover{outline:2px solid #fff;z-index:5}
 .blk .bd{font-size:9px;font-weight:800;margin-left:1px;flex:none}
 .heart{display:inline-block;width:11px;height:11px;flex:none;vertical-align:-1px;margin-right:2px}
-.du{color:#1b5e20;font-weight:800;margin-right:1px}
+.du{color:#4ade80;font-weight:800;margin-right:1px}
 .du.lt{color:#b9f6ca}
-.prevbox{background:#f9fafb;border:1px solid var(--line);border-left:3px solid #e53935;border-radius:5px;padding:8px 12px;margin:8px 0 12px;font-size:12px;line-height:1.7}
-.prevbox b{color:#b71c1c}
-.prevsub{color:#6b7280;font-size:11px}
+.prevbox{background:var(--card2);border:1px solid var(--line);border-left:3px solid #e53935;border-radius:5px;padding:8px 12px;margin:8px 0 12px;font-size:12px;line-height:1.7}
+.prevbox b{color:#ff8a80}
+.prevsub{color:var(--mute);font-size:11px}
 .pscell{font-size:11px;line-height:1.4}
-.pscell .psn{font-weight:700;color:#1f4e79}
-.pscell .psd{color:#6b7280;font-size:10px}
-.blk.hi{outline:2px solid #111827;box-shadow:0 0 0 2px rgba(255,214,0,.7);z-index:6}
+.pscell .psn{font-weight:700;color:#9ec5ff}
+.pscell .psd{color:var(--mute);font-size:10px}
+.blk.hi{outline:2px solid #fff;box-shadow:0 0 0 2px rgba(255,214,0,.7);z-index:6}
 svg#lines{position:absolute;left:66px;top:145px;pointer-events:none;z-index:8;overflow:visible}
 .view{display:none}.view.on{display:block}
 .page{padding:14px 18px;max-width:1500px}
 .crumb{font-size:12px;color:var(--mute);margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.crumb b{color:#1f4e79;cursor:pointer}
+.crumb b{color:#9ec5ff;cursor:pointer}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-table.mini{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
-table.mini th,table.mini td{border:1px solid #e5e9ef;padding:5px 7px;text-align:left;vertical-align:top}
-table.mini th{background:#f5f7fa;color:#374151;font-weight:700;white-space:nowrap}
-table.mini tbody tr:hover{background:#f8fafc}
-table.mini tbody tr.hi{background:#fff8e1;box-shadow:inset 4px 0 0 #f59e0b}
-table.mini tbody tr.hi td:first-child{font-weight:800;color:#b45309}
-.up{color:#d32f2f;font-weight:700}.dn{color:#2e7d32;font-weight:700}
+table.mini{width:100%;border-collapse:collapse;font-size:12px;background:var(--card)}
+table.mini th,table.mini td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+table.mini th{background:var(--card2);color:var(--ink);font-weight:700;white-space:nowrap}
+table.mini tbody tr:hover{background:#182235}
+table.mini tbody tr.hi{background:#3a2e12;box-shadow:inset 4px 0 0 #f59e0b}
+table.mini tbody tr.hi td:first-child{font-weight:800;color:#ffd24a}
+.up{color:#f5455c;font-weight:700}.dn{color:#2ebd85;font-weight:700}
 .zb{color:#ffd24a;font-weight:800;background:#2b2b2b;padding:0 4px;border-radius:2px}
 .blk.zbf{background:#2b2b2b!important;color:#fff!important;border:1px solid #ffd24a}
 .blk.zbf .zb{background:transparent;padding:0 2px;font-size:9px}
-.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;margin-right:3px;font-weight:700;color:#1b2430;border:1px solid rgba(0,0,0,.12)}
-.note{font-size:11px;color:#6b7280}
+.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;margin-right:3px;font-weight:700;color:var(--ink);background:#1e293b;border:1px solid #334155}
+.note{font-size:11px;color:var(--mute)}
 .cards{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
-.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;min-width:110px}
-.card .v{font-size:15px;font-weight:800;color:#111827}.card .k{font-size:10px;color:var(--mute)}
-.ladc{border:1px solid var(--line);border-radius:7px;background:#fff;margin-bottom:12px;overflow:hidden}
-.ladch{padding:8px 12px;background:#f7f9fb;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 12px;min-width:110px}
+.card .v{font-size:15px;font-weight:800;color:var(--ink)}.card .k{font-size:10px;color:var(--mute)}
+.ladc{border:1px solid var(--line);border-radius:7px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.ladch{padding:8px 12px;background:var(--card2);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ladch b{font-size:13px}
-.btnlad{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid #1f4e79;background:#eff6ff;color:#1f4e79;font-weight:700;cursor:pointer}
-.btnlad:hover{background:#1f4e79;color:#fff}
-.whychain{font-size:11px;color:#4b5563;background:#f9fafb;border:1px solid var(--line);border-radius:5px;padding:7px 10px;margin:8px 0}
-.creed{margin:8px 0 10px;padding:9px 13px;border-radius:8px;background:linear-gradient(90deg,rgba(240,185,11,.14),rgba(240,185,11,.03));border:1px solid rgba(240,185,11,.42);border-left:4px solid #f0b90b;font-size:12.5px;line-height:1.7;color:var(--text,#e5e7eb)}
+.btnlad{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid #3d8bff;background:rgba(61,139,255,.14);color:#a8ccff;font-weight:700;cursor:pointer}
+.btnlad:hover{background:#1b4a90;color:#fff}
+.whychain{font-size:11px;color:var(--mute);background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:7px 10px;margin:8px 0}
+.creed{margin:8px 0 10px;padding:6px 13px;border-radius:8px;background:linear-gradient(90deg,rgba(240,185,11,.10),rgba(240,185,11,.02));border:1px solid rgba(240,185,11,.35);border-left:4px solid #f0b90b;font-size:12px;line-height:1.65;color:var(--ink)}
+.creed summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.creed summary::-webkit-details-marker{display:none}
+.creed summary::after{content:'▸ 展开';color:#ffd24a;font-size:11px;font-weight:700}
+.creed[open] summary::after{content:'▾ 收起'}
 .creed b{color:#ffd24a}.creed .em{color:#ff8a50;font-weight:700}
+.creed-body{margin-top:6px;padding-top:6px;border-top:1px solid rgba(240,185,11,.22);color:var(--ink)}
 </style></head><body>
 
 <div id="v-main" class="view on">
 <div class="top"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1>寻龙诀 · 系统模型空间阶梯</h1>
-<div class="sub">2015–2026 全量 12 年 · 日期横向 · 左纵轴连板高度 · 阶段与判读依据严格取「山顶洞人复盘明细表」· 收盘连板（2 板起）+ 冲击 3 板及以上炸板未回封 · 次日连板必在前一日显示，断板即止次日不再显示 · 小红心 = 分歧转一致（预期差收敛点） · 黄色<span class="zb">炸</span> = 冲板炸板</div></div>
-<div class="creed"><b>核心理念 · 预期差</b>：股票赚钱的核心是把握预期差；涨停与赚钱效应都是预期差的结果，收割的是一致之后、次日仍投入一致性的人。本模块以「分歧 → <span class="em">分歧转一致</span> → 一致加速 → 一致兑现」为观察主轴：分歧是预期差产生之处（小红心＝放量换手回封且板块有赚钱效应股，红底改紫心），而一致之后次日追进场的一致性买盘，正是兑现与收割的对手盘。</div>
+<div class="sub">2015–2026 全量 12 年 · 日期横向 · 左纵轴连板高度 · 阶段与判读依据严格取「山顶洞人复盘明细表」· 收盘连板（2 板起）+ 冲击 3 板及以上炸板未回封 · 次日连板必在前一日显示，断板即止次日不再显示 · 默认定位至最近交易日 · 小红心 = 分歧转一致（预期差收敛点） · 黄色<span class="zb">炸</span> = 冲板炸板</div></div>
+<details class="creed"><summary><b>核心理念 · 预期差</b><span class="note" style="color:var(--mute)">把握预期差：涨停与赚钱效应是预期差的结果，一致之后次日投入一致性的人被收割</span></summary><div class="creed-body">股票赚钱的核心是把握预期差；涨停与赚钱效应都是预期差的结果，收割的是一致之后、次日仍投入一致性的人。本模块以「分歧 → <span class="em">分歧转一致</span> → 一致加速 → 一致兑现」为观察主轴：分歧是预期差产生之处（小红心＝放量换手回封且板块有赚钱效应股，红底改紫心），而一致之后次日追进场的一致性买盘，正是兑现与收割的对手盘。</div></details>
 <div class="kpis" id="kpis"></div>
 <div class="ctrl">
   <label>年份</label><select id="f-year"></select>
@@ -118,7 +123,7 @@ table.mini tbody tr.hi td:first-child{font-weight:800;color:#b45309}
 <div class="prevbox" id="tprev"></div>
 <h3>逐日空间轨迹与开收盘表现（黄色高亮＝进入轨迹图的那一天；梯队与前任空间只显示该股所属题材）</h3>
 <table class="mini"><thead><tr><th>日期</th><th>市场阶段</th><th>板位</th><th>涨停形态</th><th>封板时间</th><th>今日开盘</th><th>今日收盘</th><th>次日开盘</th><th>次日收盘</th><th>预期管理</th><th>分歧与一致</th><th>前任空间（该题材）</th><th>梯队(高→低)</th></tr></thead><tbody id="tbody"></tbody></table>
-<div class="note" style="margin-top:10px">说明：空间统计收盘封住的连板（炸板回封仍算连板、不算炸板），并补录「冲击 3 板及以上、盘中涨停过但收盘未封住」的真炸板，在冲击板位标黄色 <span class="zb">炸</span>，轨迹到此终止、次日不再显示；严格按连续交易日成段；「前任空间」口径与「连续炒作线路图 · 前任断板龙头」一致（最近断板日同日断板中最高 ≥3 板、剔纯一字连板到断板）；<b>分歧/一致</b>：涨停开盘炸板、非涨停开、涨停开换手、前一日缩量涨停且次日未高开太多、成交量较昨日放大均属分歧；回封未必一致，须同时满足「放量 + 换手后回封 + 板块有赚钱效应股」才记 <span style="color:#e53935">❤ 分歧转一致</span>（红底自动改紫心；悬停「分歧与一致」列可看逐条依据）；红涨绿跌沿用 A 股习惯。</div>
+<div class="note" style="margin-top:10px">说明：空间统计收盘封住的连板（炸板回封仍算连板、不算炸板），并补录「冲击 3 板及以上、盘中涨停过但收盘未封住」的真炸板，在冲击板位标黄色 <span class="zb">炸</span>，轨迹到此终止、次日不再显示；严格按连续交易日成段；「前任空间」口径与「连续炒作线路图 · 前任断板龙头」一致（最近断板日同日断板中最高 ≥3 板、剔纯一字连板到断板）；<b>分歧/一致</b>：涨停开盘炸板、非涨停开、涨停开换手、前一日缩量涨停且次日未高开太多、成交量较昨日放大均属分歧；回封未必一致，须同时满足「放量 + 换手后回封 + 板块有赚钱效应股」才记 <span style="color:#ff6b6b">❤ 分歧转一致</span>（红底自动改紫心；悬停「分歧与一致」列可看逐条依据）；红涨绿跌沿用 A 股习惯。</div>
 </div></div>
 
 <div id="v-ladder" class="view">
@@ -148,19 +153,20 @@ function loadYear(y){
   YEAR=y;
   function done(){applyData(window.SPACE_MAP[y]);hiW='';curW='';curDi=0;month='all';theme='all';
     document.getElementById('f-q').value='';document.getElementById('f-year').disabled=false;
-    initSelects();render();showView('v-main');}
+    initSelects();render();showView('v-main');
+    setTimeout(function(){var sc=document.getElementById('scroll');if(sc)sc.scrollLeft=sc.scrollWidth;},0);}
   if(window.SPACE_MAP&&window.SPACE_MAP[y]){done();return;}
   document.getElementById('f-year').disabled=true;
   var s=document.createElement('script');
-  var CDN='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@d0f6d24584e01d66e6e97fe588777736d0d02659/';
+  var CDN='https://cdn.jsdelivr.net/gh/hw2421/a-share-review@main/';  // v294 跟随每日统一数据更新，破缓存
   function tryLocal(){ var t=document.createElement('script'); t.src='space_map_'+y+'.js';
     t.onload=s.onload; t.onerror=s.onerror; document.head.appendChild(t); }
-  s.src=CDN+'space_map_'+y+'.js';
+  s.src=CDN+'space_map_'+y+'.js?t='+Date.now();
   s.onload=function(){if(window.SPACE_MAP&&window.SPACE_MAP[y])done();else{document.getElementById('f-year').disabled=false;alert('数据为空：'+y);}};
   s.onerror=function(){ if(s.dataset.local) {document.getElementById('f-year').disabled=false;alert('加载 '+y+' 年数据失败');return;} s.dataset.local='1'; tryLocal(); };
   document.head.appendChild(s);
 }
-var SCOL={'节点':'#8fd14f','补涨':'#d8ee9a','突破':'#e53935','主升':'#d7a8ff'};
+var SCOL={'节点':'#9fe3e0','补涨':'#ffd24a','突破':'#f5455c','主升':'#a55eea'};
 var S4COL={1:'#ffe8a3',2:'#8fd14f',3:'#e53935',4:'#f29c9c'}, S4NM={1:'种预期',2:'养预期',3:'一致预期',4:'兑现/证伪'};
 var DIVCOL={'分歧转一致':'#ff8a50','一致加速':'#ef5350','一致封板':'#f9a825','分歧开盘':'#4fc3f7','分歧回封':'#81c784','未确认封板':'#cfd8dc'};
 var HEART_PATH='M8 14.2C3.6 10.9 1 8.2 1 5.3 1 2.9 2.8 1.1 5.1 1.1c1.3 0 2.4.6 2.9 1.6.5-1 1.6-1.6 2.9-1.6C13.2 1.1 15 2.9 15 5.3c0 2.9-2.6 5.6-7 8.9z';
@@ -176,8 +182,8 @@ var shownItems=[],curW='',curDi=0,ladDi=0,ladTh='all';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmtFull(d){return parseInt(d.slice(4,6),10)+'月'+parseInt(d.slice(6,8),10)+'日';}
 function pct(v){if(v==null)return '—';var n=Number(v);return '<span class="'+(n>=0?'up':'dn')+'">'+(n>0?'+':'')+n.toFixed(2)+'%</span>';}
-function colOf(z){if(colorBy==='s4')return S4COL[z.s4]||'#e5e7eb';if(colorBy==='div')return DIVCOL[z.div]||'#e5e7eb';return SCOL[z.sys]||'#e5e7eb';}
-function txtDark(bg){return (colorBy==='sys'&&bg===SCOL['突破'])||(colorBy==='s4'&&bg===S4COL[3])?'#fff':'#1b2430';}
+function colOf(z){if(colorBy==='s4')return S4COL[z.s4]||'#1e293b';if(colorBy==='div')return DIVCOL[z.div]||'#1e293b';return SCOL[z.sys]||'#1e293b';}
+function txtDark(bg){if(colorBy==='sys')return bg===SCOL['节点']?'#1f4f4c':(bg===SCOL['补涨']?'#5a4300':'#fff');return (colorBy==='s4'&&bg===S4COL[3])||(colorBy==='div'&&bg===DIVCOL['分歧转一致'])?'#fff':'#1b2430';}
 function activeItem(x){
   if(!showZb&&x.zbFail)return false;
   if(sub==='space'&&!x.space)return false;
@@ -230,7 +236,7 @@ function render(){
   vis.forEach(function(i){
     var s=DAYS[i].spLeader,t='';
     if(s){t='<div class="spblk" data-w="'+esc(s.w||'')+'" data-di="'+i+'" title="'+esc(s.n)+' '+s.b+'板 · '+esc(s.sh)+' · 今日开收 '+s.op+' / '+s.cl+' · 次日开收 '+s.nop+' / '+s.ncl+'">'+esc(s.n)+' '+s.b+'板<br><span class="sm">今 '+pct(s.op)+' / '+pct(s.cl)+'</span><br><span class="sm">次 '+pct(s.nop)+' / '+pct(s.ncl)+'</span></div>';}
-    h+='<td class="cell" style="background:#fafbfc">'+t+'</td>';
+    h+='<td class="cell" style="background:var(--card2)">'+t+'</td>';
   });
   h+='</tr></thead><tbody>';
   for(var b=META.maxB;b>=2;b--){
@@ -285,14 +291,14 @@ function openZbList(){
   var h='';
   rows.forEach(function(o){
     var r=o.r,x=o.x;
-    h+='<tr><td>'+fmtFull(r.d)+'</td><td>'+esc(r.sys)+'</td><td><b style="color:#1f4e79;cursor:pointer" data-goc="'+x.w+'" data-di="'+r.di+'">'+esc(r.n)+'</b> <span class="note">'+esc(r.c)+'</span></td><td>'+esc(r.th)+'</td><td><b>'+r.b+'板</b> <span class="zb">炸</span></td><td>'+(o.prev?o.prev.b+'板':'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td><td>'+(r.vr!=null?r.vr:'—')+'</td><td>'+r.assist+' 只</td><td>'+prevCell(r)+'</td><td><button class="btnlad" data-goc="'+x.w+'" data-di="'+r.di+'">看轨迹</button></td></tr>';
+    h+='<tr><td>'+fmtFull(r.d)+'</td><td>'+esc(r.sys)+'</td><td><b style="color:#9ec5ff;cursor:pointer" data-goc="'+x.w+'" data-di="'+r.di+'">'+esc(r.n)+'</b> <span class="note">'+esc(r.c)+'</span></td><td>'+esc(r.th)+'</td><td><b>'+r.b+'板</b> <span class="zb">炸</span></td><td>'+(o.prev?o.prev.b+'板':'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td><td>'+(r.vr!=null?r.vr:'—')+'</td><td>'+r.assist+' 只</td><td>'+prevCell(r)+'</td><td><button class="btnlad" data-goc="'+x.w+'" data-di="'+r.di+'">看轨迹</button></td></tr>';
   });
   document.getElementById('zbbody').innerHTML=h;
   document.querySelectorAll('#v-zblist [data-goc]').forEach(function(b){b.onclick=function(){openTrack(b.getAttribute('data-goc'),parseInt(b.getAttribute('data-di'),10));};});
   showView('v-zblist');
 }
 function showView(id){['v-main','v-track','v-ladder','v-zblist'].forEach(function(v){document.getElementById(v).classList.toggle('on',v===id);});window.scrollTo(0,0);}
-function stageTags(r){return '<span class="tag" style="background:'+SCOL[r.sys]+'">'+r.sys+'</span><span class="tag" style="background:'+S4COL[r.s4]+'">'+S4NM[r.s4]+'</span><span class="tag" style="background:'+(DIVCOL[r.div]||'#e5e7eb')+'">'+esc(r.div)+'</span>';}
+function stageTags(r){return '<span class="tag" style="background:'+SCOL[r.sys]+'">'+r.sys+'</span><span class="tag" style="background:'+S4COL[r.s4]+'">'+S4NM[r.s4]+'</span><span class="tag" style="background:'+(DIVCOL[r.div]||'#1e293b')+';color:'+((r.div==='分歧转一致'||r.div==='一致加速')?'#fff':'#0f172a')+'">'+esc(r.div)+'</span>';}
 function ladderOf(di,r){
   var L=LADDERS[di];if(!L)return {s:'—',th:''};
   var g=(L.lads||[]).filter(function(x){
@@ -309,7 +315,7 @@ function openTrack(w,di){
   var x=BYW[w];if(!x)return;
   curW=w;curDi=di;hiW=w;ladTh='all';
   document.getElementById('crumb-t').innerHTML='<span>›</span> '+esc(x.n)+'（'+fmtFull(DAYS[di].d)+' 进入）';
-  document.getElementById('ttitle').innerHTML=(x.divs.indexOf('分歧转一致')>=0?HEART:'')+esc(x.n)+' <span style="font-weight:400;color:#6b7280;font-size:13px">'+esc(x.c)+'</span> · 轨迹图';
+  document.getElementById('ttitle').innerHTML=(x.divs.indexOf('分歧转一致')>=0?HEART:'')+esc(x.n)+' <span style="font-weight:400;color:var(--mute);font-size:13px">'+esc(x.c)+'</span> · 轨迹图';
   document.getElementById('tsub').innerHTML='题材 '+esc(x.th||'—')+' · 最高冲击 '+x.maxB+' 板'+(x.zbFail?'（最高收盘 '+x.sealB+' 板）':'')+' · 从 '+x.seq[0].b+' 板起追踪 '+x.len+' 日 · 进入日 '+fmtFull(DAYS[di].d)+' · 阶段路径：'+esc(x.stages.join(' → '));
   var tcards=[['最高冲击板',x.maxB+'板'+(x.zbFail?' / 收盘'+x.sealB+'板':'')],['轨迹天数',x.len+'日'],['分歧转一致',x.seq.filter(function(r){return r.div==='分歧转一致';}).length+'次'],['卡位预期',x.seq.filter(function(r){return r.kawei;}).length+'次'],['曾炸板回封',x.seq.filter(function(r){return r.hadZb&&!r.zbfail;}).length+'次']];
   if(x.zbFail)tcards.push(['冲板炸板',x.zbFail+'次']);
@@ -324,8 +330,8 @@ function openTrack(w,di){
   x.seq.forEach(function(r){
     var lo=ladderOf(r.di,r),heart=(r.div==='分歧转一致'?HEART:''),zbf=r.zbfail;
     var btxt=zbf?('<b>'+r.b+'板</b> <span class="zb">炸</span>'):('<b>'+r.b+'板</b>'+(r.hadZb?' <span class="note">炸板回封</span>':''));
-    var dtxt=zbf?('<span class="zb">炸</span> 冲板炸板（未回封）'):(heart+esc(r.div)+(r.kawei?' <span class="tag" style="background:#ffe08a">卡位</span>':''));
-    h+='<tr class="'+(r.di===di?'hi':'')+'"><td><b>'+r.ds+'</b>'+(r.di===di?' <span class="tag" style="background:#ffd24a">进入日</span>':'')+'</td><td>'+esc(r.sys)+'</td><td>'+btxt+'</td><td>'+esc(r.sh||'—')+'</td><td>'+esc(r.t||'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td><td>'+S4NM[r.s4]+'</td><td title="'+esc((r.divWhy||[]).join('；'))+'">'+dtxt+'</td><td>'+prevCell(r)+'</td><td><button class="btnlad" data-di="'+r.di+'" data-th="'+esc(lo.th||r.th||'')+'">'+esc(lo.s)+'</button></td></tr>';
+    var dtxt=zbf?('<span class="zb">炸</span> 冲板炸板（未回封）'):(heart+esc(r.div)+(r.kawei?' <span class="tag" style="background:#4a3a12;color:#ffd24a">卡位</span>':''));
+    h+='<tr class="'+(r.di===di?'hi':'')+'"><td><b>'+r.ds+'</b>'+(r.di===di?' <span class="tag" style="background:#8a6a00;color:#fff">进入日</span>':'')+'</td><td>'+esc(r.sys)+'</td><td>'+btxt+'</td><td>'+esc(r.sh||'—')+'</td><td>'+esc(r.t||'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td><td>'+S4NM[r.s4]+'</td><td title="'+esc((r.divWhy||[]).join('；'))+'">'+dtxt+'</td><td>'+prevCell(r)+'</td><td><button class="btnlad" data-di="'+r.di+'" data-th="'+esc(lo.th||r.th||'')+'">'+esc(lo.s)+'</button></td></tr>';
   });
   document.getElementById('tbody').innerHTML=h;
   document.querySelectorAll('#tbody .btnlad').forEach(function(b){b.onclick=function(){openLadder(parseInt(b.getAttribute('data-di'),10),b.getAttribute('data-th'));};});
@@ -366,7 +372,7 @@ function openLadder(di,th){
     h+='<table class="mini"><thead><tr><th>代码</th><th>个股</th><th>板位</th><th>角色</th><th>涨停形态</th><th>封板时间</th><th>今日开盘</th><th>今日收盘</th><th>次日开盘</th><th>次日收盘</th></tr></thead><tbody>';
     (g.lst||[]).slice().sort(function(a,b){return (b.b-a.b)||((a.zb||0)-(b.zb||0));}).forEach(function(r){
       var wkey=C2W[di+'|'+r.c];
-      var nm=(wkey&&BYW[wkey]&&r.b>=2)?'<b style="color:#1f4e79;cursor:pointer" data-goc="'+wkey+'">'+esc(r.n)+'</b>':esc(r.n);
+      var nm=(wkey&&BYW[wkey]&&r.b>=2)?'<b style="color:#9ec5ff;cursor:pointer" data-goc="'+wkey+'">'+esc(r.n)+'</b>':esc(r.n);
       h+='<tr><td>'+esc(r.c)+'</td><td>'+nm+'</td><td><b>'+r.b+'板</b>'+(r.zb?' <span class="zb">炸</span>':(r.hadZb?' <span class="note">回封</span>':''))+'</td><td>'+esc(r.role||'—')+'</td><td>'+esc(r.sh||'—')+'</td><td>'+esc(r.t||'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td></tr>';
     });
     h+='</tbody></table></div>';

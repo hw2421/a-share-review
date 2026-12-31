@@ -55,7 +55,7 @@ jobs:
           exit ${PIPESTATUS[0]}
 
       # v289 全模块数据统一入口：按固定顺序从唯一权威源 data.json 派生全部模块
-      # （开盘/次日/情绪/市场监控/识股寻龙/机会复盘/自愈），并生成 unified_meta.js
+      # （市场监控/识股寻龙/寻龙诀），并生成 unified_meta.js
       # 逐模块校验最新数据日与基准日一致；任何模块落后都会写入诊断并在页面可见。
       # 幂等：重复班次自动跳过已更新模块；单个模块失败不阻断其余模块推送。
       - name: 统一重建全部模块并校验一致性
@@ -77,7 +77,7 @@ jobs:
                    fear_data.js market_fear_data.json next_day.js .ci_status.js attack_open.js \
                    attack_auction.js attack_intraday.js attack_nextday.js \
                    monitor_data_2026.js theme_leaders.js shigu_xunlong.html index.html \
-                   chance_review.js unified_meta.js .unified_meta.json; do
+                   unified_meta.js .unified_meta.json space_map_2026.js space_map_meta.js; do
             [ -e "$f" ] && git add -- "$f"
           done
           if [ -d klines ]; then git add -- klines/; fi

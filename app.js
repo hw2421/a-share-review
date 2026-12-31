@@ -6656,7 +6656,7 @@ function switchTab(t){
   /* v223：导航条＝情绪温度(首页)/今日复盘/题材炒作/连板梯队；历史复盘已从导航移入今日复盘作子模块。
      hist 作为 decision 的子页：显示 page-hist，但导航高亮「今日复盘」，子 tab 同步高亮「历史复盘」。 */
   if(t==='spec') t='decision';             // spec 页签兜底到今日复盘
-  if(!document.getElementById('page-'+t)) t='decision';   // 已删页签兜底到今日复盘
+  if(!document.getElementById('page-'+t)) t='xunlong';   // 已删页签兜底到今日复盘
   try{ sessionStorage.setItem('sd_tab', t); }catch(e){}   // v30：刷新重载后回到原页签
   const navT = (t==='hist') ? 'decision' : t;             // hist 归入「今日复盘」导航
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===navT));
@@ -6667,7 +6667,7 @@ function switchTab(t){
   if(t==='monitor'&&window.__loadMonitor){ window.__loadMonitor(); }
   if(t==='relay'){ var rf=document.getElementById('relay-frame'); if(rf && !rf.getAttribute('src')) rf.setAttribute('src', rf.dataset.src||'relay.html?v=15'); }
   if(t==='shigu'){ var sf=document.getElementById('shigu-frame'); if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=3'); }
-  if(t==='xunlong'){ var xf=document.getElementById('xunlong-frame'); if(xf && !xf.getAttribute('src')) xf.setAttribute('src', xf.dataset.src||'xunlongjue.html?v=2'); }
+  if(t==='xunlong'){ var xf=document.getElementById('xunlong-frame'); if(xf && !xf.getAttribute('src')) xf.setAttribute('src', xf.dataset.src||'xunlongjue.html?v=3'); }
   hideK();
   /* v82：切页关闭 v81 通用查找面板并清高亮（个股搜索已删除） */
   (function(){
@@ -6726,7 +6726,7 @@ window.__renderAll = function(){
   /* v221：首页改为「情绪温度」——打开即看情绪分时，点页内「↻ 刷新情绪」仅单独刷新分时。
      不再读取 sessionStorage 的 sd_tab；只有 URL 显式 ?tab=xxx 时才进入指定页（深链仍有效）。 */
   if(p==='spec') p='decision';    // spec 已删页签兜底
-  if(!p) p='fear';                          // v221：情绪温度为首页
+  if(!p) p='xunlong';                       // v293：寻龙诀为首页，默认定位至最近交易日
   switchTab(p);
   /* v137：图表库迟到补绘——数据先到、echarts 后到时重跑图表渲染 */
   window.__RENDERED = true;

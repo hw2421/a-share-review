@@ -2036,17 +2036,15 @@
   </div>
 </div>
 <script>
-try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_sd!=='shigu'&&_sd!=='chance'&&_sd!=='xunlong')sessionStorage.setItem('sd_tab','fear');}catch(e){}
+try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='xunlong'&&_sd!=='monitor'&&_sd!=='shigu')sessionStorage.setItem('sd_tab','xunlong');}catch(e){}
 </script>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
   <div class="hrow htop">
     <nav id="nav">
-      <button data-t="fear" class="on">资金攻击</button>
+      <button data-t="xunlong" class="on">寻龙诀</button>
       <button data-t="monitor">市场监控</button>
       <button data-t="shigu">识股寻龙</button>
-      <button data-t="chance">机会复盘</button>
-      <button data-t="xunlong">寻龙诀</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -2069,52 +2067,6 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
   <span id="of-tip">Ctrl+F 唤起 · Enter 下一条 · Esc 关闭</span>
 </div>
 
-
-<!-- ============ 情绪温度（v186：首页内嵌，非跳转） ============ -->
-<section class="page fearth" id="page-fear">
-  <div class="card" id="fearCard">
-    <h2 class="fear-hd"><span>资金攻击 · 情绪分时</span><button class="rfbtn" id="refreshBtn" title="仅刷新情绪温度数据（不影响复盘站其它模块）">↻ 刷新情绪</button></h2>
-    <!-- 行1：锚点日期（◀ 日期 ▶ 同行）+ 显示天数 + 刷新 -->
-    <div class="ctrl row">
-      <span class="seg"><span class="lb">当天</span>
-        <button class="navb" id="prev" title="往前一个交易日">◀</button>
-        <select id="selYear" title="选择年份"></select><span class="lb">年</span>
-        <select id="selMonth" title="选择月份"></select><span class="lb">月</span>
-        <select id="selDay" title="选择交易日"></select><span class="lb">日</span>
-        <button class="navb" id="next" title="往后一个交易日">▶</button></span>
-      <span class="sep"></span>
-      <span class="seg"><span class="lb">显示天数</span>
-        <button class="nday" data-n="1" title="仅显示当天">1日</button>
-        <button class="nday on" data-n="2" title="显示前一日+当天">2日</button>
-        <button class="nday" data-n="3" title="当天居中，前后各一日">3日</button>
-        <button class="nday" data-n="5" title="当天居中，前后各两日">5日</button></span>
-      <span class="sep"></span>
-      <span class="seg"><span class="lb">视图</span>
-        <button class="vmod on" data-mode="desktop" title="电脑模式：小图紧凑布局">电脑模式·小图</button>
-        <button class="vmod" data-mode="mobile" title="手机模式：大图放大布局">手机模式·大图</button></span>
-    </div>
-    <!-- 行2：口径说明与显示项 -->
-    <div class="ctrl row">
-      <span class="seg"><span class="lb">口径</span>
-        <span style="font-size:11px;color:#9fb0c8">沪深主板非ST（不含科创/创业/北交）· 时点封板家数（炸板不计，回封后重新计入）</span></span>
-      <span class="sep"></span>
-      <label class="chk"><input type="checkbox" id="showZt" checked> 显示「昨日涨停股表现」虚线</label>
-      <span class="sep"></span>
-      <label class="chk"><input type="checkbox" id="showAuction" checked> 显示每日竞价（09:30 开盘）</label>
-    </div>
-    <div class="ctrl"><span class="info" id="liveTag" style="margin-left:auto"></span></div>
-    <!-- v223：取消「昨日市场」提示条(prevMarket) 与 gauge 文字块，仅保留分时图与汇总表 -->
-    <div class="chart" id="fearChartBox"><svg id="fearChart"></svg></div>
-    <div class="legend">
-      <span><i style="border-color:#f5455c"></i>时点涨停家数（沪深主板非ST·炸板不计，左轴·只）</span>
-      <span><i style="border-color:#3d8bff;border-top-style:dashed"></i>昨日涨停股盘中均涨（右轴·%）</span>
-      <span><i style="border-color:#f0b90b;border-top-style:dashed"></i>0% 零轴</span>
-      <span class="info">横轴＝所选交易日连续分时 09:35–15:00</span>
-    </div>
-    <table id="sumTbl"></table>
-    <div id="attackPanel"></div>
-  </div>
-</section>
 
 <!-- ============ 空间情绪图 ============ -->
 <section class="page" id="page-market">
@@ -2186,22 +2138,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 
 <!-- ============ 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致） ============ -->
 <section class="page" id="page-xunlong">
-  <iframe id="xunlong-frame" data-src="xunlongjue.html?v=2" title="寻龙诀"></iframe>
-</section>
-
-<!-- ============ v288 机会复盘模块（市场替我选逐日清单） ============ -->
-<section class="page" id="page-chance">
-  <div class="cr-head">
-    <h2>机会复盘 · 昨日机会 → 今日验证</h2>
-    <span class="tip">只统计「昨日机会、今日符合」的真实结果：机会日 T 在同题材 ≥3 板锚后走出的后来者（含机会日炸板，剔除一字加速），看这些个股在今日 T+1 是封板还是炸板（含炸板）；不是明日备选股清单。点梯队看当日梯队明细。</span>
-    <select id="cr-day"><option value="">全部交易日</option></select>
-    <button data-f="fit" class="on">今日符合(含炸板)</button>
-    <button data-f="all">全部机会</button>
-    <button data-f="zt">机会日封板</button>
-    <button data-f="zb">机会日炸板</button>
-  </div>
-  <div class="cr-stat" id="cr-stat"></div>
-  <div class="cr-wrap" id="cr-wrap"></div>
+  <iframe id="xunlong-frame" data-src="xunlongjue.html?v=3" title="寻龙诀"></iframe>
 </section>
 
 <section class="page" id="page-decision">
@@ -2640,7 +2577,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=293';  // v293 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致）
+    var v='?v=294';  // v294 寻龙诀深色主题首页，移除资金攻击/机会复盘，统一数据日更
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }

@@ -36,13 +36,11 @@ STATUS_F = os.path.join(BASE, '.ci_daily_status.json')
 STATUS_JS = os.path.join(BASE, '.ci_status.js')
 
 STEPS = [
-    ('当日开盘涨幅', 'build_attack_open.py', 600),
-    ('次日涨跌与延续', 'build_next_day.py', 600),
-    ('情绪温度分时', 'rebuild_today_allmarket.py', 900),
+    # v294：首页＝寻龙诀，只保留「市场监控 / 识股寻龙 / 寻龙诀」三模块，
+    # 全部从唯一权威源 data.json 与同源 monitor_data_2026.js 派生。
     ('市场监控/识股寻龙', 'build_monitor_daily.py', 1800),
     ('超预期判定', 'build_expect.py', 600),
-    ('机会复盘', 'build_chance_review.py', 900),
-    ('落后数据自愈', 'selfheal.py', 900),
+    ('寻龙诀', 'build_xunlongjue_daily.py', 1800),
 ]
 
 
@@ -103,6 +101,14 @@ def _theme_leaders_latest():
     return max([str(k) for k in p.keys() if len(str(k)) == 8]) if p else ''
 
 
+def _xlj_latest():
+    o = _load_js_obj(os.path.join(BASE, 'space_map_2026.js'), "window.SPACE_MAP['2026']=")
+    if not o:
+        return ''
+    days = o.get('days') or []
+    return str((o.get('meta') or {}).get('last') or (days[-1].get('d') if days else ''))
+
+
 def collect_modules(anchor):
     """返回各模块最新数据日、是否达标与口径说明。"""
     data = {}
@@ -111,12 +117,6 @@ def collect_modules(anchor):
             data = json.load(open(os.path.join(BASE, 'data.json'), encoding='utf-8'))
         except Exception:
             data = {}
-
-    fear = _load_js_obj(os.path.join(BASE, 'fear_data.js'), 'window.FEAR=') or {}
-    mf = fear.get('mf') or {}
-    fear_last = str((mf.get('meta') or {}).get('last') or '')
-    ztpool = fear.get('ztpool') or {}
-    fear_pool_last = max([str(k) for k in ztpool.keys()]) if ztpool else ''
 
     mon = _load_js_obj(os.path.join(BASE, 'monitor_data_2026.js'),
                        "window.MONITOR_YEAR['2026']=") or {}
@@ -127,31 +127,17 @@ def collect_modules(anchor):
     exp_meta = _load_js_obj(os.path.join(BASE, 'expect_data.js'), 'window.EXPECT_META=') or {}
     exp_last = str(exp_meta.get('day') or '')
 
-    cr = _load_js_obj(os.path.join(BASE, 'chance_review.js'), 'window.CHANCE_REVIEW=') or {}
-    cr_last = str(cr.get('today') or '')
-
-    nd = _load_js_obj(os.path.join(BASE, 'next_day.js'), 'window.NEXTDAY=') or {}
-    nd_last = _max_date_in_map(nd)
-
-    ao = _load_js_obj(os.path.join(BASE, 'attack_open.js'), 'window.ATTACK_OPEN=') or {}
-    ao_last = _max_date_in_map(ao)
-
     xl_last = _xl_latest()
     tl_last = _theme_leaders_latest()
+    xlj_last = _xlj_latest()
 
     modules = [
-        dict(name='资金攻击·主数据', files=['data.json', 'data.js', 'version.js'],
+        dict(name='权威基准', files=['data.json', 'data.js', 'version.js'],
              day=str(data.get('today') or ''), role='权威源'),
-        dict(name='资金攻击·情绪分时', files=['fear_data.js', 'market_fear_data.json'],
-             day=fear_last, poolDay=fear_pool_last,
-             note='盘中为当日实时分时；ztpool 为沪深主板非ST独立口径'),
-        dict(name='资金攻击·次日/开盘', files=['attack_open.js', 'next_day.js'],
-             day=ao_last, resultDay=nd_last, note='次日结果按 T+1 结算，天然滞后一日'),
         dict(name='市场监控', files=['monitor_data_2026.js', 'theme_leaders.js', 'expect_data.js'],
              day=mon_last, secondary=tl_last, expectDay=exp_last),
         dict(name='识股寻龙', files=['shigu_xunlong.html'], day=xl_last),
-        dict(name='机会复盘', files=['chance_review.js'], day=cr_last,
-             note='按机会日统计，与全站基准对齐'),
+        dict(name='寻龙诀', files=['space_map_2026.js', 'space_map_meta.js'], day=xlj_last),
     ]
 
     # 一致性判定：每个模块按其自身口径与权威基准日 anchor 对齐
@@ -175,7 +161,6 @@ def collect_modules(anchor):
     metrics = dict(
         anchor=anchor,
         mainZT=len((data.get('dayZT') or {}).get(anchor) or {}),
-        fearPoolZT=len(ztpool.get(anchor) or []),
         monitorZT=mon_day.get('zt'),
         monitorZTn=mon_day.get('ztN'),
         monitorDTn=mon_day.get('dtN'),
