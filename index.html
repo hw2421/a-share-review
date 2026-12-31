@@ -2133,7 +2133,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='xunlong'&&_sd!=='monitor'
 
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
-  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=11" title="识股寻龙"></iframe>
+  <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=12" title="识股寻龙"></iframe>
 </section>
 
 <!-- ============ 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致） ============ -->
@@ -2438,7 +2438,7 @@ window.__mergeKL=function(target,part){
 window.__loadMonitor=function(){
     if(window.__monLoading) return;
     window.__monLoading=true;
-    var v=window.__MON_V||'2053';window.__MON_V=v;
+    var v=window.__MON_V||'2054';window.__MON_V=v;
     var GH=(window.LOCAL?'':location.origin+'/a-share-review/');
     /* 仓库已超 jsDelivr 50MB 限制，固定 commit / @main 快照可能 403；监控关键文件统一走 Pages 同源 */
     var MC=GH;
@@ -2494,7 +2494,7 @@ window.__loadMonitor=function(){
         var ps=document.getElementById('page-shigu');
         if(ps) ps.classList.add('on');
         var sf=document.getElementById('shigu-frame');
-        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=11');
+        if(sf && !sf.getAttribute('src')) sf.setAttribute('src', sf.dataset.src||'shigu_xunlong.html?v=12');
       }
     });
   });

@@ -1,1 +1,1 @@
-window.CI_STATUS={"code": "E01", "code_desc": "非交易日/盘前跳过（正常）", "state": null, "ok": true, "today": "20261231", "themes": null, "ver": null, "ts": "2026-12-31 04:35:16", "step": null, "reason": null, "detail": null, "theme_src": null, "unified": null};
+window.CI_STATUS={"code": "OK", "code_desc": "更新成功", "state": "done", "ok": true, "today": "20261231", "themes": 1, "ver": "window.DATA_VER=\"f187db0bd44d\";", "ts": "2026-12-31 16:34:50", "step": null, "reason": null, "detail": null, "theme_src": "ztpool", "unified": {"consistent": true, "anchor": "20261231", "bad": []}};
