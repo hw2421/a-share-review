@@ -20,23 +20,19 @@ select,input[type=text],button{font:inherit;border:1px solid var(--line);backgro
 button{cursor:pointer}button.on{background:#1b4a90;color:#fff;border-color:#78b0ff}
 button.back{background:#1b4a90;color:#fff;border-color:#78b0ff;font-weight:700;padding:5px 12px}
 .mwrap{margin:10px 14px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.hint{padding:7px 14px;background:var(--card2);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.lg{display:inline-flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
-.sw{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.12)}
-#scroll{overflow:auto;max-height:calc(100vh - 252px)}
+#scroll{position:relative;overflow:auto;max-height:calc(100vh - 222px)}
 table.grid{border-collapse:separate;border-spacing:0;table-layout:fixed}
 table.grid th,table.grid td{border-right:1px solid #1f2937;border-bottom:1px solid #1f2937;padding:0;vertical-align:middle}
 th.rowlab,td.rowlab{position:sticky;left:0;z-index:20;background:var(--card2);width:66px;min-width:66px;text-align:center;font-weight:700;color:var(--ink);font-size:11px;border-right:2px solid var(--line)}
 thead th{position:sticky;background:var(--card);z-index:15}
-thead tr:nth-child(1) th{top:0;height:24px;font-size:11px;color:var(--ink);text-align:center}
-thead tr:nth-child(2) th{top:24px;height:23px;font-size:11px;text-align:center;font-weight:700}
-thead tr:nth-child(3) th{top:47px;height:44px;font-size:9px;font-weight:400;background:var(--card2);padding:2px 3px;cursor:pointer}
+thead tr:nth-child(1) th{top:0;z-index:25;height:24px;font-size:11px;color:var(--ink);text-align:center}
+thead tr:nth-child(2) th{top:24px;z-index:24;height:23px;font-size:11px;text-align:center;font-weight:700}
+thead tr:nth-child(3) th{top:47px;z-index:23;height:44px;font-size:9px;font-weight:400;background:var(--card2);padding:2px 3px;cursor:pointer}
 .note-in{height:40px;max-height:40px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:9px;font-weight:400;line-height:1.15;word-break:break-all;color:var(--mute);text-align:left}
 thead tr:nth-child(3) th:hover{background:#182235}
-thead tr:nth-child(4) th{top:91px;height:54px;font-size:10px;text-align:center;font-weight:600;background:var(--card2)}
+thead tr:nth-child(4) th{top:91px;z-index:22;height:54px;font-size:10px;text-align:center;font-weight:600;background:var(--card2)}
 table.grid tr.sp-row td{height:54px;background:var(--card2)}
-thead th.rowlab{top:0;z-index:35;height:145px;text-align:center;vertical-align:middle}
+table.grid thead th.rowlab{top:0;z-index:40;text-align:center;vertical-align:middle}
 td.cell{text-align:center;position:relative;overflow:hidden;vertical-align:top}
 .cell-in{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;height:100%;padding:3px 2px}
 .spblk{font-size:10px;line-height:1.3;padding:2px 3px;border-radius:3px;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;background:#182235;border:1px solid #334155;color:var(--ink)}
@@ -112,8 +108,6 @@ table.mini tbody tr.hi td:first-child{font-weight:800;color:#ffd24a}
   <button id="b-zblist">冲板炸板清单</button>
 </div></div>
 <div class="mwrap">
-  <div class="hint"><div class="legend" id="legend"></div>
-  <span class="note">阶段仅「节点/补涨/突破/主升」四类，判读依据为明细表原文；「空间龙头」行显示当日收盘最高连板股的今日与次日开收盘；按连续交易日成段，断板次日不再显示该股；<span class="ka">卡·</span>＝卡位：同题材低位连板股高开 ≥5% 并连板，卡位「昨日一致今日涨停开炸板转弱 / 开盘明显走弱 / 断板」的昨日题材龙头（非自身昨日开盘对比），次日未连板亦在主图显示；<span class="du">独·</span>＝无板块效应的独龙（无同题材助攻、无赚钱效应）；<span class="zb">炸</span>＝冲击 3 板及以上但收盘未封（炸板回封不算炸板，轨迹到此终止）；点方块看轨迹图（含该题材前任空间），点日期列看当日梯队</span></div>
   <div id="scroll"><table class="grid" id="grid"></table><svg id="lines"></svg></div>
 </div>
 </div>
@@ -156,7 +150,7 @@ function loadYear(y){
   YEAR=y;
   function done(){applyData(window.SPACE_MAP[y]);hiW='';curW='';curDi=0;month='all';theme='all';
     document.getElementById('f-q').value='';document.getElementById('f-year').disabled=false;
-    initSelects();render();showView('v-main');
+    initSelects();render();showView('v-main');fitScroll();
     setTimeout(function(){var sc=document.getElementById('scroll');if(sc)sc.scrollLeft=sc.scrollWidth;},0);}
   if(window.SPACE_MAP&&window.SPACE_MAP[y]){done();return;}
   document.getElementById('f-year').disabled=true;
@@ -213,8 +207,9 @@ function initSelects(){
   document.getElementById('f-th').innerHTML='<option value="all">全部题材</option>'+opts.join('');
 }
 function drawLegend(){
-  var tail='<span class="lg">'+HEART+'分歧转一致</span><span class="lg">'+heartOf('#8e24aa',false)+'红底紫心</span><span class="lg"><span class="du">独·</span>独龙（无板块效应）</span><span class="lg"><span class="zb">炸</span>冲击未封（炸板）</span>';
   var l=document.getElementById('legend');
+  if(!l)return;
+  var tail='<span class="lg">'+HEART+'分歧转一致</span><span class="lg">'+heartOf('#8e24aa',false)+'红底紫心</span><span class="lg"><span class="du">独·</span>独龙（无板块效应）</span><span class="lg"><span class="zb">炸</span>冲击未封（炸板）</span>';
   if(colorBy==='sys')l.innerHTML='<span style="font-weight:700">明细表阶段</span>'+META.stageOrder.map(function(s){return '<span class="lg"><i class="sw" style="background:'+SCOL[s]+'"></i>'+s+'</span>';}).join('')+tail;
   else if(colorBy==='s4')l.innerHTML='<span style="font-weight:700">游资预期管理</span>'+[1,2,3,4].map(function(k){return '<span class="lg"><i class="sw" style="background:'+S4COL[k]+'"></i>'+S4NM[k]+'</span>';}).join('')+tail;
   else l.innerHTML='<span style="font-weight:700">分歧与一致</span>'+Object.keys(DIVCOL).map(function(s){return '<span class="lg"><i class="sw" style="background:'+DIVCOL[s]+'"></i>'+s+'</span>';}).join('')+tail;
@@ -265,7 +260,8 @@ function render(){
 }
 function drawLines(vis,rowMeta,totalH){
   var svg=document.getElementById('lines'),pos={};
-  vis.forEach(function(di,k){pos[di]=66+k*colw+colw/2;});
+  var gw=document.getElementById('grid').offsetWidth, cw=vis.length?Math.max(1,(gw-66)/vis.length):colw;
+  vis.forEach(function(di,k){pos[di]=66+k*cw+cw/2;});
   function cy(b){var rm=rowMeta[b];return rm?rm.top+rm.h/2:145;}
   var s='';
   if(linesOn)shownItems.forEach(function(x){
@@ -276,7 +272,7 @@ function drawLines(vis,rowMeta,totalH){
       s+='<line x1="'+pos[a.di]+'" y1="'+cy(a.b)+'" x2="'+pos[b.di]+'" y2="'+cy(b.b)+'" stroke="'+col+'" stroke-width="1.6" opacity="0.55"/>';
     }
   });
-  svg.innerHTML=s;svg.setAttribute('width',vis.length*colw);svg.setAttribute('height',totalH);
+  svg.innerHTML=s;svg.setAttribute('width',Math.max(0,gw-66));svg.setAttribute('height',totalH);
 }
 function bind(){
   document.querySelectorAll('.dh').forEach(function(th){th.onclick=function(){curW='';openLadder(parseInt(th.getAttribute('data-di'),10),'all');};});
@@ -403,6 +399,9 @@ document.getElementById('b-zb-back').onclick=function(){render();showView('v-mai
 document.getElementById('b-lad-back').onclick=function(){if(curW)openTrack(curW,curDi);else{render();showView('v-main');}};
 document.getElementById('b-track-back').onclick=function(){hiW='';render();showView('v-main');};
 document.getElementById('f-year').onchange=function(){loadYear(this.value);};
+function fitScroll(){var t=document.querySelector('#v-main .top'),sc=document.getElementById('scroll');if(t&&sc)sc.style.maxHeight=Math.max(280,window.innerHeight-t.offsetHeight-24)+'px';}
+window.addEventListener('resize',fitScroll);
+fitScroll();
 loadYear('2026');
 </script>
 </body></html>
