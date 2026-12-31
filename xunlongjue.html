@@ -31,7 +31,8 @@ th.rowlab,td.rowlab{position:sticky;left:0;z-index:20;background:var(--card2);wi
 thead th{position:sticky;background:var(--card);z-index:15}
 thead tr:nth-child(1) th{top:0;height:24px;font-size:11px;color:var(--ink);text-align:center}
 thead tr:nth-child(2) th{top:24px;height:23px;font-size:11px;text-align:center;font-weight:700}
-thead tr:nth-child(3) th{top:47px;height:44px;font-size:9px;font-weight:400;background:var(--card2);line-height:1.15;padding:2px 3px;overflow:hidden;white-space:normal;word-break:break-all;color:var(--mute);text-align:left;cursor:pointer}
+thead tr:nth-child(3) th{top:47px;height:44px;font-size:9px;font-weight:400;background:var(--card2);padding:2px 3px;cursor:pointer}
+.note-in{height:40px;max-height:40px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:9px;font-weight:400;line-height:1.15;word-break:break-all;color:var(--mute);text-align:left}
 thead tr:nth-child(3) th:hover{background:#182235}
 thead tr:nth-child(4) th{top:91px;height:54px;font-size:10px;text-align:center;font-weight:600;background:var(--card2)}
 table.grid tr.sp-row td{height:54px;background:var(--card2)}
@@ -233,7 +234,7 @@ function render(){
   h+='</tr><tr><th class="rowlab" style="top:24px;height:23px">连板高度 ↑</th>';
   vis.forEach(function(i){var d=DAYS[i],bg=SCOL[d.sys]||'#fff',fg=d.sys==='突破'?'#fff':'#1b2430';h+='<th data-di="'+i+'" class="dh" style="width:'+colw+'px;background:'+bg+';color:'+fg+'">'+d.sys+'</th>';});
   h+='</tr><tr><th class="rowlab" style="top:47px;height:44px;text-align:center;vertical-align:middle">阶段判读<br>依据</th>';
-  vis.forEach(function(i){h+='<th data-di="'+i+'" class="dh" style="width:'+colw+'px" title="'+esc(DAYS[i].sysWhy||'')+'">'+esc(DAYS[i].sysWhy||'—')+'</th>';});
+  vis.forEach(function(i){h+='<th data-di="'+i+'" class="dh" style="width:'+colw+'px" title="'+esc(DAYS[i].sysWhy||'')+'"><div class="note-in">'+esc(DAYS[i].sysWhy||'—')+'</div></th>';});
   h+='</tr><tr class="sp-row"><th class="rowlab" style="top:91px;height:54px;text-align:center;vertical-align:middle">空间龙头<br>今 / 次开收</th>';
   vis.forEach(function(i){
     var s=DAYS[i].spLeader,t='';
