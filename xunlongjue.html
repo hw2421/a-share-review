@@ -47,6 +47,8 @@ td.cell{text-align:center;position:relative;overflow:hidden;vertical-align:top}
 .heart{display:inline-block;width:11px;height:11px;flex:none;vertical-align:-1px;margin-right:2px}
 .du{color:#4ade80;font-weight:800;margin-right:1px}
 .du.lt{color:#b9f6ca}
+.ka{color:#b45309;font-weight:800;margin-right:1px}
+.ka.lt{color:#ffd24a}
 .prevbox{background:var(--card2);border:1px solid var(--line);border-left:3px solid #e53935;border-radius:5px;padding:8px 12px;margin:8px 0 12px;font-size:12px;line-height:1.7}
 .prevbox b{color:#ff8a80}
 .prevsub{color:var(--mute);font-size:11px}
@@ -110,7 +112,7 @@ table.mini tbody tr.hi td:first-child{font-weight:800;color:#ffd24a}
 </div></div>
 <div class="mwrap">
   <div class="hint"><div class="legend" id="legend"></div>
-  <span class="note">阶段仅「节点/补涨/突破/主升」四类，判读依据为明细表原文；「空间龙头」行显示当日收盘最高连板股的今日与次日开收盘；按连续交易日成段，断板次日不再显示该股；<span class="du">独·</span>＝无板块效应的独龙（无同题材助攻、无赚钱效应）；<span class="zb">炸</span>＝冲击 3 板及以上但收盘未封（炸板回封不算炸板，轨迹到此终止）；点方块看轨迹图（含该题材前任空间），点日期列看当日梯队</span></div>
+  <span class="note">阶段仅「节点/补涨/突破/主升」四类，判读依据为明细表原文；「空间龙头」行显示当日收盘最高连板股的今日与次日开收盘；按连续交易日成段，断板次日不再显示该股；<span class="ka">卡·</span>＝卡位：同题材低位连板股高开 ≥5% 并连板，卡位「昨日一致今日涨停开炸板转弱 / 开盘明显走弱 / 断板」的昨日题材龙头（非自身昨日开盘对比），次日未连板亦在主图显示；<span class="du">独·</span>＝无板块效应的独龙（无同题材助攻、无赚钱效应）；<span class="zb">炸</span>＝冲击 3 板及以上但收盘未封（炸板回封不算炸板，轨迹到此终止）；点方块看轨迹图（含该题材前任空间），点日期列看当日梯队</span></div>
   <div id="scroll"><table class="grid" id="grid"></table><svg id="lines"></svg></div>
 </div>
 </div>
@@ -248,8 +250,9 @@ function render(){
         var bg=z.zbfail?'#2b2b2b':colOf(z),fg=z.zbfail?'#fff':txtDark(bg);
         var heart=(!z.zbfail&&z.div==='分歧转一致')?heartOf(isRedBg(bg)?'#8e24aa':'#e53935',isRedBg(bg)):'';
         var du=(z.solo&&!z.zbfail)?('<span class="du'+(fg==='#fff'?' lt':'')+'">独·</span>'):'';
+        var ka=(z.kawei&&!z.zbfail)?('<span class="ka'+(fg==='#fff'?' lt':'')+'">卡·</span>'):'';
         var tag=z.zbfail?'<span class="zb">炸</span>':'';
-        td+='<div class="blk'+(hiW===z.w?' hi':'')+(z.zbfail?' zbf':'')+'" data-w="'+z.w+'" data-di="'+i+'" style="background:'+bg+';color:'+fg+'" title="'+esc(z.n)+' '+b+'板 · '+z.th+' · '+z.div+(z.solo?' · 独龙（无板块效应）':'')+(z.kawei?' · 卡位预期':'')+(z.vr!=null?' · 量比 '+z.vr:'')+' · 今开收 '+z.op+' / '+z.cl+' · 次开收 '+z.nop+' / '+z.ncl+'">'+heart+du+esc(z.n)+'<span class="bd">'+b+'</span>'+tag+'</div>';
+        td+='<div class="blk'+(hiW===z.w?' hi':'')+(z.zbfail?' zbf':'')+'" data-w="'+z.w+'" data-di="'+i+'" style="background:'+bg+';color:'+fg+'" title="'+esc(z.n)+' '+b+'板 · '+z.th+' · '+z.div+(z.solo?' · 独龙（无板块效应）':'')+(z.kawei?' · 卡位预期':'')+(z.vr!=null?' · 量比 '+z.vr:'')+' · 今开收 '+z.op+' / '+z.cl+' · 次开收 '+z.nop+' / '+z.ncl+'">'+heart+ka+du+esc(z.n)+'<span class="bd">'+b+'</span>'+tag+'</div>';
       });
       td+='</div></td>';h+=td;
     });

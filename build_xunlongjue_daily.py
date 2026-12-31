@@ -340,7 +340,55 @@ def theme_ctx(i, th, c):
         _, pcl = oc(i, pc)
         if pcl is not None and pcl <= -7:
             loss.append("%s(%.2f%%)" % (p3.get("n") or pc, pcl))
-    return {"assist": assist, "assist2": assist2, "earn": earn, "loss": loss}
+    # 卡位对象：昨日同题材龙头（与 build_expect.py 同源），绝非拿个股自身昨日开盘比较
+    # 优先取前一日题材卡 leader（即使当日该题材未进 tcards，如 12/23 机器人），
+    # 再退回当日 prevTop / leader。
+    kt = None
+    if i > 0:
+        tc_prev = (TCARD_MAP[i - 1] or {}).get(th) or {}
+        ptop = tc_prev.get("leader") or tc.get("prevTop") or tc.get("leader") or {}
+        ac = str(ptop.get("c") or "")
+        if not ac or ac == c:
+            lc = str((tc.get("leader") or {}).get("c") or "")
+            ac = lc if lc and lc != c else ""
+        if ac:
+            aprev = (SEALED[i - 1] or {}).get(ac) or (ALLREC[i - 1] or {}).get(ac)
+            acur = ALLREC[i].get(ac)
+            aoy = oc(i - 1, ac)[0]
+            aot = oc(i, ac)[0]
+            ab_prev = int((aprev or {}).get("b") or 0)
+            weak, wwhy = False, ""
+            anm = (acur or aprev or {}).get("n") or ac
+            a_prev_sh = (aprev or {}).get("sh") or ""
+            a_yest_consistent = (a_prev_sh == "一字") or (
+                aoy is not None and aoy >= 9.8 and not (aprev or {}).get("zb"))
+            a_zb_now = bool((acur or {}).get("zb")) or (ac in ZBONCE[i])
+            if acur and ac not in SEALED[i]:
+                weak = True
+                wwhy = "昨日题材龙头 %s（%d板）今日断板未封" % (anm, ab_prev)
+            elif a_yest_consistent and a_zb_now and aot is not None and aot >= 5:
+                weak = True
+                wwhy = "昨日题材龙头 %s（%d板）昨日%s一致，今日%s后炸板转弱（开 %+.2f%%）" % (
+                    anm, ab_prev, a_prev_sh or "涨停开",
+                    "涨停开" if aot >= 9.5 else "高开", aot)
+            elif aot is not None and aoy is not None and aot - aoy <= -3 and aot < 5:
+                weak = True
+                wwhy = "昨日题材龙头 %s 昨日开 %+.2f%% → 今日开 %+.2f%% 明显走弱" % (anm, aoy, aot)
+            if weak and ab_prev >= 2:
+                kt = {"c": ac, "n": (acur or aprev or {}).get("n") or ac, "b": ab_prev,
+                      "op_yest": aoy, "op_today": aot, "why": wwhy}
+    return {"assist": assist, "assist2": assist2, "earn": earn, "loss": loss, "kawei_target": kt}
+
+def kawei_hit(i, c, r, ctx):
+    """卡位判定（唯一口径）：同题材低位连板股高开 ≥5% 并连板，卡位昨日走弱的题材龙头"""
+    kt = ctx.get("kawei_target")
+    if not kt or kt["c"] == c:
+        return False, None
+    b_now = int(r.get("b") or 0)
+    op = r.get("op")
+    if b_now < 2 or b_now >= kt["b"] or op is None or op < 5:
+        return False, None
+    return True, kt
 
 # ---- 分歧与一致（v7 口径：一致不能只看涨停开盘，须叠加助攻/赚钱效应确认）----
 def judge_div(i, c, r, ctx, prev_rec, vratio, prev_oc):
@@ -387,13 +435,12 @@ def judge_div(i, c, r, ctx, prev_rec, vratio, prev_oc):
         why.append("换手承接、题材无亏钱股")
     confirmed = bool(conf)
 
-    # 卡位预期：高开明显强于昨日（或昨日未涨停）且收盘封住
-    kawei = False
-    if prev_oc[0] is None:
-        if op is not None and op >= 7:
-            kawei = True; why.append("高开 %+.2f%% 强于昨日（昨日未涨停），构成卡位预期" % op)
-    elif op is not None and op - prev_oc[0] >= 3 and op >= 5:
-        kawei = True; why.append("高开 %+.2f%% 强于昨日开盘 %+.2f%%，构成卡位预期" % (op, prev_oc[0]))
+    # 卡位：同题材低位连板股高开 ≥5% 并连板，卡位走弱的昨日题材龙头（不是自己卡位自己）
+    # 龙头若涨停开后炸板转弱，低位股不可能开得比涨停价更高，故不再比较两者开盘价；
+    # 走弱与强势已分别由「龙头一致转弱/开盘转弱/断板」与「本股高开≥5%并连板」界定。
+    kawei, kt = kawei_hit(i, c, r, ctx)
+    if kawei:
+        why.append("卡位：%s；本股低位 %d 板高开 %+.2f%% 并连板 → 卡位龙头" % (kt["why"], int(r.get("b") or 0), op))
 
     if confirmed:
         why.append("一致确认：" + "、".join(conf))
@@ -434,6 +481,18 @@ qual = {c for i in range(NDAY) for c, l in leaders_by_day[i].items() if int(l.ge
 # 补充：冲击 3 板+但收盘未封（真炸板）的个股，反推回 2 板起连续连板日
 for i in range(NDAY):
     qual.update(ZBFAIL[i].keys())
+# 补充：同题材低位卡位股（2 板卡位后即便次日断板、未再连板，也必须在主图显示）
+for i in range(NDAY):
+    for c, r in SEALED[i].items():
+        if int(r.get("b") or 0) != 2:
+            continue
+        th = r.get("th") or ""
+        if not th:
+            continue
+        op = oc(i, c)[0]
+        hit, _ = kawei_hit(i, c, {"b": 2, "op": op}, theme_ctx(i, th, c))
+        if hit:
+            qual.add(c)
 
 # ---- 第二遍：反推回 2 板起（收盘连板 + 冲击 3 板+炸板未回封日）----
 tracks = collections.defaultdict(dict)
@@ -515,7 +574,8 @@ for c, byday in tracks.items():
     waves.append(cur)
     for wi, seq in enumerate(waves):
         maxb = max(r["b"] for r in seq)
-        if maxb < 3: continue
+        # 卡位股即便只是 2 板、次日没有继续连板，也必须在主图显示
+        if maxb < 3 and not any(r.get("kawei") for r in seq): continue
         sealb = max([r["b"] for r in seq if not r.get("zbfail")] or [0])
         has_main = any(r.get("top") or r.get("cardLeader") or r.get("switch") or r.get("kawei") or
                        "龙头" in (r.get("role") or "") for r in seq)
