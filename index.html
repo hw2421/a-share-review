@@ -2640,7 +2640,7 @@ window.__loadMonitor=function(){
     var s=document.createElement('script'); s.src=u; s.async=true; document.head.appendChild(s); return s;
   }
   function go(){
-    var v='?v=292';  // v292 机会复盘昨日机会今日符合(含炸板) + 龙头红字「龙·」 + 个股四阶段
+    var v='?v=293';  // v293 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致）
     // v256：异步加载 CI 状态（错误码），加载完若页面已渲染则刷新诊断徽标
     var ciDone=function(){ try{ if(typeof window.renderDiag==='function') window.renderDiag(); }catch(e){} };
     if(LOCAL){ load('.ci_status.js').onload=ciDone; load('app.js'+v); return; }
@@ -2650,7 +2650,7 @@ window.__loadMonitor=function(){
        - 主源：cdn.jsdelivr.net @1eefaa6e3424（含 v265 接力情绪仅留昨赚钱均涨(7列)，已验证）。
        - 兜底：Pages GH 源（实时），6s 未渲染才加载，避免重复执行顶层 let/const。
        - 每次改 app.js 需同步更新下面的 HASH 常量为新 commit SHA。 */
-    var AHASH='325b20e5a37e5ddbc6b14ebc8433d2847a178e78';
+    var AHASH='6cfeeeca2ba37ecfeb97727bf1729dac7693e7d1';
     load('https://cdn.jsdelivr.net/gh/hw2421/a-share-review@'+AHASH+'/app.js'+v);
     setTimeout(function(){ if(typeof window.__renderAll!=='function') load(GH+'app.js'+('?ts='+Date.now())); },6000);
   }
