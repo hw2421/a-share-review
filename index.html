@@ -182,6 +182,11 @@
   #relay-frame{width:100%;height:calc(100vh - var(--hdr,58px));border:0;display:block;background:#0b1220}
   #page-shigu{padding:0}
   #shigu-frame{width:100%;height:calc(100vh - var(--hdr,58px));border:0;display:block;background:#0b0d12}
+  /* 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致） */
+  nav button[data-t="xunlong"]{background:rgba(255,138,80,.16);border-color:rgba(255,138,80,.5);color:#ffc1a1}
+  nav button.on[data-t="xunlong"]{background:#8a3c14;color:#fff;border-color:#ff8a50;box-shadow:0 0 9px rgba(255,138,80,.5)}
+  #page-xunlong{padding:0}
+  #xunlong-frame{width:100%;height:calc(100vh - var(--hdr,58px));border:0;display:block;background:#0b0d12}
   .page{display:none;padding:12px 16px}
   .page.on{display:block}
   /* v223：今日复盘 / 历史复盘 页内子 tab（历史复盘从导航移入今日复盘） */
@@ -2031,7 +2036,7 @@
   </div>
 </div>
 <script>
-try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_sd!=='shigu'&&_sd!=='chance')sessionStorage.setItem('sd_tab','fear');}catch(e){}
+try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_sd!=='shigu'&&_sd!=='chance'&&_sd!=='xunlong')sessionStorage.setItem('sd_tab','fear');}catch(e){}
 </script>
 <header>
   <div class="brand"><h1>山顶洞人复盘</h1></div>
@@ -2041,6 +2046,7 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
       <button data-t="monitor">市场监控</button>
       <button data-t="shigu">识股寻龙</button>
       <button data-t="chance">机会复盘</button>
+      <button data-t="xunlong">寻龙诀</button>
     </nav>
     <span class="upd" id="upd">--</span>
     <span class="dsrc" id="dsrc" title="本页数据的数据来源"></span>
@@ -2176,6 +2182,11 @@ try{var _sd=sessionStorage.getItem('sd_tab');if(_sd!=='fear'&&_sd!=='monitor'&&_
 <!-- ============ 识股寻龙模块（每日题材炒作：年空间/前任空间/今日梯队） ============ -->
 <section class="page" id="page-shigu">
   <iframe id="shigu-frame" data-src="shigu_xunlong.html?v=11" title="识股寻龙"></iframe>
+</section>
+
+<!-- ============ 寻龙诀模块（2015-2026 全量龙头空间阶梯 · 预期差与分歧一致） ============ -->
+<section class="page" id="page-xunlong">
+  <iframe id="xunlong-frame" data-src="xunlongjue.html?v=1" title="寻龙诀"></iframe>
 </section>
 
 <!-- ============ v288 机会复盘模块（市场替我选逐日清单） ============ -->
