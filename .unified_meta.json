@@ -1,16 +1,16 @@
 {
  "anchor": "20261231",
  "consistent": true,
- "generated": "2026-12-31 16:41:13",
- "themeSrc": "ztpool",
+ "generated": "2026-12-31 17:36:57",
+ "themeSrc": "hunan",
  "ciCode": "OK",
  "steps": [
   {
    "name": "市场监控/识股寻龙",
    "script": "build_monitor_daily.py",
    "rc": 0,
-   "sec": 280,
-   "tail": "[mon_daily 16:39:31] 完成"
+   "sec": 12,
+   "tail": "[mon_daily 17:35:15] 完成"
   },
   {
    "name": "超预期判定",
@@ -33,7 +33,7 @@
   "monitorZT": 80,
   "monitorZTn": 80,
   "monitorDTn": 28,
-  "themes": 1
+  "themes": 5
  },
  "modules": [
   {
