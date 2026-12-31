@@ -125,7 +125,7 @@ jobs:
         if: steps.run.outputs.exit_code == '0'
         run: |
           for f in space_map_2026.js space_map_meta.js unified_meta.js monitor_data_2026.js version.js; do
-            curl -fsS --max-time 30 -X POST "https://purge.jsdelivr.net/gh/hw2421/a-share-review@main/$f" >/dev/null 2>&1 || true
+            curl -fsS --max-time 30 "https://purge.jsdelivr.net/gh/hw2421/a-share-review@main/$f" >/dev/null 2>&1 || true
           done
           echo "jsDelivr purge done"
 
