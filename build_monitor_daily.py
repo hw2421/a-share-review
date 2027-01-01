@@ -447,7 +447,7 @@ def build_day(D, prev, K, prev_d, today, F, fix):
         nm = t['n']
         ds = occ.get(nm, [])
         if not ds:
-            t['st'] = '启动'; continue
+            t['st'] = '启动'; t['col'] = COLORS.get(nm) or default_color(nm); continue
         c = t['cnt']
         k = len(ds)
         if k == 1 or ds[-1] != prev_d:
