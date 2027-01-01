@@ -1140,6 +1140,7 @@ def main():
     # 识股寻龙当日卡片
     TCARDS_REF = day['tcards']
     xl_day, YR, G3, G3D, SEG = build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy.get('stat') or {})
+    xl_day['stage'] = day.get('stage') or ''  # v304：识股寻龙每日日期下显示当日市场阶段
     cy_days.insert(0, xl_day)
 
     # 统一重算「上一个断板龙头」，保证市场监控线路图 / 识股寻龙线路卡 / 个股弹窗同口径

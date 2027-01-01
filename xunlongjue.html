@@ -169,6 +169,24 @@ body.mode-pc table.grid tr.sp-row td{height:54px}
 .vtheme-s.zb{border-style:dashed;background:rgba(245,69,92,.09)}
 .vtheme-foot{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);color:var(--mute);font-size:10px;line-height:1.6}
 body.mode-pc .vtheme-lbd,body.mode-pc .vtheme-s,body.mode-pc .vtheme-foot{font-size:12.5px}
+/* v304：题材连续炒作线路图（参照识股寻龙格式） */
+#th-linewrap{display:none}
+#th-daywrap{display:none}
+.tline-wrap{max-height:68vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.tline{width:100%;border-collapse:collapse;font-size:12px}
+.tline th,.tline td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tline th{color:var(--mute);font-size:11px;font-weight:700;background:#1c2636;position:sticky;top:0;z-index:2}
+.tline tbody tr:hover{background:rgba(240,185,11,.06)}
+.tline .lnk{color:#ffd24a;cursor:pointer;text-decoration:underline dotted}
+.tline .nm{color:#ffd24a;font-weight:700}
+.tline .wk{color:#22c55e;font-weight:700}
+.tline .g3{color:#f5455c;font-weight:700}
+.tline .empty{color:var(--mute)}
+.tline-ph{background:#1c2636;border:1px solid var(--line);border-radius:7px;padding:9px 12px;margin-bottom:10px;color:var(--mute);font-size:11.5px;line-height:1.6}
+.tline-ph b{color:#ffd24a}
+body.mode-mobile .tline th,body.mode-mobile .tline td{font-size:10.5px;padding:5px 6px}
+body.mode-pc .tline th,body.mode-pc .tline td{font-size:13px;padding:8px 10px}
+
 </style></head><body>
 
 <div id="v-main" class="view on">
@@ -209,14 +227,19 @@ body.mode-pc .vtheme-lbd,body.mode-pc .vtheme-s,body.mode-pc .vtheme-foot{font-s
 
 
 <div id="v-theme" class="view">
-<div class="top"><div class="crumb">主图 <span>›</span> <b>当日题材梯队</b> <span id="th-crumb"></span></div>
+<div class="top"><div class="crumb">主图 <span>›</span> <b id="th-crumb-label">连续炒作线路图</b> <span id="th-crumb"></span></div>
 <div class="bar"><div><h2 id="th-title">—</h2><div class="sub" id="th-sub"></div></div>
-<button class="back" id="b-th-back">关闭题材梯队 · 返回主图</button></div></div>
-<div class="page"><div class="cards" id="th-cards"></div>
+<button class="back" id="b-th-line" style="display:none">← 连续炒作线路图</button>
+<button class="back" id="b-th-back">返回主图</button></div></div>
+<div class="page">
+<div id="th-linewrap"></div>
+<div id="th-daywrap">
+<div class="cards" id="th-cards"></div>
 <div class="prevbox" id="th-prev"></div>
 <h3>当日板块梯队 · 涨停时间与当日 / 次日开收盘（红涨绿跌 · 参考市场监控题材列表）</h3>
 <div id="th-body" class="vtheme-ladder"></div>
-<div class="note" style="margin-top:10">说明：本视图由「点击个股后的题材标签」进入，与市场监控题材列表同格式展示完整梯队、涨停形态、涨停时间、今开 / 今收 / 次开 / 次收；点击胶囊个股进入个股空间线路图，与题材梯队为两个独立模块。</div>
+<div class="note" style="margin-top:10">说明：点击「梯队」或「龙头」进入当日板块梯队，与市场监控题材列表同格式展示完整梯队、涨停形态、涨停时间、今开 / 今收 / 次开 / 次收；点击胶囊个股进入个股空间线路图，与题材梯队为两个独立模块。</div>
+</div>
 </div></div>
 
 <div id="v-ladder" class="view">
@@ -437,7 +460,7 @@ function bind(){
   document.querySelectorAll('.blk').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openTrack(el.getAttribute('data-w'),parseInt(el.getAttribute('data-di'),10));};});
   document.querySelectorAll('#grid .th[data-th]').forEach(function(el){el.onclick=function(ev){
     ev.stopPropagation();ev.preventDefault();
-    var t=el.getAttribute('data-th');if(t)openTheme(parseInt(el.getAttribute('data-di'),10),t);};});
+    var t=el.getAttribute('data-th');if(t)openThemeLine(parseInt(el.getAttribute('data-di'),10),t);};});
   document.querySelectorAll('.spblk').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();var w=el.getAttribute('data-w');if(w)openTrack(w,parseInt(el.getAttribute('data-di'),10));};});
 }
 function openZbList(){
@@ -459,8 +482,66 @@ function openZbList(){
   showView('v-zblist');
 }
 
-/* v301：点击个股后的题材标签 → 当日该题材梯队（与个股线路图分为两个独立模块） */
-function openTheme(di,th){
+/* v304：连续炒作线路图（参照识股寻龙「××·连续炒作线路图」格式） */
+var TH_LINE_ROWS=[], TH_LINE_CUR=0, TH_LINE_TH='';
+function openThemeLine(di,th){
+  var rows=[];
+  for(var i=0;i<DAYS.length;i++){
+    var day=DAYS[i],L=LADDERS[i]||{},g=(L.lads||[]).filter(function(x){return x.th===th;})[0];
+    var tc=(day.tcards||[]).filter(function(x){return x.n===th;})[0];
+    if(!g&&!tc)continue;
+    var cnt=g?(g.cnt||0):(tc.cnt||0),zbN=(g&&g.zbCnt)||0;
+    var bs=g?(g.lst||[]):[],mx=0,top=null;
+    bs.forEach(function(r){var b=r.b||1;if(b>mx&&!r.zb){mx=b;top={n:r.n,b:b};}});
+    if(!top&&tc&&tc.leader)top={n:tc.leader.n,b:tc.leader.b};
+    var st=(g&&(g.st||g.stg))||(tc&&tc.st)||'—';
+    var p3=(g&&(g.prev3||g.prevTop))||(tc&&(tc.prev3||tc.prevTop))||null;
+    var bmap={};(g&&g.lst||[]).forEach(function(r){var b=r.b||1;bmap[b]=(bmap[b]||0)+1;});
+    var bs=Object.keys(bmap).map(Number).sort(function(a,b){return b-a;});
+    var ladStr=(tc&&tc.lad)?tc.lad:(bs.length?(bs.length===1&&bs[0]===1?'1板梯队':('+'+bs.join('-')+'梯队')):'—');
+    rows.push({di:i,d:day.d,f:day.ds||((day.d||'').slice(4,6)+'-'+(day.d||'').slice(6)),
+      cnt:cnt,zbN:zbN,st:st,mx:mx,top:top,prev3:p3,lad:ladStr,g3:(mx>=3),
+      weak:/转弱|走弱|退潮/.test(st)});
+  }
+  rows.reverse(); // 与识股寻龙一致：最新日期在最上
+  if(!rows.length)return;
+  TH_LINE_ROWS=rows;TH_LINE_CUR=di;TH_LINE_TH=th;
+  var g3=rows.filter(function(r){return r.g3;});
+  var lastG3=g3.length?g3[0]:null;
+  var yrMax=Math.max.apply(null,rows.map(function(r){return r.mx||0;}));
+  var ph='共炒作 <b>'+rows.length+'</b> 个交易日 · 年空间 <b>'+yrMax+'板</b>'+
+    (lastG3&&lastG3.top?' · 最近 ≥3板龙头 <b>'+esc(lastG3.top.n)+' '+lastG3.top.b+'板</b>（'+esc(lastG3.f)+'）':'')+
+    ' · 窗口内出现 ≥3板 <b>'+g3.length+'</b> 天 · 点「梯队」或「龙头」看当日梯队与开收盘';
+  document.getElementById('th-crumb-label').textContent='连续炒作线路图';
+  document.getElementById('th-crumb').innerHTML='<span>›</span> '+esc(th);
+  document.getElementById('th-title').innerHTML='<span style="color:#ffd24a">■</span> '+esc(th)+' · 连续炒作线路图';
+  document.getElementById('th-sub').innerHTML=ph;
+  document.getElementById('th-linewrap').innerHTML=
+    '<div class="tline-ph">'+ph+'</div>'+
+    '<div class="tline-wrap"><table class="tline"><thead><tr><th>日期</th><th>涨停</th><th>阶段</th><th>梯队</th><th>龙头</th><th>前任空间</th><th>信号</th></tr></thead><tbody>'+
+    rows.map(function(r){
+      var isCur=(r.di===di);
+      var p3=r.prev3?(r.prev3.b+'板 '+esc(r.prev3.n)+' <span class="empty">断板 '+esc(r.prev3.bf||((r.prev3.bd||'').slice(4,6)+'-'+(r.prev3.bd||'').slice(6)))+'</span>'):'<span class="empty">无 ≥3板前任</span>';
+      return '<tr'+(isCur?' style="background:rgba(240,185,11,.09)"':'')+'>'+
+        '<td'+(isCur?' class="nm"':'')+'>'+esc(r.f)+'</td>'+
+        '<td>'+r.cnt+'只'+(r.zbN?' <span class="empty">炸'+r.zbN+'</span>':'')+'</td>'+
+        '<td>'+esc(r.st||'—')+'</td>'+
+        '<td><span class="lnk" data-laddi="'+r.di+'">'+esc(ladStr)+'</span></td>'+
+        '<td>'+(r.top?'<span class="lnk" data-laddi="'+r.di+'">'+esc(r.top.n)+' '+r.top.b+'板</span>':'<span class="empty">—</span>')+'</td>'+
+        '<td>'+p3+'</td>'+
+        '<td>'+(r.g3?'<span class="g3">★≥3板</span> ':'')+(r.weak?'<span class="wk">走弱</span>':'<span class="empty">—</span>')+'</td>'+
+        '</tr>';
+    }).join('')+'</tbody></table></div>';
+  document.getElementById('th-linewrap').style.display='block';
+  document.getElementById('th-daywrap').style.display='none';
+  document.getElementById('b-th-line').style.display='none';
+  document.querySelectorAll('#th-linewrap [data-laddi]').forEach(function(el){
+    el.onclick=function(){openTheme(+el.getAttribute('data-laddi'),th,true);};
+  });
+  showView('v-theme');
+}
+/* v301/v304：点击当日板块梯队（与个股线路图分为两个独立模块）；fromLine=true 时可从梯队返回线路图 */
+function openTheme(di,th,fromLine){
   var day=DAYS[di];if(!day)return;
   var L=LADDERS[di]||{},g=(L.lads||[]).filter(function(x){return x.th===th;})[0];
   var tc=(day.tcards||[]).filter(function(x){return x.n===th;})[0]||{};
@@ -521,6 +602,11 @@ function openTheme(di,th){
     }).join('')+'<div class="vtheme-foot">点击胶囊进入该股空间线路图；「点击个股 → 个股线路」与「点击题材名 → 当日板块梯队」为两个独立模块。</div>'
     :'<div class="vtheme-foot">当日该题材无梯队明细</div>';
   document.querySelectorAll('#v-theme [data-goc]').forEach(function(el){el.onclick=function(){openTrack(el.getAttribute('data-goc'),di);};});
+  document.getElementById('th-crumb-label').textContent='当日板块梯队';
+  document.getElementById('th-crumb').innerHTML='<span>›</span> '+esc(day.ds)+' · '+esc(th);
+  document.getElementById('th-linewrap').style.display='none';
+  document.getElementById('th-daywrap').style.display='block';
+  document.getElementById('b-th-line').style.display=fromLine?'inline-block':'none';
   showView('v-theme');
 }
 
@@ -627,6 +713,7 @@ document.getElementById('b-zbf').onclick=function(){showZb=!showZb;this.classLis
 document.getElementById('b-zblist').onclick=function(){openZbList();};
 document.getElementById('b-zb-back').onclick=function(){render();showView('v-main');};
 document.getElementById('b-th-back').onclick=function(){render();showView('v-main');};
+document.getElementById('b-th-line').onclick=function(){openThemeLine(TH_LINE_CUR,TH_LINE_TH);};
 document.getElementById('b-lad-back').onclick=function(){if(curW)openTrack(curW,curDi);else{render();showView('v-main');}};
 document.getElementById('b-track-back').onclick=function(){hiW='';render();showView('v-main');};
 document.getElementById('f-year').onchange=function(){loadYear(this.value);};
