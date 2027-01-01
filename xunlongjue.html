@@ -107,12 +107,47 @@ table.mini tbody tr.hi td:first-child{font-weight:800;color:#ffd24a}
  .blk{font-size:9px;height:16px}
  #xlj-load{padding:26px 12px;text-align:center;color:var(--mute);font-size:12px;line-height:1.8}
 }
+
+/* v301 显示模式切换（与市场监控/识股寻龙同源 localStorage） */
+.xl-modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.xl-modebar .mt{font-size:11px;color:var(--mute)}
+.xl-modebtn{font:inherit;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:5px;padding:3px 10px;font-size:11px;cursor:pointer}
+.xl-modebtn.on{background:#1b4a90;border-color:#78b0ff;color:#fff;font-weight:700}
+.blk .th{font-size:8px;color:#a8ccff;margin-left:2px;padding:0 2px;border-radius:2px;cursor:pointer;
+  border-bottom:1px dotted #a8ccff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56px;vertical-align:baseline}
+.blk .th:hover{background:#1b4a90;color:#fff;border-bottom-color:transparent}
+.spblk .th{font-size:8px;color:#a8ccff;margin-left:3px;cursor:pointer;border-bottom:1px dotted #a8ccff}
+.spblk .th:hover{background:#1b4a90;color:#fff}
+body.mode-mobile .top .sub{max-height:32px;overflow:hidden;font-size:10.5px}
+body.mode-mobile .creed{margin:5px 0 6px;padding:5px 9px;font-size:11px}
+body.mode-mobile .creed summary .note{display:none}
+body.mode-mobile .kpis{flex-wrap:nowrap;overflow-x:auto;margin:4px 0;-webkit-overflow-scrolling:touch}
+body.mode-mobile .kpi{min-width:80px;flex:0 0 auto;padding:3px 7px}
+body.mode-mobile .kpi .v{font-size:13px}body.mode-mobile .kpi .k{font-size:9px}
+body.mode-mobile .ctrl{flex-wrap:nowrap;overflow-x:auto;margin:4px 0;-webkit-overflow-scrolling:touch}
+body.mode-mobile .ctrl label,body.mode-mobile .ctrl select,body.mode-mobile .ctrl input,body.mode-mobile .ctrl button{flex:none;font-size:11px;padding:3px 6px}
+body.mode-mobile .mwrap{margin:6px 6px 10px}
+body.mode-mobile table.grid tr.sp-row td{height:44px}
+body.mode-mobile .note-in{height:26px;max-height:26px;-webkit-line-clamp:2;font-size:8px;line-height:1.12}
+body.mode-mobile .blk{font-size:9px;height:16px}
+body.mode-mobile .blk .th{max-width:44px;font-size:7.5px}
+body.mode-pc .blk{font-size:11px;height:20px}
+body.mode-pc .blk .th{font-size:9px;max-width:76px}
+body.mode-pc .note-in{height:40px;max-height:40px;-webkit-line-clamp:3;font-size:9px;line-height:1.15}
+body.mode-pc table.grid tr.sp-row td{height:54px}
+.vtheme-stock{color:#9ec5ff;font-weight:700;cursor:pointer}
+.vtheme-stock:hover{text-decoration:underline}
+.vtheme-role{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700;background:#1e293b;border:1px solid #334155}
+.vtheme-role.r-lead{background:#3c2f12;border-color:#f0b90b;color:#ffd24a}
+.vtheme-role.r-assist{background:#122a4c;border-color:#3d8bff;color:#a8ccff}
+.vtheme-role.r-prev{background:#3d1722;border-color:#f5455c;color:#ff9eab}
 </style></head><body>
 
 <div id="v-main" class="view on">
 <div class="top"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1>寻龙诀 · 系统模型空间阶梯</h1>
 <div class="sub">2015–2026 全量 12 年 · 日期横向 · 左纵轴连板高度 · 阶段与判读依据严格取「山顶洞人复盘明细表」· 收盘连板（2 板起）+ 冲击 3 板及以上炸板未回封 · 次日连板必在前一日显示，断板即止次日不再显示 · 默认定位至最近交易日 · 小红心 = 分歧转一致（预期差收敛点） · 黄色<span class="zb">炸</span> = 冲板炸板</div></div>
 <details class="creed"><summary><b>核心理念 · 预期差</b><span class="note" style="color:var(--mute)">把握预期差：涨停与赚钱效应是预期差的结果，一致之后次日投入一致性的人被收割</span></summary><div class="creed-body">股票赚钱的核心是把握预期差；涨停与赚钱效应都是预期差的结果，收割的是一致之后、次日仍投入一致性的人。本模块以「分歧 → <span class="em">分歧转一致</span> → 一致加速 → 一致兑现」为观察主轴：分歧是预期差产生之处（小红心＝放量换手回封且板块有赚钱效应股，红底改紫心），而一致之后次日追进场的一致性买盘，正是兑现与收割的对手盘。</div></details>
+<div class="xl-modebar" id="xl-modebar"><span class="mt">显示模式</span><button class="xl-modebtn" data-mode="pc">电脑模式（大字）</button><button class="xl-modebtn" data-mode="mobile">手机模式（适配手机屏幕）</button><span class="sub" style="font-size:10px">切换自动记住 · 三模块同步</span></div>
 <div class="kpis" id="kpis"></div>
 <div class="ctrl">
   <label>年份</label><select id="f-year"></select>
@@ -126,6 +161,7 @@ table.mini tbody tr.hi td:first-child{font-weight:800;color:#ffd24a}
   <button id="b-onlydiv">只看分歧转一致</button>
   <button id="b-zbf" class="on">含冲板炸板</button>
   <button id="b-zblist">冲板炸板清单</button>
+  <button id="b-fold9">展开 9板及以上</button>
 </div></div>
 <div class="mwrap">
   <div id="scroll"><div id="xlj-load">正在载入空间阶梯数据…</div><table class="grid" id="grid"></table><svg id="lines"></svg></div>
@@ -141,6 +177,18 @@ table.mini tbody tr.hi td:first-child{font-weight:800;color:#ffd24a}
 <h3>逐日空间轨迹与开收盘表现（黄色高亮＝进入轨迹图的那一天；梯队与前任空间只显示该股所属题材）</h3>
 <table class="mini"><thead><tr><th>日期</th><th>市场阶段</th><th>板位</th><th>涨停形态</th><th>封板时间</th><th>今日开盘</th><th>今日收盘</th><th>次日开盘</th><th>次日收盘</th><th>预期管理</th><th>分歧与一致</th><th>前任空间（该题材）</th><th>梯队(高→低)</th></tr></thead><tbody id="tbody"></tbody></table>
 <div class="note" style="margin-top:10px">说明：空间统计收盘封住的连板（炸板回封仍算连板、不算炸板），并补录「冲击 3 板及以上、盘中涨停过但收盘未封住」的真炸板，在冲击板位标黄色 <span class="zb">炸</span>，轨迹到此终止、次日不再显示；严格按连续交易日成段；「前任空间」口径与「连续炒作线路图 · 前任断板龙头」一致（最近断板日同日断板中最高 ≥3 板、剔纯一字连板到断板）；<b>分歧/一致</b>：涨停开盘炸板、非涨停开、涨停开换手、前一日缩量涨停且次日未高开太多、成交量较昨日放大均属分歧；回封未必一致，须同时满足「放量 + 换手后回封 + 板块有赚钱效应股」才记 <span style="color:#ff6b6b">❤ 分歧转一致</span>（红底自动改紫心；悬停「分歧与一致」列可看逐条依据）；红涨绿跌沿用 A 股习惯。</div>
+</div></div>
+
+
+<div id="v-theme" class="view">
+<div class="top"><div class="crumb">主图 <span>›</span> <b>当日题材梯队</b> <span id="th-crumb"></span></div>
+<div class="bar"><div><h2 id="th-title">—</h2><div class="sub" id="th-sub"></div></div>
+<button class="back" id="b-th-back">关闭题材梯队 · 返回主图</button></div></div>
+<div class="page"><div class="cards" id="th-cards"></div>
+<div class="prevbox" id="th-prev"></div>
+<h3>当日题材梯队 · 涨停时间与今 / 次开收盘涨跌幅（红涨绿跌 · 点个股名看其空间线路图）</h3>
+<table class="mini"><thead><tr><th>板位</th><th>个股 / 代码</th><th>角色</th><th>涨停形态</th><th>涨停时间</th><th>今开</th><th>今收</th><th>次开</th><th>次收</th></tr></thead><tbody id="th-body"></tbody></table>
+<div class="note" style="margin-top:10">说明：本视图由「点击个股名称后的题材标签」进入，展示当日该题材的完整梯队、涨停时间、当日与次日开收盘涨跌幅；点击个股名进入个股空间线路图，两个模块相互独立。</div>
 </div></div>
 
 <div id="v-ladder" class="view">
@@ -195,7 +243,7 @@ window.__xljCheckStale=function(){
 function loadYear(y){
   YEAR=y;
   function done(){var ld=document.getElementById('xlj-load');if(ld)ld.style.display='none';
-    if(window.innerWidth<=720)colw=96;
+    if(IS_MOB())colw=96;
     applyData(window.SPACE_MAP[y]);hiW='';curW='';curDi=0;month='all';theme='all';
     document.getElementById('f-q').value='';document.getElementById('f-year').disabled=false;
     initSelects();render();showView('v-main');fitScroll();
@@ -237,9 +285,10 @@ function isRedBg(bg){
   var r=parseInt(bg.slice(1,3),16),g=parseInt(bg.slice(3,5),16),b=parseInt(bg.slice(5,7),16);
   return r>=185&&r>g*1.65&&r>b*1.65;
 }
-var sub='main',colorBy='sys',month='all',theme='all',colw=(window.innerWidth<=720?96:120),onlydiv=false,hiW='',linesOn=false,showZb=true;
+function IS_MOB(){var c=document.body.className;return /mode-mobile/.test(c)?true:(/mode-pc/.test(c)?false:window.innerWidth<=720);}
+var sub='main',colorBy='sys',month='all',theme='all',colw=(IS_MOB()?96:120),onlydiv=false,hiW='',linesOn=false,showZb=true,foldHigh=true;
 /* v300：移动端压缩表头与行首宽度，SVG 连线坐标与 CSS 保持同源 */
-function GEO(){return window.innerWidth<=720
+function GEO(){return IS_MOB()
   ?{lab:54,h1:20,h2:20,h3:28,h4:44,head:112}
   :{lab:66,h1:24,h2:23,h3:44,h4:54,head:145};}
 var shownItems=[],curW='',curDi=0,ladDi=0,ladTh='all';
@@ -286,11 +335,17 @@ function render(){
   drawLegend(); shownItems=ITEMS.filter(activeItem);
   var vis=[];for(var i=0;i<DAYS.length;i++)if(activeDay(i))vis.push(i);
   var g=GEO(),rowMeta={},rowTop=g.head;
-  for(var b=META.maxB;b>=2;b--){
+  var allB=[];for(var bb=META.maxB;bb>=2;bb--)allB.push(bb);
+  var showB=foldHigh?allB.filter(function(bb){return bb<=8;}):allB;
+  var fb=document.getElementById('b-fold9');
+  if(fb){var hid=allB.length-showB.length;
+    fb.textContent=(foldHigh?'展开 ':'收起 ')+'9板及以上'+(hid?'（'+hid+'行）':'');
+    fb.classList.toggle('on',!foldHigh);}
+  showB.forEach(function(b){
     var mx=1;vis.forEach(function(i){mx=Math.max(mx,cellArr(i,b).length);});
     var rh=Math.max(29,mx*20+6);
     rowMeta[b]={h:rh,top:rowTop};rowTop+=rh;
-  }
+  });
   var h='<thead><tr><th class="rowlab" style="width:'+g.lab+'px;min-width:'+g.lab+'px">阶段 / 连板</th>';
   vis.forEach(function(i){h+='<th data-di="'+i+'" class="dh" style="width:'+colw+'px">'+DAYS[i].md+'</th>';});
   h+='</tr><tr><th class="rowlab" style="width:'+g.lab+'px;min-width:'+g.lab+'px;top:'+g.h1+'px;height:'+g.h2+'px">连板高度 ↑</th>';
@@ -300,11 +355,11 @@ function render(){
   h+='</tr><tr class="sp-row"><th class="rowlab" style="width:'+g.lab+'px;min-width:'+g.lab+'px;top:'+(g.h1+g.h2+g.h3)+'px;height:'+g.h4+'px;text-align:center;vertical-align:middle">空间龙头<br>今 / 次开收</th>';
   vis.forEach(function(i){
     var s=DAYS[i].spLeader,t='';
-    if(s){t='<div class="spblk" data-w="'+esc(s.w||'')+'" data-di="'+i+'" title="'+esc(s.n)+' '+s.b+'板 · '+esc(s.sh)+' · 今日开收 '+s.op+' / '+s.cl+' · 次日开收 '+s.nop+' / '+s.ncl+'">'+esc(s.n)+' '+s.b+'板<br><span class="sm">今 '+pct(s.op)+' / '+pct(s.cl)+'</span><br><span class="sm">次 '+pct(s.nop)+' / '+pct(s.ncl)+'</span></div>';}
+    if(s){t='<div class="spblk" data-w="'+esc(s.w||'')+'" data-di="'+i+'" title="'+esc(s.n)+' '+s.b+'板 · '+esc(s.sh)+' · 今日开收 '+s.op+' / '+s.cl+' · 次日开收 '+s.nop+' / '+s.ncl+'">'+esc(s.n)+' '+s.b+'板'+(s.th?'<span class="th" data-th="'+esc(s.th)+'" data-di="'+i+'" title="点击看 '+esc(DAYS[i].ds)+'「'+esc(s.th)+'」当日题材梯队">'+esc(s.th)+'</span>':'')+'<br><span class="sm">今 '+pct(s.op)+' / '+pct(s.cl)+'</span><br><span class="sm">次 '+pct(s.nop)+' / '+pct(s.ncl)+'</span></div>';}
     h+='<td class="cell" style="background:var(--card2)">'+t+'</td>';
   });
   h+='</tr></thead><tbody>';
-  for(var b=META.maxB;b>=2;b--){
+  showB.forEach(function(b){
     h+='<tr style="height:'+rowMeta[b].h+'px"><td class="rowlab">'+b+'板</td>';
     vis.forEach(function(i){
       var d=DAYS[i],arr=cellArr(i,b);
@@ -315,12 +370,12 @@ function render(){
         var du=(z.solo&&!z.zbfail)?('<span class="du'+(fg==='#fff'?' lt':'')+'">独·</span>'):'';
         var ka=(z.kawei&&!z.zbfail)?('<span class="ka'+(fg==='#fff'?' lt':'')+'">卡·</span>'):'';
         var tag=z.zbfail?'<span class="zb">炸</span>':'';
-        td+='<div class="blk'+(hiW===z.w?' hi':'')+(z.zbfail?' zbf':'')+'" data-w="'+z.w+'" data-di="'+i+'" style="background:'+bg+';color:'+fg+'" title="'+esc(z.n)+' '+b+'板 · '+z.th+' · '+z.div+(z.solo?' · 独龙（无板块效应）':'')+(z.kawei?' · 卡位预期':'')+(z.vr!=null?' · 量比 '+z.vr:'')+' · 今开收 '+z.op+' / '+z.cl+' · 次开收 '+z.nop+' / '+z.ncl+'">'+heart+ka+du+esc(z.n)+'<span class="bd">'+b+'</span>'+tag+'</div>';
+        td+='<div class="blk'+(hiW===z.w?' hi':'')+(z.zbfail?' zbf':'')+'" data-w="'+z.w+'" data-di="'+i+'" style="background:'+bg+';color:'+fg+'" title="'+esc(z.n)+' '+b+'板 · '+z.th+' · '+z.div+(z.solo?' · 独龙（无板块效应）':'')+(z.kawei?' · 卡位预期':'')+(z.vr!=null?' · 量比 '+z.vr:'')+' · 今开收 '+z.op+' / '+z.cl+' · 次开收 '+z.nop+' / '+z.ncl+'">'+heart+ka+du+esc(z.n)+'<span class="th" data-th="'+esc(z.th||'')+'" data-di="'+i+'" title="点击看 '+esc(DAYS[i].ds)+'「'+esc(z.th||'')+'」当日题材梯队">'+esc(z.th||'')+'</span><span class="bd">'+b+'</span>'+tag+'</div>';
       });
       td+='</div></td>';h+=td;
     });
     h+='</tr>';
-  }
+  });
   h+='</tbody>';
   document.getElementById('grid').innerHTML=h;
   drawLines(vis,rowMeta,rowTop-g.head); bind();
@@ -345,6 +400,9 @@ function drawLines(vis,rowMeta,totalH){
 function bind(){
   document.querySelectorAll('.dh').forEach(function(th){th.onclick=function(){curW='';openLadder(parseInt(th.getAttribute('data-di'),10),'all');};});
   document.querySelectorAll('.blk').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();openTrack(el.getAttribute('data-w'),parseInt(el.getAttribute('data-di'),10));};});
+  document.querySelectorAll('#grid .th[data-th]').forEach(function(el){el.onclick=function(ev){
+    ev.stopPropagation();ev.preventDefault();
+    var t=el.getAttribute('data-th');if(t)openTheme(parseInt(el.getAttribute('data-di'),10),t);};});
   document.querySelectorAll('.spblk').forEach(function(el){el.onclick=function(ev){ev.stopPropagation();var w=el.getAttribute('data-w');if(w)openTrack(w,parseInt(el.getAttribute('data-di'),10));};});
 }
 function openZbList(){
@@ -365,7 +423,51 @@ function openZbList(){
   document.querySelectorAll('#v-zblist [data-goc]').forEach(function(b){b.onclick=function(){openTrack(b.getAttribute('data-goc'),parseInt(b.getAttribute('data-di'),10));};});
   showView('v-zblist');
 }
-function showView(id){['v-main','v-track','v-ladder','v-zblist'].forEach(function(v){document.getElementById(v).classList.toggle('on',v===id);});window.scrollTo(0,0);}
+
+/* v301：点击个股后的题材标签 → 当日该题材梯队（与个股线路图分为两个独立模块） */
+function openTheme(di,th){
+  var day=DAYS[di];if(!day)return;
+  var L=LADDERS[di]||{},g=(L.lads||[]).filter(function(x){return x.th===th;})[0];
+  var tc=(day.tcards||[]).filter(function(x){return x.n===th;})[0]||{};
+  var cnt=g?(g.cnt||0):(tc.cnt||0), st=(g&&(g.st||g.stg))||tc.st||'—';
+  var lad=(g&&g.lst)||[];
+  /* 用主图 cellMap 补齐当日/次日开收盘 */
+  var cm={};for(var b=2;b<=META.maxB;b++)cellArr(di,b).forEach(function(z){cm[z.c]=z;});
+  var rows=lad.map(function(r){
+    var z=cm[r.c]||{};
+    return {c:r.c,n:r.n,b:r.b,t:r.t||'',sh:r.sh||'',role:r.role||'',
+      op:(r.op!=null?r.op:z.op),cl:(r.cl!=null?r.cl:z.cl),
+      nop:(r.nop!=null?r.nop:z.nop),ncl:(r.ncl!=null?r.ncl:z.ncl),
+      zb:!!r.zb,w:(C2W[di+'|'+r.c]||z.w||'')};
+  }).sort(function(a,b){return (b.b-a.b)||(a.t||'99:99').localeCompare(b.t||'99:99');});
+  document.getElementById('th-crumb').innerHTML='<span>›</span> '+esc(day.ds)+' · '+esc(th);
+  document.getElementById('th-title').innerHTML=esc(day.ds)+' · '+esc(th)+' · 当日板块梯队';
+  document.getElementById('th-sub').innerHTML='阶段 '+esc(st)+' · 当日涨停 '+cnt+' 只 · 最高 '+(rows.length?rows[0].b+'板':'—')+
+    ' · 空间高度 '+(day.space||'—')+'板 · 主图点题材名进入，点个股名进入个股线路图';
+  var hi5=rows.filter(function(r){return r.op!=null&&r.op>=5;}).length;
+  document.getElementById('th-cards').innerHTML=[
+    ['市场阶段',esc(day.sys||'—')],['空间高度',(day.space||'—')+'板'],
+    ['题材状态',esc(st)],['当日涨停',cnt+'只'],
+    ['梯队最高',rows.length?rows[0].b+'板':'—'],['高开≥5%',hi5+'只']
+  ].map(function(p){return '<div class="card"><div class="v">'+p[1]+'</div><div class="k">'+p[0]+'</div></div>';}).join('');
+  var p3=(g&&(g.prev3||g.prevTop))||tc.prev3||tc.prevTop||null;
+  document.getElementById('th-prev').innerHTML='<b>空间节点</b> '+esc(day.sys||'—')+' · '+esc(day.sysWhy||'—')+
+    (p3?'<br><b>该题材前任空间</b> '+esc(p3.n||'—')+' '+(p3.b||'')+'板（'+esc((p3.d||'').slice(4,6)+'-'+(p3.d||'').slice(6))+'）':'')+
+    (g&&g.prevLeader?' · 前任梯队龙头 '+esc(g.prevLeader.n||'')+' '+(g.prevLeader.b||'')+'板':'');
+  function rc(r){var s=r.role||'',k=/龙头/.test(s)?'r-lead':(/前任|前龙头/.test(s)?'r-prev':(/助攻/.test(s)?'r-assist':''));
+    return '<span class="vtheme-role '+k+'">'+esc(s||'—')+'</span>';}
+  document.getElementById('th-body').innerHTML=rows.length?rows.map(function(r){
+    var nm=r.w?'<span class="vtheme-stock" data-goc="'+esc(r.w)+'" data-di="'+di+'">'+esc(r.n)+'</span>':esc(r.n);
+    return '<tr><td><b>'+r.b+'板</b>'+(r.zb?' <span class="zb">炸</span>':'')+'</td>'+
+      '<td>'+nm+' <span class="note mono">'+esc(r.c)+'</span></td><td>'+rc(r)+'</td>'+
+      '<td>'+esc(r.sh||'—')+'</td><td class="mono">'+esc(r.t||'—')+'</td>'+
+      '<td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td></tr>';
+  }).join(''):'<tr><td colspan="9" class="g">当日该题材无梯队明细</td></tr>';
+  document.querySelectorAll('#v-theme [data-goc]').forEach(function(el){el.onclick=function(){openTrack(el.getAttribute('data-goc'),di);};});
+  showView('v-theme');
+}
+
+function showView(id){['v-main','v-track','v-theme','v-ladder','v-zblist'].forEach(function(v){document.getElementById(v).classList.toggle('on',v===id);});window.scrollTo(0,0);}
 function stageTags(r){return '<span class="tag" style="background:'+SCOL[r.sys]+'">'+r.sys+'</span><span class="tag" style="background:'+S4COL[r.s4]+'">'+S4NM[r.s4]+'</span><span class="tag" style="background:'+(DIVCOL[r.div]||'#1e293b')+';color:'+((r.div==='分歧转一致'||r.div==='一致加速')?'#fff':'#0f172a')+'">'+esc(r.div)+'</span>';}
 function ladderOf(di,r){
   var L=LADDERS[di];if(!L)return {s:'—',th:''};
@@ -464,13 +566,33 @@ document.getElementById('b-onlydiv').onclick=function(){onlydiv=!onlydiv;this.cl
 document.getElementById('b-zbf').onclick=function(){showZb=!showZb;this.classList.toggle('on',showZb);render();};
 document.getElementById('b-zblist').onclick=function(){openZbList();};
 document.getElementById('b-zb-back').onclick=function(){render();showView('v-main');};
+document.getElementById('b-th-back').onclick=function(){render();showView('v-main');};
 document.getElementById('b-lad-back').onclick=function(){if(curW)openTrack(curW,curDi);else{render();showView('v-main');}};
 document.getElementById('b-track-back').onclick=function(){hiW='';render();showView('v-main');};
 document.getElementById('f-year').onchange=function(){loadYear(this.value);};
 function fitScroll(){var t=document.querySelector('#v-main .top'),sc=document.getElementById('scroll');
-  if(t&&sc){var mob=window.innerWidth<=720;
+  if(t&&sc){var mob=IS_MOB();
     sc.style.maxHeight=(mob?Math.max(400,window.innerHeight-t.offsetHeight-16):Math.max(280,window.innerHeight-t.offsetHeight-24))+'px';}}
 window.addEventListener('resize',function(){fitScroll();if(D)render();});
+document.getElementById('b-fold9').onclick=function(){foldHigh=!foldHigh;render();fitScroll();
+  setTimeout(function(){var sc=document.getElementById('scroll');if(sc&&!foldHigh)sc.scrollTop=0;},0);};
+/* v301：显示模式切换，与三模块共享 localStorage */
+(function(){
+  var bar=document.getElementById('xl-modebar');if(!bar)return;
+  function apply(m,write){
+    m=(m==='mobile')?'mobile':'pc';
+    document.body.classList.toggle('mode-pc',m==='pc');
+    document.body.classList.toggle('mode-mobile',m==='mobile');
+    bar.querySelectorAll('.xl-modebtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-mode')===m);});
+    colw=IS_MOB()?96:120;var fw=document.getElementById('f-w');if(fw)fw.value=(colw===96?'96':'120');
+    if(write){try{localStorage.setItem('mon_view_mode',m);}catch(e){}}
+    fitScroll();if(D)render();
+  }
+  var saved=(window.innerWidth<=720?'mobile':'pc');try{saved=localStorage.getItem('mon_view_mode')||saved;}catch(e){}
+  apply(saved,false);
+  bar.querySelectorAll('.xl-modebtn').forEach(function(b){b.onclick=function(){apply(b.getAttribute('data-mode'),true);};});
+  window.addEventListener('storage',function(e){if(e.key==='mon_view_mode')apply(e.newValue||'pc',false);});
+})();
 fitScroll();
 loadYear('2026');
 </script>
