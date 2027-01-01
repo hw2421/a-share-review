@@ -147,6 +147,28 @@ body.mode-pc table.grid tr.sp-row td{height:54px}
 .vtheme-role.r-lead{background:#3c2f12;border-color:#f0b90b;color:#ffd24a}
 .vtheme-role.r-assist{background:#122a4c;border-color:#3d8bff;color:#a8ccff}
 .vtheme-role.r-prev{background:#3d1722;border-color:#f5455c;color:#ff9eab}
+.vtheme-ladder{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 14px}
+.vtheme-leg{color:var(--mute);font-size:10px;margin-bottom:6px}
+.vtheme-lrow{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.vtheme-lbd{width:78px;flex:none;color:#ffd24a;font-weight:700;font-size:10.5px;padding-top:2px}
+.vtheme-lbd em{display:inline-block;font-style:normal;font-size:9px;color:var(--mute);margin-left:3px}
+.vtheme-lbd em.lead{color:#f5455c}
+.vtheme-lstk{flex:1;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.vtheme-s{padding:2px 6px;border-radius:4px;background:rgba(255,255,255,.04);border:1px solid currentColor;
+  font-size:10.5px;cursor:pointer;white-space:nowrap;line-height:1.5}
+.vtheme-s:hover{background:rgba(255,255,255,.11)}
+.vtheme-s b{font-weight:400;color:#e8eef7}
+.vtheme-s b.bold{font-weight:800}
+.vtheme-s em.rlt{font-style:normal;font-size:9px;margin-left:3px}
+.vtheme-s em.sp{font-style:normal;font-size:9px;margin-left:3px;border-radius:2px;padding:0 3px;font-weight:700;background:rgba(255,255,255,.08)}
+.vtheme-s .tm{color:var(--mute);font-size:9px;margin-left:3px}
+.vtheme-s .pc{color:var(--mute);font-size:9px;margin-left:3px}
+.vtheme-s .pc .up,.vtheme-s .pc .dn{font-weight:700}
+.vtheme-s.hi5{background:rgba(240,185,11,.16);box-shadow:0 0 0 1px rgba(240,185,11,.72)}
+.vtheme-s .h5b{color:#ffd24a;font-size:8.5px;margin-left:2px;font-weight:800}
+.vtheme-s.zb{border-style:dashed;background:rgba(245,69,92,.09)}
+.vtheme-foot{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);color:var(--mute);font-size:10px;line-height:1.6}
+body.mode-pc .vtheme-lbd,body.mode-pc .vtheme-s,body.mode-pc .vtheme-foot{font-size:12.5px}
 </style></head><body>
 
 <div id="v-main" class="view on">
@@ -192,9 +214,9 @@ body.mode-pc table.grid tr.sp-row td{height:54px}
 <button class="back" id="b-th-back">关闭题材梯队 · 返回主图</button></div></div>
 <div class="page"><div class="cards" id="th-cards"></div>
 <div class="prevbox" id="th-prev"></div>
-<h3>当日题材梯队 · 涨停时间与今 / 次开收盘涨跌幅（红涨绿跌 · 点个股名看其空间线路图）</h3>
-<table class="mini"><thead><tr><th>板位</th><th>个股 / 代码</th><th>角色</th><th>涨停形态</th><th>涨停时间</th><th>今开</th><th>今收</th><th>次开</th><th>次收</th></tr></thead><tbody id="th-body"></tbody></table>
-<div class="note" style="margin-top:10">说明：本视图由「点击个股名称后的题材标签」进入，展示当日该题材的完整梯队、涨停时间、当日与次日开收盘涨跌幅；点击个股名进入个股空间线路图，两个模块相互独立。</div>
+<h3>当日板块梯队 · 涨停时间与当日 / 次日开收盘（红涨绿跌 · 参考市场监控题材列表）</h3>
+<div id="th-body" class="vtheme-ladder"></div>
+<div class="note" style="margin-top:10">说明：本视图由「点击个股后的题材标签」进入，与市场监控题材列表同格式展示完整梯队、涨停形态、涨停时间、今开 / 今收 / 次开 / 次收；点击胶囊个股进入个股空间线路图，与题材梯队为两个独立模块。</div>
 </div></div>
 
 <div id="v-ladder" class="view">
@@ -455,27 +477,49 @@ function openTheme(di,th){
   }).sort(function(a,b){return (b.b-a.b)||(a.t||'99:99').localeCompare(b.t||'99:99');});
   document.getElementById('th-crumb').innerHTML='<span>›</span> '+esc(day.ds)+' · '+esc(th);
   document.getElementById('th-title').innerHTML=esc(day.ds)+' · '+esc(th)+' · 当日板块梯队';
-  document.getElementById('th-sub').innerHTML='阶段 '+esc(st)+' · 当日涨停 '+cnt+' 只 · 最高 '+(rows.length?rows[0].b+'板':'—')+
-    ' · 空间高度 '+(day.space||'—')+'板 · 主图点题材名进入，点个股名进入个股线路图';
+  var zbCnt=rows.filter(function(r){return r.zb;}).length,mx=0,boards={};
+  rows.forEach(function(r){var b=r.b||1;(boards[b]||(boards[b]=[])).push(r);if(b>mx&&!r.zb)mx=b;});
+  var bs=Object.keys(boards).map(Number).sort(function(a,b){return b-a;});
   var hi5=rows.filter(function(r){return r.op!=null&&r.op>=5;}).length;
+  var leg='<span style="color:#ff4d6d">龙头</span> / <span style="color:#ffd24a">前龙头</span> / <span style="color:#4da3ff">助攻</span> / <span style="color:#5be0b0">跟风</span>';
+  document.getElementById('th-sub').innerHTML='阶段 <b>'+esc(st)+'</b> · 当日涨停 <b>'+cnt+'</b> 只'+(zbCnt?' · 炸板 <b>'+zbCnt+'</b> 只':'')+
+    ' · 最高 <b>'+mx+'</b> 板 · 梯队 '+bs.join('-')+' · <span style="color:#ffd24a">高开≥5% <b>'+hi5+'</b> 只（金色高亮）</span>'+
+    ' · 市场阶段 <b>'+esc(day.sys||'—')+'</b> · 空间高度 <b>'+(day.space||'—')+'板</b>'+
+    (g&&g.prevLeader?' · 上一龙头 <b style="color:#ffd24a">'+esc(g.prevLeader.n||'')+' 最高'+g.prevLeader.b+'板</b>':'')+
+    ' · 角色配色 '+leg;
   document.getElementById('th-cards').innerHTML=[
     ['市场阶段',esc(day.sys||'—')],['空间高度',(day.space||'—')+'板'],
     ['题材状态',esc(st)],['当日涨停',cnt+'只'],
-    ['梯队最高',rows.length?rows[0].b+'板':'—'],['高开≥5%',hi5+'只']
+    ['梯队最高',mx+'板'],['高开≥5%',hi5+'只']
   ].map(function(p){return '<div class="card"><div class="v">'+p[1]+'</div><div class="k">'+p[0]+'</div></div>';}).join('');
   var p3=(g&&(g.prev3||g.prevTop))||tc.prev3||tc.prevTop||null;
   document.getElementById('th-prev').innerHTML='<b>空间节点</b> '+esc(day.sys||'—')+' · '+esc(day.sysWhy||'—')+
     (p3?'<br><b>该题材前任空间</b> '+esc(p3.n||'—')+' '+(p3.b||'')+'板（'+esc((p3.d||'').slice(4,6)+'-'+(p3.d||'').slice(6))+'）':'')+
     (g&&g.prevLeader?' · 前任梯队龙头 '+esc(g.prevLeader.n||'')+' '+(g.prevLeader.b||'')+'板':'');
-  function rc(r){var s=r.role||'',k=/龙头/.test(s)?'r-lead':(/前任|前龙头/.test(s)?'r-prev':(/助攻/.test(s)?'r-assist':''));
-    return '<span class="vtheme-role '+k+'">'+esc(s||'—')+'</span>';}
-  document.getElementById('th-body').innerHTML=rows.length?rows.map(function(r){
-    var nm=r.w?'<span class="vtheme-stock" data-goc="'+esc(r.w)+'" data-di="'+di+'">'+esc(r.n)+'</span>':esc(r.n);
-    return '<tr><td><b>'+r.b+'板</b>'+(r.zb?' <span class="zb">炸</span>':'')+'</td>'+
-      '<td>'+nm+' <span class="note mono">'+esc(r.c)+'</span></td><td>'+rc(r)+'</td>'+
-      '<td>'+esc(r.sh||'—')+'</td><td class="mono">'+esc(r.t||'—')+'</td>'+
-      '<td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td></tr>';
-  }).join(''):'<tr><td colspan="9" class="g">当日该题材无梯队明细</td></tr>';
+  var ROLE_COL={'龙头':'#ff4d6d','前龙头':'#ffd24a','助攻':'#4da3ff','跟风':'#5be0b0'};
+  function roleOf(r,b){return r.role||(b===mx?'龙头':(b>=2?'助攻':'跟风'));}
+  function vplain(v){return (v==null||isNaN(v))?'—':((Number(v)>0?'+':'')+Number(v).toFixed(2)+'%');}
+  document.getElementById('th-body').innerHTML=rows.length?
+    '<div class="vtheme-leg">按板位降序、同板位按涨停时间升序；金色边框＝高开≥5%；虚线红框＝炸板股；胶囊含涨停时间、涨停形态与今开 / 今收 / 次开 / 次收</div>'+
+    bs.map(function(b){
+      var arr=boards[b],r0=arr.map(function(r){return roleOf(r,b);}),
+          role=r0.indexOf('龙头')>=0?'龙头':(r0.indexOf('前龙头')>=0?'前龙头':roleOf(arr[0],b));
+      return '<div class="vtheme-lrow"><span class="vtheme-lbd">'+b+'板<em class="'+(role==='龙头'?'lead':'')+'" style="color:'+(ROLE_COL[role]||'#ffd24a')+'">'+role+'</em></span><span class="vtheme-lstk">'+
+        arr.map(function(r){
+          var rl=roleOf(r,b),rc=ROLE_COL[rl]||'#4da3ff',h5=(r.op!=null&&r.op>=5);
+          var cls='vtheme-s'+(h5?' hi5':'')+(r.zb?' zb':'');
+          return '<span class="'+cls+'" style="color:'+rc+'"'+(r.w?' data-goc="'+esc(r.w)+'"':'')+
+            ' title="'+esc(r.n)+' '+r.b+'板 · '+esc(r.sh||'—')+' · 涨停 '+esc(r.t||'—')+
+            ' · 今开 '+vplain(r.op)+' 今收 '+vplain(r.cl)+' 次开 '+vplain(r.nop)+' 次收 '+vplain(r.ncl)+'">'+
+            '<b'+(r.bold?' class="bold"':'')+'>'+esc(r.n)+'</b><em class="rlt">'+rl+'</em>'+
+            (h5?'<b class="h5b">↑'+Number(r.op).toFixed(2)+'%</b>':'')+
+            (r.sh?'<em class="sp">'+esc(r.sh)+'</em>':'')+
+            (r.t?'<span class="tm">'+esc(r.t)+'</span>':'')+
+            '<span class="pc">今开'+pct(r.op)+' 今收'+pct(r.cl)+
+            ((r.nop!=null||r.ncl!=null)?(' 次开'+pct(r.nop)+' 次收'+pct(r.ncl)):'')+'</span></span>';
+        }).join('')+'</span></div>';
+    }).join('')+'<div class="vtheme-foot">点击胶囊进入该股空间线路图；「点击个股 → 个股线路」与「点击题材名 → 当日板块梯队」为两个独立模块。</div>'
+    :'<div class="vtheme-foot">当日该题材无梯队明细</div>';
   document.querySelectorAll('#v-theme [data-goc]').forEach(function(el){el.onclick=function(){openTrack(el.getAttribute('data-goc'),di);};});
   showView('v-theme');
 }
