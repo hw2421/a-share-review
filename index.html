@@ -2716,5 +2716,15 @@ window.__loadMonitor=function(){
   load();
 })();
 </script>
+<script>
+/* v301：三模块显示模式实时同步（市场监控 ↔ 寻龙诀 ↔ 识股寻龙，共享 mon_view_mode） */
+window.addEventListener('storage',function(e){
+  if(e.key!=='mon_view_mode')return;
+  var m=e.newValue==='mobile'?'mobile':'pc';
+  document.querySelectorAll('#page-monitor .mc-modebtn').forEach(function(b){
+    if(b.getAttribute('data-mode')===m && !b.classList.contains('on'))b.click();
+  });
+});
+</script>
 </body>
 </html>
