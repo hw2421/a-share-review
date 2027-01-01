@@ -198,7 +198,7 @@ body.mode-pc .tline th,body.mode-pc .tline td{font-size:13px;padding:8px 10px}
 <div class="ctrl">
   <label>年份</label><select id="f-year"></select>
   <label>龙头口径</label><select id="f-sub"><option value="main">主线龙头（题材卡/梯队龙头/空间龙/卡位）</option><option value="space">仅空间总龙头</option><option value="all">全部 3 板+ 龙头</option></select>
-  <label>着色</label><select id="f-color"><option value="sys">市场阶段（与明细表一致）</option><option value="s4">游资预期管理四阶段</option><option value="div">分歧与一致</option></select>
+  <label>着色</label><select id="f-color"><option value="sys">市场阶段（与明细表一致）</option><option value="div">分歧与一致</option></select>
   <label>月份</label><select id="f-month"></select>
   <label>题材</label><select id="f-th"></select>
   <label>列宽</label><select id="f-w"><option value="96">移动紧凑 96px</option><option value="120">标准 120px</option><option value="104">紧凑 104px</option><option value="140">宽松 140px</option></select>
@@ -221,7 +221,7 @@ body.mode-pc .tline th,body.mode-pc .tline td{font-size:13px;padding:8px 10px}
 <div class="page"><div class="cards" id="tcards"></div>
 <div class="prevbox" id="tprev"></div>
 <h3>逐日空间轨迹与开收盘表现（黄色高亮＝进入轨迹图的那一天；梯队与前任空间只显示该股所属题材）</h3>
-<table class="mini"><thead><tr><th>日期</th><th>市场阶段</th><th>板位</th><th>涨停形态</th><th>封板时间</th><th>今日开盘</th><th>今日收盘</th><th>次日开盘</th><th>次日收盘</th><th>预期管理</th><th>分歧与一致</th><th>前任空间（该题材）</th><th>梯队(高→低)</th></tr></thead><tbody id="tbody"></tbody></table>
+<table class="mini"><thead><tr><th>日期</th><th>市场阶段</th><th>板位</th><th>涨停形态</th><th>封板时间</th><th>今日开盘</th><th>今日收盘</th><th>次日开盘</th><th>次日收盘</th><th>分歧与一致</th><th>前任空间（该题材）</th><th>梯队(高→低)</th></tr></thead><tbody id="tbody"></tbody></table>
 <div class="note" style="margin-top:10px">说明：空间统计收盘封住的连板（炸板回封仍算连板、不算炸板），并补录「冲击 3 板及以上、盘中涨停过但收盘未封住」的真炸板，在冲击板位标黄色 <span class="zb">炸</span>，轨迹到此终止、次日不再显示；严格按连续交易日成段；「前任空间」口径与「连续炒作线路图 · 前任断板龙头」一致（最近断板日同日断板中最高 ≥3 板、剔纯一字连板到断板）；<b>分歧/一致</b>：涨停开盘炸板、非涨停开、涨停开换手、前一日缩量涨停且次日未高开太多、成交量较昨日放大均属分歧；回封未必一致，须同时满足「放量 + 换手后回封 + 板块有赚钱效应股」才记 <span style="color:#ff6b6b">❤ 分歧转一致</span>（红底自动改紫心；悬停「分歧与一致」列可看逐条依据）；红涨绿跌沿用 A 股习惯。</div>
 </div></div>
 
@@ -326,7 +326,6 @@ function loadYear(y){
   loadSrc(0);
 }
 var SCOL={'节点':'#9fe3e0','补涨':'#ffd24a','突破':'#f5455c','主升':'#a55eea'};
-var S4COL={1:'#ffe8a3',2:'#8fd14f',3:'#e53935',4:'#f29c9c'}, S4NM={1:'种预期',2:'养预期',3:'一致预期',4:'兑现/证伪'};
 var DIVCOL={'分歧转一致':'#ff8a50','一致加速':'#ef5350','一致封板':'#f9a825','分歧开盘':'#4fc3f7','分歧回封':'#81c784','未确认封板':'#cfd8dc'};
 var HEART_PATH='M8 14.2C3.6 10.9 1 8.2 1 5.3 1 2.9 2.8 1.1 5.1 1.1c1.3 0 2.4.6 2.9 1.6.5-1 1.6-1.6 2.9-1.6C13.2 1.1 15 2.9 15 5.3c0 2.9-2.6 5.6-7 8.9z';
 function heartOf(fill,halo){return '<svg class="heart" viewBox="0 0 16 16" aria-hidden="true"><path d="'+HEART_PATH+'" fill="'+fill+'"'+(halo?' stroke="#fff" stroke-width="1" stroke-linejoin="round"':'')+'/></svg>';}
@@ -346,7 +345,7 @@ var shownItems=[],curW='',curDi=0,ladDi=0,ladTh='all';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmtFull(d){return parseInt(d.slice(4,6),10)+'月'+parseInt(d.slice(6,8),10)+'日';}
 function pct(v){if(v==null)return '—';var n=Number(v);return '<span class="'+(n>=0?'up':'dn')+'">'+(n>0?'+':'')+n.toFixed(2)+'%</span>';}
-function colOf(z){if(colorBy==='s4')return S4COL[z.s4]||'#1e293b';if(colorBy==='div')return DIVCOL[z.div]||'#1e293b';return SCOL[z.sys]||'#1e293b';}
+function colOf(z){if(colorBy==='div')return DIVCOL[z.div]||'#1e293b';return SCOL[z.sys]||'#1e293b';}
 function bgLum(bg){
   if(!bg||bg.charAt(0)!=='#')return 0;
   var h=bg.slice(1),n=parseInt(h.length===3?h.replace(/./g,'$&$&'):h.slice(0,6),16);
@@ -385,7 +384,6 @@ function drawLegend(){
   if(!l)return;
   var tail='<span class="lg">'+HEART+'分歧转一致</span><span class="lg">'+heartOf('#8e24aa',false)+'红底紫心</span><span class="lg"><span class="du">独·</span>独龙（无板块效应）</span><span class="lg"><span class="zb">炸</span>冲击未封（炸板）</span>';
   if(colorBy==='sys')l.innerHTML='<span style="font-weight:700">明细表阶段</span>'+META.stageOrder.map(function(s){return '<span class="lg"><i class="sw" style="background:'+SCOL[s]+'"></i>'+s+'</span>';}).join('')+tail;
-  else if(colorBy==='s4')l.innerHTML='<span style="font-weight:700">游资预期管理</span>'+[1,2,3,4].map(function(k){return '<span class="lg"><i class="sw" style="background:'+S4COL[k]+'"></i>'+S4NM[k]+'</span>';}).join('')+tail;
   else l.innerHTML='<span style="font-weight:700">分歧与一致</span>'+Object.keys(DIVCOL).map(function(s){return '<span class="lg"><i class="sw" style="background:'+DIVCOL[s]+'"></i>'+s+'</span>';}).join('')+tail;
 }
 function cellArr(i,b){return (CM[i+'|'+b]||[]).filter(function(z){return shownItems.indexOf(BYW[z.w])>=0&&(showZb||!z.zbfail);});}
@@ -492,7 +490,7 @@ function openThemeLine(di,th){
     if(!g&&!tc)continue;
     var cnt=g?(g.cnt||0):(tc.cnt||0),zbN=(g&&g.zbCnt)||0;
     var bs=g?(g.lst||[]):[],mx=0,top=null;
-    bs.forEach(function(r){var b=r.b||1;if(b>mx&&!r.zb){mx=b;top={n:r.n,b:b};}});
+    bs.forEach(function(r){var b=r.b||1;if(b>mx&&!r.zb&&r.sh!=='一字'){mx=b;top={n:r.n,b:b};}});
     if(!top&&tc&&tc.leader)top={n:tc.leader.n,b:tc.leader.b};
     var st=(g&&(g.st||g.stg))||(tc&&tc.st)||'—';
     var p3=(g&&(g.prev3||g.prevTop))||(tc&&(tc.prev3||tc.prevTop))||null;
@@ -578,7 +576,7 @@ function openTheme(di,th,fromLine){
     (p3?'<br><b>该题材前任空间</b> '+esc(p3.n||'—')+' '+(p3.b||'')+'板（'+esc((p3.d||'').slice(4,6)+'-'+(p3.d||'').slice(6))+'）':'')+
     (g&&g.prevLeader?' · 前任梯队龙头 '+esc(g.prevLeader.n||'')+' '+(g.prevLeader.b||'')+'板':'');
   var ROLE_COL={'龙头':'#ff4d6d','前龙头':'#ffd24a','助攻':'#4da3ff','跟风':'#5be0b0'};
-  function roleOf(r,b){return r.role||(b===mx?'龙头':(b>=2?'助攻':'跟风'));}
+  function roleOf(r,b){if(r.sh==='一字')return (r.role&&r.role!=='龙头')?r.role:(b>=2?'助攻':'跟风');return r.role||(b===mx?'龙头':(b>=2?'助攻':'跟风'));}
   function vplain(v){return (v==null||isNaN(v))?'—':((Number(v)>0?'+':'')+Number(v).toFixed(2)+'%');}
   document.getElementById('th-body').innerHTML=rows.length?
     '<div class="vtheme-leg">按板位降序、同板位按涨停时间升序；金色边框＝高开≥5%；虚线红框＝炸板股；胶囊含涨停时间、涨停形态与今开 / 今收 / 次开 / 次收</div>'+
@@ -612,8 +610,8 @@ function openTheme(di,th,fromLine){
 
 function showView(id){['v-main','v-track','v-theme','v-ladder','v-zblist'].forEach(function(v){document.getElementById(v).classList.toggle('on',v===id);});window.scrollTo(0,0);}
 function stageTags(r){
-  var b1=SCOL[r.sys],b2=S4COL[r.s4],b3=DIVCOL[r.div]||'#253349';
-  return '<span class="tag" style="background:'+b1+';color:'+tagFg(b1)+'">'+r.sys+'</span><span class="tag" style="background:'+b2+';color:'+tagFg(b2)+'">'+S4NM[r.s4]+'</span><span class="tag" style="background:'+b3+';color:'+tagFg(b3)+'">'+esc(r.div)+'</span>';
+  var b1=SCOL[r.sys],b3=DIVCOL[r.div]||'#253349';
+  return '<span class="tag" style="background:'+b1+';color:'+tagFg(b1)+'">'+r.sys+'</span><span class="tag" style="background:'+b3+';color:'+tagFg(b3)+'">'+esc(r.div)+'</span>';
 }
 function ladderOf(di,r){
   var L=LADDERS[di];if(!L)return {s:'—',th:''};
@@ -647,7 +645,7 @@ function openTrack(w,di){
     var lo=ladderOf(r.di,r),heart=(r.div==='分歧转一致'?HEART:''),zbf=r.zbfail;
     var btxt=zbf?('<b>'+r.b+'板</b> <span class="zb">炸</span>'):('<b>'+r.b+'板</b>'+(r.hadZb?' <span class="note">炸板回封</span>':''));
     var dtxt=zbf?('<span class="zb">炸</span> 冲板炸板（未回封）'):(heart+esc(r.div)+(r.kawei?' <span class="tag" style="background:#4a3a12;color:#ffd24a">卡位</span>':''));
-    h+='<tr class="'+(r.di===di?'hi':'')+'"><td><b>'+r.ds+'</b>'+(r.di===di?' <span class="tag" style="background:#8a6a00;color:#fff">进入日</span>':'')+'</td><td>'+esc(r.sys)+'</td><td>'+btxt+'</td><td>'+esc(r.sh||'—')+'</td><td>'+esc(r.t||'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td><td>'+S4NM[r.s4]+'</td><td title="'+esc((r.divWhy||[]).join('；'))+'">'+dtxt+'</td><td>'+prevCell(r)+'</td><td><button class="btnlad" data-di="'+r.di+'" data-th="'+esc(lo.th||r.th||'')+'">'+esc(lo.s)+'</button></td></tr>';
+    h+='<tr class="'+(r.di===di?'hi':'')+'"><td><b>'+r.ds+'</b>'+(r.di===di?' <span class="tag" style="background:#8a6a00;color:#fff">进入日</span>':'')+'</td><td>'+esc(r.sys)+'</td><td>'+btxt+'</td><td>'+esc(r.sh||'—')+'</td><td>'+esc(r.t||'—')+'</td><td>'+pct(r.op)+'</td><td>'+pct(r.cl)+'</td><td>'+pct(r.nop)+'</td><td>'+pct(r.ncl)+'</td><td title="'+esc((r.divWhy||[]).join('；'))+'">'+dtxt+'</td><td>'+prevCell(r)+'</td><td><button class="btnlad" data-di="'+r.di+'" data-th="'+esc(lo.th||r.th||'')+'">'+esc(lo.s)+'</button></td></tr>';
   });
   document.getElementById('tbody').innerHTML=h;
   document.querySelectorAll('#tbody .btnlad').forEach(function(b){b.onclick=function(){openLadder(parseInt(b.getAttribute('data-di'),10),b.getAttribute('data-th'));};});

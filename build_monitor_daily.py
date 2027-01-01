@@ -429,12 +429,16 @@ def build_day(D, prev, K, prev_d, today, F, fix):
             top = boards[0] if boards else 0
             full = bool(top >= 2 and any(x >= 2 and x < top for x in boards) and any(x == 1 for x in boards))
             stk = b.get('stocks') or []
-            leader = max(stk, key=lambda x: x['boards']) if stk else None
+            # v306：一字板涨停不能是龙头（尤其同身位有换手股时由换手股担任）；全一字则该题材不设龙头
+            shmap = SH.get(today) or {}
+            ld_stk = [x for x in stk if shmap.get(str(x['code'])) != '一字'
+                      and UPMAP.get(str(x['code']), {}).get('sh') != '一字']
+            leader = max(ld_stk, key=lambda x: x['boards']) if ld_stk else None
             earn = 1 if any(tn(x.get('theme')) == nm for x in (D.get('money', {}).get(today, []) or [])) else 0
             tcards.append({'n': nm, 'earn': earn, 'st': '', 'brkN': 0, 'cnt': cnt, 'lad': lad,
                            'full': int(full), 'col': '', 'src': D.get('themeSource', {}).get(today, ''),
                            'leader': ({'c': str(leader['code']), 'n': leader['name'], 'b': leader['boards'],
-                                       's': SH.get(today, {}).get(str(leader['code'])) or ''} if leader else None)})
+                                       's': shmap.get(str(leader['code'])) or UPMAP.get(str(leader['code']), {}).get('sh') or ''} if leader else None)})
 
     # 题材阶段（沿用历史出现顺序）
     occ = collections.defaultdict(list)
@@ -598,6 +602,9 @@ def build_day(D, prev, K, prev_d, today, F, fix):
     sf = []
     for x in (s.get('spaceFull') or []):
         c = str(x.get('code'))
+        # v306：一字板买不入，不能作为「空间龙头」展示
+        if x.get('s') == '一字' or UPMAP.get(c, {}).get('sh') == '一字':
+            continue
         kk = kret((K.get(c) or {}).get(today), (K.get(c) or {}).get(prev_d))
         sf.append({'c': c, 'n': x.get('name'), 'b': x.get('boards'), 'th': x.get('theme') or '',
                    's': x.get('s') or '', 'op': kk[0] if kk else None, 'cl': kk[3] if kk else None,
@@ -656,13 +663,16 @@ def build_day(D, prev, K, prev_d, today, F, fix):
     # 梯队角色与上一龙头（沿用 12-28 口径）
     for th, obj in (day.get('lad') or {}).items():
         lst = obj.get('lst') or []
+        # v306：一字板不得标「龙头」；同身位有换手股时由换手股担任，全一字则不设龙头
         live = [x for x in lst if not x.get('zb') and (x.get('b') or 0) > 0]
-        mx = max((x.get('b') or 0) for x in live) if live else 0
-        leader = next((x for x in live if (x.get('b') or 0) == mx), None) if mx else None
+        live_ld = [x for x in live if x.get('sh') != '一字']
+        mx = max((x.get('b') or 0) for x in live_ld) if live_ld else 0
+        leader = next((x for x in live_ld if (x.get('b') or 0) == mx), None) if mx else None
         prev_lead = None
         plad = ((prev or {}).get('lad') or {}).get(th)
         if plad:
-            plive = [x for x in (plad.get('lst') or []) if not x.get('zb') and (x.get('b') or 0) > 0]
+            plive = [x for x in (plad.get('lst') or []) if not x.get('zb') and (x.get('b') or 0) > 0
+                     and x.get('sh') != '一字']
             pmx = max((x.get('b') or 0) for x in plive) if plive else 0
             pcand = next((x for x in plive if (x.get('b') or 0) == pmx), None) if pmx else None
             if pcand:
@@ -891,6 +901,7 @@ def build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy_stat):
         ko, kh, kl, kc = kk if kk else (None, None, None, None)
         agg[th]['sealed'].append({'c': code, 'n': nm, 'b': b, 'op': ko, 'cl': kc, 't': tm,
                                   'sh': '赚钱' if b >= 2 else '', 'zb': 0,
+                                  'yz': 1 if UPMAP.get(code, {}).get('sh') == '一字' else 0,
                                   'ko': ko, 'kh': kh, 'kl': kl, 'kc': kc,
                                   'yop': None, 'ycl': None, 'weak': 0})
     for nm, rec in ZB.items():
@@ -1014,7 +1025,8 @@ def build_xl_card(D, K, prev_d, prev2_d, today, fix, cy_days, cy_stat):
                 'ladder': '-'.join(str(b) for b, _ in bs),
                 'ladderFull': '/'.join('%d板%d家' % (b, n) for b, n in bs),
                 'maxb': maxb, 'status': ('启动' if maxb <= 2 else '反复'), 'hasFirst': (1 in cnt),
-                'top': {'c': top['c'], 'n': top['n'], 'b': maxb, 't': top.get('t') or '', 'sh': top.get('sh') or ''},
+                'top': {'c': top['c'], 'n': top['n'], 'b': maxb, 't': top.get('t') or '', 'sh': top.get('sh') or '',
+                        'yz': top.get('yz', 0)},
                 'yrMax': YR.get(th, (0, []))[0], 'yrTop': YR.get(th, (0, []))[1],
                 'prev3': None, 'hasG3': 0,
                 'lead': {'n': top['n'], 'c': top['c'], 'b': maxb, 'op': lk,

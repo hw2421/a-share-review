@@ -80,7 +80,8 @@ def collect(day):
 
 
 def top_of(byteh, th):
-    arr = [r for r in byteh.get(th, []) if is_zt(r)]
+    # v306：一字板不能是龙头，卡位参照的「昨日题材龙头」同样排除一字
+    arr = [r for r in byteh.get(th, []) if is_zt(r) and r.get('sh') != '一字']
     return sorted(arr, key=lambda x: (-int(x.get('b') or 0), tmin(x.get('t')) or 9999))[0] if arr else None
 
 

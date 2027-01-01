@@ -60,28 +60,6 @@ def prev_rec(c, i):
         if r: return r, RAWD[j]["d"]
     return None, ""
 
-def judge_stage4(r, th, cnt, st, sup):
-    b = int(r.get("b") or 1); sh = r.get("sh") or ""; op = r.get("op"); t = r.get("t") or ""
-    role = r.get("role") or ""
-    lead = "龙头" in role or "卡位" in role
-    why = []
-    if r.get("zb") or (op is not None and r.get("cl") is not None and op >= 3 and r.get("cl") < op - 5):
-        return 4, "炸板/高开低走，预期进入兑现或证伪，追涨盘接最后一棒"
-    if sh in ("一字", "T字") or (op is not None and op >= 9.8):
-        why.append("%d板「%s」买盘最饱满、无分歧换手" % (b, sh or "高开"))
-        return 3, "；".join(why) + " → 一致预期，正是筹码最容易交出去的位置"
-    if t and hhmm(t) <= 935 and op is not None and op >= 7 and b >= 2:
-        why.append("早盘秒板（%s，高开 +%.2f%%）" % (t, op))
-        return 3, "；".join(why) + " → 加速进入一致预期"
-    if b >= 3 and cnt >= 10 and lead:
-        return 3, "%d板主线龙头带领题材 %d 只涨停，市场高度一致" % (b, cnt)
-    if st == "转弱" and op is not None and r.get("cl") is not None and r.get("cl") < op:
-        return 4, "题材转弱且高开低走，共识松动进入兑现期"
-    if b >= 2 and (cnt >= 4 or lead or sh in ("换手", "长腿", "赚钱", "普通")):
-        why.append("%d板 %s，%s" % (b, sh or "换手", "题材龙头带队" if lead else "题材 %d 只涨停" % cnt))
-        return 2, "；".join(why) + " → 养预期（搭梯队、分歧中确立共识）"
-    return 1, "首板/题材%s，仅试水温，预期尚未扩散" % (st or "启动")
-
 DAYS = []
 for i, d in enumerate(RAWD):
     did = d["d"]
@@ -127,7 +105,8 @@ for i, d in enumerate(RAWD):
         if x.get("bd") == did and x.get("c"):
             add_cand(recs.get(str(x["c"]), {"c": str(x["c"]), "n": x.get("n"), "b": x.get("b"),
                                             "th": x.get("th")}), x.get("th"), "anchorBreak")
-    tops = [r for r in (d.get("rows") or []) if not r.get("zb")]
+    # v306：一字板涨停不能是龙头（尤其同身位有换手股时由换手股担任）
+    tops = [r for r in (d.get("rows") or []) if not r.get("zb") and r.get("sh") != "一字"]
     if tops:
         top = max(tops, key=lambda r: int(r.get("b") or 1))
         add_cand(recs.get(str(top["c"]), top), top.get("th"), "top")
@@ -141,7 +120,6 @@ for i, d in enumerate(RAWD):
                     len([z for z in (d.get("zbs") or []) if (z.get("th") or "") == th]))
         pr, pd = prev_rec(c, i)
         pr = dict(pr or {}); pr["d"] = pd
-        s4, s4why = judge_stage4(r, th, thcnt, card.get("st") or "", sup)
         p3 = card.get("prev3")
         pl = (lad.get(th) or {}).get("prevLeader")
         leaders.append({
@@ -152,7 +130,6 @@ for i, d in enumerate(RAWD):
             "top": "top" in r["flags"], "cardLeader": "card" in r["flags"], "thCnt": thcnt,
             "kawei": "kawei" in r["flags"], "switch": "switch" in r["flags"],
             "anchorBreak": "anchorBreak" in r["flags"],
-            "s4": s4, "s4why": s4why,
             "prev": pr if pr.get("c") else None,
             "anchors": {
                 "prev3": {k: p3.get(k) for k in ("n", "c", "b", "d", "bd", "bf", "d0", "t", "th")} if p3 else None,
@@ -507,7 +484,7 @@ for i in range(NDAY):
         src = ld or raw
         base = dict(raw)
         for k in ("c", "n", "th", "top", "cardLeader", "switch", "kawei", "role",
-                  "thCnt", "prev", "anchors", "s4", "s4why"):
+                  "thCnt", "prev", "anchors"):
             if ld and ld.get(k) is not None: base[k] = ld[k]
         th = base.get("th") or "未归类"
         ctx = theme_ctx(i, th, c)
@@ -529,14 +506,8 @@ for i in range(NDAY):
             if ctx["assist"]: div_why.append("同板块 %d 只封板助攻" % ctx["assist"])
             else: div_why.append("同板块无封板助攻")
             div_why.append("盘中涨停过但收盘未封住（炸板回封不计）→ 预期证伪，轨迹就此终止")
-            base["s4"] = 4
-            base["s4why"] = "冲击 %d 板炸板未回封，预期证伪" % int(base.get("b") or 3)
         else:
             div, div_why, kawei = judge_div(i, c, base, ctx, prev_rec, vratio, prev_oc)
-            # 炸板回封/换手分歧转一致，预期阶段落在「养预期 → 一致预期」确认点
-            if div == "分歧转一致":
-                base["s4"] = 2 if c in ZBONCE[i] else int(base.get("s4") or 2)
-                base["s4why"] = "经历分歧后换手承接封板，叠加板块助攻/赚钱效应确认 → 分歧转一致"
         op, cl = oc(i, c)
         nop, ncl = oc(i + 1, c) if i + 1 < NDAY else (None, None)
         p3, ptop = prev_space(i, th)
@@ -546,7 +517,6 @@ for i in range(NDAY):
             "hadZb": 1 if c in ZBONCE[i] else 0,
             "th": th, "op": op, "cl": cl, "nop": nop, "ncl": ncl,
             "assist": assist, "div": div, "divWhy": div_why, "kawei": 1 if kawei else 0,
-            "s4": int(base.get("s4") or 1), "s4why": base.get("s4why") or "",
             "sys": d.get("stage") or "", "sysWhy": d.get("note") or "",
             "space": int(d.get("space") or 0),
             "prev3": p3, "prevTop": ptop,
@@ -588,8 +558,7 @@ for c, byday in tracks.items():
             "first": seq[0]["di"], "last": seq[-1]["di"], "len": len(seq),
             "main": has_main, "space": has_space, "seq": seq,
             "stages": list(dict.fromkeys(r["sys"] for r in seq)),
-            "s4s": sorted(set(r["s4"] for r in seq)),
-            "divs": list(dict.fromkeys(r["div"] for r in seq)),
+                        "divs": list(dict.fromkeys(r["div"] for r in seq)),
         })
 
 items.sort(key=lambda x: (x["first"], -x["maxB"], -x["len"], x["c"]))
@@ -604,9 +573,11 @@ for i, d in enumerate(DAYS):
     rd = RAWD[i]
     st = rd.get("stage") or d.get("stage") or ""
     why = rd.get("note") or ""
-    # 空间龙头只取收盘封住连板的最高板
+    # v306：空间龙头只取收盘封住连板的最高换手板（一字板买不入，不能是龙头）
     sp = None
     for c, r in sorted(SEALED[i].items(), key=lambda kv: (-int(kv[1].get("b") or 0), kv[0])):
+        if r.get("sh") == "一字":
+            continue
         op, cl = oc(i, c); nop, ncl = oc(i + 1, c) if i + 1 < NDAY else (None, None)
         sp = {"c": c, "n": r.get("n") or "", "th": r.get("th") or "",
               "b": int(r.get("b") or 0), "sh": r.get("sh") or "", "t": r.get("t") or "",
@@ -669,7 +640,7 @@ for x in items:
         cells[(r["di"], r["b"])].append({
             "w": x["w"], "c": x["c"], "idx": x["idx"], "n": r.get("n") or x["n"],
             "th": r.get("th") or x["th"], "maxB": x["maxB"], "hadZb": r["hadZb"],
-            "s4": r["s4"], "div": r["div"], "kawei": r["kawei"], "assist": r["assist"],
+            "div": r["div"], "kawei": r["kawei"], "assist": r["assist"],
             "top": bool(r.get("top")), "cardLeader": bool(r.get("cardLeader")),
             "main": x["main"], "space": x["space"], "sys": r["sys"],
             "sh": r.get("sh") or "", "t": r.get("t") or "",
@@ -705,7 +676,7 @@ for y in sorted(YEAR_IDX):
         sealb = max([r["b"] for r in seq if not r.get("zbfail")] or [0])
         nx = {k: v for k, v in x.items() if k not in
               ("first", "last", "len", "maxB", "sealB", "zbFail", "main", "space",
-               "stages", "s4s", "divs", "seq", "idx")}
+               "stages", "divs", "seq", "idx")}
         nx.update({
             "maxB": maxb, "sealB": sealb,
             "zbFail": sum(1 for r in seq if r.get("zbfail")),
@@ -714,8 +685,7 @@ for y in sorted(YEAR_IDX):
                         "龙头" in (r.get("role") or "") for r in seq),
             "space": any(r.get("top") for r in seq),
             "stages": list(dict.fromkeys(r["sys"] for r in seq)),
-            "s4s": sorted(set(r["s4"] for r in seq)),
-            "divs": list(dict.fromkeys(r["div"] for r in seq)),
+                        "divs": list(dict.fromkeys(r["div"] for r in seq)),
             "seq": seq,
         })
         items_y.append(nx)
@@ -729,7 +699,7 @@ for y in sorted(YEAR_IDX):
             cells_y[(r["di"], r["b"])].append({
                 "w": x["w"], "c": x["c"], "idx": k, "n": r.get("n") or x["n"],
                 "th": r.get("th") or x["th"], "maxB": x["maxB"], "hadZb": r["hadZb"],
-                "s4": r["s4"], "div": r["div"], "kawei": r["kawei"], "assist": r["assist"],
+                "div": r["div"], "kawei": r["kawei"], "assist": r["assist"],
                 "top": bool(r.get("top")), "cardLeader": bool(r.get("cardLeader")),
                 "main": x["main"], "space": x["space"], "sys": r["sys"],
                 "sh": r.get("sh") or "", "t": r.get("t") or "",
